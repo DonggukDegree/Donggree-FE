@@ -11,6 +11,7 @@ import FenceLoading from '@/components/fence/fenceLoading';
 import FenceStopwatch from '@/components/fence/fenceStopwatch';
 import useFenceGame from '@/hooks/fence/useFenceGame';
 import { useModalStore } from '@/stores/modalStore';
+import { trackEvent } from '@/utils/analytics/analytics';
 import { FENCE_SIZES } from '@/utils/fence/fenceGrid';
 
 export default function FencePage() {
@@ -47,14 +48,30 @@ export default function FencePage() {
               )}
             </svg>
           </button>
-          <button type="button" className="fence-icon-button" aria-label="게임 방법" onClick={showHelp}>
+          <button
+            type="button"
+            className="fence-icon-button"
+            aria-label="게임 방법"
+            onClick={() => {
+              trackEvent('fence_help_opened');
+              showHelp();
+            }}
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
               <path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8" strokeLinecap="round" />
               <circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none" />
             </svg>
           </button>
-          <button type="button" className="fence-icon-button" aria-label="내 기록" onClick={fence.showStatistics}>
+          <button
+            type="button"
+            className="fence-icon-button"
+            aria-label="내 기록"
+            onClick={() => {
+              trackEvent('fence_stats_opened');
+              fence.showStatistics();
+            }}
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M5 20v-6m7 6V5m7 15v-9M3 20h18" strokeLinecap="round" />
             </svg>
@@ -76,7 +93,7 @@ export default function FencePage() {
             aria-checked={fence.size === size}
             className={fence.size === size ? 'is-selected' : ''}
             disabled={fence.isIssuing}
-            onClick={() => fence.start(size)}
+            onClick={() => fence.start(size, 'size')}
           >
             {size}×{size}
           </button>

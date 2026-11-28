@@ -10,9 +10,21 @@ import {
 import { COURSE_TYPES, type TCourseType } from '@/types/course';
 
 const GA_ID = import.meta.env.VITE_GA_ID;
-type TProperties = { department: string | null; college_name: string | null; admission_year: string | null };
+// member_type: 비로그인(guest)·로그인 회원(member)·학생 인증 회원(student). 회원 ID 없이 유형만 보낸다.
+type TMemberType = 'guest' | 'member' | 'student';
+type TProperties = {
+  department: string | null;
+  college_name: string | null;
+  admission_year: string | null;
+  member_type: TMemberType | null;
+};
 type TPendingEvent = { name: TAnalyticsEvent; params: Record<string, unknown> };
-const emptyProperties = (): TProperties => ({ department: null, college_name: null, admission_year: null });
+const emptyProperties = (): TProperties => ({
+  department: null,
+  college_name: null,
+  admission_year: null,
+  member_type: null,
+});
 let properties = emptyProperties();
 let userId: number | null = null;
 let identity: 'pending' | 'allowed' | 'excluded' = 'pending';
@@ -60,9 +72,21 @@ export const createAttemptId = () => {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   }
 };
+// 외부 유입을 캠페인 단위로 볼 수 있게 utm 값만 남긴다. 그 밖의 쿼리(로그인 토큰 등)는 보내지 않는다.
+const CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+const campaignQuery = () => {
+  const kept = new URLSearchParams();
+  const current = new URLSearchParams(window.location.search);
+  for (const key of CAMPAIGN_KEYS) {
+    const value = current.get(key);
+    if (value && value.length <= 100 && !/[@<>\r\n]/.test(value)) kept.set(key, value);
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : '';
+};
 const pageParams = (path = window.location.pathname) => ({
   page_path: path,
-  page_location: `${window.location.origin}${path}`,
+  page_location: `${window.location.origin}${path}${path === window.location.pathname ? campaignQuery() : ''}`,
   page_title: `${PAGE_NAMES[path] ?? '페이지를 찾을 수 없음'} | 동그리`,
   page_name_ko: PAGE_NAMES[path] ?? '페이지를 찾을 수 없음',
 });
@@ -168,6 +192,8 @@ export const syncAnalyticsIdentity = (
     college_name: cohortName(values.college_name),
     admission_year:
       values.admission_year && /^(19|20)\d{2}$/.test(values.admission_year) ? values.admission_year : null,
+    member_type:
+      values.member_type && ['guest', 'member', 'student'].includes(values.member_type) ? values.member_type : null,
   };
   if (state === 'excluded') pending = [];
   activate();
@@ -194,6 +220,11 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'fence_hints' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 3)
       result[key] = value;
     if (key === 'fence_member' && typeof value === 'boolean') result[key] = value;
+    if (key === 'fence_sound_on' && typeof value === 'boolean') result[key] = value;
+    if (key === 'fence_progress' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100)
+      result[key] = value;
+    if (key === 'fence_reason' && ['new_game', 'size_change', 'exit'].includes(String(value))) result[key] = value;
+    if (key === 'fence_from' && ['toolbar', 'size', 'result'].includes(String(value))) result[key] = value;
     if (key === 'game_name' && ['mystery', 'fence'].includes(String(value))) result[key] = value;
     if (key === 'mystery_category' && ['DEPARTMENT', 'BUILDING', 'METHOD'].includes(String(value))) result[key] = value;
     if (
@@ -208,6 +239,8 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
     if (key === 'method' && value === 'kakao') result[key] = value;
+    if (key === 'login_from' && ['fence', 'mystery'].includes(String(value))) result[key] = value;
+    if (key === 'login_new_member' && typeof value === 'boolean') result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;
     if (key === 'error_source' && ERROR_SOURCES.includes(value as (typeof ERROR_SOURCES)[number])) result[key] = value;
     if (

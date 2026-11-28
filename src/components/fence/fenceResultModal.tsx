@@ -6,16 +6,15 @@
 import '@/pages/fence/fence.css';
 
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 
+import FenceResultActions from '@/components/fence/fenceResultActions';
 import useFenceDialog from '@/hooks/fence/useFenceDialog';
 import useFenceMember from '@/hooks/fence/useFenceMember';
 import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
 import { useModalStore } from '@/stores/modalStore';
 import { trackEvent } from '@/utils/analytics/analytics';
+import { markLoginOrigin } from '@/utils/auth/loginOrigin';
 import { FENCE_SIZES, formatFenceTime } from '@/utils/fence/fenceGrid';
-import { fenceShareText } from '@/utils/fence/fenceShare';
-import { shareText } from '@/utils/share/shareText';
 
 export default function FenceResultModal() {
   const result = useModalStore((s) => s.fenceResult);
@@ -27,6 +26,7 @@ export default function FenceResultModal() {
 
   const login = () => {
     trackEvent('fence_login_click');
+    markLoginOrigin('fence');
     close();
     navigate('/login');
   };
@@ -36,35 +36,6 @@ export default function FenceResultModal() {
     start?.();
   };
   const best = (size: number) => stats?.records.find((r) => r.size === size)?.bestSeconds ?? null;
-  const gameUrl = () => new URL('/slitherlink', window.location.origin).href;
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(gameUrl());
-      toast.success('게임 링크를 복사했어요.');
-      trackEvent('fence_link_copied');
-    } catch {
-      toast.error('복사하지 못했어요. 잠시 후 다시 시도해주세요.');
-    }
-  };
-  // 휴대폰은 기기 공유 화면으로, PC는 결과 텍스트 복사로 내 기록을 공유한다.
-  const share = async () => {
-    if (!result) return;
-    const outcome = await shareText(
-      fenceShareText({
-        size: result.size,
-        elapsedSeconds: result.elapsedSeconds,
-        hintsUsed: result.hintsUsed,
-        newRecord: result.newRecord,
-        streak: isMember ? (stats?.currentStreak ?? null) : null,
-        date: new Date(),
-        url: gameUrl(),
-      }),
-    );
-    if (outcome === 'copied') toast.success('내 기록을 복사했어요.');
-    if (outcome === 'failed') toast.error('공유하지 못했어요. 잠시 후 다시 시도해주세요.');
-    if (outcome === 'shared' || outcome === 'copied') trackEvent('fence_shared', { fence_size: result.size });
-  };
-
   return (
     <dialog
       ref={dialog}
@@ -115,6 +86,11 @@ export default function FenceResultModal() {
                 기록을 저장하는 중…
               </p>
             )}
+            {isMember && result.confirmed === false && (
+              <p className="text-body-xs text-alert" role="alert">
+                기록을 저장하지 못했어요. 이번 판은 통계에 반영되지 않았어요.
+              </p>
+            )}
           </div>
         ) : (
           <h2 id="fence-result-title" className="fence-result-title text-heading-5">
@@ -163,51 +139,11 @@ export default function FenceResultModal() {
         )}
 
         {result && (
-          <div className="fence-result-actions">
-            <button type="button" className="fence-button fence-button--primary" onClick={newGame}>
-              새 판 시작
-            </button>
-            <button
-              type="button"
-              className="fence-square-button"
-              aria-label="게임 링크 복사"
-              onClick={() => void copyLink()}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="m10 13 4-4M8.8 15.2l-1.1 1.1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m.6 1.4 1.1-1.1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"
-                  transform="translate(1 0)"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="fence-square-button"
-              aria-label="내 기록 공유하기"
-              onClick={() => void share()}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 3.5v11M8 7.5l4-4 4 4" />
-                <path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5" />
-              </svg>
-            </button>
-          </div>
+          <FenceResultActions
+            result={result}
+            streak={isMember ? (stats?.currentStreak ?? null) : null}
+            onNewGame={newGame}
+          />
         )}
       </div>
     </dialog>

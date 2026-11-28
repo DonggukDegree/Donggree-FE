@@ -3,23 +3,19 @@
  * 판은 메모리에만 두고 화면을 나가면 사라진다. 서버는 판을 저장하지 않고 암호화된 토큰만 돌려준다.
  * 회원은 완성 시 서버가 정답·시간을 확인해 통계와 하루 1회 10P를 쌓고, 비회원은 화면에서만 완성을 보여준다.
  */
-import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { postFenceCompletion, postFenceHint, postFencePuzzle } from '@/apis/fence/fence';
-import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
+import { postFenceHint, postFencePuzzle } from '@/apis/fence/fence';
 import { useCoreMutation } from '@/hooks/customQuery';
+import useFenceCompletion from '@/hooks/fence/useFenceCompletion';
 import useFenceMember from '@/hooks/fence/useFenceMember';
-import { useAuthStore } from '@/stores/authStore';
-import { type IFenceResultContent, useModalStore } from '@/stores/modalStore';
+import useFenceSound from '@/hooks/fence/useFenceSound';
+import { useModalStore } from '@/stores/modalStore';
 import type { TFenceEdgeState, TFenceHintKind, TFencePuzzle, TFenceSize } from '@/types/fence/TFence';
 import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
-import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
 import { analyzeFence, CROSS, EMPTY, emptyState, FENCE, nextEdgeState, serializeState } from '@/utils/fence/fenceGrid';
-import { playFenceSound, readFenceSoundOn, saveFenceSoundOn, type TFenceSound } from '@/utils/fence/fenceSound';
-import { acknowledgePointReward } from '@/utils/point/pointReward';
 
 // 완성 연출(안쪽 그라데이션)이 끝난 뒤 결과 창을 띄운다.
 const CELEBRATION_MS = 1300;
@@ -70,24 +66,13 @@ const HINT_MESSAGES: Record<TFenceHintKind, string> = {
 };
 
 export default function useFenceGame() {
-  const client = useQueryClient();
   const { memberId, isMember, isChecking } = useFenceMember();
   const openResult = useModalStore((s) => s.openFenceResult);
   const [size, setSize] = useState<TFenceSize>(readSize);
   const [game, setGame] = useState<TFenceGame | null>(null);
   const [hintMark, setHintMark] = useState<TFenceHintMark | null>(null);
-  const [soundOn, setSoundOn] = useState(readFenceSoundOn);
-  const soundOnRef = useRef(soundOn);
-  const sound = (kind: TFenceSound) => {
-    if (soundOnRef.current) playFenceSound(kind);
-  };
-  const toggleSound = () => {
-    const next = !soundOnRef.current;
-    soundOnRef.current = next;
-    setSoundOn(next);
-    saveFenceSoundOn(next);
-    if (next) playFenceSound('select');
-  };
+  const { soundOn, toggleSound, play: sound } = useFenceSound();
+  const completion = useFenceCompletion(memberId);
   // 첫 판은 마운트 효과에서 요청하므로, StrictMode 재마운트에도 풀리도록 요청 중 상태를 직접 관리한다.
   const [issuing, setIssuing] = useState(true);
   const [issueFailed, setIssueFailed] = useState(false);
@@ -96,12 +81,6 @@ export default function useFenceGame() {
   const resultTimer = useRef<number | undefined>(undefined);
   const started = useRef(false);
   const hintSeq = useRef(0);
-  // 결과 창보다 서버 확인이 먼저 도착해도 잃지 않도록 보관했다가 창을 열 때 합친다.
-  const confirmation = useRef<Partial<IFenceResultContent> | null>(null);
-  const confirm = (patch: Partial<IFenceResultContent>) => {
-    confirmation.current = patch;
-    useModalStore.getState().updateFenceResult(patch);
-  };
 
   const commit = (next: TFenceGame | null) => {
     gameRef.current = next;
@@ -135,30 +114,23 @@ export default function useFenceGame() {
     },
   });
 
-  const completion = useCoreMutation(postFenceCompletion, {
-    retry: false,
-    onSuccess: (result) => {
-      // 응답을 기다리는 사이 계정이 바뀌었으면 다른 회원 화면에 반영하지 않는다.
-      if (getMemberIdFromAccessToken(useAuthStore.getState().accessToken) !== memberId) return;
-      client.setQueryData(QUERY_KEYS.FENCE_STATISTICS(memberId), result.statistics);
-      confirm({ elapsedSeconds: result.elapsedSeconds, newRecord: result.newRecord, confirmed: true });
-      const targetId = Number(result.solvedDate.replaceAll('-', ''));
-      void acknowledgePointReward({ reason: 'FENCE_SOLVED', targetId }).then((amount) => {
-        if (getMemberIdFromAccessToken(useAuthStore.getState().accessToken) !== memberId || amount !== 10) return;
-        void client.invalidateQueries({ queryKey: QUERY_KEYS.GET_POINT_SUMMARY });
-        void client.invalidateQueries({ queryKey: QUERY_KEYS.GET_POINT_HISTORIES });
-        toast.success('오늘의 첫 정답으로 10P가 적립되었습니다!', { id: `fence-reward:${memberId}:${targetId}` });
-      });
-    },
-    onError: (error) => {
-      confirm({ confirmed: false });
-      toast.error(error.response?.data?.message ?? '기록을 저장하지 못했어요. 잠시 후 다시 시도해주세요.');
-      trackErrorShown('fence', error);
-    },
-  });
+  // 손을 댄 판을 다 풀지 않고 떠나면 이유·진행률·경과 시간을 남겨 이탈 지점을 본다.
+  const trackAbandon = (reason: 'new_game' | 'size_change' | 'exit') => {
+    const current = gameRef.current;
+    if (!current || current.solvedAt || current.history.length === 0) return;
+    const marked = current.state.filter((value) => value !== EMPTY).length;
+    trackEvent('fence_abandoned', {
+      fence_size: current.puzzle.size,
+      fence_seconds: Math.max(1, Math.round((Date.now() - current.startedAt) / 1000)),
+      fence_progress: Math.round((marked / current.state.length) * 100),
+      fence_reason: reason,
+    });
+  };
 
-  const start = (next: TFenceSize) => {
+  const start = (next: TFenceSize, from: 'toolbar' | 'size' | 'result' = 'toolbar') => {
     if (issuing) return;
+    trackAbandon(next === gameRef.current?.puzzle.size ? 'new_game' : 'size_change');
+    trackEvent('fence_new_game', { fence_size: next, fence_from: from });
     setSize(next);
     saveSize(next);
     useModalStore.getState().closeFenceResult();
@@ -174,19 +146,22 @@ export default function useFenceGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(
-    () => () => {
+  // 화면을 떠나거나 탭을 닫을 때도 풀던 판의 이탈을 기록한다.
+  useEffect(() => {
+    const onPageHide = () => trackAbandon('exit');
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      trackAbandon('exit');
       window.clearTimeout(resultTimer.current);
       useModalStore.getState().closeFenceResult();
-    },
-    [],
-  );
+    };
+  }, []);
 
   const finish = (solved: TFenceGame) => {
     const done = { ...solved, solvedAt: Date.now() };
     commit(done);
     sound('solve');
-    confirmation.current = null;
     setHintMark(null);
     const seconds = Math.max(1, Math.round((done.solvedAt - done.startedAt) / 1000));
     trackEvent('fence_completed', {
@@ -195,7 +170,8 @@ export default function useFenceGame() {
       fence_hints: done.hintsUsed,
       fence_member: isMember,
     });
-    if (isMember) completion.mutate({ token: done.puzzle.token, state: serializeState(done.state) });
+    if (isMember) completion.save(done.puzzle.token, serializeState(done.state));
+    else completion.reset();
     resultTimer.current = window.setTimeout(
       () =>
         openResult({
@@ -205,8 +181,8 @@ export default function useFenceGame() {
           newRecord: false,
           // 회원은 서버 확인 전까지 기록을 '확인 중'으로 둔다.
           confirmed: isMember ? null : false,
-          onNewGame: () => start(done.puzzle.size),
-          ...confirmation.current,
+          onNewGame: () => start(done.puzzle.size, 'result'),
+          ...completion.confirmed(),
         }),
       CELEBRATION_MS,
     );
