@@ -53,7 +53,7 @@ export default function useAnalyticsIdentity() {
       return;
     }
     if (!sessionExpected) {
-      syncAnalyticsIdentity('allowed', null);
+      syncAnalyticsIdentity('allowed', null, { member_type: 'guest' });
       return;
     }
     // 권한·사용자 확인 실패를 익명 사용자로 추측하지 않는다.
@@ -63,6 +63,8 @@ export default function useAnalyticsIdentity() {
     }
     const meta = reportsEnabled && reports.isSuccess ? reports.data?.meta : undefined;
     syncAnalyticsIdentity('allowed', memberId, {
+      // 학교 이메일 또는 PDF 본인인증을 마친 회원을 학생으로, 그 밖의 로그인 회원을 일반 회원으로 나눈다.
+      member_type: user.data?.identityVerified || user.data?.schoolEmailVerified ? 'student' : 'member',
       department: meta?.department ?? null,
       college_name: meta?.collegeName ?? null,
       admission_year: meta?.admissionYear ? String(meta.admissionYear) : null,
@@ -78,5 +80,6 @@ export default function useAnalyticsIdentity() {
     reports.isPending,
     reports.isSuccess,
     reports.data,
+    user.data,
   ]);
 }
