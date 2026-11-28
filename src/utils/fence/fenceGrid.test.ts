@@ -63,6 +63,7 @@ describe('울타리치기 판 좌표', () => {
     const result = analyzeFence(5, clues({ 0: 4, 2: 1 }), square());
     expect(result.solved).toBe(false);
     expect(result.badEdges.size).toBe(4);
+    expect(result.badVertices).toEqual(new Set([0, 1, 6, 7]));
   });
 
   it('0은 둘레를 모두 X로 막아야 흐려진다', () => {
@@ -76,7 +77,8 @@ describe('울타리치기 판 좌표', () => {
     const state = square();
     state[h(0, 1)] = FENCE;
     const result = analyzeFence(5, clues({}), state);
-    expect(result.badVertices).toEqual(new Set([1]));
+    // 선이 셋 모인 점과 그 빨간 울타리들의 반대쪽 끝 점까지 빨강
+    expect(result.badVertices).toEqual(new Set([0, 1, 2, 7]));
     expect(result.badEdges).toEqual(new Set([h(0, 0), v(0, 1), h(0, 1)]));
   });
 

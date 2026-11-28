@@ -5,11 +5,12 @@ import useFenceDialog from '@/hooks/fence/useFenceDialog';
 import { useModalStore } from '@/stores/modalStore';
 
 // 2×2 예시: 숫자만큼 둘레에 울타리가 있고 전체가 하나의 고리를 이룬다.
+// 창이 열리고 잠시 뒤 울타리가 천천히 한 바퀴 그려지고, 고리가 닫히면 안쪽이 채워지는 것을 반복한다.
 function Example() {
   return (
     <svg className="fence-help-example" viewBox="-35 -35 270 270" aria-hidden="true">
       <polygon points="0,0 100,0 100,100 200,100 200,200 0,200" className="fence-help-fill" />
-      <path d="M0 0H100V100H200V200H0Z" className="fence-line" pathLength={1} />
+      <path d="M0 0H100V100H200V200H0Z" className="fence-line fence-help-line" pathLength={1} />
       <text x="50" y="50" className="fence-clue is-done" textAnchor="middle" dominantBaseline="central">
         3
       </text>
@@ -23,7 +24,7 @@ function Example() {
         [0, 1, 2].map((x) => (
           <circle
             key={`${x}${y}`}
-            className={`fence-dot ${x === 2 && y === 0 ? '' : 'is-lit'}`}
+            className={`fence-dot ${x === 2 && y === 0 ? '' : 'fence-help-dot'}`}
             cx={x * 100}
             cy={y * 100}
             r={7}

@@ -1,12 +1,20 @@
-/* [울타리치기] 흰 배경·회색 점·검정 숫자·초록 울타리의 단순한 화면. 판 좌표는 칸 한 변 100 단위다. */
+/*
+ * [울타리치기] 흰 배경·회색 점·검정 숫자·초록 울타리의 단순한 화면. 판 좌표는 칸 한 변 100 단위다.
+ * 초록 #34c759·빨강 #ff383c·노랑 #ffcc00(2026-11-29 사용자 지정).
+ * 이전 값: 초록 #6aaa64 → #22c55e(꼬들 green-500), 빨강 alert #f14c2e(미충족 사유와 같은 색), X 회색 → #eab308.
+ */
 :root {
-  --fence-green: #6aaa64;
-  --fence-green-deep: #4f8f4a;
-  --fence-green-soft: #edf6ec;
-  --fence-fill-from: #e3f3df;
-  --fence-fill-to: #b9e0b2;
+  --fence-panel: #f7f8fa; /* 결과 창 통계 상자. coolgray-10(#f2f4f8)보다 한 단계 연하게 */
+  --fence-green: #34c759;
+  --fence-green-deep: #248a3d;
+  --fence-green-soft: #e3f7e8;
+  --fence-fill-from: #effbf2;
+  --fence-fill-to: #c9f0d4;
+  --fence-yellow: #ffcc00;
   --fence-dot: #c1c7cd;
-  --fence-red: #f14c2e;
+  --fence-red: #ff383c;
+  /* 울타리 굵기(칸 한 변 100 기준). 이전 값 14와 비교 후 7로 낮춤 */
+  --fence-line-width: 7;
   --fence-ink: #21272a;
   --fence-muted: #697077;
   --fence-surface: #f2f4f8;
@@ -31,17 +39,28 @@
 }
 
 .fence-title {
-  font-size: 28px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fence-title-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .fence-title-mark {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .fence-subtitle {
   margin-top: 4px;
   word-break: keep-all;
   text-wrap: balance;
-  font-size: 14px;
   color: var(--fence-muted);
 }
 
@@ -63,6 +82,10 @@
 
 .fence-icon-button:hover {
   background: var(--fence-surface);
+}
+
+.fence-icon-button.is-muted {
+  color: var(--fence-muted);
 }
 
 .fence-icon-button svg {
@@ -233,7 +256,7 @@
 .fence-line {
   fill: none;
   stroke: var(--fence-green);
-  stroke-width: 14;
+  stroke-width: var(--fence-line-width);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -247,8 +270,8 @@
 
 .fence-cross {
   fill: none;
-  stroke: var(--fence-dot);
-  stroke-width: 5;
+  stroke: var(--fence-yellow);
+  stroke-width: 6;
   stroke-linecap: round;
   animation: fence-fade 0.14s ease-out both;
 }
@@ -298,10 +321,6 @@
   text-align: center;
   color: var(--fence-green-deep);
   font-weight: 600;
-}
-
-.fence-guest-note {
-  text-align: center;
 }
 
 /* 판을 만드는 동안 네 점이 차례로 이어지고 새싹이 자란다. */
@@ -375,7 +394,7 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 24px;
+  border-radius: 12px;
   background: #fff;
   color: var(--fence-ink);
   box-shadow: 0 24px 64px rgb(18 22 25 / 0.24);
@@ -421,8 +440,67 @@
   height: 132px;
 }
 
+/* 게임 방법 예시: 0.8초 뒤 시작해 약 2.4초 동안 울타리를 긋고, 닫히면 안쪽을 채운 뒤 잠시 머물렀다 반복한다. */
 .fence-help-fill {
   fill: var(--fence-green-soft);
+  opacity: 0;
+  animation: fence-help-fill 5s ease-in-out 0.8s infinite;
+}
+
+.fence-help-line {
+  stroke-dashoffset: 1;
+  animation: fence-help-draw 5s ease-in-out 0.8s infinite;
+}
+
+.fence-help-dot {
+  animation: fence-help-dot 5s ease-in-out 0.8s infinite;
+}
+
+@keyframes fence-help-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  48%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  95%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes fence-help-fill {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  58%,
+  85% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fence-help-dot {
+  0%,
+  40% {
+    fill: var(--fence-dot);
+  }
+  50%,
+  85% {
+    fill: var(--fence-green);
+  }
+  95%,
+  100% {
+    fill: var(--fence-dot);
+  }
 }
 
 .fence-help-list {
@@ -437,6 +515,7 @@
 }
 
 .fence-result-hero {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -464,85 +543,108 @@
   animation: fence-draw 0.45s var(--fence-ease) 0.15s both;
 }
 
-.fence-result-time {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.fence-result-time strong {
-  font-size: 32px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
 .fence-result-title {
-  align-self: flex-start;
-}
-
-.fence-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--fence-green-soft);
-  color: var(--fence-green-deep);
-  font-size: 13px;
-  font-weight: 700;
+  align-self: center;
 }
 
 .fence-stats {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
-.fence-stats-main {
+/* 연속 일수·완성한 판·크기별 최고 기록을 같은 모양의 작은 줄로 이어 하나의 통계처럼 보이게 한다. */
+.fence-stats-list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 4px 0;
+}
+
+.fence-stats-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fence-muted);
+}
+
+.fence-stats-list li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fence-stats-list strong {
+  font-weight: 600;
+  color: var(--fence-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.fence-stats-list li.is-current,
+.fence-stats-list li.is-current strong {
+  color: var(--fence-green-deep);
+}
+
+/* 판 크기·풀이 시간을 연한 회색 상자에 크게 담아 결과 창에서 가장 눈에 띄게 한다. */
+.fence-result-figures {
+  width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  padding: 12px 0 4px;
 }
 
-.fence-stats-main div {
+.fence-result-figures div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px 8px;
-  border-radius: 16px;
-  background: var(--fence-surface);
+  gap: 4px;
+  padding: 18px 8px;
+  border-radius: 8px;
+  background: var(--fence-panel);
 }
 
-.fence-stats-main strong {
-  font-size: 26px;
+.fence-result-figures strong {
+  font-size: 30px;
+  line-height: 36px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.fence-stats-main span {
+.fence-result-figures span {
   font-size: 12px;
   color: var(--fence-muted);
 }
 
-.fence-stats-records {
-  display: flex;
-  flex-direction: column;
+.fence-result-record {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fence-green-deep);
 }
 
-.fence-stats-records li {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-size: 14px;
+.fence-result-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3fr 1fr 1fr;
+  gap: 8px;
 }
 
-.fence-stats-records li.is-current {
-  background: var(--fence-green-soft);
+.fence-square-button {
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--fence-surface);
+  color: var(--fence-ink);
+  transition: transform 0.12s;
 }
 
-.fence-stats-records strong {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.fence-square-button:active {
+  transform: scale(0.96);
+}
+
+.fence-square-button svg {
+  width: 22px;
+  height: 22px;
 }
 
 .fence-login {
@@ -551,14 +653,14 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: 16px;
-  background: var(--fence-surface);
+  border-radius: 8px;
+  background: var(--fence-panel);
 }
 
 .fence-button {
   width: 100%;
   height: 48px;
-  border-radius: 14px;
+  border-radius: 4px;
   font-size: 16px;
   font-weight: 600;
   transition:
@@ -698,6 +800,19 @@
 
   .fence-hint-glow {
     opacity: 0.3;
+  }
+
+  /* 움직임 감소 설정이면 예시를 완성된 상태로 멈춰 보여준다. */
+  .fence-help-line,
+  .fence-help-fill,
+  .fence-help-dot {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .fence-help-dot {
+    fill: var(--fence-green);
   }
 
   .fence-loading-line,

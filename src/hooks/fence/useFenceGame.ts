@@ -17,7 +17,8 @@ import type { TFenceEdgeState, TFenceHintKind, TFencePuzzle, TFenceSize } from '
 import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
 import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
-import { analyzeFence, EMPTY, emptyState, FENCE, nextEdgeState, serializeState } from '@/utils/fence/fenceGrid';
+import { analyzeFence, CROSS, EMPTY, emptyState, FENCE, nextEdgeState, serializeState } from '@/utils/fence/fenceGrid';
+import { playFenceSound, readFenceSoundOn, saveFenceSoundOn, type TFenceSound } from '@/utils/fence/fenceSound';
 import { acknowledgePointReward } from '@/utils/point/pointReward';
 
 // 완성 연출(안쪽 그라데이션)이 끝난 뒤 결과 창을 띄운다.
@@ -75,6 +76,18 @@ export default function useFenceGame() {
   const [size, setSize] = useState<TFenceSize>(readSize);
   const [game, setGame] = useState<TFenceGame | null>(null);
   const [hintMark, setHintMark] = useState<TFenceHintMark | null>(null);
+  const [soundOn, setSoundOn] = useState(readFenceSoundOn);
+  const soundOnRef = useRef(soundOn);
+  const sound = (kind: TFenceSound) => {
+    if (soundOnRef.current) playFenceSound(kind);
+  };
+  const toggleSound = () => {
+    const next = !soundOnRef.current;
+    soundOnRef.current = next;
+    setSoundOn(next);
+    saveFenceSoundOn(next);
+    if (next) playFenceSound('select');
+  };
   // 첫 판은 마운트 효과에서 요청하므로, StrictMode 재마운트에도 풀리도록 요청 중 상태를 직접 관리한다.
   const [issuing, setIssuing] = useState(true);
   const [issueFailed, setIssueFailed] = useState(false);
@@ -134,7 +147,7 @@ export default function useFenceGame() {
         if (getMemberIdFromAccessToken(useAuthStore.getState().accessToken) !== memberId || amount !== 10) return;
         void client.invalidateQueries({ queryKey: QUERY_KEYS.GET_POINT_SUMMARY });
         void client.invalidateQueries({ queryKey: QUERY_KEYS.GET_POINT_HISTORIES });
-        toast.success('오늘의 울타리를 완성해 10P가 적립됐어요!', { id: `fence-reward:${memberId}:${targetId}` });
+        toast.success('오늘의 첫 정답으로 10P가 적립되었습니다!', { id: `fence-reward:${memberId}:${targetId}` });
       });
     },
     onError: (error) => {
@@ -172,6 +185,7 @@ export default function useFenceGame() {
   const finish = (solved: TFenceGame) => {
     const done = { ...solved, solvedAt: Date.now() };
     commit(done);
+    sound('solve');
     confirmation.current = null;
     setHintMark(null);
     const seconds = Math.max(1, Math.round((done.solvedAt - done.startedAt) / 1000));
@@ -199,7 +213,7 @@ export default function useFenceGame() {
   };
 
   /** 변 상태를 바꾸고, 완성되면 연출과 기록을 시작한다. */
-  const apply = (updates: [number, TFenceEdgeState][], pushHistory: boolean) => {
+  const apply = (updates: [number, TFenceEdgeState][], pushHistory: boolean, playSound = true) => {
     const current = gameRef.current;
     if (!current || current.solvedAt) return false;
     const state = [...current.state];
@@ -213,7 +227,19 @@ export default function useFenceGame() {
     const history = pushHistory ? [...current.history, current.state].slice(-HISTORY_LIMIT) : current.history;
     const next = { ...current, state, history };
     commit(next);
-    if (analyzeFence(next.puzzle.size, next.puzzle.clues, state).solved) finish(next);
+    const before = analyzeFence(current.puzzle.size, current.puzzle.clues, current.state);
+    const after = analyzeFence(next.puzzle.size, next.puzzle.clues, state);
+    if (after.solved) {
+      finish(next);
+      return true;
+    }
+    // 이번 표시로 규칙 위반이 새로 생기면 경고음, 아니면 바뀐 상태에 맞는 소리를 낸다.
+    const worse =
+      after.badEdges.size > before.badEdges.size ||
+      after.badVertices.size > before.badVertices.size ||
+      after.overCells.size > before.overCells.size;
+    const last = updates[updates.length - 1]?.[1];
+    if (playSound) sound(worse ? 'wrong' : last === FENCE ? 'fence' : last === CROSS ? 'cross' : 'erase');
     return true;
   };
 
@@ -226,7 +252,8 @@ export default function useFenceGame() {
       commit({ ...current, hintsUsed: result.hintsUsed });
       hintSeq.current += 1;
       setHintMark({ edge: result.edge, kind: result.kind, key: hintSeq.current });
-      apply([[result.edge, value as TFenceEdgeState]], true);
+      apply([[result.edge, value as TFenceEdgeState]], true, false);
+      sound('hint');
       trackEvent('fence_hint_used', { fence_size: current.puzzle.size, fence_hints: result.hintsUsed });
     },
     onError: (error) => {
@@ -256,6 +283,7 @@ export default function useFenceGame() {
     const previous = current?.history.at(-1);
     if (!current || current.solvedAt || !previous) return;
     commit({ ...current, state: previous, history: current.history.slice(0, -1) });
+    sound('undo');
     setHintMark(null);
   };
 
@@ -289,5 +317,7 @@ export default function useFenceGame() {
     undo,
     requestHint,
     showStatistics,
+    soundOn,
+    toggleSound,
   };
 }

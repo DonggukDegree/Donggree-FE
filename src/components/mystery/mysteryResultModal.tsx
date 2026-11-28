@@ -15,6 +15,7 @@ import { trackEvent } from '@/utils/analytics/analytics';
 import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
 import { MYSTERY_TIER_LABELS, mysteryAnswerSentence, mysteryShareText } from '@/utils/mystery/mystery';
 import { acknowledgePointReward } from '@/utils/point/pointReward';
+import { shareText } from '@/utils/share/shareText';
 
 export default function MysteryResultModal() {
   const date = useModalStore((s) => s.mysteryDate);
@@ -78,10 +79,18 @@ export default function MysteryResultModal() {
       toast.error('오늘의 결과를 확인하지 못했어요. 새로고침 후 다시 시도해주세요.');
       return;
     }
+    // 내 추리 공유는 휴대폰이면 기기 공유 화면으로, PC면 결과 텍스트 복사로 보낸다. 게임 링크는 항상 복사한다.
+    if (kind === 'result') {
+      const outcome = await shareText(text);
+      if (outcome === 'copied') toast.success('오늘의 결과를 복사했어요.');
+      if (outcome === 'failed') toast.error('공유하지 못했어요. 잠시 후 다시 시도해주세요.');
+      if (outcome === 'shared' || outcome === 'copied') trackEvent('mystery_shared');
+      return;
+    }
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(kind === 'link' ? '게임 링크를 복사했어요.' : '오늘의 결과를 복사했어요.');
-      trackEvent(kind === 'link' ? 'mystery_link_copied' : 'mystery_shared');
+      toast.success('게임 링크를 복사했어요.');
+      trackEvent('mystery_link_copied');
     } catch {
       toast.error('복사하지 못했어요. 잠시 후 다시 시도해주세요.');
     }
@@ -209,8 +218,8 @@ export default function MysteryResultModal() {
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <rect x="8" y="7" width="12" height="14" rx="2" />
-                  <path d="M16 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3m4-6h4m-4 4h4" />
+                  <path d="M12 3.5v11M8 7.5l4-4 4 4" />
+                  <path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5" />
                 </svg>
               </button>
               <span id="mystery-result-copy-tooltip" role="tooltip" className="mystery-copy-tooltip">

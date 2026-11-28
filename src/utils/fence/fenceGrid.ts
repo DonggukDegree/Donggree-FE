@@ -162,7 +162,7 @@ const walkLoop = (size: number, state: TFenceEdgeState[]) => {
 
 export type TFenceAnalysis = {
   litVertices: Set<number>; // 울타리가 닿은 점(초록)
-  badVertices: Set<number>; // 선이 3개 이상이거나 막다른 점(빨강)
+  badVertices: Set<number>; // 선이 3개 이상이거나 막다른 점, 빨간 울타리의 양 끝 점(빨강)
   badEdges: Set<number>; // 빨강 점에 붙은 울타리, 다 풀지 못한 채 닫힌 고리
   overCells: Set<number>; // 숫자를 넘기거나 더 채울 수 없는 칸(빨강 숫자)
   doneCells: Set<number>; // 숫자만큼 찬 칸(흐린 숫자). 0은 둘레를 모두 X로 막았을 때
@@ -228,6 +228,8 @@ export const analyzeFence = (size: number, clues: (number | null)[], state: TFen
   const solved = closed.length === 1 && groups.size === 1 && badVertices.size === 0 && cluesSatisfied;
   // 닫힌 고리가 여러 개이거나, 다른 울타리가 남았거나, 숫자를 못 채운 채 닫혔으면 더 이어갈 수 없으므로 표시한다.
   if (!solved) closed.forEach((group) => group.forEach((e) => badEdges.add(e)));
+  // 빨간 울타리 양 끝 점도 함께 빨강으로 보여 어디가 문제인지 한눈에 알게 한다.
+  badEdges.forEach((e) => item(edges, e).vertices.forEach((v) => badVertices.add(v)));
   return {
     litVertices,
     badVertices,

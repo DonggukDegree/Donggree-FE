@@ -194,9 +194,10 @@ export default function FenceBoard({
         );
       })}
 
+      {/* 점은 울타리보다 위에 그려 선 위에서도 마디가 또렷하게 보이게 한다. */}
       {vertices.map(({ id: vertex, ...p }) => {
         const tone = analysis.badVertices.has(vertex) ? 'is-bad' : analysis.litVertices.has(vertex) ? 'is-lit' : '';
-        return <circle key={`v${vertex}`} className={`fence-dot ${tone}`} cx={p.x * U} cy={p.y * U} r={0.075 * U} />;
+        return <circle key={`v${vertex}`} className={`fence-dot ${tone}`} cx={p.x * U} cy={p.y * U} r={0.085 * U} />;
       })}
     </svg>
   );

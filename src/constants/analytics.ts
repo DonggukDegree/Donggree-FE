@@ -38,6 +38,8 @@ export const EVENT_NAMES = {
   fence_hint_used: '울타리치기 힌트 사용',
   fence_completed: '울타리치기 판 완성',
   fence_login_click: '울타리치기 로그인 유도 클릭',
+  fence_link_copied: '울타리치기 게임 링크 복사',
+  fence_shared: '울타리치기 기록 공유',
   page_view: '화면 조회',
   start_click: '홈 시작 버튼 클릭',
   transcript_notice_shown: '성적표 확인 안내 표시',

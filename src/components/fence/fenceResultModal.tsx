@@ -6,6 +6,7 @@
 import '@/pages/fence/fence.css';
 
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import useFenceDialog from '@/hooks/fence/useFenceDialog';
 import useFenceMember from '@/hooks/fence/useFenceMember';
@@ -13,6 +14,8 @@ import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
 import { useModalStore } from '@/stores/modalStore';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { FENCE_SIZES, formatFenceTime } from '@/utils/fence/fenceGrid';
+import { fenceShareText } from '@/utils/fence/fenceShare';
+import { shareText } from '@/utils/share/shareText';
 
 export default function FenceResultModal() {
   const result = useModalStore((s) => s.fenceResult);
@@ -33,6 +36,34 @@ export default function FenceResultModal() {
     start?.();
   };
   const best = (size: number) => stats?.records.find((r) => r.size === size)?.bestSeconds ?? null;
+  const gameUrl = () => new URL('/slitherlink', window.location.origin).href;
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(gameUrl());
+      toast.success('게임 링크를 복사했어요.');
+      trackEvent('fence_link_copied');
+    } catch {
+      toast.error('복사하지 못했어요. 잠시 후 다시 시도해주세요.');
+    }
+  };
+  // 휴대폰은 기기 공유 화면으로, PC는 결과 텍스트 복사로 내 기록을 공유한다.
+  const share = async () => {
+    if (!result) return;
+    const outcome = await shareText(
+      fenceShareText({
+        size: result.size,
+        elapsedSeconds: result.elapsedSeconds,
+        hintsUsed: result.hintsUsed,
+        newRecord: result.newRecord,
+        streak: isMember ? (stats?.currentStreak ?? null) : null,
+        date: new Date(),
+        url: gameUrl(),
+      }),
+    );
+    if (outcome === 'copied') toast.success('내 기록을 복사했어요.');
+    if (outcome === 'failed') toast.error('공유하지 못했어요. 잠시 후 다시 시도해주세요.');
+    if (outcome === 'shared' || outcome === 'copied') trackEvent('fence_shared', { fence_size: result.size });
+  };
 
   return (
     <dialog
@@ -61,13 +92,19 @@ export default function FenceResultModal() {
             <h2 id="fence-result-title" className="text-heading-4">
               울타리 완성!
             </h2>
-            <p className="fence-result-time">
-              <span className="text-body-s text-coolgray-60">
-                {result.size}×{result.size}
-              </span>
-              <strong>{formatFenceTime(result.elapsedSeconds)}</strong>
-            </p>
-            {result.newRecord && <span className="fence-pill">최고 기록 달성</span>}
+            {result.newRecord && <p className="fence-result-record">최고 기록 갱신!</p>}
+            <div className="fence-result-figures">
+              <div>
+                <strong>
+                  {result.size}×{result.size}
+                </strong>
+                <span>판 크기</span>
+              </div>
+              <div>
+                <strong>{formatFenceTime(result.elapsedSeconds)}</strong>
+                <span>풀이 시간</span>
+              </div>
+            </div>
             {result.hintsUsed > 0 && (
               <p className="text-body-xs text-coolgray-60">
                 힌트 {result.hintsUsed}회 사용 · 힌트 없이 풀면 최고 기록에 남아요
@@ -86,32 +123,31 @@ export default function FenceResultModal() {
         )}
 
         {isMember ? (
+          // 판 크기·풀이 시간보다 덜 눈에 띄도록 작은 글씨의 한 목록으로 묶는다.
           <section className="fence-stats" aria-label="울타리치기 통계">
-            <div className="fence-stats-main">
-              <div>
-                <strong>{stats?.currentStreak ?? '-'}</strong>
-                <span>연속 일수</span>
-              </div>
-              <div>
-                <strong>{stats?.totalSolved ?? '-'}</strong>
-                <span>완성한 판</span>
-              </div>
-            </div>
-            <ul className="fence-stats-records">
+            <ul className="fence-stats-list">
+              <li>
+                <span>
+                  <span aria-hidden="true">🔥</span>연속 일수
+                </span>
+                <strong>{stats ? `${stats.currentStreak}일` : '-'}</strong>
+              </li>
+              <li>
+                <span>
+                  <span aria-hidden="true">✅</span>완성한 판
+                </span>
+                <strong>{stats ? `${stats.totalSolved}판` : '-'}</strong>
+              </li>
               {FENCE_SIZES.map((size) => (
                 <li key={size} className={result?.size === size ? 'is-current' : ''}>
                   <span>
+                    <span aria-hidden="true">📍</span>
                     {size}×{size} 최고 기록
                   </span>
                   <strong>{best(size) === null ? '–' : formatFenceTime(best(size) ?? 0)}</strong>
                 </li>
               ))}
             </ul>
-            {stats && (
-              <p className="text-body-xs text-coolgray-60">
-                {stats.solvedToday ? '오늘의 10P 적립 완료' : '오늘 첫 완성 시 10P 적립'}
-              </p>
-            )}
           </section>
         ) : (
           <section className="fence-login" aria-label="로그인 안내">
@@ -126,14 +162,52 @@ export default function FenceResultModal() {
           </section>
         )}
 
-        {result?.onNewGame && (
-          <button
-            type="button"
-            className={`fence-button ${isMember ? 'fence-button--primary' : 'fence-button--soft'}`}
-            onClick={newGame}
-          >
-            새 판 시작
-          </button>
+        {result && (
+          <div className="fence-result-actions">
+            <button type="button" className="fence-button fence-button--primary" onClick={newGame}>
+              새 판 시작
+            </button>
+            <button
+              type="button"
+              className="fence-square-button"
+              aria-label="게임 링크 복사"
+              onClick={() => void copyLink()}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="m10 13 4-4M8.8 15.2l-1.1 1.1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m.6 1.4 1.1-1.1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"
+                  transform="translate(1 0)"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="fence-square-button"
+              aria-label="내 기록 공유하기"
+              onClick={() => void share()}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3.5v11M8 7.5l4-4 4 4" />
+                <path d="M8.5 10.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1.5" />
+              </svg>
+            </button>
+          </div>
         )}
       </div>
     </dialog>

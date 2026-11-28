@@ -5,6 +5,7 @@
  */
 import './fence.css';
 
+import FenceMark from '@/assets/games/fenceMark.svg?react';
 import FenceBoard from '@/components/fence/fenceBoard';
 import FenceLoading from '@/components/fence/fenceLoading';
 import FenceStopwatch from '@/components/fence/fenceStopwatch';
@@ -23,10 +24,29 @@ export default function FencePage() {
     <main className="fence-page font-pretendard text-coolgray-90">
       <header className="fence-heading">
         <div>
-          <h1 className="fence-title">울타리치기</h1>
-          <p className="fence-subtitle">점을 이어 하나의 울타리를 완성하는 슬리더링크 퍼즐</p>
+          <h1 className="fence-title text-heading-3 lg:text-heading-2 text-coolgray-90">
+            <FenceMark className="fence-title-mark" aria-hidden="true" />
+            울타리치기
+          </h1>
+          <p className="fence-subtitle text-body-s">점을 이어 하나의 울타리를 완성하는 슬리더링크 퍼즐</p>
         </div>
         <div className="fence-heading-actions">
+          <button
+            type="button"
+            className={`fence-icon-button ${fence.soundOn ? '' : 'is-muted'}`}
+            aria-label={fence.soundOn ? '소리 끄기' : '소리 켜기'}
+            aria-pressed={fence.soundOn}
+            onClick={fence.toggleSound}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" strokeLinejoin="round" />
+              {fence.soundOn ? (
+                <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" strokeLinecap="round" />
+              ) : (
+                <path d="m16 9.5 5 5m0-5-5 5" strokeLinecap="round" />
+              )}
+            </svg>
+          </button>
           <button type="button" className="fence-icon-button" aria-label="게임 방법" onClick={showHelp}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -138,12 +158,6 @@ export default function FencePage() {
       <p className="fence-message text-body-s" aria-live="polite">
         {solved ? '짠! 울타리를 완성했어요.' : (fence.hintMessage ?? '')}
       </p>
-
-      {!fence.isChecking && !fence.isMember && (
-        <p className="fence-guest-note text-body-xs text-coolgray-60">
-          지금은 기록 없이 플레이 중이에요. 로그인하면 스트릭과 기록이 쌓이고 하루 첫 완성에 10P를 받아요.
-        </p>
-      )}
     </main>
   );
 }
