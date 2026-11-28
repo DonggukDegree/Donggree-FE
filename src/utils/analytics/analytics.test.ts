@@ -100,6 +100,43 @@ describe('GA 발송 경계', () => {
     });
   });
 
+  it('페이지 주소에는 utm 값만 남기고 로그인 토큰 같은 다른 쿼리는 버림', () => {
+    location.pathname = '/slitherlink';
+    location.search = '?utm_source=instagram&utm_campaign=fence&accessToken=secret&utm_medium=<x>';
+    analytics.trackPageView('/slitherlink', 'campaign');
+    const view = events().find((event) => event[1] === 'page_view' && event[2]?.page_path === '/slitherlink')?.[2];
+    expect(view?.page_location).toBe('https://donggree.site/slitherlink?utm_source=instagram&utm_campaign=fence');
+  });
+
+  it('게임 지표는 크기·진행률·이탈 이유·출처만 보내고 허용 밖 값은 버림', () => {
+    analytics.trackEvent('fence_abandoned', {
+      fence_size: 7,
+      fence_seconds: 42,
+      fence_progress: 35,
+      fence_reason: 'exit',
+      fence_state: '0102',
+    });
+    analytics.trackEvent('login_success', { method: 'kakao', login_from: 'fence', login_new_member: true });
+    analytics.trackEvent('onboarding_complete', { login_from: 'unknown' });
+    const abandoned = events().find((event) => event[1] === 'fence_abandoned')?.[2];
+    expect(abandoned).toMatchObject({ fence_size: 7, fence_seconds: 42, fence_progress: 35, fence_reason: 'exit' });
+    expect(abandoned).not.toHaveProperty('fence_state');
+    expect(events().find((event) => event[1] === 'login_success')?.[2]).toMatchObject({
+      login_from: 'fence',
+      login_new_member: true,
+    });
+    expect(events().find((event) => event[1] === 'onboarding_complete')?.[2]).not.toHaveProperty('login_from');
+  });
+
+  it('회원 유형은 비회원·회원·학생 중 하나만 사용자 속성으로 보냄', () => {
+    analytics.syncAnalyticsIdentity('allowed', 3, { member_type: 'student' });
+    const sets = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
+    expect(sets.at(-1)?.[2]).toMatchObject({ member_type: 'student' });
+    analytics.syncAnalyticsIdentity('allowed', null, { member_type: 'admin' as never });
+    const latest = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
+    expect(latest.at(-1)?.[2]).toMatchObject({ member_type: null });
+  });
+
   it('오류 위치를 error_source로 보내고 캠페인·개인정보 키는 버림', () => {
     analytics.trackEvent('error_shown', {
       error_source: 'transcript_upload',

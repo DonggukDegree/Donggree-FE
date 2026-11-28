@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login/callback
+Disallow: /my-page
+Disallow: /onboarding
+Disallow: /upload
+
+Sitemap: https://donggree.site/sitemap.xml

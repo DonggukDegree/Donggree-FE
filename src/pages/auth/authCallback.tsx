@@ -18,6 +18,7 @@ import {
 import { analyticsError } from '@/utils/analytics/analyticsError';
 import { getRoleFromAccessToken, isAdminRole } from '@/utils/auth/authRole';
 import { consumeLoginAttempt } from '@/utils/auth/loginAttempt';
+import { clearLoginOrigin, readLoginOrigin } from '@/utils/auth/loginOrigin';
 import { formatSuspensionMessage, parseSuspensionParams, SUSPENSION_TOAST_ID } from '@/utils/auth/suspension';
 import { resetSurveyPromptForLogin } from '@/utils/surveyPrompt';
 
@@ -89,7 +90,15 @@ export default function AuthCallback() {
       })
       .then((user) => {
         if (generation !== getAnalyticsIdentityGeneration()) return;
-        trackEvent('login_success', { method: 'kakao', attempt_id: attemptId });
+        // 게임에서 넘어온 로그인이면 출처와 신규 가입 여부를 붙여 게임별 가입 유입을 본다.
+        const loginFrom = readLoginOrigin();
+        trackEvent('login_success', {
+          method: 'kakao',
+          attempt_id: attemptId,
+          login_from: loginFrom,
+          login_new_member: user.studentId === null,
+        });
+        if (user.studentId !== null) clearLoginOrigin();
         resetSurveyPromptForLogin();
         // 조회 결과를 캐시에 미리 심어, 이동한 페이지에서 useUserInfo가 중복 요청하지 않게 한다.
         queryClient.setQueryData(QUERY_KEYS.GET_USER_INFO, user);
