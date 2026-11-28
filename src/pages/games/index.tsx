@@ -8,6 +8,8 @@ import { Link } from 'react-router-dom';
 import FenceGameIcon from '@/assets/games/fenceGame.svg?react';
 import MysteryGameIcon from '@/assets/games/mysteryGame.svg?react';
 import Dice from '@/assets/icons/dice.svg?react';
+import { GAMES_META } from '@/constants/seo';
+import usePageMeta from '@/hooks/seo/usePageMeta';
 import useInView from '@/hooks/useInView';
 import { trackEvent } from '@/utils/analytics/analytics';
 
@@ -31,6 +33,7 @@ const GAMES = [
 ] as const;
 
 export default function Games() {
+  usePageMeta(GAMES_META);
   const [ref, isInView] = useInView();
   return (
     <div
