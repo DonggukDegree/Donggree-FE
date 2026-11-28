@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useModalStore } from '@/stores/modalStore';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
+import { markLoginOrigin } from '@/utils/auth/loginOrigin';
 import { MYSTERY_TIER_LABELS, mysteryAnswerSentence, mysteryShareText } from '@/utils/mystery/mystery';
 import { acknowledgePointReward } from '@/utils/point/pointReward';
 
@@ -78,6 +79,7 @@ export default function MysteryResultModal() {
   const stats = game.statistics;
   const login = () => {
     trackEvent('mystery_login_click');
+    markLoginOrigin('mystery');
     close();
     navigate('/login');
   };
