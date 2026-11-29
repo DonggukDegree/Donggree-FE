@@ -638,8 +638,13 @@
   transition: transform 0.12s;
 }
 
-.fence-square-button:active {
+.fence-square-button:active:not(:disabled) {
   transform: scale(0.96);
+}
+
+.fence-square-button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .fence-square-button svg {

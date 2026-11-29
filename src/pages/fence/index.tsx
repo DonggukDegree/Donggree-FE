@@ -96,7 +96,7 @@ export default function FencePage() {
             aria-checked={fence.size === size}
             className={fence.size === size ? 'is-selected' : ''}
             disabled={fence.isIssuing}
-            onClick={() => fence.start(size, 'size')}
+            onClick={() => fence.selectSize(size)}
           >
             {size}×{size}
           </button>
@@ -109,14 +109,22 @@ export default function FencePage() {
           <button
             type="button"
             className="fence-tool"
-            onClick={fence.undo}
-            disabled={!game || solved || game.history.length === 0}
+            onClick={fence.clearAll}
+            disabled={!game || solved || !fence.hasMarks}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M9 14 4 9l5-5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" strokeLinecap="round" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8.5 20H20M4.6 14.6l8.8-8.8a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L12 18.8a4 4 0 0 1-2.8 1.2H8a4 4 0 0 1-2.8-1.2l-.6-.6a2 2 0 0 1 0-2.8Z" />
+              <path d="m9 10 5 5" />
             </svg>
-            되돌리기
+            전체 지우기
           </button>
           <button
             type="button"
@@ -135,12 +143,7 @@ export default function FencePage() {
             힌트
             <span className="fence-tool-count">{fence.hintsRemaining}</span>
           </button>
-          <button
-            type="button"
-            className="fence-tool"
-            onClick={() => fence.start(fence.size)}
-            disabled={fence.isIssuing}
-          >
+          <button type="button" className="fence-tool" onClick={() => fence.newGame()} disabled={fence.isIssuing}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

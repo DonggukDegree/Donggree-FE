@@ -18,6 +18,7 @@ import { FENCE_SIZES, formatFenceTime } from '@/utils/fence/fenceGrid';
 
 export default function FenceResultModal() {
   const result = useModalStore((s) => s.fenceResult);
+  const onNewGame = useModalStore((s) => s.fenceNewGame);
   const close = useModalStore((s) => s.closeModal);
   const navigate = useNavigate();
   const dialog = useFenceDialog();
@@ -31,9 +32,8 @@ export default function FenceResultModal() {
     navigate('/login');
   };
   const newGame = () => {
-    const start = result?.onNewGame;
     close();
-    start?.();
+    onNewGame?.();
   };
   const best = (size: number) => stats?.records.find((r) => r.size === size)?.bestSeconds ?? null;
   return (
@@ -138,7 +138,8 @@ export default function FenceResultModal() {
           </section>
         )}
 
-        {result && (
+        {/* 게임 전에 내 기록만 열어도 새 판·링크 버튼을 두고, 공유는 결과가 있을 때만 쓸 수 있다. */}
+        {onNewGame && (
           <FenceResultActions
             result={result}
             streak={isMember ? (stats?.currentStreak ?? null) : null}

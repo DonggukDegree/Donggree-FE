@@ -1,7 +1,7 @@
 /**
  * [울타리치기] 결과 창 하단 버튼
  * 새 판 시작(넓게)과 게임 링크 복사·내 기록 공유(정사각형 두 칸).
- * 공유는 휴대폰이면 기기 공유 화면으로, PC면 결과 텍스트 복사로 보낸다.
+ * 공유는 휴대폰이면 기기 공유 화면으로, PC면 결과 텍스트 복사로 보낸다. 완성한 판이 없으면 공유는 비활성이다.
  */
 import { toast } from 'sonner';
 
@@ -11,7 +11,7 @@ import { fenceShareText } from '@/utils/fence/fenceShare';
 import { shareText } from '@/utils/share/shareText';
 
 type TProps = {
-  result: IFenceResultContent;
+  result: IFenceResultContent | null;
   streak: number | null; // 비회원은 null
   onNewGame: () => void;
 };
@@ -30,6 +30,7 @@ export default function FenceResultActions({ result, streak, onNewGame }: TProps
   };
 
   const share = async () => {
+    if (!result) return;
     const outcome = await shareText(
       fenceShareText({
         size: result.size,
@@ -67,7 +68,13 @@ export default function FenceResultActions({ result, streak, onNewGame }: TProps
           />
         </svg>
       </button>
-      <button type="button" className="fence-square-button" aria-label="내 기록 공유하기" onClick={() => void share()}>
+      <button
+        type="button"
+        className="fence-square-button"
+        aria-label="내 기록 공유하기"
+        disabled={!result}
+        onClick={() => void share()}
+      >
         <svg
           viewBox="0 0 24 24"
           fill="none"

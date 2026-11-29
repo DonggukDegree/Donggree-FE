@@ -58,13 +58,13 @@ export interface IFenceResultContent {
   hintsUsed: number;
   newRecord: boolean;
   confirmed: boolean | null; // 회원 기록 저장 여부. null이면 서버 확인 중, 비회원은 false
-  onNewGame?: () => void;
 }
 
 interface IModalState {
   type: TModalType | null;
   mysteryDate: string | null;
   fenceResult: IFenceResultContent | null;
+  fenceNewGame: (() => void) | null; // 결과 없이 통계만 열어도 새 판을 시작할 수 있게 따로 둔다
   alertContent: IAlertContent | null;
   confirmContent: IConfirmContent | null;
 }
@@ -81,7 +81,7 @@ interface IModalActions {
   openMysteryResult: (date: string) => void;
   closeMysteryResult: () => void;
   openFenceHelp: () => void;
-  openFenceResult: (content: IFenceResultContent | null) => void;
+  openFenceResult: (content: IFenceResultContent | null, onNewGame?: () => void) => void;
   updateFenceResult: (patch: Partial<IFenceResultContent>) => void;
   closeFenceResult: () => void;
 }
@@ -90,6 +90,7 @@ const initialState: IModalState = {
   type: null,
   mysteryDate: null,
   fenceResult: null,
+  fenceNewGame: null,
   alertContent: null,
   confirmContent: null,
 };
@@ -109,7 +110,8 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
   openMysteryHelp: () => set({ ...initialState, type: 'mysteryHelp' }),
   closeMysteryResult: () => set((state) => (state.type === 'mysteryResult' ? initialState : state)),
   openFenceHelp: () => set({ ...initialState, type: 'fenceHelp' }),
-  openFenceResult: (content) => set({ ...initialState, type: 'fenceResult', fenceResult: content }),
+  openFenceResult: (content, onNewGame) =>
+    set({ ...initialState, type: 'fenceResult', fenceResult: content, fenceNewGame: onNewGame ?? null }),
   // 결과 창이 열린 뒤 도착한 서버 확인(시간·최고 기록)만 덮어쓴다.
   updateFenceResult: (patch) =>
     set((state) =>
