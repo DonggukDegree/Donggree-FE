@@ -41,6 +41,7 @@ export const EVENT_NAMES = {
   fence_login_click: '울타리치기 로그인 유도 클릭',
   fence_link_copied: '울타리치기 게임 링크 복사',
   fence_new_game: '울타리치기 새 판 요청',
+  fence_cleared: '울타리치기 전체 지우기',
   fence_abandoned: '울타리치기 판 중도 이탈',
   fence_help_opened: '울타리치기 게임 방법 열기',
   fence_stats_opened: '울타리치기 내 기록 열기',
