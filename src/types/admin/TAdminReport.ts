@@ -7,6 +7,7 @@ import type {
   TPlaceTag,
   TReviewReportReason,
 } from '@/types/place/TPlace';
+import type { TMemberType } from '@/types/user/TGetUserInfo';
 
 // [관리자 > 신고 관리] BE 관리자 통합 신고 대시보드 응답. 회원 행이 null이면 탈퇴한 회원이다.
 
@@ -106,11 +107,19 @@ export type TAdminSuspension = {
   liftedBy: number | null;
 };
 
-export type TAdminMemberRow = { member: TAdminMember; receivedReportCount: number };
+// 회원 유형과 교직원 승인 여부. memberType이 STAFF이고 staffApproved가 false면 승인 대기다.
+export type TAdminMemberRow = {
+  member: TAdminMember;
+  receivedReportCount: number;
+  memberType: TMemberType;
+  staffApproved: boolean;
+};
 
 export type TAdminMemberDetail = {
   member: TAdminMember;
   role: string;
+  memberType: TMemberType;
+  staffApproved: boolean;
   joinedAt: string;
   receivedReviewReportCount: number;
   placeReportSuspensionCount: number;

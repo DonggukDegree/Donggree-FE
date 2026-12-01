@@ -10,13 +10,17 @@ import {
 import { COURSE_TYPES, type TCourseType } from '@/types/course';
 
 const GA_ID = import.meta.env.VITE_GA_ID;
-// member_type: 비로그인(guest)·로그인 회원(member)·학생 인증 회원(student). 회원 ID 없이 유형만 보낸다.
-type TMemberType = 'guest' | 'member' | 'student';
+// member_type: 비로그인(guest)·학생 인증 전 회원(member)·학생 인증 회원(student)·승인 교직원(staff)·
+// 승인 대기 교직원(staff_pending)·외부인(external). 회원 ID 없이 유형만 보낸다.
+const ANALYTICS_MEMBER_TYPES = ['guest', 'member', 'student', 'staff', 'staff_pending', 'external'] as const;
+export type TAnalyticsMemberType = (typeof ANALYTICS_MEMBER_TYPES)[number];
+// 온보딩 완료 이벤트에서 회원이 고른 유형.
+const ONBOARDING_MEMBER_TYPES = ['student', 'staff', 'external'];
 type TProperties = {
   department: string | null;
   college_name: string | null;
   admission_year: string | null;
-  member_type: TMemberType | null;
+  member_type: TAnalyticsMemberType | null;
 };
 type TPendingEvent = { name: TAnalyticsEvent; params: Record<string, unknown> };
 const emptyProperties = (): TProperties => ({
@@ -203,8 +207,7 @@ export const syncAnalyticsIdentity = (
     college_name: cohortName(values.college_name),
     admission_year:
       values.admission_year && /^(19|20)\d{2}$/.test(values.admission_year) ? values.admission_year : null,
-    member_type:
-      values.member_type && ['guest', 'member', 'student'].includes(values.member_type) ? values.member_type : null,
+    member_type: values.member_type && ANALYTICS_MEMBER_TYPES.includes(values.member_type) ? values.member_type : null,
   };
   if (state === 'excluded') pending = [];
   activate();
@@ -255,6 +258,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'trigger' && ['place_click', 'timer', 'write'].includes(String(value))) result[key] = value;
     if (key === 'page' && ['map', 'map_place'].includes(String(value))) result[key] = value;
     if (key === 'login_new_member' && typeof value === 'boolean') result[key] = value;
+    if (key === 'member_type' && ONBOARDING_MEMBER_TYPES.includes(String(value))) result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;
     if (key === 'error_source' && ERROR_SOURCES.includes(value as (typeof ERROR_SOURCES)[number])) result[key] = value;
     if (

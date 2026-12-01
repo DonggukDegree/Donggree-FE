@@ -1,7 +1,9 @@
 /**
  * [마이페이지 > 프로필 관리] 페이지 (/my-page/profile)
- * 학번·이름·닉네임을 수정하고 회원 탈퇴를 진행하는 화면.
+ * 회원 유형·학번·이름·닉네임을 수정하고 회원 탈퇴를 진행하는 화면.
  * 본인 인증(성적표 PDF의 학번·이름 일치)이 끝난 회원은 학번과 이름이 잠겨 닉네임만 바꿀 수 있다.
+ * 회원 유형은 외부인만 학생(학번 필수)·교직원(관리자 승인 대기)으로 바꿀 수 있고, 학생·교직원은 잠겨 있다.
+ * 학번은 학생(SUPER_ADMIN 포함)만 입력한다.
  *
  * 폼 상태 메모:
  * 조회가 끝난 뒤에만 ProfileUserForm을 마운트하므로 서버 값을 useState 초기값으로 바로 쓸 수 있고,
@@ -13,10 +15,12 @@ import { toast } from 'sonner';
 import User from '@/assets/icons/user.svg?react';
 import Warning from '@/assets/icons/warning.svg?react';
 import ProfileImage from '@/assets/profile/profileImage.svg?react';
+import Chip from '@/components/common/feedback/chip';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
 import ProfileVerification from '@/components/myPage/profileVerification';
+import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
 import { READY_MESSAGE } from '@/constants/links';
 import useInView from '@/hooks/useInView';
 import useDeleteAccount from '@/hooks/user/useDeleteAccount';
@@ -24,8 +28,16 @@ import useUpdateProfile from '@/hooks/user/useUpdateProfile';
 import useUserInfo from '@/hooks/user/useUserInfo';
 import NotFound from '@/pages/exception/notFound';
 import { useModalStore } from '@/stores/modalStore';
-import type { TUserInfo } from '@/types/user/TGetUserInfo';
-import { validateName, validateNickname, validateStudentId } from '@/utils/validators';
+import type { TSelectableMemberType, TUserInfo } from '@/types/user/TGetUserInfo';
+import {
+  canChangeMemberType,
+  isStudentMember,
+  requiresStudentId,
+  studentIdFor,
+  toSelectableMemberType,
+  validateStudentIdFor,
+} from '@/utils/user/memberType';
+import { validateName, validateNickname } from '@/utils/validators';
 
 export default function Profile() {
   const [ref, isInView] = useInView();
@@ -68,7 +80,7 @@ export default function Profile() {
         (값이 그대로면 리마운트가 없으므로 입력 중 백그라운드 재조회에 폼이 초기화되지 않는다)
       */}
       <ProfileUserForm
-        key={`${data.studentId}|${data.name}|${data.nickname}`}
+        key={`${data.memberType}|${data.staffApproved}|${data.studentId}|${data.name}|${data.nickname}`}
         user={data}
         onDeleteAccount={handleOpenModal}
       />
@@ -82,7 +94,7 @@ interface IProfileUserFormProps {
 }
 
 /**
- * 프로필 본문 (프로필 이미지 + 학번·이름·닉네임 입력 + 하단 버튼)
+ * 프로필 본문 (프로필 이미지 + 회원 유형·학번·이름·닉네임 입력 + 하단 버튼)
  * 마운트 시점에 이미 서버 값이 있으므로 그것을 useState 초기값으로 쓴다.
  * 검증은 blur를 겪은 칸부터 실시간으로 보여 주고, 제출 시 한 번 더 전체를 검사한다.
  */
@@ -92,6 +104,12 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   const [name, setName] = useState(user.name ?? '');
   const [nickname, setNickname] = useState(user.nickname ?? '');
   const [studentId, setStudentId] = useState(user.studentId ?? '');
+  // 외부인만 바꿀 수 있다. 나머지 회원은 현재 유형을 잠긴 채로 보여준다.
+  const memberTypeChangeable = canChangeMemberType(user);
+  const [selectedType, setSelectedType] = useState<TSelectableMemberType>(toSelectableMemberType(user.memberType));
+  // 학번 필요 여부는 외부인이 고른 유형, 그 밖에는 현재 유형 기준이다.
+  const effectiveType = memberTypeChangeable ? selectedType : user.memberType;
+  const studentIdRequired = requiresStudentId(effectiveType);
 
   const [nameError, setNameError] = useState('');
   const [nicknameError, setNicknameError] = useState('');
@@ -112,7 +130,15 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   };
   const handleStudentIdChange = (value: string) => {
     setStudentId(value);
-    if (touched.studentId) setStudentIdError(validateStudentId(value));
+    if (touched.studentId) setStudentIdError(validateStudentIdFor(effectiveType, value));
+  };
+  // 외부인의 유형 선택: 학생이 아니면 학번 칸을 비우고 검증 상태를 초기화한다.
+  const handleMemberTypeChange = (next: TSelectableMemberType) => {
+    setSelectedType(next);
+    if (requiresStudentId(next)) return;
+    setStudentId('');
+    setStudentIdError('');
+    setTouched((prev) => ({ ...prev, studentId: false }));
   };
 
   // 포커스가 빠지면 검증을 시작한다. (state가 아직 갱신 전일 수 있어 이벤트 값을 직접 쓴다)
@@ -126,17 +152,16 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   };
   const handleStudentIdBlur = (value: string) => {
     setTouched((prev) => ({ ...prev, studentId: true }));
-    setStudentIdError(validateStudentId(value));
+    setStudentIdError(validateStudentIdFor(effectiveType, value));
   };
 
   const handleSubmit = () => {
     const trimmedName = name.trim();
     const trimmedNickname = nickname.trim();
-    const trimmedStudentId = studentId.trim();
 
-    // 본인 인증 시 이름·학번은 잠겨 서버 값 그대로 전송되므로 닉네임만 검증한다.
+    // 본인 인증 시 이름·학번은 잠겨 서버 값 그대로 전송되므로 닉네임만 검증한다. 학생이 아니면 학번은 검증하지 않는다.
     const nextNameError = identityVerified ? '' : validateName(trimmedName);
-    const nextStudentIdError = identityVerified ? '' : validateStudentId(trimmedStudentId);
+    const nextStudentIdError = identityVerified ? '' : validateStudentIdFor(effectiveType, studentId);
     const nextNicknameError = validateNickname(trimmedNickname);
     setNameError(nextNameError);
     setStudentIdError(nextStudentIdError);
@@ -144,7 +169,13 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
     setTouched({ name: true, nickname: true, studentId: true });
     if (nextNameError || nextStudentIdError || nextNicknameError) return;
 
-    updateProfile({ studentId: trimmedStudentId, name: trimmedName, nickname: trimmedNickname });
+    updateProfile({
+      studentId: studentIdFor(effectiveType, studentId),
+      name: trimmedName,
+      nickname: trimmedNickname,
+      // 유형은 외부인이 다른 유형을 골랐을 때만 보낸다. null이면 서버가 현재 유형을 유지한다.
+      memberType: memberTypeChangeable && selectedType !== user.memberType ? selectedType : null,
+    });
   };
 
   return (
@@ -170,15 +201,34 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
 
         <div className="w-full lg:w-auto flex flex-1 flex-col items-center lg:items-start gap-6 p-4">
           {/* 모바일에서는 인증 상태와 입력창 묶음을 중앙에 배치한다. */}
-          <ProfileVerification identityVerified={identityVerified} />
+          {/* PDF·학교 이메일 인증은 학생 전용이라 교직원·외부인에게는 회원 유형 상태만 보여준다. */}
+          {isStudentMember(user) ? (
+            <ProfileVerification identityVerified={identityVerified} />
+          ) : (
+            <MemberTypeStatus user={user} />
+          )}
+
+          <div className="w-full max-w-80 lg:w-auto flex flex-col items-start gap-1 text-coolgray-90">
+            <MemberTypeRadioGroup
+              name="profile-member-type"
+              value={memberTypeChangeable ? selectedType : toSelectableMemberType(user.memberType)}
+              onChange={handleMemberTypeChange}
+              disabled={!memberTypeChangeable}
+            />
+            {memberTypeChangeable && (
+              <p className="break-keep text-body-xs text-coolgray-60">
+                외부인은 동국대 학생 또는 교직원으로 바꿀 수 있어요. 바꾼 뒤에는 되돌릴 수 없어요.
+              </p>
+            )}
+          </div>
 
           <div className="w-full max-w-80 lg:w-auto flex flex-col items-start gap-1">
-            <p className="text-body-m text-coolgray-90">학번</p>
+            <p className={`text-body-m ${studentIdRequired ? 'text-coolgray-90' : 'text-coolgray-60'}`}>학번</p>
             <TextField
-              placeholder="학번을 입력해주세요"
+              placeholder={studentIdRequired ? '학번을 입력해주세요' : '동국대 학생만 입력해요'}
               value={studentId}
               inputMode="numeric"
-              disabled={identityVerified}
+              disabled={identityVerified || !studentIdRequired}
               onChange={(event) => handleStudentIdChange(event.target.value)}
               onBlur={(event) => handleStudentIdBlur(event.target.value)}
               error={studentIdError}
@@ -222,4 +272,21 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
       </div>
     </>
   );
+}
+
+// 교직원·외부인의 회원 유형 상태. 교직원은 관리자 승인 여부를 함께 보여준다.
+function MemberTypeStatus({ user }: { user: TUserInfo }) {
+  if (user.memberType === 'STAFF') {
+    return user.staffApproved ? (
+      <Chip variant="verified" label="교직원 인증 완료" />
+    ) : (
+      <div className="flex max-w-80 flex-col items-center gap-2 lg:items-start">
+        <Chip variant="unsatisfied" label="교직원 승인 대기" />
+        <p className="break-keep text-body-xs text-coolgray-60 max-lg:text-center">
+          관리자 승인 후 교직원 자격으로 이용할 수 있어요. 고객지원에 문의해주세요.
+        </p>
+      </div>
+    );
+  }
+  return <Chip variant="selected" label="외부인 회원" />;
 }

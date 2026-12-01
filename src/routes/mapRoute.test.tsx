@@ -7,7 +7,7 @@ import MapRoute from '@/routes/mapRoute';
 
 const state = vi.hoisted(() => ({
   viewer: {
-    user: undefined as { studentId: string | null } | undefined,
+    user: undefined as { onboarded: boolean } | undefined,
     isGuest: true,
     isChecking: false,
     isError: false,
@@ -52,13 +52,13 @@ describe('동글맵 공개 게이트', () => {
   });
 
   it('온보딩을 마친 회원은 지도 표시', () => {
-    state.viewer = { ...state.viewer, isGuest: false, user: { studentId: '2026000001' } };
+    state.viewer = { ...state.viewer, isGuest: false, user: { onboarded: true } };
     expect(render()).toContain('지도 화면');
   });
 
   // 서버 렌더링에서 Navigate는 이동 effect만 남기고 아무것도 그리지 않으므로 빈 결과로 이동을 구분한다.
   it('온보딩 미완료 회원은 온보딩 화면으로 이동, 정보 갱신 중이면 로딩으로 기다림', () => {
-    state.viewer = { ...state.viewer, isGuest: false, user: { studentId: null } };
+    state.viewer = { ...state.viewer, isGuest: false, user: { onboarded: false } };
     expect(render()).toBe('');
     state.viewer.isFetching = true;
     const html = render();

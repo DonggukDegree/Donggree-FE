@@ -16,6 +16,7 @@ import Button from '@/components/common/inputs/button';
 import PlaceReviewFormDialog from '@/components/map/placeReviewFormDialog';
 import ReviewReportDialog from '@/components/map/reviewReportDialog';
 import { ReviewStars } from '@/components/map/reviewStars';
+import StaffBadge from '@/components/map/staffBadge';
 import {
   HIDDEN_REVIEW_LABEL,
   PLACE_REVIEW_INITIAL_COUNT,
@@ -204,6 +205,7 @@ function ReviewItem({ review, children }: { review: TPlaceReview; children?: Rea
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="truncate text-body-s text-coolgray-90">
             {review.author.nickname ?? WITHDRAWN_MEMBER_LABEL}
+            {review.author.staff && <StaffBadge />}
             {review.mine && <span className="ml-1 text-body-xs text-primary-60">내 리뷰</span>}
           </p>
           <div className="flex items-center gap-1.5">

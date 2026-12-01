@@ -4,7 +4,7 @@
  *  - 로그인 이력 없음·미인증(4xx) → 비회원으로 지도 표시(로그인 화면으로 보내지 않음)
  *  - 응답 없음·5xx → 회원을 비회원으로 오인하지 않도록 서버 오류 화면
  *  - 온보딩 미완료 회원 → 온보딩 화면 (온보딩 직후 캐시 갱신 중이면 갱신을 기다린다)
- * 온보딩 판단 기준은 ProtectedRoute와 같게 유지한다.
+ * 온보딩 판단 기준(onboarded)은 ProtectedRoute와 같게 유지한다. 교직원·외부인은 온보딩을 마쳐도 학번이 없다.
  */
 import { Navigate, Outlet } from 'react-router-dom';
 
@@ -19,6 +19,6 @@ export default function MapRoute() {
   if (isGuest) return <Outlet />;
   if (!user) return <ServerError error={error} source="authentication" onRetry={() => refetch()} />;
 
-  if (user.studentId === null) return isFetching ? <Loading /> : <Navigate to="/onboarding" replace />;
+  if (!user.onboarded) return isFetching ? <Loading /> : <Navigate to="/onboarding" replace />;
   return <Outlet />;
 }

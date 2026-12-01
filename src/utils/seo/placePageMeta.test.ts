@@ -26,6 +26,7 @@ const place = (overrides: Partial<TPlaceDetail> = {}): TPlaceDetail => ({
   updatedAt: '2026-11-02T10:00:00',
   version: 1,
   registrantNickname: '김아코',
+  registrantStaff: false,
   ...overrides,
 });
 

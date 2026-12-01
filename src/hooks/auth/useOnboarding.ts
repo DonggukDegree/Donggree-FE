@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { postOnboarding } from '@/apis/auth/auth';
 import { ERROR_CODE } from '@/constants/errorCodes';
+import { STAFF_SIGNUP_MESSAGE } from '@/constants/memberType';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import { useCoreMutation } from '@/hooks/customQuery';
 import { useModalStore } from '@/stores/modalStore';
@@ -13,6 +14,7 @@ import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
 import { clearLoginOrigin, readLoginOrigin, readLoginReturnPath } from '@/utils/auth/loginOrigin';
 import { getErrorCode, getErrorMessage } from '@/utils/error';
+import { onboardingMemberTypeParam } from '@/utils/user/memberType';
 
 // 온보딩 정보 저장 훅
 // 성공 시 사용자 정보 캐시를 무효화하고(온보딩 완료 반영) 홈(동글맵 로그인 유도에서 왔으면 보던 화면)으로 이동시킨다.
@@ -23,13 +25,18 @@ export default function useOnboarding() {
   const closeModal = useModalStore((state) => state.closeModal);
 
   return useCoreMutation((body: TPostOnboardingRequest) => postOnboarding(body), {
-    onSuccess: () => {
-      // 신규 회원이 온보딩(학번·이름)을 마친 시점. 활성화 퍼널의 핵심 지표.
-      trackEvent('onboarding_complete', { login_from: readLoginOrigin() });
+    onSuccess: (_data, body) => {
+      // 신규 회원이 온보딩(회원 유형·이름·학번)을 마친 시점. 활성화 퍼널의 핵심 지표.
+      trackEvent('onboarding_complete', {
+        login_from: readLoginOrigin(),
+        member_type: onboardingMemberTypeParam(body.memberType),
+      });
       // 동글맵 로그인 유도에서 가입했으면 보던 화면으로 돌려보낸다.
       const returnPath = readLoginReturnPath();
       clearLoginOrigin();
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GET_USER_INFO });
+      // 교직원은 관리자 승인 전까지 외부인과 같은 권한이라 승인 절차를 바로 안내한다.
+      if (body.memberType === 'STAFF') toast.success(STAFF_SIGNUP_MESSAGE);
       navigate(returnPath ?? '/');
     },
     onError: (error: TResponseError) => {

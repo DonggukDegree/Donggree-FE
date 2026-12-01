@@ -99,17 +99,20 @@ const listParams = (params: Record<string, string | number | boolean | null>) =>
     Object.entries(params).filter(([, value]) => value !== null && value !== false && String(value).trim() !== ''),
   );
 
+// 회원 목록. suspended=true면 정지 중, staffPending=true면 승인 대기 교직원만.
 export const getAdminMembers = async ({
   keyword,
   suspended = false,
+  staffPending = false,
   page,
 }: {
   keyword: string;
   suspended?: boolean;
+  staffPending?: boolean;
   page: number;
 }) => {
   const { data } = await axiosInstance.get<TAdminResponse<TAdminPage<TAdminMemberRow>>>('/api/admin/members', {
-    params: listParams({ keyword: keyword.trim(), suspended, page }),
+    params: listParams({ keyword: keyword.trim(), suspended, staffPending, page }),
   });
   return data.result;
 };
@@ -167,4 +170,9 @@ export const postAdminMemberSuspension = async ({
 
 export const postAdminLiftSuspension = async (memberId: number) => {
   await axiosInstance.post(`/api/admin/members/${memberId}/suspensions/lift`);
+};
+
+// 교직원 승인. 대상이 승인 대기 교직원이 아니면 409.
+export const postAdminStaffApproval = async (memberId: number) => {
+  await axiosInstance.post(`/api/admin/members/${memberId}/staff-approval`);
 };

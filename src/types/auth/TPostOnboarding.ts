@@ -1,5 +1,9 @@
+import type { TSelectableMemberType } from '@/types/user/TGetUserInfo';
+
 // POST /api/users/me/onboarding
+// 학생이면 학번 필수, 교직원·외부인이면 학번은 null로 보낸다.
 export type TPostOnboardingRequest = {
-  studentId: string;
+  memberType: TSelectableMemberType;
+  studentId: string | null;
   name: string;
 };

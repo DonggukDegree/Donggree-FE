@@ -26,7 +26,9 @@ vi.mock('@/hooks/place/usePlaceDetail', () => ({
 }));
 vi.mock('@/hooks/place/useMapViewer', () => ({
   default: () => ({
-    user: state.isGuest ? undefined : { identityVerified: false, schoolEmailVerified: false },
+    user: state.isGuest
+      ? undefined
+      : { memberType: 'STUDENT', staffApproved: false, identityVerified: false, schoolEmailVerified: false },
     isGuest: state.isGuest,
   }),
 }));

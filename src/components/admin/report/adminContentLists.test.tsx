@@ -67,7 +67,16 @@ vi.mock('@/hooks/admin/queries/useAdminReports', () => ({
         createdAt: '2026-11-02T12:00:00',
       },
     ]),
-  useAdminMembers: () => page([{ member, receivedReportCount: 5 }]),
+  useAdminMembers: () =>
+    page([
+      { member, receivedReportCount: 5, memberType: 'STUDENT', staffApproved: false },
+      {
+        member: { ...member, memberId: 8, name: '박교직', nickname: '교직', studentId: null, suspendedUntil: null },
+        receivedReportCount: 0,
+        memberType: 'STAFF',
+        staffApproved: false,
+      },
+    ]),
 }));
 vi.mock('@/hooks/admin/mutations/useAdminReportActions', () => ({
   useAdminPlaceVisibility: () => ({ isPending: false, mutate: vi.fn() }),
@@ -103,5 +112,14 @@ describe('신고 관리 하단 목록', () => {
     expect(html).toContain('5건');
     expect(html).toContain('aria-selected="true"');
     expect(html).toContain('aria-label="회원 상태"');
+  });
+
+  it('회원 목록은 회원 유형과 교직원 승인 대기 배지, 승인 대기 필터를 보여줌', () => {
+    const html = renderToStaticMarkup(<MemberListSection selectedId={7} onSelect={vi.fn()} />);
+    expect(html).toContain('>유형<');
+    expect(html).toContain('박교직(교직) · 학번 없음');
+    expect(html).toMatch(/<td[^>]*>학생<\/td>/);
+    expect(html).toMatch(/<span class="[^"]*text-alert[^"]*">교직원 승인 대기<\/span>/);
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>교직원 승인 대기<\/button>/);
   });
 });

@@ -9,6 +9,7 @@ import {
   postAdminReportSuspension,
   postAdminRevertEdit,
   postAdminReviewVisibility,
+  postAdminStaffApproval,
 } from '@/apis/admin/reports';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import { useCoreMutation } from '@/hooks/customQuery';
@@ -38,3 +39,6 @@ export const useAdminMemberSuspension = () =>
   useCoreMutation(postAdminMemberSuspension, { onSuccess: useAfterAction('회원을 정지했어요.') });
 export const useAdminLiftSuspension = () =>
   useCoreMutation(postAdminLiftSuspension, { onSuccess: useAfterAction('정지를 해제했어요.') });
+// 교직원 승인 후 회원 목록·상세(신고 관리 캐시)와 교직원 배지가 붙는 지도 캐시를 함께 갱신한다.
+export const useAdminStaffApproval = () =>
+  useCoreMutation(postAdminStaffApproval, { onSuccess: useAfterAction('교직원으로 승인했어요.') });

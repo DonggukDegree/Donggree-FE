@@ -11,6 +11,7 @@ import { Fragment, type ReactNode, useState } from 'react';
 import Pencil from '@/assets/icons/pencil.svg?react';
 import Siren from '@/assets/icons/siren.svg?react';
 import PlaceReviewSection from '@/components/map/placeReviewSection';
+import StaffBadge from '@/components/map/staffBadge';
 import {
   PLACE_CATEGORY_BY_VALUE,
   PLACE_MENU_PREVIEW_COUNT,
@@ -126,8 +127,8 @@ export default function PlaceDetailContent({ place, onEdit, onReport }: IPlaceDe
 
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-body-xs text-coolgray-60">
-          최초 등록 {formatPlaceDate(place.createdAt)} {place.registrantNickname ?? WITHDRAWN_MEMBER_LABEL} 등록 ·
-          마지막 수정 {formatPlaceDate(place.updatedAt)}
+          최초 등록 {formatPlaceDate(place.createdAt)} {place.registrantNickname ?? WITHDRAWN_MEMBER_LABEL}
+          {place.registrantStaff && <StaffBadge />} 등록 · 마지막 수정 {formatPlaceDate(place.updatedAt)}
         </p>
         {/* 칩 둘은 함께 줄바꿈되고 오른쪽 끝에 붙는다. 좁은 화면에서도 말풍선이 칩 가운데 아래에 들어오게 하기 위함이다. */}
         <div className="ml-auto flex items-center gap-2">
