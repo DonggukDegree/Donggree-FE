@@ -24,7 +24,8 @@ export type TFenceHint = {
   hintsRemaining: number;
 };
 
-export type TFenceRecord = { size: TFenceSize; bestSeconds: number | null };
+// topPercent: 같은 크기 기록 보유 회원 중 상위 퍼센트(1~100). 기록이 없거나 보유자가 적으면 null.
+export type TFenceRecord = { size: TFenceSize; bestSeconds: number | null; topPercent: number | null };
 
 // GET /api/games/fence/statistics. 로그인 회원만.
 export type TFenceStatistics = {

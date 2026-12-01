@@ -1,8 +1,8 @@
 /** [회원 유형] 학생 기능·교직원 승인·온보딩 완료 판정과 분석용 유형 분류 */
-import { STUDENT_ONLY_MESSAGE } from '@/constants/memberType';
+import { STUDENT_ONLY_ERROR_CODE, STUDENT_ONLY_MESSAGE } from '@/constants/memberType';
 import type { TMemberType, TSelectableMemberType, TUserInfo } from '@/types/user/TGetUserInfo';
 import type { TAnalyticsMemberType } from '@/utils/analytics/analytics';
-import { getErrorMessage, getErrorStatus } from '@/utils/error';
+import { getErrorCode, getErrorMessage, getErrorStatus } from '@/utils/error';
 import { validateStudentId } from '@/utils/validators';
 
 type TMemberTypeUser = Pick<TUserInfo, 'memberType' | 'staffApproved'>;
@@ -34,9 +34,13 @@ export const canChangeMemberType = (user: Pick<TUserInfo, 'memberType'>) => user
 export const toSelectableMemberType = (memberType: TMemberType): TSelectableMemberType =>
   memberType === 'SUPER_ADMIN' ? 'STUDENT' : memberType;
 
-// BE가 학생 외 회원의 학생 전용 API 호출에 돌려주는 403. 코드값 대신 고정 안내 문구로 구분한다.
-export const isStudentOnlyError = (error: unknown) =>
-  getErrorStatus(error) === 403 && getErrorMessage(error) === STUDENT_ONLY_MESSAGE;
+// BE가 학생 외 회원의 학생 전용 API 호출에 돌려주는 403(USER403_2). 코드로 구분하고, 코드가 없을 때는
+// 끝 마침표를 뗀 안내 문구로 비교한다(화면 문구는 마침표 없음, BE 메시지는 마침표 있음).
+export const isStudentOnlyError = (error: unknown) => {
+  if (getErrorStatus(error) !== 403) return false;
+  if (getErrorCode(error) === STUDENT_ONLY_ERROR_CODE) return true;
+  return getErrorMessage(error)?.trim().replace(/\.$/, '') === STUDENT_ONLY_MESSAGE;
+};
 
 // GA member_type 사용자 속성. 학생은 학생 인증 여부로, 교직원은 승인 여부로 나눈다.
 export const analyticsMemberType = (

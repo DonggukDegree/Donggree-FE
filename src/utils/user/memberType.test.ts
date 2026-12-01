@@ -66,16 +66,22 @@ describe('회원 유형 판정', () => {
 });
 
 describe('학생 전용 차단 오류', () => {
-  const axiosError = (status: number, message: string) => ({
+  const axiosError = (status: number, code: string | undefined, message: string) => ({
     isAxiosError: true,
-    response: { status, data: { code: 'USER403_2', message } },
+    response: { status, data: { code, message } },
   });
 
-  it('403과 학생 전용 안내 문구가 함께 올 때만 학생 전용 차단으로 봄', () => {
-    expect(isStudentOnlyError(axiosError(403, '동국대 학생만 이용할 수 있어요.'))).toBe(true);
-    expect(isStudentOnlyError(axiosError(403, '타인의 성적표 PDF를 업로드할 수 없습니다.'))).toBe(false);
-    expect(isStudentOnlyError(axiosError(404, '동국대 학생만 이용할 수 있어요.'))).toBe(false);
+  it('403과 학생 전용 코드(USER403_2)가 함께 올 때 학생 전용 차단으로 봄', () => {
+    expect(isStudentOnlyError(axiosError(403, 'USER403_2', '동국대 학생만 이용할 수 있어요.'))).toBe(true);
+    expect(isStudentOnlyError(axiosError(403, 'USER403_1', '타인의 성적표 PDF를 업로드할 수 없습니다.'))).toBe(false);
+    expect(isStudentOnlyError(axiosError(404, 'USER403_2', '동국대 학생만 이용할 수 있어요.'))).toBe(false);
     expect(isStudentOnlyError(new Error('network'))).toBe(false);
+  });
+
+  it('코드가 없으면 끝 마침표를 뗀 안내 문구로 비교함', () => {
+    expect(isStudentOnlyError(axiosError(403, undefined, '동국대 학생만 이용할 수 있어요.'))).toBe(true);
+    expect(isStudentOnlyError(axiosError(403, undefined, '동국대 학생만 이용할 수 있어요'))).toBe(true);
+    expect(isStudentOnlyError(axiosError(403, undefined, '권한이 없습니다.'))).toBe(false);
   });
 });
 

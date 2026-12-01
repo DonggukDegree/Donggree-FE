@@ -1,8 +1,10 @@
 import axiosInstance from '@/apis/axiosInstance';
 import type {
   TAdminMemberDetail,
+  TAdminMemberPoints,
   TAdminMemberRow,
   TAdminPage,
+  TAdminPlaceDetail,
   TAdminPlaceReport,
   TAdminPlaceReportDetail,
   TAdminPlaceRow,
@@ -146,6 +148,18 @@ export const getAdminReviews = async ({
   const { data } = await axiosInstance.get<TAdminResponse<TAdminPage<TAdminReviewRow>>>('/api/admin/reviews', {
     params: listParams({ state, keyword: keyword.trim(), page }),
   });
+  return data.result;
+};
+
+// 관리자 장소 상세. 숨긴 장소도 정보·리뷰 수·신고·수정 이력까지 본다.
+export const getAdminPlace = async (placeId: number) => {
+  const { data } = await axiosInstance.get<TAdminResponse<TAdminPlaceDetail>>(`/api/admin/places/${placeId}`);
+  return data.result;
+};
+
+// 회원 포인트 합계와 최근 적립 내역(회수 포함 10개).
+export const getAdminMemberPoints = async (memberId: number) => {
+  const { data } = await axiosInstance.get<TAdminResponse<TAdminMemberPoints>>(`/api/admin/members/${memberId}/points`);
   return data.result;
 };
 

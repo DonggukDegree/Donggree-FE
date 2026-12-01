@@ -87,7 +87,7 @@ describe('가드 이후 페이지 계측', () => {
       state.reports.isError = true;
       state.reports.error = { isAxiosError: true, response: { status: 404 } };
       const html = render();
-      expect(html).toContain('동국대 학생만 이용할 수 있어요.');
+      expect(html).toContain('동국대 학생만 이용할 수 있어요');
       expect(html).not.toContain('리포트 화면');
     }
     expect(state.track).not.toHaveBeenCalled();
@@ -98,7 +98,7 @@ describe('가드 이후 페이지 계측', () => {
       isAxiosError: true,
       response: { status: 403, data: { code: 'USER403_2', message: '동국대 학생만 이용할 수 있어요.' } },
     };
-    expect(render()).toContain('동국대 학생만 이용할 수 있어요.');
+    expect(render()).toContain('동국대 학생만 이용할 수 있어요');
     expect(state.track).not.toHaveBeenCalled();
   });
   it('인증·온보딩·성적표 가드 통과 후 화면만 조회함', () => {

@@ -1,6 +1,8 @@
 import {
   getAdminMember,
+  getAdminMemberPoints,
   getAdminMembers,
+  getAdminPlace,
   getAdminPlaceReport,
   getAdminPlaceReports,
   getAdminPlaces,
@@ -63,5 +65,20 @@ export function useAdminReviewList(state: TAdminReviewState | null, keyword: str
 export function useAdminMember(memberId: number | null) {
   return useCoreQuery(QUERY_KEYS.GET_ADMIN_MEMBER(memberId ?? 0), () => getAdminMember(memberId as number), {
     enabled: memberId !== null,
+  });
+}
+
+export function useAdminMemberPoints(memberId: number | null) {
+  return useCoreQuery(
+    QUERY_KEYS.GET_ADMIN_MEMBER_POINTS(memberId ?? 0),
+    () => getAdminMemberPoints(memberId as number),
+    { enabled: memberId !== null },
+  );
+}
+
+// 하단 장소 목록에서 고른 장소의 관리자 상세.
+export function useAdminPlace(placeId: number | null) {
+  return useCoreQuery(QUERY_KEYS.GET_ADMIN_PLACE(placeId ?? 0), () => getAdminPlace(placeId as number), {
+    enabled: placeId !== null,
   });
 }

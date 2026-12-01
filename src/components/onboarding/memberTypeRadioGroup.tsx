@@ -2,6 +2,7 @@
  * [온보딩·프로필] 회원 유형 라디오
  * 동국대 학생·교직원·외부인 중 하나를 고른다. 기본 선택이 없어 value가 null이면 아무것도 체크되지 않는다.
  * 프로필에서는 바꿀 수 없는 유형을 disabled로 잠그고 현재 유형만 체크해 보여준다.
+ * 고르면 주황색으로 채워지는 커스텀 라디오(신고 사유 라디오와 같은 모양)다.
  */
 import { MEMBER_TYPE_OPTIONS } from '@/constants/memberType';
 import type { TSelectableMemberType } from '@/types/user/TGetUserInfo';
@@ -40,7 +41,9 @@ export default function MemberTypeRadioGroup({
                 checked={value === option.value}
                 disabled={optionDisabled}
                 onChange={() => onChange(option.value)}
-                className="w-4 h-4 accent-primary-60 disabled:cursor-not-allowed"
+                // 신고 사유 라디오와 같은 모양. 기본 라디오 강조색 대신 테두리·주황 채움·가운데 흰 테를 직접 그린다.
+                // 잠긴 유형도 현재 유형이 보이도록 체크 표시는 유지하고 흐리게만 한다.
+                className="h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-coolgray-30 checked:border-primary-60 checked:bg-primary-60 checked:shadow-[inset_0_0_0_3px_white] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-60 disabled:cursor-not-allowed disabled:bg-coolgray-10 disabled:checked:border-primary-60/50 disabled:checked:bg-primary-60/50"
               />
               <span className="text-body-m">{option.label}</span>
             </label>

@@ -203,10 +203,11 @@ function ReviewItem({ review, children }: { review: TPlaceReview; children?: Rea
           <UserThumb aria-hidden="true" className="h-8 w-8 shrink-0" />
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate text-body-s text-coolgray-90">
-            {review.author.nickname ?? WITHDRAWN_MEMBER_LABEL}
+          {/* 닉네임만 말줄임하고 교직원 배지·내 리뷰 표시는 닉네임과 세로 가운데를 맞춘다. */}
+          <p className="flex min-w-0 items-center gap-1 text-body-s text-coolgray-90">
+            <span className="truncate">{review.author.nickname ?? WITHDRAWN_MEMBER_LABEL}</span>
             {review.author.staff && <StaffBadge />}
-            {review.mine && <span className="ml-1 text-body-xs text-primary-60">내 리뷰</span>}
+            {review.mine && <span className="shrink-0 text-body-xs text-primary-60">내 리뷰</span>}
           </p>
           <div className="flex items-center gap-1.5">
             {review.rating !== null && <ReviewStars rating={review.rating} className="text-body-xs" />}
