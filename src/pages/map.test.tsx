@@ -18,7 +18,9 @@ vi.mock('@/hooks/place/usePlaces', () => ({
   default: () => ({ data: [], isError: false, error: null, refetch: vi.fn() }),
 }));
 vi.mock('@/hooks/user/useUserInfo', () => ({
-  default: () => ({ data: { identityVerified: false, schoolEmailVerified: false } }),
+  default: () => ({
+    data: { memberType: 'STUDENT', staffApproved: false, identityVerified: false, schoolEmailVerified: false },
+  }),
 }));
 
 const render = async () => {

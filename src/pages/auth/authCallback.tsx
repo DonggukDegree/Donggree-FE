@@ -96,14 +96,14 @@ export default function AuthCallback() {
           method: 'kakao',
           attempt_id: attemptId,
           login_from: loginFrom,
-          login_new_member: user.studentId === null,
+          login_new_member: !user.onboarded,
         });
-        if (user.studentId !== null) clearLoginOrigin();
+        if (user.onboarded) clearLoginOrigin();
         resetSurveyPromptForLogin();
         // 조회 결과를 캐시에 미리 심어, 이동한 페이지에서 useUserInfo가 중복 요청하지 않게 한다.
         queryClient.setQueryData(QUERY_KEYS.GET_USER_INFO, user);
-        // studentId가 없으면 온보딩 미완료 → 온보딩으로 강제, 완료 상태면 홈으로.
-        navigate(user.studentId === null ? '/onboarding' : '/', { replace: true });
+        // 온보딩 미완료면 온보딩으로 강제, 완료 상태면 홈으로. (교직원·외부인은 완료해도 학번이 없다)
+        navigate(user.onboarded ? '/' : '/onboarding', { replace: true });
       })
       .catch((error: unknown) => {
         if (generation !== getAnalyticsIdentityGeneration()) return;

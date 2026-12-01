@@ -1,8 +1,10 @@
 import axiosInstance from '@/apis/axiosInstance';
 import type {
   TAdminMemberDetail,
+  TAdminMemberPoints,
   TAdminMemberRow,
   TAdminPage,
+  TAdminPlaceDetail,
   TAdminPlaceReport,
   TAdminPlaceReportDetail,
   TAdminPlaceRow,
@@ -99,17 +101,20 @@ const listParams = (params: Record<string, string | number | boolean | null>) =>
     Object.entries(params).filter(([, value]) => value !== null && value !== false && String(value).trim() !== ''),
   );
 
+// 회원 목록. suspended=true면 정지 중, staffPending=true면 승인 대기 교직원만.
 export const getAdminMembers = async ({
   keyword,
   suspended = false,
+  staffPending = false,
   page,
 }: {
   keyword: string;
   suspended?: boolean;
+  staffPending?: boolean;
   page: number;
 }) => {
   const { data } = await axiosInstance.get<TAdminResponse<TAdminPage<TAdminMemberRow>>>('/api/admin/members', {
-    params: listParams({ keyword: keyword.trim(), suspended, page }),
+    params: listParams({ keyword: keyword.trim(), suspended, staffPending, page }),
   });
   return data.result;
 };
@@ -146,6 +151,18 @@ export const getAdminReviews = async ({
   return data.result;
 };
 
+// 관리자 장소 상세. 숨긴 장소도 정보·리뷰 수·신고·수정 이력까지 본다.
+export const getAdminPlace = async (placeId: number) => {
+  const { data } = await axiosInstance.get<TAdminResponse<TAdminPlaceDetail>>(`/api/admin/places/${placeId}`);
+  return data.result;
+};
+
+// 회원 포인트 합계와 최근 적립 내역(회수 포함 10개).
+export const getAdminMemberPoints = async (memberId: number) => {
+  const { data } = await axiosInstance.get<TAdminResponse<TAdminMemberPoints>>(`/api/admin/members/${memberId}/points`);
+  return data.result;
+};
+
 export const getAdminMember = async (memberId: number) => {
   const { data } = await axiosInstance.get<TAdminResponse<TAdminMemberDetail>>(`/api/admin/members/${memberId}`);
   return data.result;
@@ -167,4 +184,9 @@ export const postAdminMemberSuspension = async ({
 
 export const postAdminLiftSuspension = async (memberId: number) => {
   await axiosInstance.post(`/api/admin/members/${memberId}/suspensions/lift`);
+};
+
+// 교직원 승인. 대상이 승인 대기 교직원이 아니면 409.
+export const postAdminStaffApproval = async (memberId: number) => {
+  await axiosInstance.post(`/api/admin/members/${memberId}/staff-approval`);
 };

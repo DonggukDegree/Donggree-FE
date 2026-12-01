@@ -49,10 +49,26 @@ describe('서비스 영역과 쓰기 권한', () => {
   });
 
   it('PDF 본인인증 또는 학교 이메일 인증 회원만 쓰기 가능', () => {
-    expect(canWritePlace({ identityVerified: true, schoolEmailVerified: false })).toBe(true);
-    expect(canWritePlace({ identityVerified: false, schoolEmailVerified: true })).toBe(true);
-    expect(canWritePlace({ identityVerified: false, schoolEmailVerified: false })).toBe(false);
+    const student = { memberType: 'STUDENT', staffApproved: false } as const;
+    expect(canWritePlace({ ...student, identityVerified: true, schoolEmailVerified: false })).toBe(true);
+    expect(canWritePlace({ ...student, identityVerified: false, schoolEmailVerified: true })).toBe(true);
+    expect(canWritePlace({ ...student, identityVerified: false, schoolEmailVerified: false })).toBe(false);
+    expect(
+      canWritePlace({
+        memberType: 'SUPER_ADMIN',
+        staffApproved: false,
+        identityVerified: true,
+        schoolEmailVerified: false,
+      }),
+    ).toBe(true);
     expect(canWritePlace(undefined)).toBe(false);
+  });
+
+  it('교직원은 관리자 승인 후에만, 외부인은 쓰기 불가', () => {
+    const unverified = { identityVerified: false, schoolEmailVerified: false };
+    expect(canWritePlace({ memberType: 'STAFF', staffApproved: true, ...unverified })).toBe(true);
+    expect(canWritePlace({ memberType: 'STAFF', staffApproved: false, ...unverified })).toBe(false);
+    expect(canWritePlace({ memberType: 'EXTERNAL', staffApproved: false, ...unverified })).toBe(false);
   });
 });
 

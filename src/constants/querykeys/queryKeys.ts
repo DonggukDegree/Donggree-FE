@@ -31,6 +31,8 @@ export const QUERY_KEYS = {
     ['admin', 'reports', target, 'detail', reportId] as const,
   GET_ADMIN_MEMBERS: (filters: object) => ['admin', 'reports', 'members', filters] as const,
   GET_ADMIN_MEMBER: (memberId: number) => ['admin', 'reports', 'members', 'detail', memberId] as const,
+  GET_ADMIN_MEMBER_POINTS: (memberId: number) => ['admin', 'reports', 'members', 'points', memberId] as const,
+  GET_ADMIN_PLACE: (placeId: number) => ['admin', 'reports', 'place-detail', placeId] as const,
   // 신고 관리 하단 전체 목록. 처리 후 ADMIN_REPORTS_ROOT 무효화에 함께 갱신되도록 같은 뿌리에 둔다.
   GET_ADMIN_PLACE_LIST: (filters: object) => ['admin', 'reports', 'place-list', filters] as const,
   GET_ADMIN_REVIEW_LIST: (filters: object) => ['admin', 'reports', 'review-list', filters] as const,

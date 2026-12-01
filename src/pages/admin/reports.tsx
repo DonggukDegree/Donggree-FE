@@ -2,11 +2,13 @@
  * [관리자 > 신고 관리] 페이지 (/admin/reports)
  * 장소 신고·리뷰 신고·회원을 탭으로 나눠 처리하는 통합 신고 대시보드. 위는 신고 처리(회원 탭은 회원 상세),
  * 아래는 탭에 맞는 전체 장소·리뷰·회원 목록과 상태다(졸업 요건 화면의 규칙 목록처럼). 회원 행을 누르면 회원 탭에서
- * 그 회원 상세(받은 신고·정지 이력)로 넘어간다. 신고 접수 알림은 디스코드로 온다.
+ * 그 회원 상세(받은 신고·정지 이력)로 넘어간다. 장소 행을 누르면 장소 목록 위에 그 장소의 상세가 열린다.
+ * 신고 접수 알림은 디스코드로 온다.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { MemberListSection, PlaceListSection, ReviewListSection } from '@/components/admin/report/adminContentLists';
+import AdminPlacePanel from '@/components/admin/report/adminPlacePanel';
 import MemberPanel from '@/components/admin/report/memberPanel';
 import PlaceReportPanel from '@/components/admin/report/placeReportPanel';
 import ReviewReportPanel from '@/components/admin/report/reviewReportPanel';
@@ -22,9 +24,16 @@ const TABS: { value: TTab; label: string }[] = [
 export default function AdminReports() {
   const [tab, setTab] = useState<TTab>('places');
   const [memberId, setMemberId] = useState<number | null>(null);
+  const [placeId, setPlaceId] = useState<number | null>(null);
+  const placePanelRef = useRef<HTMLDivElement>(null);
   const openMember = (id: number) => {
     setMemberId(id);
     setTab('members');
+  };
+  // 장소 목록은 신고 처리 아래에 있어 상세가 화면 밖에 열릴 수 있으므로, 연 뒤 상세 위치로 스크롤한다.
+  const openPlace = (id: number) => {
+    setPlaceId(id);
+    requestAnimationFrame(() => placePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
   return (
@@ -57,7 +66,12 @@ export default function AdminReports() {
         {tab === 'places' && (
           <>
             <PlaceReportPanel onSelectMember={openMember} />
-            <PlaceListSection onSelectMember={openMember} />
+            {placeId !== null && (
+              <div ref={placePanelRef} className="scroll-mt-6">
+                <AdminPlacePanel placeId={placeId} onClose={() => setPlaceId(null)} onSelectMember={openMember} />
+              </div>
+            )}
+            <PlaceListSection selectedPlaceId={placeId} onSelectPlace={openPlace} onSelectMember={openMember} />
           </>
         )}
         {tab === 'reviews' && (

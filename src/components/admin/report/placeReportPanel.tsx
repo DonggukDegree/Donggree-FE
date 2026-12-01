@@ -6,21 +6,24 @@
 import { useState } from 'react';
 
 import AdminMemberCell from '@/components/admin/report/adminMemberCell';
+import {
+  PlaceEditHistoryList,
+  PlaceInfoList,
+  PlaceReportHistoryList,
+} from '@/components/admin/report/placeDetailSections';
 import { PageControls, ReportStatusFilter } from '@/components/admin/report/reportListControls';
 import SuspensionDialog from '@/components/admin/report/suspensionDialog';
 import Button from '@/components/common/inputs/button';
-import { PLACE_CATEGORY_BY_VALUE, PLACE_TAG_LABELS } from '@/constants/place';
+import { PLACE_CATEGORY_BY_VALUE } from '@/constants/place';
 import {
   useAdminPlaceVisibility,
   useAdminReportAction,
   useAdminReportSuspension,
-  useAdminRevertEdit,
 } from '@/hooks/admin/mutations/useAdminReportActions';
 import { useAdminPlaceReport, useAdminPlaceReports } from '@/hooks/admin/queries/useAdminReports';
 import useAdminConfirm from '@/hooks/admin/useAdminConfirm';
 import type { TAdminMember, TReportStatus } from '@/types/admin/TAdminReport';
 import {
-  describeInfoChanges,
   formatAdminDateTime,
   placeVisibilityConfirm,
   REPORT_REASON_LABELS,
@@ -107,7 +110,6 @@ export function PlaceReportDetail({
   const { data: detail, isPending } = useAdminPlaceReport(reportId);
   const action = useAdminReportAction();
   const visibility = useAdminPlaceVisibility();
-  const revert = useAdminRevertEdit();
   const suspend = useAdminReportSuspension();
   const confirm = useAdminConfirm();
   const [suspendTarget, setSuspendTarget] = useState<TAdminMember | null>(null);
@@ -179,85 +181,14 @@ export function PlaceReportDetail({
         )}
       </div>
 
-      <dl className="flex flex-col gap-1 rounded-lg bg-coolgray-10 px-4 py-3 text-body-s">
-        <div className="flex gap-2">
-          <dt className="w-16 shrink-0 text-coolgray-60">영업시간</dt>
-          <dd>{place.businessHours ?? '-'}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-16 shrink-0 text-coolgray-60">설명</dt>
-          <dd className="whitespace-pre-line">{place.description ?? '-'}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-16 shrink-0 text-coolgray-60">메뉴</dt>
-          <dd>{place.menus.map((menu) => `${menu.name}${menu.recommended ? '(추천)' : ''}`).join(', ') || '-'}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="w-16 shrink-0 text-coolgray-60">숨은 맛집</dt>
-          <dd>{place.tags.map((tag) => PLACE_TAG_LABELS[tag]).join(', ') || '-'}</dd>
-        </div>
-      </dl>
-
-      <section className="flex flex-col gap-3">
-        <h3 className="text-button-m text-coolgray-90">최근 수정 이력</h3>
-        {detail.editHistories.length === 0 ? (
-          <p className="text-body-s text-coolgray-60">수정 이력이 없어요.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {detail.editHistories.map((history) => (
-              <li key={history.historyId} className="flex flex-col gap-2 rounded-lg border border-coolgray-20 p-3">
-                <span className="flex flex-wrap items-center gap-2 text-body-xs text-coolgray-60">
-                  {formatAdminDateTime(history.editedAt)}
-                  <AdminMemberCell label="수정자" member={history.editor} onSelect={onSelectMember} />
-                </span>
-                <ul className="flex flex-col gap-0.5 text-body-s text-coolgray-90">
-                  {describeInfoChanges(history.before, history.after).map((change) => (
-                    <li key={change}>{change}</li>
-                  ))}
-                </ul>
-                <span className="flex gap-2">
-                  <Button
-                    variant="outlined"
-                    className="px-3 py-1.5"
-                    onClick={() =>
-                      confirm({
-                        action: '이 수정 전 정보로 되돌릴까요?',
-                        description:
-                          '영업시간·설명·메뉴·숨은 맛집이 이 수정 전 값으로 바뀌고, 관리자 수정으로 이력에 남아요.',
-                        confirmText: '되돌리기',
-                        danger: true,
-                        onConfirm: () => revert.mutate({ placeId: place.id, historyId: history.historyId }),
-                      })
-                    }
-                  >
-                    이 수정 되돌리기
-                  </Button>
-                  {history.editor && (
-                    <Button variant="outlined" className="px-3 py-1.5" onClick={() => setSuspendTarget(history.editor)}>
-                      수정자 정지
-                    </Button>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h3 className="text-button-m text-coolgray-90">이 장소의 신고 {detail.placeReports.length}건</h3>
-        <ul className="flex flex-col gap-1 text-body-s">
-          {detail.placeReports.map((item) => (
-            <li key={item.reportId} className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-2 py-0.5 text-body-xs ${STATUS_BADGE_CLASS[item.status]}`}>
-                {REPORT_STATUS_LABELS[item.status]}
-              </span>
-              {REPORT_REASON_LABELS[item.reason]}
-              <AdminMemberCell member={item.reporter} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PlaceInfoList place={place} />
+      <PlaceEditHistoryList
+        placeId={place.id}
+        histories={detail.editHistories}
+        onSelectMember={onSelectMember}
+        onSuspendEditor={setSuspendTarget}
+      />
+      <PlaceReportHistoryList reports={detail.placeReports} onSelectMember={onSelectMember} />
 
       {suspendTarget && (
         <SuspensionDialog
