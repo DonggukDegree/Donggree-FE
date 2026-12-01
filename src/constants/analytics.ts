@@ -14,6 +14,8 @@ export const PAGE_NAMES: Record<string, string> = {
   '/my-page/points': '포인트 내역',
   '/curriculum': '커리큘럼',
   '/map': '동글맵',
+  // 장소별 주소(/map/places/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
+  '/map/places/:placeId': '동글맵 장소',
   '/mystery': '정각원의 비밀',
   '/games': '미니 게임',
   '/slitherlink': '울타리치기 · 슬리더링크 퍼즐 게임',
@@ -91,6 +93,8 @@ export const EVENT_NAMES = {
   map_onboarding_shown: '동글맵 튜토리얼 표시',
   map_onboarding_complete: '동글맵 튜토리얼 시작하기 선택',
   student_verification_select: '학생 인증 안내에서 인증 방법 선택',
+  login_prompt_shown: '동글맵 로그인 유도 표시',
+  login_prompt_clicked: '동글맵 로그인 유도 클릭',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {

@@ -1,6 +1,6 @@
 /**
  * [공통 > SEO] 검색에 내보낼 공개 화면 목록과 화면별 제목·설명·구조화 데이터(JSON-LD)
- * 여기 없는 화면(로그인·404·회원 전용)은 검색 제외(noindex)로 둔다.
+ * 여기 없는 화면(로그인·404·회원 전용)은 검색 제외(noindex)로 둔다. 동글맵 장소 주소는 장소 정보로 따로 만든다.
  * public/sitemap.xml의 주소 목록, index.html의 기본 설명과 같게 유지한다(seo.test.ts로 대조).
  * 미니 게임은 공식 게임으로 오해받지 않도록 "동그리가 만든"을 밝힌다.
  */
@@ -10,7 +10,11 @@ export const SITE_NAME = '동그리';
 export const DEFAULT_DESCRIPTION =
   '동국대학교 학생을 위한 졸업 요건 길잡이. PDF 한 장만 업로드하면 이수 현황을 자동 분석하고 부족한 학점과 필수 과목을 한눈에 보여드려요.';
 
-type TJsonLd = Record<string, unknown>;
+// 동글맵 화면과 정보가 아직 없는 장소 주소의 기본 설명.
+export const MAP_DESCRIPTION =
+  '동국대학교 학생들이 직접 등록하고 리뷰한 학교 주변 맛집·카페·술집·스터디 공간을 지도에서 찾아보세요. 동그리 동글맵.';
+
+export type TJsonLd = Record<string, unknown>;
 export type TSeoPage = {
   title?: string; // 없으면 PAGE_NAMES 기반 기본 제목(`화면명 | 동그리`)
   description?: string; // 없으면 DEFAULT_DESCRIPTION
@@ -63,6 +67,15 @@ export const SEO_PAGES: Record<string, TSeoPage> = {
   },
   '/mystery': {},
   '/faq': {},
+  // 동글맵은 비로그인에게도 공개한다. 장소별 주소는 PLACE_PAGE_PATH로 따로 다룬다.
+  '/map': {
+    title: '동글맵 · 동국대 주변 맛집·카페 지도 | 동그리',
+    description: MAP_DESCRIPTION,
+  },
 };
 
 export const getCanonicalUrl = (path: string) => `${SITE_URL}${path}`;
+
+// 동글맵 장소별 주소(/map/places/{id}). 장소 목록 sitemap은 서버(/api/sitemap/places.xml)가 만든다.
+export const PLACE_PAGE_PATH = /^\/map\/places\/([1-9]\d{0,17})$/;
+export const getPlacePagePath = (placeId: number) => `/map/places/${placeId}`;

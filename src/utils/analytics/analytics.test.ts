@@ -128,6 +128,30 @@ describe('GA 발송 경계', () => {
     expect(events().find((event) => event[1] === 'onboarding_complete')?.[2]).not.toHaveProperty('login_from');
   });
 
+  it('장소 주소는 동글맵 장소 화면으로 조회를 남기고 잘못된 장소 주소는 보내지 않음', () => {
+    location.pathname = '/map/places/12';
+    analytics.trackPageView('/map/places/12', 'place');
+    const view = events().find((event) => event[1] === 'page_view' && event[2]?.page_path === '/map/places/12')?.[2];
+    expect(view).toMatchObject({ page_name_ko: '동글맵 장소', page_title: '동글맵 장소 | 동그리' });
+    location.pathname = '/map/places/abc';
+    analytics.trackPageView('/map/places/abc', 'bad');
+    expect(events().some((event) => event[2]?.page_path === '/map/places/abc')).toBe(false);
+  });
+
+  it('동글맵 로그인 유도는 계기·화면 종류만 보내고 허용 밖 값은 버림', () => {
+    location.pathname = '/map';
+    analytics.trackEvent('login_prompt_shown', { trigger: 'timer', page: 'map', place_name: '동국반점' });
+    analytics.trackEvent('login_prompt_clicked', { trigger: 'scroll', page: '/map/places/1' });
+    analytics.trackEvent('login_success', { method: 'kakao', login_from: 'map' });
+    const shown = events().find((event) => event[1] === 'login_prompt_shown')?.[2];
+    expect(shown).toMatchObject({ trigger: 'timer', page: 'map' });
+    expect(shown).not.toHaveProperty('place_name');
+    const clicked = events().find((event) => event[1] === 'login_prompt_clicked')?.[2];
+    expect(clicked).not.toHaveProperty('trigger');
+    expect(clicked).not.toHaveProperty('page');
+    expect(events().find((event) => event[1] === 'login_success')?.[2]).toMatchObject({ login_from: 'map' });
+  });
+
   it('회원 유형은 비회원·회원·학생 중 하나만 사용자 속성으로 보냄', () => {
     analytics.syncAnalyticsIdentity('allowed', 3, { member_type: 'student' });
     const sets = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');

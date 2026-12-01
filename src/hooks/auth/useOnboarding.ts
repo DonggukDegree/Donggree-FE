@@ -11,11 +11,11 @@ import type { TPostOnboardingRequest } from '@/types/auth/TPostOnboarding';
 import type { TResponseError } from '@/types/common';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
-import { clearLoginOrigin, readLoginOrigin } from '@/utils/auth/loginOrigin';
+import { clearLoginOrigin, readLoginOrigin, readLoginReturnPath } from '@/utils/auth/loginOrigin';
 import { getErrorCode, getErrorMessage } from '@/utils/error';
 
 // 온보딩 정보 저장 훅
-// 성공 시 사용자 정보 캐시를 무효화하고(온보딩 완료 반영) 홈으로 이동시킨다.
+// 성공 시 사용자 정보 캐시를 무효화하고(온보딩 완료 반영) 홈(동글맵 로그인 유도에서 왔으면 보던 화면)으로 이동시킨다.
 // onError를 직접 제공하므로(either/or) 공용 기본 토스트 대신 코드별로 분기 처리한다.
 export default function useOnboarding() {
   const queryClient = useQueryClient();
@@ -26,9 +26,11 @@ export default function useOnboarding() {
     onSuccess: () => {
       // 신규 회원이 온보딩(학번·이름)을 마친 시점. 활성화 퍼널의 핵심 지표.
       trackEvent('onboarding_complete', { login_from: readLoginOrigin() });
+      // 동글맵 로그인 유도에서 가입했으면 보던 화면으로 돌려보낸다.
+      const returnPath = readLoginReturnPath();
       clearLoginOrigin();
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GET_USER_INFO });
-      navigate('/');
+      navigate(returnPath ?? '/');
     },
     onError: (error: TResponseError) => {
       trackErrorShown('onboarding', error);

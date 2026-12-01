@@ -46,10 +46,21 @@ const enabledEnvironment = () =>
   window.location.protocol === 'https:' &&
   ['donggree.site', 'www.donggree.site'].includes(window.location.hostname);
 export const isExcludedPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
+// 동적 주소(동글맵 장소)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
+const PLACE_PAGE_PATH = /^\/map\/places\/[1-9]\d{0,17}$/;
+export const getPageKey = (path: string) => {
+  if (Object.hasOwn(PAGE_NAMES, path)) return path;
+  if (PLACE_PAGE_PATH.test(path)) return '/map/places/:placeId';
+  return null;
+};
+const pageName = (path: string) => {
+  const key = getPageKey(path);
+  return key ? PAGE_NAMES[key] : undefined;
+};
 const safeLocation = () => {
   const { pathname, search, hash } = window.location;
   return (
-    Boolean(PAGE_NAMES[pathname]) &&
+    Boolean(pageName(pathname)) &&
     !isExcludedPath(pathname) &&
     (pathname !== '/login/callback' || (callbackSanitized && !search && !hash))
   );
@@ -87,8 +98,8 @@ const campaignQuery = () => {
 const pageParams = (path = window.location.pathname) => ({
   page_path: path,
   page_location: `${window.location.origin}${path}${path === window.location.pathname ? campaignQuery() : ''}`,
-  page_title: `${PAGE_NAMES[path] ?? '페이지를 찾을 수 없음'} | 동그리`,
-  page_name_ko: PAGE_NAMES[path] ?? '페이지를 찾을 수 없음',
+  page_title: `${pageName(path) ?? '페이지를 찾을 수 없음'} | 동그리`,
+  page_name_ko: pageName(path) ?? '페이지를 찾을 수 없음',
 });
 
 /** 초기 준비만 수행한다. 권한 확인 전에는 외부 스크립트도 로드하지 않는다. */
@@ -110,7 +121,7 @@ export const initGA = () => {
 function safeReferrer() {
   try {
     const url = new URL(document.referrer);
-    return url.origin === window.location.origin && PAGE_NAMES[url.pathname]
+    return url.origin === window.location.origin && pageName(url.pathname)
       ? `${url.origin}${url.pathname}`
       : url.origin;
   } catch {
@@ -239,7 +250,10 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
     if (key === 'method' && value === 'kakao') result[key] = value;
-    if (key === 'login_from' && ['fence', 'mystery'].includes(String(value))) result[key] = value;
+    if (key === 'login_from' && ['fence', 'mystery', 'map'].includes(String(value))) result[key] = value;
+    // 동글맵 로그인 유도: 띄운 계기(장소 선택·체류 시간·쓰기 시도)와 화면 종류(지도·장소 주소)만 보낸다.
+    if (key === 'trigger' && ['place_click', 'timer', 'write'].includes(String(value))) result[key] = value;
+    if (key === 'page' && ['map', 'map_place'].includes(String(value))) result[key] = value;
     if (key === 'login_new_member' && typeof value === 'boolean') result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;
     if (key === 'error_source' && ERROR_SOURCES.includes(value as (typeof ERROR_SOURCES)[number])) result[key] = value;
@@ -310,7 +324,7 @@ export const trackOncePerVisit = (name: TAnalyticsEvent, params: Record<string, 
 /** 뒤로가기도 새 방문으로 세고 StrictMode·동일 전환의 반복 알림만 합친다. */
 export const trackPageView = (path: string, key: string) => {
   const pathname = path.split(/[?#]/)[0] || '/';
-  document.title = `${PAGE_NAMES[pathname] ?? '페이지를 찾을 수 없음'} | 동그리`;
+  document.title = `${pageName(pathname) ?? '페이지를 찾을 수 없음'} | 동그리`;
   activate();
   if (!safeLocation()) return;
   if (visitKey === `${key}:${pathname}`) return;

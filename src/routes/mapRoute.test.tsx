@@ -1,0 +1,75 @@
+/** [라우팅] 동글맵 공개 게이트: 비회원 열람, 로그인 회원 온보딩 강제, 서버 오류 구분 */
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import MapRoute from '@/routes/mapRoute';
+
+const state = vi.hoisted(() => ({
+  viewer: {
+    user: undefined as { studentId: string | null } | undefined,
+    isGuest: true,
+    isChecking: false,
+    isError: false,
+    isFetching: false,
+    error: null as unknown,
+    refetch: () => {},
+  },
+}));
+vi.mock('@/hooks/place/useMapViewer', () => ({ default: () => state.viewer }));
+vi.mock('@/pages/exception/serverError', () => ({ default: () => <p>서버 오류</p> }));
+
+const render = () =>
+  renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/map/places/3']}>
+      <Routes>
+        <Route element={<MapRoute />}>
+          <Route path="map" element={<p>지도 화면</p>}>
+            <Route path="places/:placeId" />
+          </Route>
+        </Route>
+        <Route path="onboarding" element={<p>온보딩 화면</p>} />
+        <Route path="login" element={<p>로그인 화면</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+describe('동글맵 공개 게이트', () => {
+  beforeEach(() => {
+    state.viewer = {
+      user: undefined,
+      isGuest: true,
+      isChecking: false,
+      isError: false,
+      isFetching: false,
+      error: null,
+      refetch: () => {},
+    };
+  });
+
+  it('비회원은 로그인 화면으로 보내지 않고 장소 주소를 그대로 보여줌', () => {
+    expect(render()).toContain('지도 화면');
+  });
+
+  it('온보딩을 마친 회원은 지도 표시', () => {
+    state.viewer = { ...state.viewer, isGuest: false, user: { studentId: '2026000001' } };
+    expect(render()).toContain('지도 화면');
+  });
+
+  // 서버 렌더링에서 Navigate는 이동 effect만 남기고 아무것도 그리지 않으므로 빈 결과로 이동을 구분한다.
+  it('온보딩 미완료 회원은 온보딩 화면으로 이동, 정보 갱신 중이면 로딩으로 기다림', () => {
+    state.viewer = { ...state.viewer, isGuest: false, user: { studentId: null } };
+    expect(render()).toBe('');
+    state.viewer.isFetching = true;
+    const html = render();
+    expect(html).not.toBe('');
+    expect(html).not.toContain('지도 화면');
+  });
+
+  it('회원 확인 중에는 지도를 그리지 않고, 응답 없음·5xx는 서버 오류 화면', () => {
+    state.viewer = { ...state.viewer, isGuest: false, isChecking: true };
+    expect(render()).not.toContain('지도 화면');
+    state.viewer = { ...state.viewer, isChecking: false, isError: true };
+    expect(render()).toContain('서버 오류');
+  });
+});

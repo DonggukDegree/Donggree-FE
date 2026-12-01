@@ -22,7 +22,8 @@ import Header from '@/layouts/header';
 export default function Layout() {
   const { pathname } = useLocation();
   const isAdminPage = pathname.startsWith('/admin');
-  const isMapPage = pathname === '/map';
+  // 장소 주소(/map/places/{id})도 같은 지도 화면이다.
+  const isMapPage = pathname === '/map' || pathname.startsWith('/map/');
   const isMysteryPage = pathname === '/mystery';
 
   return (
