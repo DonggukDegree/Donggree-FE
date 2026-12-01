@@ -8,8 +8,6 @@ import { Link } from 'react-router-dom';
 import FenceGameIcon from '@/assets/games/fenceGame.svg?react';
 import MysteryGameIcon from '@/assets/games/mysteryGame.svg?react';
 import Dice from '@/assets/icons/dice.svg?react';
-import { GAMES_META } from '@/constants/seo';
-import usePageMeta from '@/hooks/seo/usePageMeta';
 import useInView from '@/hooks/useInView';
 import { trackEvent } from '@/utils/analytics/analytics';
 
@@ -33,7 +31,6 @@ const GAMES = [
 ] as const;
 
 export default function Games() {
-  usePageMeta(GAMES_META);
   const [ref, isInView] = useInView();
   return (
     <div
@@ -44,7 +41,7 @@ export default function Games() {
       <div className="flex flex-col items-center gap-4 lg:gap-6 text-center">
         <Dice className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <div className="flex flex-col items-center gap-2">
-          <p className="text-heading-4 lg:text-heading-2 text-coolgray-90">미니 게임</p>
+          <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">미니 게임</h1>
           <p className="text-body-s lg:text-body-m text-coolgray-60">잠깐 쉬어 가며 한 판 즐겨 보세요</p>
         </div>
       </div>
@@ -61,7 +58,7 @@ export default function Games() {
             >
               <game.Icon className="w-24 h-24 lg:w-36 lg:h-36 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105" />
               <div className="flex flex-col items-center gap-2 text-center">
-                <p className="text-heading-6 lg:text-heading-3 text-coolgray-90">{game.title}</p>
+                <h2 className="text-heading-6 lg:text-heading-3 text-coolgray-90">{game.title}</h2>
                 <p className="text-body-s text-coolgray-60 break-keep">{game.description}</p>
                 <span className="rounded-full bg-coolgray-10 px-3 py-1 text-body-xs text-coolgray-60">{game.tag}</span>
               </div>
