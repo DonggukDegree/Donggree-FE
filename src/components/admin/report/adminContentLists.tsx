@@ -3,6 +3,7 @@
  * 졸업 요건 화면의 규칙 목록처럼 위 신고 처리 아래에 표로 둔다. 장소 신고 탭은 장소 목록, 리뷰 신고 탭은 리뷰 목록,
  * 회원 탭은 회원 목록을 보여준다. 신고 여부와 관계없이 전체를 상태·처리 대기 신고 수와 함께 최신순 20개씩 본다.
  * 장소·리뷰 행에서 바로 숨김/해제(확인 모달)하고, 등록자·작성자·회원을 누르면 회원 상세로 넘어간다.
+ * 장소 행을 누르면 목록 위에 장소 상세(정보·리뷰·신고·수정 이력)를 연다.
  * 회원 목록은 회원 유형을 함께 보여주고, 교직원 승인 대기만 모아 볼 수 있다(승인은 회원 상세에서).
  */
 import { type ReactNode, useState } from 'react';
@@ -39,7 +40,16 @@ const STAFF_PENDING_BADGE_CLASS = 'rounded-full bg-alert/10 px-2 py-0.5 text-bod
 const stateBadge = (label: string) =>
   `rounded-full px-2 py-0.5 text-body-xs ${label === '보임' || label === '정상' ? 'bg-primary-30 text-primary-90' : 'bg-alert/10 text-alert'}`;
 
-export function PlaceListSection({ onSelectMember }: { onSelectMember: (memberId: number) => void }) {
+// 행(또는 장소 이름)을 누르면 위에 장소 상세를 연다. 행 안의 등록자·숨김 버튼은 각자 동작만 한다.
+export function PlaceListSection({
+  selectedPlaceId,
+  onSelectPlace,
+  onSelectMember,
+}: {
+  selectedPlaceId: number | null;
+  onSelectPlace: (placeId: number) => void;
+  onSelectMember: (memberId: number) => void;
+}) {
   const [status, setStatus] = useState<'VISIBLE' | 'HIDDEN' | null>(null);
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(0);
@@ -97,9 +107,26 @@ export function PlaceListSection({ onSelectMember }: { onSelectMember: (memberId
           const category = PLACE_CATEGORY_BY_VALUE[place.category];
           const hidden = place.status === 'HIDDEN';
           return (
-            <tr key={place.placeId} className="border-t border-coolgray-10 hover:bg-coolgray-10/50">
+            <tr
+              key={place.placeId}
+              aria-selected={selectedPlaceId === place.placeId}
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest('button, a')) return;
+                onSelectPlace(place.placeId);
+              }}
+              className={`cursor-pointer border-t border-coolgray-10 ${
+                selectedPlaceId === place.placeId ? 'bg-primary-30/70' : 'hover:bg-coolgray-10/50'
+              }`}
+            >
               <td className={BODY_CELL_CLASS}>
-                <TruncatedCell text={place.name} className="font-semibold" />
+                <button
+                  type="button"
+                  aria-label={`${place.name} 장소 상세 보기`}
+                  onClick={() => onSelectPlace(place.placeId)}
+                  className="block w-full cursor-pointer text-left underline decoration-coolgray-30 underline-offset-2 hover:text-primary-90"
+                >
+                  <TruncatedCell text={place.name} className="font-semibold" />
+                </button>
               </td>
               <td className={BODY_CELL_CLASS}>
                 {category.emoji} {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}

@@ -85,7 +85,9 @@ vi.mock('@/hooks/admin/mutations/useAdminReportActions', () => ({
 
 describe('신고 관리 하단 목록', () => {
   it('장소 목록은 상태·대기 신고·등록자와 상태에 맞는 숨김/해제 버튼', () => {
-    const html = renderToStaticMarkup(<PlaceListSection onSelectMember={vi.fn()} />);
+    const html = renderToStaticMarkup(
+      <PlaceListSection selectedPlaceId={null} onSelectPlace={vi.fn()} onSelectMember={vi.fn()} />,
+    );
     expect(html).toContain('장소 목록');
     expect(html).toContain('조회 결과 2건');
     expect(html).toContain('🍚 음식점 · 중식');
@@ -94,6 +96,16 @@ describe('신고 관리 하단 목록', () => {
     expect(html).toContain('김아코(아코) · 2026000001 · AI융합대학 컴퓨터공학전공');
     expect(html).toMatch(/>숨김 해제<\/button>[\s\S]*>숨기기<\/button>/);
     expect(html).toContain('aria-label="장소 상태"');
+  });
+
+  it('장소 이름은 장소 상세를 여는 버튼이고, 고른 장소 행은 선택 표시', () => {
+    const html = renderToStaticMarkup(
+      <PlaceListSection selectedPlaceId={11} onSelectPlace={vi.fn()} onSelectMember={vi.fn()} />,
+    );
+    expect(html).toMatch(/<button[^>]*aria-label="동국반점 장소 상세 보기"/);
+    expect(html).toMatch(/<button[^>]*aria-label="필동커피 장소 상세 보기"/);
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(html).toMatch(/<tr aria-selected="true"[^>]*>[\s\S]*?필동커피/);
   });
 
   it('리뷰 목록은 숨긴 리뷰 본문까지 보이고, 작성자가 지운 리뷰는 숨김 버튼이 없음', () => {

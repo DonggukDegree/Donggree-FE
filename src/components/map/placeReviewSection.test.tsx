@@ -88,7 +88,9 @@ describe('리뷰 영역', () => {
   it('승인된 교직원 작성자는 닉네임 옆에 교직원 배지 표시', () => {
     state.reviews = [review(2), review(1, { author: { nickname: '박교직', profileUrl: null, staff: true } })];
     const html = render();
-    expect(html).toMatch(/박교직<span[^>]*>교직원<\/span>/);
+    expect(html).toMatch(
+      /<p class="flex[^"]*items-center[^"]*"><span class="truncate">박교직<\/span><span[^>]*>교직원<\/span>/,
+    );
     expect(html.match(/>교직원</g)).toHaveLength(1);
   });
 

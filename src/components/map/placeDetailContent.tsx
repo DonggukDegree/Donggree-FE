@@ -127,8 +127,14 @@ export default function PlaceDetailContent({ place, onEdit, onReport }: IPlaceDe
 
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-body-xs text-coolgray-60">
-          최초 등록 {formatPlaceDate(place.createdAt)} {place.registrantNickname ?? WITHDRAWN_MEMBER_LABEL}
-          {place.registrantStaff && <StaffBadge />} 등록 · 마지막 수정 {formatPlaceDate(place.updatedAt)}
+          최초 등록 {formatPlaceDate(place.createdAt)}{' '}
+          {/* 닉네임과 교직원 배지를 한 덩어리로 묶어 배지를 닉네임 세로 가운데에 맞춘다. 묶음의 기준선은 닉네임 글자라
+              앞뒤 문장과도 줄이 맞는다. */}
+          <span className="inline-flex items-center gap-1">
+            {place.registrantNickname ?? WITHDRAWN_MEMBER_LABEL}
+            {place.registrantStaff && <StaffBadge />}
+          </span>{' '}
+          등록 · 마지막 수정 {formatPlaceDate(place.updatedAt)}
         </p>
         {/* 칩 둘은 함께 줄바꿈되고 오른쪽 끝에 붙는다. 좁은 화면에서도 말풍선이 칩 가운데 아래에 들어오게 하기 위함이다. */}
         <div className="ml-auto flex items-center gap-2">

@@ -15,7 +15,8 @@ import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import { useCoreMutation } from '@/hooks/customQuery';
 
 // [관리자 > 신고 관리] 처리·숨김·되돌리기·정지. 어느 목록·상세가 바뀌는지 특정하기 어려워 신고 관리 캐시와
-// 지도 장소 캐시를 통째로 무효화한다. 실패 안내는 공용 토스트(서버 메시지)를 쓴다.
+// 지도 장소 캐시를 통째로 무효화한다. 장소 상세·회원 포인트(숨김으로 회수) 키도 신고 관리 뿌리 아래라 함께 갱신된다.
+// 실패 안내는 공용 토스트(서버 메시지)를 쓴다.
 function useAfterAction(message: string) {
   const queryClient = useQueryClient();
   return () => {

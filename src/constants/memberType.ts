@@ -20,5 +20,7 @@ export const MEMBER_TYPE_LABELS: Record<TMemberType, string> = {
 export const STAFF_SIGNUP_MESSAGE =
   '관리자 승인 후 교직원 자격으로 서비스를 이용하실 수 있습니다. 고객지원에 문의해주세요.';
 
-// 학생 전용 기능(졸업 판정·성적표 업로드·학업정보관리·학교 이메일 인증) 차단 안내. BE 403 메시지와 같다.
-export const STUDENT_ONLY_MESSAGE = '동국대 학생만 이용할 수 있어요.';
+// 학생 전용 기능(졸업 판정·성적표 업로드·학업정보관리·학교 이메일 인증) 차단 안내 화면 제목.
+// BE 403(USER403_2) 메시지는 마침표가 붙어 오므로 오류 판정은 코드(또는 마침표를 뗀 문구)로 한다.
+export const STUDENT_ONLY_MESSAGE = '동국대 학생만 이용할 수 있어요';
+export const STUDENT_ONLY_ERROR_CODE = 'USER403_2';
