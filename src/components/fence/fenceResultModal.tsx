@@ -35,7 +35,7 @@ export default function FenceResultModal() {
     close();
     onNewGame?.();
   };
-  const best = (size: number) => stats?.records.find((r) => r.size === size)?.bestSeconds ?? null;
+  const record = (size: number) => stats?.records.find((r) => r.size === size);
   return (
     <dialog
       ref={dialog}
@@ -114,15 +114,22 @@ export default function FenceResultModal() {
                 </span>
                 <strong>{stats ? `${stats.totalSolved}판` : '-'}</strong>
               </li>
-              {FENCE_SIZES.map((size) => (
-                <li key={size} className={result?.size === size ? 'is-current' : ''}>
-                  <span>
-                    <span aria-hidden="true">📍</span>
-                    {size}×{size} 최고 기록
-                  </span>
-                  <strong>{best(size) === null ? '–' : formatFenceTime(best(size) ?? 0)}</strong>
-                </li>
-              ))}
+              {FENCE_SIZES.map((size) => {
+                const best = record(size)?.bestSeconds ?? null;
+                const top = record(size)?.topPercent ?? null;
+                return (
+                  <li key={size} className={result?.size === size ? 'is-current' : ''}>
+                    <span>
+                      <span aria-hidden="true">📍</span>
+                      {size}×{size} 최고 기록
+                    </span>
+                    <span className="fence-stats-value">
+                      {top !== null && <span className="fence-stats-rank">상위 {top}%</span>}
+                      <strong>{best === null ? '–' : formatFenceTime(best)}</strong>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ) : (
