@@ -3,6 +3,7 @@
  * 졸업 요건 화면의 규칙 목록처럼 위 신고 처리 아래에 표로 둔다. 장소 신고 탭은 장소 목록, 리뷰 신고 탭은 리뷰 목록,
  * 회원 탭은 회원 목록을 보여준다. 신고 여부와 관계없이 전체를 상태·처리 대기 신고 수와 함께 최신순 20개씩 본다.
  * 장소·리뷰 행에서 바로 숨김/해제(확인 모달)하고, 등록자·작성자·회원을 누르면 회원 상세로 넘어간다.
+ * 회원 목록은 회원 유형을 함께 보여주고, 교직원 승인 대기만 모아 볼 수 있다(승인은 회원 상세에서).
  */
 import { type ReactNode, useState } from 'react';
 
@@ -17,6 +18,8 @@ import type { TAdminPage, TAdminReviewState } from '@/types/admin/TAdminReport';
 import {
   adminReviewStateLabel,
   formatAdminDateTime,
+  formatAdminMemberType,
+  isStaffPending,
   isSuspendedNow,
   PLACE_STATUS_LABELS,
   placeVisibilityConfirm,
@@ -27,6 +30,11 @@ const HEADER_CELL_CLASS = 'px-4 py-3 text-left text-body-s font-semibold text-pr
 const BODY_CELL_CLASS = 'px-4 py-3 text-body-s text-coolgray-90 align-middle';
 const ROW_BUTTON_CLASS =
   'cursor-pointer rounded-lg border px-3 py-1.5 text-body-xs whitespace-nowrap disabled:cursor-default disabled:opacity-40';
+
+// 회원 목록 필터. 정지 중과 교직원 승인 대기는 서버 필터라 한 번에 하나만 고른다.
+type TMemberFilter = 'ALL' | 'SUSPENDED' | 'STAFF_PENDING';
+
+const STAFF_PENDING_BADGE_CLASS = 'rounded-full bg-alert/10 px-2 py-0.5 text-body-xs text-alert whitespace-nowrap';
 
 const stateBadge = (label: string) =>
   `rounded-full px-2 py-0.5 text-body-xs ${label === '보임' || label === '정상' ? 'bg-primary-30 text-primary-90' : 'bg-alert/10 text-alert'}`;
@@ -246,10 +254,15 @@ export function MemberListSection({
   selectedId: number | null;
   onSelect: (memberId: number) => void;
 }) {
-  const [suspended, setSuspended] = useState(false);
+  const [filter, setFilter] = useState<TMemberFilter>('ALL');
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(0);
-  const { data, isPending, isError } = useAdminMembers(keyword, page, suspended);
+  const { data, isPending, isError } = useAdminMembers(
+    keyword,
+    page,
+    filter === 'SUSPENDED',
+    filter === 'STAFF_PENDING',
+  );
 
   return (
     <ListSection
@@ -259,13 +272,14 @@ export function MemberListSection({
         <>
           <FilterChips
             label="회원 상태"
-            value={suspended}
+            value={filter}
             options={[
-              { value: false, label: '전체' },
-              { value: true, label: '정지 중' },
+              { value: 'ALL', label: '전체' },
+              { value: 'SUSPENDED', label: '정지 중' },
+              { value: 'STAFF_PENDING', label: '교직원 승인 대기' },
             ]}
             onChange={(next) => {
-              setSuspended(next);
+              setFilter(next);
               setPage(0);
             }}
           />
@@ -283,8 +297,9 @@ export function MemberListSection({
     >
       <ListTable
         columns={[
-          { label: '회원', width: 'w-[64%]' },
-          { label: '상태', width: 'w-[22%]' },
+          { label: '회원', width: 'w-[50%]' },
+          { label: '유형', width: 'w-[18%]' },
+          { label: '상태', width: 'w-[18%]' },
           { label: '받은 신고', width: 'w-[14%]' },
         ]}
         isPending={isPending}
@@ -292,7 +307,8 @@ export function MemberListSection({
         isEmpty={!data || data.items.length === 0}
         emptyText="조건에 맞는 회원이 없어요."
       >
-        {data?.items.map(({ member, receivedReportCount }) => {
+        {data?.items.map(({ member, receivedReportCount, memberType, staffApproved }) => {
+          const typeRow = { memberType, staffApproved };
           const suspendedNow = isSuspendedNow(member);
           const label = suspendedNow ? '정지 중' : '정상';
           return (
@@ -305,6 +321,13 @@ export function MemberListSection({
             >
               <td className={BODY_CELL_CLASS}>
                 <AdminMemberCell member={member} onSelect={onSelect} />
+              </td>
+              <td className={BODY_CELL_CLASS}>
+                {isStaffPending(typeRow) ? (
+                  <span className={STAFF_PENDING_BADGE_CLASS}>{formatAdminMemberType(typeRow)}</span>
+                ) : (
+                  formatAdminMemberType(typeRow)
+                )}
               </td>
               <td className={BODY_CELL_CLASS}>
                 <span className={stateBadge(label)}>{label}</span>

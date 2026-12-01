@@ -117,7 +117,8 @@ describe('GA 발송 경계', () => {
       fence_state: '0102',
     });
     analytics.trackEvent('login_success', { method: 'kakao', login_from: 'fence', login_new_member: true });
-    analytics.trackEvent('onboarding_complete', { login_from: 'unknown' });
+    analytics.trackEvent('onboarding_complete', { login_from: 'unknown', member_type: 'staff' });
+    analytics.trackEvent('onboarding_complete', { member_type: 'admin' });
     const abandoned = events().find((event) => event[1] === 'fence_abandoned')?.[2];
     expect(abandoned).toMatchObject({ fence_size: 7, fence_seconds: 42, fence_progress: 35, fence_reason: 'exit' });
     expect(abandoned).not.toHaveProperty('fence_state');
@@ -125,13 +126,21 @@ describe('GA 발송 경계', () => {
       login_from: 'fence',
       login_new_member: true,
     });
-    expect(events().find((event) => event[1] === 'onboarding_complete')?.[2]).not.toHaveProperty('login_from');
+    const onboarding = events().filter((event) => event[1] === 'onboarding_complete');
+    expect(onboarding[0]?.[2]).not.toHaveProperty('login_from');
+    expect(onboarding[0]?.[2]).toMatchObject({ member_type: 'staff' });
+    expect(onboarding[1]?.[2]).not.toHaveProperty('member_type');
   });
 
-  it('회원 유형은 비회원·회원·학생 중 하나만 사용자 속성으로 보냄', () => {
+  it('회원 유형은 비회원·회원·학생·교직원·승인 대기 교직원·외부인 중 하나만 사용자 속성으로 보냄', () => {
     analytics.syncAnalyticsIdentity('allowed', 3, { member_type: 'student' });
     const sets = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
     expect(sets.at(-1)?.[2]).toMatchObject({ member_type: 'student' });
+    for (const memberType of ['staff', 'staff_pending', 'external'] as const) {
+      analytics.syncAnalyticsIdentity('allowed', 3, { member_type: memberType });
+      const current = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
+      expect(current.at(-1)?.[2]).toMatchObject({ member_type: memberType });
+    }
     analytics.syncAnalyticsIdentity('allowed', null, { member_type: 'admin' as never });
     const latest = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
     expect(latest.at(-1)?.[2]).toMatchObject({ member_type: null });

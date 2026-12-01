@@ -2,16 +2,21 @@
  * [관리자 > 신고 관리 > 회원] 회원 상세
  * 아래 회원 목록(학번·이름·닉네임 검색, 정지 중 필터)에서 고른 회원의 받은 신고·정지 이력을 확인한다.
  * 신고와 별개로 정지(일수 입력)하거나, 정지 중인 회원을 언제든 해제할 수 있다.
+ * 회원 유형을 함께 보여주고, 승인 대기 교직원은 확인 후 교직원으로 승인한다.
  */
 import { useState } from 'react';
 
 import AdminMemberCell from '@/components/admin/report/adminMemberCell';
 import SuspensionDialog from '@/components/admin/report/suspensionDialog';
 import Button from '@/components/common/inputs/button';
-import { useAdminLiftSuspension, useAdminMemberSuspension } from '@/hooks/admin/mutations/useAdminReportActions';
+import {
+  useAdminLiftSuspension,
+  useAdminMemberSuspension,
+  useAdminStaffApproval,
+} from '@/hooks/admin/mutations/useAdminReportActions';
 import { useAdminMember } from '@/hooks/admin/queries/useAdminReports';
 import useAdminConfirm from '@/hooks/admin/useAdminConfirm';
-import { formatAdminDateTime, isSuspendedNow } from '@/utils/admin/report';
+import { formatAdminDateTime, formatAdminMemberType, isStaffPending, isSuspendedNow } from '@/utils/admin/report';
 
 interface IMemberPanelProps {
   selectedId: number | null;
@@ -33,20 +38,44 @@ function MemberDetail({ memberId }: { memberId: number }) {
   const { data: detail, isPending } = useAdminMember(memberId);
   const suspend = useAdminMemberSuspension();
   const lift = useAdminLiftSuspension();
+  const approveStaff = useAdminStaffApproval();
   const confirm = useAdminConfirm();
   const [suspending, setSuspending] = useState(false);
 
   if (isPending || !detail) return <p className="py-10 text-center text-body-m text-coolgray-60">불러오는 중이에요</p>;
   const suspended = isSuspendedNow(detail.member);
+  const staffPending = isStaffPending(detail);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <AdminMemberCell member={detail.member} />
-        <p className="text-body-xs text-coolgray-60">
-          {detail.role} · 가입 {formatAdminDateTime(detail.joinedAt)}
+        <p className="flex flex-wrap items-center gap-1.5 text-body-xs text-coolgray-60">
+          {staffPending ? (
+            <span className="rounded-full bg-alert/10 px-2 py-0.5 text-body-xs text-alert">교직원 승인 대기</span>
+          ) : (
+            <span>{formatAdminMemberType(detail)}</span>
+          )}
+          <span>· 가입 {formatAdminDateTime(detail.joinedAt)}</span>
         </p>
       </div>
+      {/* 승인 대기 교직원만 승인 버튼을 보여준다. 승인하면 교직원 배지와 동글맵 쓰기 권한이 생긴다. */}
+      {staffPending && (
+        <Button
+          className="py-2"
+          disabled={approveStaff.isPending}
+          onClick={() =>
+            confirm({
+              action: '이 회원을 교직원으로 승인할까요?',
+              description: '승인하면 교직원 배지가 붙고 동글맵에 장소와 리뷰를 쓸 수 있어요.',
+              confirmText: '교직원 승인',
+              onConfirm: () => approveStaff.mutate(memberId),
+            })
+          }
+        >
+          교직원 승인
+        </Button>
+      )}
       <dl className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg bg-coolgray-10 px-2 py-3">
           <dt className="text-body-xs text-coolgray-60">받은 신고</dt>

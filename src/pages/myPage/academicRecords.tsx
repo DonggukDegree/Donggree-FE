@@ -19,9 +19,11 @@ import useAcademicRecordsEditor from '@/hooks/report/useAcademicRecordsEditor';
 import useUserReports from '@/hooks/report/useUserReports';
 import useInView from '@/hooks/useInView';
 import NotFound from '@/pages/exception/notFound';
+import StudentOnly from '@/pages/exception/studentOnly';
 import type { TGetUserReportsResult } from '@/types/report/TGetUserReports';
 import { formatDateTime } from '@/utils/date';
 import { getErrorStatus } from '@/utils/error';
+import { isStudentOnlyError } from '@/utils/user/memberType';
 
 // 기본 정보·학기 섹션이 공통으로 쓰는 가운데 정렬 + 구분선 레이아웃
 const SECTION_CLASS = 'flex w-full max-w-5xl flex-col items-center gap-5 border-b border-coolgray-20 py-4';
@@ -34,6 +36,10 @@ export default function AcademicRecords() {
     return <Loading />;
   }
   if (isError) {
+    // 학생 전용 차단(403)은 업로드로 보내지 않고 안내 화면을 보여준다.
+    if (isStudentOnlyError(error)) {
+      return <StudentOnly />;
+    }
     if (getErrorStatus(error) === 404) {
       return <Navigate to="/upload" replace />;
     }

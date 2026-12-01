@@ -42,9 +42,9 @@ export function useAdminReviewReport(reportId: number | null) {
   );
 }
 
-export function useAdminMembers(keyword: string, page: number, suspended = false) {
-  return useCoreQuery(QUERY_KEYS.GET_ADMIN_MEMBERS({ keyword, suspended, page }), () =>
-    getAdminMembers({ keyword, suspended, page }),
+export function useAdminMembers(keyword: string, page: number, suspended = false, staffPending = false) {
+  return useCoreQuery(QUERY_KEYS.GET_ADMIN_MEMBERS({ keyword, suspended, staffPending, page }), () =>
+    getAdminMembers({ keyword, suspended, staffPending, page }),
   );
 }
 
