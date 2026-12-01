@@ -9,15 +9,12 @@ import FenceMark from '@/assets/games/fenceMark.svg?react';
 import FenceBoard from '@/components/fence/fenceBoard';
 import FenceLoading from '@/components/fence/fenceLoading';
 import FenceStopwatch from '@/components/fence/fenceStopwatch';
-import { FENCE_META } from '@/constants/seo';
 import useFenceGame from '@/hooks/fence/useFenceGame';
-import usePageMeta from '@/hooks/seo/usePageMeta';
 import { useModalStore } from '@/stores/modalStore';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { FENCE_SIZES } from '@/utils/fence/fenceGrid';
 
 export default function FencePage() {
-  usePageMeta(FENCE_META);
   const fence = useFenceGame();
   const showHelp = useModalStore((s) => s.openFenceHelp);
   const { game, analysis } = fence;
