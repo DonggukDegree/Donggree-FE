@@ -38,7 +38,7 @@ export default function MapLoginPromptModal() {
             동글맵을 계속 보려면 로그인해주세요
           </h2>
           <p id="map-login-prompt-description" className="break-keep text-body-s lg:text-body-m">
-            로그인하면 학교 주변 장소 정보와 학생 리뷰를 모두 볼 수 있어요.
+            1초 로그인으로 동글인 보증 동국대 주변 맛집과 리뷰까지 모두 열어볼 수 있어요!
           </p>
         </div>
         {/* 닫을 수 없는 모달이라 열리자마자 유일한 버튼으로 포커스를 옮긴다. */}
