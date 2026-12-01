@@ -20,10 +20,13 @@ const NAV_ITEMS = [
   { name: '자주 묻는 질문', path: '/faq' },
 ] as const;
 
-// 미니 게임 메뉴는 선택 화면과 각 게임 화면에서 모두 선택된 것으로 보여준다.
+// 미니 게임 메뉴는 선택 화면과 각 게임 화면에서, 동글맵 메뉴는 장소 주소에서도 선택된 것으로 보여준다.
 const GAME_PATHS = ['/games', '/mystery', '/slitherlink'];
-const isActiveNav = (pathname: string, path: string) =>
-  path === '/games' ? GAME_PATHS.includes(pathname) : pathname === path;
+const isActiveNav = (pathname: string, path: string) => {
+  if (path === '/games') return GAME_PATHS.includes(pathname);
+  if (path === '/map') return pathname === '/map' || pathname.startsWith('/map/');
+  return pathname === path;
+};
 
 const ADMIN_NAV_ITEMS = [
   { name: '과목 관리', path: '/admin/course-classifications' },

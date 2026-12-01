@@ -22,11 +22,8 @@ vi.mock('@/hooks/place/usePlaceReviews', () => ({
     fetchNextPage: vi.fn(),
   }),
 }));
-vi.mock('@/hooks/user/useUserInfo', () => ({
-  default: () => ({
-    data: { memberType: 'STUDENT', staffApproved: false, identityVerified: false, schoolEmailVerified: true },
-  }),
-}));
+// 쓰기 확인(비회원 로그인 유도·학생 인증)은 useMapWriteGuard가 맡는다. 표시만 검사하므로 통과로 둔다.
+vi.mock('@/hooks/place/useMapWriteGuard', () => ({ default: () => () => true }));
 
 const place = {
   id: 1,

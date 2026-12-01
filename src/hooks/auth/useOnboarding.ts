@@ -12,12 +12,12 @@ import type { TPostOnboardingRequest } from '@/types/auth/TPostOnboarding';
 import type { TResponseError } from '@/types/common';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
-import { clearLoginOrigin, readLoginOrigin } from '@/utils/auth/loginOrigin';
+import { clearLoginOrigin, readLoginOrigin, readLoginReturnPath } from '@/utils/auth/loginOrigin';
 import { getErrorCode, getErrorMessage } from '@/utils/error';
 import { onboardingMemberTypeParam } from '@/utils/user/memberType';
 
 // 온보딩 정보 저장 훅
-// 성공 시 사용자 정보 캐시를 무효화하고(온보딩 완료 반영) 홈으로 이동시킨다.
+// 성공 시 사용자 정보 캐시를 무효화하고(온보딩 완료 반영) 홈(동글맵 로그인 유도에서 왔으면 보던 화면)으로 이동시킨다.
 // onError를 직접 제공하므로(either/or) 공용 기본 토스트 대신 코드별로 분기 처리한다.
 export default function useOnboarding() {
   const queryClient = useQueryClient();
@@ -31,11 +31,13 @@ export default function useOnboarding() {
         login_from: readLoginOrigin(),
         member_type: onboardingMemberTypeParam(body.memberType),
       });
+      // 동글맵 로그인 유도에서 가입했으면 보던 화면으로 돌려보낸다.
+      const returnPath = readLoginReturnPath();
       clearLoginOrigin();
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GET_USER_INFO });
       // 교직원은 관리자 승인 전까지 외부인과 같은 권한이라 승인 절차를 바로 안내한다.
       if (body.memberType === 'STAFF') toast.success(STAFF_SIGNUP_MESSAGE);
-      navigate('/');
+      navigate(returnPath ?? '/');
     },
     onError: (error: TResponseError) => {
       trackErrorShown('onboarding', error);
