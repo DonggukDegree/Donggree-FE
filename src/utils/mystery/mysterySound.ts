@@ -1,6 +1,7 @@
 /**
  * [정각원의 비밀] 효과음
- * 카드 스르륵·두루마리 종이 소리는 CC0 녹음(public/sounds/mystery, Kenney)을 쓰고,
+ * 카드 스르륵·두루마리 종이 소리는 CC0 녹음(public/sounds/mystery)을 쓰고,
+ * (Kenney Casino Audio card-slide-4·5 → card-1·2, Kenney RPG Audio bookFlip1 → scroll. 앞 무음 자르기·끝 줄이기·음량 맞춤, 모노 22kHz WAV)
  * 녹음을 아직 못 받았거나 받지 못하면 걸러 낸 잡음으로 비슷하게 대신한다. 성공·실패음은 합성한다.
  */
 import { loadSample, playNoise, playSample, playTones, type TNoise, type TTone } from '@/utils/sound/gameAudio';
