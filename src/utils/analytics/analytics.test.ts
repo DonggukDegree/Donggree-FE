@@ -132,6 +132,14 @@ describe('GA 발송 경계', () => {
     expect(onboarding[1]?.[2]).not.toHaveProperty('member_type');
   });
 
+  it('정각원의 비밀 소리 켜기·끄기는 참·거짓만 보냄', () => {
+    analytics.trackEvent('mystery_sound_toggled', { mystery_sound_on: false });
+    analytics.trackEvent('mystery_sound_toggled', { mystery_sound_on: 'off' });
+    const toggled = events().filter((event) => event[1] === 'mystery_sound_toggled');
+    expect(toggled[0]?.[2]).toMatchObject({ mystery_sound_on: false });
+    expect(toggled[1]?.[2]).not.toHaveProperty('mystery_sound_on');
+  });
+
   it('장소 주소는 동글맵 장소 화면으로 조회를 남기고 잘못된 장소 주소는 보내지 않음', () => {
     location.pathname = '/map/places/12';
     analytics.trackPageView('/map/places/12', 'place');

@@ -3,13 +3,8 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { trackEvent } from '@/utils/analytics/analytics';
-import {
-  playFenceSound,
-  readFenceSoundOn,
-  saveFenceSoundOn,
-  takeSilentNotice,
-  type TFenceSound,
-} from '@/utils/fence/fenceSound';
+import { playFenceSound, readFenceSoundOn, saveFenceSoundOn, type TFenceSound } from '@/utils/fence/fenceSound';
+import { takeSilentNotice } from '@/utils/sound/gameAudio';
 
 // 아이폰은 무음 모드에서 효과음이 나지 않으므로 처음 한 번만 알린다.
 const noticeSilentMode = () => {
