@@ -1,23 +1,18 @@
-export type TUserRole = 'STUDENT' | 'ADMIN' | 'SUPER_ADMIN';
+// JWT role 클레임. ADMIN은 SUPER_ADMIN으로 이름이 바뀌기 전에 발급된 토큰의 과도기 값이다.
+// 학생 기능·교직원 판정은 토큰이 아니라 GET /api/users/me의 회원 상태(memberType)로 한다.
+export type TUserRole = 'STUDENT' | 'STAFF' | 'EXTERNAL' | 'ADMIN' | 'SUPER_ADMIN';
 
 type TJwtPayload = {
   role?: unknown;
   memberId?: unknown;
 };
 
-const ROLE_PRIORITY: Record<TUserRole, number> = {
-  STUDENT: 0,
-  ADMIN: 1,
-  SUPER_ADMIN: 2,
-};
+const USER_ROLES: readonly TUserRole[] = ['STUDENT', 'STAFF', 'EXTERNAL', 'ADMIN', 'SUPER_ADMIN'];
 
 const normalizeRole = (role: unknown): TUserRole | null => {
   if (typeof role !== 'string') return null;
   const normalized = role.replace(/^ROLE_/, '').toUpperCase();
-  if (normalized === 'STUDENT' || normalized === 'ADMIN' || normalized === 'SUPER_ADMIN') {
-    return normalized;
-  }
-  return null;
+  return USER_ROLES.find((candidate) => candidate === normalized) ?? null;
 };
 
 const decodeBase64Url = (value: string) => {
@@ -57,7 +52,5 @@ export const getMemberIdFromAccessToken = (accessToken: string | null): number |
   return typeof decoded.memberId === 'number' ? decoded.memberId : null;
 };
 
-export const isAdminRole = (role: TUserRole | null) => {
-  if (!role) return false;
-  return ROLE_PRIORITY[role] >= ROLE_PRIORITY.ADMIN;
-};
+// 관리자 권한은 SUPER_ADMIN과 과도기 토큰의 ADMIN만 가진다.
+export const isAdminRole = (role: TUserRole | null) => role === 'SUPER_ADMIN' || role === 'ADMIN';

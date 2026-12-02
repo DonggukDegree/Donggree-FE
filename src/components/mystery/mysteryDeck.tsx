@@ -11,6 +11,8 @@ interface IMysteryDeckProps {
   selectedId: string;
   disabled: boolean;
   onSelect: (id: string) => void;
+  /** 손가락·마우스로 카드 위를 쓸며 다른 카드로 넘어갈 때 */
+  onFlick?: () => void;
 }
 type TCardCenter = { id: string; x: number };
 type TTouchGesture = {
@@ -19,6 +21,7 @@ type TTouchGesture = {
   startY: number;
   startId: string;
   previousPreviewId: string | null;
+  lastId: string;
   centers: TCardCenter[];
   dragged: boolean;
 };
@@ -42,10 +45,20 @@ const nearestCardId = (fan: HTMLDivElement, clientX: number, centers = cardCente
   }
   return nearest;
 };
-export default function MysteryDeck({ kind, label, options, selectedId, disabled, onSelect }: IMysteryDeckProps) {
+export default function MysteryDeck({
+  kind,
+  label,
+  options,
+  selectedId,
+  disabled,
+  onSelect,
+  onFlick,
+}: IMysteryDeckProps) {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const touchGesture = useRef<TTouchGesture | null>(null);
   const touchInput = useRef(false);
+  // 마우스로 쓸 때 마지막으로 올라온 카드. 같은 카드 위에서 움직일 때는 소리를 다시 내지 않는다.
+  const hoverId = useRef<string | null>(null);
   const cancelTouch = () => {
     const gesture = touchGesture.current;
     touchGesture.current = null;
@@ -56,7 +69,9 @@ export default function MysteryDeck({ kind, label, options, selectedId, disabled
       className={`mystery-deck mystery-deck--${kind}`}
       disabled={disabled}
       onPointerLeave={(event) => {
-        if (event.pointerType !== 'touch') setPreviewId(null);
+        if (event.pointerType === 'touch') return;
+        hoverId.current = null;
+        setPreviewId(null);
       }}
     >
       <legend className="sr-only">{label}</legend>
@@ -89,6 +104,7 @@ export default function MysteryDeck({ kind, label, options, selectedId, disabled
             startY: touch.clientY,
             startId: id,
             previousPreviewId: previewId,
+            lastId: id,
             centers,
             dragged: false,
           };
@@ -107,7 +123,12 @@ export default function MysteryDeck({ kind, label, options, selectedId, disabled
           }
           if (!gesture.dragged && dx <= TOUCH_MOVE_THRESHOLD) return;
           gesture.dragged = true;
-          setPreviewId(nearestCardId(event.currentTarget, touch.clientX, gesture.centers));
+          const id = nearestCardId(event.currentTarget, touch.clientX, gesture.centers);
+          if (id !== gesture.lastId) {
+            gesture.lastId = id;
+            onFlick?.();
+          }
+          setPreviewId(id);
         }}
         onTouchEnd={(event) => {
           const gesture = touchGesture.current;
@@ -127,8 +148,13 @@ export default function MysteryDeck({ kind, label, options, selectedId, disabled
         }}
         onTouchCancel={cancelTouch}
         onPointerMove={(event) => {
-          if (!disabled && event.pointerType !== 'touch')
-            setPreviewId(nearestCardId(event.currentTarget, event.clientX));
+          if (disabled || event.pointerType === 'touch') return;
+          const id = nearestCardId(event.currentTarget, event.clientX);
+          if (id !== hoverId.current) {
+            hoverId.current = id;
+            onFlick?.();
+          }
+          setPreviewId(id);
         }}
         onClickCapture={(event) => {
           // 터치 뒤 합성되는 click이 미리보기를 즉시 선택하거나 두 번 토글하지 않게 한다.

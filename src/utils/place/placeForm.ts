@@ -22,6 +22,7 @@ import type {
   TPlaceMenuRow,
 } from '@/types/place/TPlaceForm';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
+import { isApprovedStaff, isStudentMember } from '@/utils/user/memberType';
 
 // [동글맵 > 장소 등록·정보 수정] 폼 상태·검증·요청 변환 순수 함수. 최종 검증은 서버가 다시 한다.
 
@@ -40,9 +41,15 @@ export const distanceMeters = (from: TLatLng, to: TLatLng) => {
 
 export const isInsideCampusArea = (point: TLatLng) => distanceMeters(CAMPUS_CENTER, point) <= CAMPUS_RADIUS_METERS;
 
-// PDF 본인인증 또는 학교 이메일 인증 회원만 장소 등록·수정·신고·리뷰를 쓸 수 있다.
-export const canWritePlace = (user: Pick<TUserInfo, 'identityVerified' | 'schoolEmailVerified'> | undefined) =>
-  Boolean(user?.identityVerified || user?.schoolEmailVerified);
+// 장소 등록·수정·신고·리뷰 쓰기 권한. 학생(SUPER_ADMIN 포함)은 PDF 본인인증 또는 학교 이메일 인증을 마쳐야 하고,
+// 교직원은 관리자 승인을 받아야 한다. 외부인·승인 전 교직원은 읽기 전용이다. 서버도 요청마다 다시 검증한다.
+export const canWritePlace = (
+  user: Pick<TUserInfo, 'memberType' | 'staffApproved' | 'identityVerified' | 'schoolEmailVerified'> | undefined,
+) => {
+  if (!user) return false;
+  if (isApprovedStaff(user)) return true;
+  return isStudentMember(user) && (user.identityVerified || user.schoolEmailVerified);
+};
 
 let menuRowSequence = 0;
 export const createMenuRow = (): TPlaceMenuRow => ({

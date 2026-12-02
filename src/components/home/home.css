@@ -39,6 +39,7 @@
 .home-hero-copy h1 {
   margin-bottom: 8px;
 }
+.home-hero-copy h2,
 .home-hero-copy p {
   word-break: keep-all;
 }

@@ -14,11 +14,15 @@ import uploadInfo2 from '@/assets/upload/uploadInfo2.svg';
 import uploadInfo3 from '@/assets/upload/uploadInfo3.svg';
 import Button from '@/components/common/inputs/button';
 import useUploadTranscript from '@/hooks/report/useUploadTranscript';
-import { trackEvent } from '@/utils/analytics/analytics';
+import {
+  resolveTranscriptSelection,
+  trackTranscriptPickerCancel,
+  trackTranscriptPickerOpen,
+} from '@/utils/report/transcriptFileCheck';
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { mutate: uploadTranscript, isPending } = useUploadTranscript();
 
   // '졸업 판정 시작' 클릭 핸들러.
@@ -124,25 +128,34 @@ export default function UploadPage() {
             ) : (
               <>
                 <input
-                  ref={fileInputRef}
+                  ref={(input) => {
+                    fileInputRef.current = input;
+                    if (!input) return;
+                    // 파일 없이 선택창을 닫으면 change 대신 cancel이 온다. 지원하지 않는 브라우저에서는 기록되지 않는다.
+                    input.addEventListener('cancel', trackTranscriptPickerCancel);
+                    return () => {
+                      input.removeEventListener('cancel', trackTranscriptPickerCancel);
+                      fileInputRef.current = null;
+                    };
+                  }}
                   type="file"
                   accept="application/pdf"
                   className="hidden"
                   onChange={(e) => {
                     const selected = e.target.files?.[0];
-                    if (selected && selected.type === 'application/pdf') {
-                      setFile(selected);
-                    } else if (selected) {
-                      toast.error('PDF 파일만 업로드할 수 있습니다.');
-                      trackEvent('error_shown', { error_source: 'transcript_upload', code: 'INVALID_PDF', status: 0 });
-                    }
+                    const selection = resolveTranscriptSelection(selected);
+                    if (selection === 'selected' && selected) setFile(selected);
+                    if (selection === 'invalid') toast.error('PDF 파일만 업로드할 수 있습니다.');
                     e.target.value = '';
                   }}
                 />
                 <button
                   type="button"
                   className="p-4 cursor-pointer hover:opacity-80"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => {
+                    trackTranscriptPickerOpen();
+                    fileInputRef.current?.click();
+                  }}
                 >
                   <Upload className="w-12 h-12 lg:w-24 lg:h-24" />
                 </button>

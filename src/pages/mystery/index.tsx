@@ -37,6 +37,22 @@ export default function MysteryPage() {
           <div className="mystery-heading-actions">
             <button
               type="button"
+              className={`mystery-statistics-button mystery-help-button ${game.soundOn ? '' : 'is-muted'}`}
+              aria-label={game.soundOn ? '소리 끄기' : '소리 켜기'}
+              aria-pressed={game.soundOn}
+              onClick={game.toggleSound}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" strokeLinejoin="round" />
+                {game.soundOn ? (
+                  <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" strokeLinecap="round" />
+                ) : (
+                  <path d="m16 9.5 5 5m0-5-5 5" strokeLinecap="round" />
+                )}
+              </svg>
+            </button>
+            <button
+              type="button"
               className="mystery-statistics-button mystery-help-button"
               aria-label="게임 방법"
               aria-haspopup="dialog"
@@ -88,6 +104,7 @@ export default function MysteryPage() {
                 selectedId={game.guess[c.field]}
                 disabled={game.finished || game.isSubmitting}
                 onSelect={(id) => game.select(c.field, id)}
+                onFlick={() => game.playSound('flick')}
               />
             ))}
           </div>
@@ -135,7 +152,12 @@ export default function MysteryPage() {
               수집한 단서
             </h2>
           </div>
-          <MysteryClueScrolls key={data.gameDate} attempts={data.attempts} maxAttempts={data.maxAttempts} />
+          <MysteryClueScrolls
+            key={data.gameDate}
+            attempts={data.attempts}
+            maxAttempts={data.maxAttempts}
+            onUnfold={() => game.playSound('scroll')}
+          />
         </section>
         {data.attempts.length > 0 && (
           <section className="mystery-history" aria-labelledby="mystery-history-heading">

@@ -32,6 +32,11 @@ jobs:
           cd "$REPO_DIR"
           git fetch --all --prune
           git reset --hard origin/main
+          # 워크플로를 시작한 커밋(GITHUB_SHA)과 실제로 빌드할 서버 작업 트리의 HEAD가 다를 수 있어 둘 다 남긴다.
+          BUILD_SHA="$(git rev-parse HEAD)"
+          echo "Workflow GITHUB_SHA: $GITHUB_SHA"
+          echo "Build HEAD (origin/main): $BUILD_SHA"
+          echo "BUILD_SHA=$BUILD_SHA" >> "$GITHUB_ENV"
       - name: Build frontend
         run: |
           cd "$REPO_DIR"
@@ -41,6 +46,7 @@ jobs:
           docker run --rm -v "$PWD:/app" -w /app \
             -e CI=true \
             -e VITE_API_URL -e VITE_GA_ID -e VITE_KAKAO_MAP_KEY \
+            -e VITE_BUILD_SHA="$BUILD_SHA" \
             node:22-alpine \
             sh -c "npm install -g pnpm@11.5.0 && pnpm install --frozen-lockfile && pnpm build"
 
@@ -56,11 +62,15 @@ jobs:
 
       - name: Smoke test
         run: |
+          # 홈 응답과 함께, 공개된 build-info.json의 커밋이 방금 빌드한 HEAD와 같은지 확인한다.
           for i in 1 2 3; do
             if docker exec caddy wget -q -O- \
                 --header "Host: donggree.site" \
-                http://localhost/ > /dev/null 2>&1; then
-              echo "Frontend OK"
+                http://localhost/ > /dev/null 2>&1 \
+              && docker exec caddy wget -q -O- \
+                --header "Host: donggree.site" \
+                http://localhost/build-info.json 2>/dev/null | grep -q "\"sha\": \"$BUILD_SHA\""; then
+              echo "Frontend OK ($BUILD_SHA)"
               exit 0
             fi
             echo "Retry $i..."

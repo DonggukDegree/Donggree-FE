@@ -5,6 +5,9 @@ import {
   EVENT_NAMES,
   FRONTEND_ERROR_CODES,
   PAGE_NAMES,
+  PDF_CHECK_STAGES,
+  PDF_INVALID_REASONS,
+  REPORT_BLOCK_REASONS,
   type TAnalyticsEvent,
 } from '@/constants/analytics';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
@@ -18,9 +21,25 @@ import {
 import { COURSE_TYPES, type TCourseType } from '@/types/course';
 
 const GA_ID = import.meta.env.VITE_GA_ID;
-type TProperties = { department: string | null; college_name: string | null; admission_year: string | null };
+// member_type: 비로그인(guest)·학생 인증 전 회원(member)·학생 인증 회원(student)·승인 교직원(staff)·
+// 승인 대기 교직원(staff_pending)·외부인(external). 회원 ID 없이 유형만 보낸다.
+const ANALYTICS_MEMBER_TYPES = ['guest', 'member', 'student', 'staff', 'staff_pending', 'external'] as const;
+export type TAnalyticsMemberType = (typeof ANALYTICS_MEMBER_TYPES)[number];
+// 온보딩 완료 이벤트에서 회원이 고른 유형.
+const ONBOARDING_MEMBER_TYPES = ['student', 'staff', 'external'];
+type TProperties = {
+  department: string | null;
+  college_name: string | null;
+  admission_year: string | null;
+  member_type: TAnalyticsMemberType | null;
+};
 type TPendingEvent = { name: TAnalyticsEvent; params: Record<string, unknown> };
-const emptyProperties = (): TProperties => ({ department: null, college_name: null, admission_year: null });
+const emptyProperties = (): TProperties => ({
+  department: null,
+  college_name: null,
+  admission_year: null,
+  member_type: null,
+});
 let properties = emptyProperties();
 let userId: number | null = null;
 let identity: 'pending' | 'allowed' | 'excluded' = 'pending';
@@ -42,10 +61,21 @@ const enabledEnvironment = () =>
   window.location.protocol === 'https:' &&
   ['donggree.site', 'www.donggree.site'].includes(window.location.hostname);
 export const isExcludedPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
+// 동적 주소(동글맵 장소)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
+const PLACE_PAGE_PATH = /^\/map\/places\/[1-9]\d{0,17}$/;
+export const getPageKey = (path: string) => {
+  if (Object.hasOwn(PAGE_NAMES, path)) return path;
+  if (PLACE_PAGE_PATH.test(path)) return '/map/places/:placeId';
+  return null;
+};
+const pageName = (path: string) => {
+  const key = getPageKey(path);
+  return key ? PAGE_NAMES[key] : undefined;
+};
 const safeLocation = () => {
   const { pathname, search, hash } = window.location;
   return (
-    Boolean(PAGE_NAMES[pathname]) &&
+    Boolean(pageName(pathname)) &&
     !isExcludedPath(pathname) &&
     (pathname !== '/login/callback' || (callbackSanitized && !search && !hash))
   );
@@ -68,11 +98,23 @@ export const createAttemptId = () => {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   }
 };
+// 외부 유입을 캠페인 단위로 볼 수 있게 utm 값만 남긴다. 그 밖의 쿼리(로그인 토큰 등)는 보내지 않는다.
+const CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+const campaignQuery = () => {
+  const kept = new URLSearchParams();
+  const current = new URLSearchParams(window.location.search);
+  for (const key of CAMPAIGN_KEYS) {
+    const value = current.get(key);
+    if (value && value.length <= 100 && !/[@<>\r\n]/.test(value)) kept.set(key, value);
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : '';
+};
 const pageParams = (path = window.location.pathname) => ({
   page_path: path,
-  page_location: `${window.location.origin}${path}`,
-  page_title: `${PAGE_NAMES[path] ?? '페이지를 찾을 수 없음'} | 동그리`,
-  page_name_ko: PAGE_NAMES[path] ?? '페이지를 찾을 수 없음',
+  page_location: `${window.location.origin}${path}${path === window.location.pathname ? campaignQuery() : ''}`,
+  page_title: `${pageName(path) ?? '페이지를 찾을 수 없음'} | 동그리`,
+  page_name_ko: pageName(path) ?? '페이지를 찾을 수 없음',
 });
 
 /** 초기 준비만 수행한다. 권한 확인 전에는 외부 스크립트도 로드하지 않는다. */
@@ -94,7 +136,7 @@ export const initGA = () => {
 function safeReferrer() {
   try {
     const url = new URL(document.referrer);
-    return url.origin === window.location.origin && PAGE_NAMES[url.pathname]
+    return url.origin === window.location.origin && pageName(url.pathname)
       ? `${url.origin}${url.pathname}`
       : url.origin;
   } catch {
@@ -176,6 +218,7 @@ export const syncAnalyticsIdentity = (
     college_name: cohortName(values.college_name),
     admission_year:
       values.admission_year && /^(19|20)\d{2}$/.test(values.admission_year) ? values.admission_year : null,
+    member_type: values.member_type && ANALYTICS_MEMBER_TYPES.includes(values.member_type) ? values.member_type : null,
   };
   if (state === 'excluded') pending = [];
   activate();
@@ -196,6 +239,19 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'mystery_round' && typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 10)
       result[key] = value;
     if (key === 'mystery_won' && typeof value === 'boolean') result[key] = value;
+    if (key === 'fence_size' && [5, 7, 10].includes(Number(value))) result[key] = Number(value);
+    if (key === 'fence_seconds' && typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 86400)
+      result[key] = value;
+    if (key === 'fence_hints' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 3)
+      result[key] = value;
+    if (key === 'fence_member' && typeof value === 'boolean') result[key] = value;
+    if (key === 'fence_sound_on' && typeof value === 'boolean') result[key] = value;
+    if (key === 'mystery_sound_on' && typeof value === 'boolean') result[key] = value;
+    if (key === 'fence_progress' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100)
+      result[key] = value;
+    if (key === 'fence_reason' && ['new_game', 'size_change', 'exit'].includes(String(value))) result[key] = value;
+    if (key === 'fence_from' && ['toolbar', 'size', 'result'].includes(String(value))) result[key] = value;
+    if (key === 'game_name' && ['mystery', 'fence'].includes(String(value))) result[key] = value;
     if (key === 'mystery_category' && ['DEPARTMENT', 'BUILDING', 'METHOD'].includes(String(value))) result[key] = value;
     if (
       ['credit_gap', 'achievement_rate', 'course_count'].includes(key) &&
@@ -209,8 +265,18 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
     if (key === 'method' && value === 'kakao') result[key] = value;
+    if (key === 'login_from' && ['fence', 'mystery', 'map'].includes(String(value))) result[key] = value;
+    // 동글맵 로그인 유도: 띄운 계기(장소 선택·체류 시간·쓰기 시도)와 화면 종류(지도·장소 주소)만 보낸다.
+    if (key === 'trigger' && ['place_click', 'timer', 'write'].includes(String(value))) result[key] = value;
+    if (key === 'page' && ['map', 'map_place'].includes(String(value))) result[key] = value;
+    if (key === 'login_new_member' && typeof value === 'boolean') result[key] = value;
+    if (key === 'member_type' && ONBOARDING_MEMBER_TYPES.includes(String(value))) result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;
     if (key === 'error_source' && ERROR_SOURCES.includes(value as (typeof ERROR_SOURCES)[number])) result[key] = value;
+    // 성적표 파일 검증 차단 단계·이유와 리포트 판정 불가 사유는 정해진 코드만 보낸다.
+    if (key === 'pdf_check_stage' && PDF_CHECK_STAGES.some((stage) => stage === value)) result[key] = value;
+    if (key === 'pdf_invalid_reason' && PDF_INVALID_REASONS.some((reason) => reason === value)) result[key] = value;
+    if (key === 'report_block_reason' && REPORT_BLOCK_REASONS.some((reason) => reason === value)) result[key] = value;
     if (
       key === 'code' &&
       typeof value === 'string' &&
@@ -300,7 +366,7 @@ export const trackOncePerVisit = (name: TAnalyticsEvent, params: Record<string, 
 /** 뒤로가기도 새 방문으로 세고 StrictMode·동일 전환의 반복 알림만 합친다. */
 export const trackPageView = (path: string, key: string) => {
   const pathname = path.split(/[?#]/)[0] || '/';
-  document.title = `${PAGE_NAMES[pathname] ?? '페이지를 찾을 수 없음'} | 동그리`;
+  document.title = `${pageName(pathname) ?? '페이지를 찾을 수 없음'} | 동그리`;
   activate();
   if (!safeLocation()) return;
   if (visitKey === `${key}:${pathname}`) return;

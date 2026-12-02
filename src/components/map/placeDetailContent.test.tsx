@@ -24,6 +24,7 @@ const place: TPlaceDetail = {
   updatedAt: '2026-11-02T12:00:00',
   version: 0,
   registrantNickname: '김아코',
+  registrantStaff: false,
   averageRating: null,
   reviewCount: 0,
   tags: [],
@@ -91,13 +92,24 @@ describe('장소 정보', () => {
 
   it('최초 등록일 뒤에 등록자 닉네임, 탈퇴했으면 탈퇴한 회원으로 표시', () => {
     expect(renderToStaticMarkup(<PlaceDetailContent place={place} onEdit={vi.fn()} onReport={vi.fn()} />)).toMatch(
-      /최초 등록 [0-9.]+ 김아코 등록 · ?\s*마지막 수정/,
+      /최초 등록 [0-9.]+ <span[^>]*>김아코<\/span> 등록 · ?\s*마지막 수정/,
     );
     expect(
       renderToStaticMarkup(
         <PlaceDetailContent place={{ ...place, registrantNickname: null }} onEdit={vi.fn()} onReport={vi.fn()} />,
       ),
-    ).toContain('탈퇴한 회원 등록');
+    ).toMatch(/탈퇴한 회원<\/span> 등록/);
+  });
+
+  it('승인된 교직원이 등록한 장소는 등록자 닉네임 옆에 교직원 배지 표시', () => {
+    expect(
+      renderToStaticMarkup(<PlaceDetailContent place={place} onEdit={vi.fn()} onReport={vi.fn()} />),
+    ).not.toContain('>교직원<');
+    expect(
+      renderToStaticMarkup(
+        <PlaceDetailContent place={{ ...place, registrantStaff: true }} onEdit={vi.fn()} onReport={vi.fn()} />,
+      ),
+    ).toMatch(/<span class="inline-flex items-center gap-1">김아코<span[^>]*>교직원<\/span><\/span> 등록/);
   });
 
   it('이름 아래에 평균 별점과 리뷰 수, 리뷰가 없으면 안내를 표시하고 리뷰 영역을 붙임', () => {
