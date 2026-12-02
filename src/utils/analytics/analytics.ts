@@ -235,6 +235,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'fence_member' && typeof value === 'boolean') result[key] = value;
     if (key === 'fence_sound_on' && typeof value === 'boolean') result[key] = value;
+    if (key === 'mystery_sound_on' && typeof value === 'boolean') result[key] = value;
     if (key === 'fence_progress' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100)
       result[key] = value;
     if (key === 'fence_reason' && ['new_game', 'size_change', 'exit'].includes(String(value))) result[key] = value;

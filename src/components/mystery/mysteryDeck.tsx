@@ -11,6 +11,8 @@ interface IMysteryDeckProps {
   selectedId: string;
   disabled: boolean;
   onSelect: (id: string) => void;
+  /** 손가락으로 카드 위를 쓸며 다른 카드로 넘어갈 때 */
+  onFlick?: () => void;
 }
 type TCardCenter = { id: string; x: number };
 type TTouchGesture = {
@@ -19,6 +21,7 @@ type TTouchGesture = {
   startY: number;
   startId: string;
   previousPreviewId: string | null;
+  lastId: string;
   centers: TCardCenter[];
   dragged: boolean;
 };
@@ -42,7 +45,15 @@ const nearestCardId = (fan: HTMLDivElement, clientX: number, centers = cardCente
   }
   return nearest;
 };
-export default function MysteryDeck({ kind, label, options, selectedId, disabled, onSelect }: IMysteryDeckProps) {
+export default function MysteryDeck({
+  kind,
+  label,
+  options,
+  selectedId,
+  disabled,
+  onSelect,
+  onFlick,
+}: IMysteryDeckProps) {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const touchGesture = useRef<TTouchGesture | null>(null);
   const touchInput = useRef(false);
@@ -89,6 +100,7 @@ export default function MysteryDeck({ kind, label, options, selectedId, disabled
             startY: touch.clientY,
             startId: id,
             previousPreviewId: previewId,
+            lastId: id,
             centers,
             dragged: false,
           };
@@ -107,7 +119,12 @@ export default function MysteryDeck({ kind, label, options, selectedId, disabled
           }
           if (!gesture.dragged && dx <= TOUCH_MOVE_THRESHOLD) return;
           gesture.dragged = true;
-          setPreviewId(nearestCardId(event.currentTarget, touch.clientX, gesture.centers));
+          const id = nearestCardId(event.currentTarget, touch.clientX, gesture.centers);
+          if (id !== gesture.lastId) {
+            gesture.lastId = id;
+            onFlick?.();
+          }
+          setPreviewId(id);
         }}
         onTouchEnd={(event) => {
           const gesture = touchGesture.current;

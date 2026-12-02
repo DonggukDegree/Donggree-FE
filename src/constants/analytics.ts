@@ -35,6 +35,7 @@ export const EVENT_NAMES = {
   mystery_login_click: '추리 게임 로그인 유도 클릭',
   mystery_shared: '추리 결과 텍스트 복사',
   mystery_link_copied: '추리 게임 링크 복사',
+  mystery_sound_toggled: '정각원의 비밀 소리 켜기·끄기',
   game_select: '미니 게임 선택',
   fence_viewed: '울타리치기 진입',
   fence_started: '울타리치기 판 시작',

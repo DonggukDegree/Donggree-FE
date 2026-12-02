@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { submitMysteryGuess, submitMysteryGuestGuess } from '@/apis/mystery/mystery';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import { useCoreMutation } from '@/hooks/customQuery';
+import useMysterySound from '@/hooks/mystery/useMysterySound';
 import useMysteryToday from '@/hooks/mystery/useMysteryToday';
 import { useAuthStore } from '@/stores/authStore';
 import { useModalStore } from '@/stores/modalStore';
@@ -21,6 +22,7 @@ const emptyGuess: TMysteryGuess = { departmentId: '', buildingId: '', methodId: 
 export default function useMysteryGame() {
   const client = useQueryClient();
   const query = useMysteryToday();
+  const sound = useMysterySound();
   const data = query.data;
   const [selection, setSelection] = useState({ date: '', guess: emptyGuess });
   const guess = selection.date === data?.gameDate ? selection.guess : emptyGuess;
@@ -54,6 +56,10 @@ export default function useMysteryGame() {
       client.setQueryData(query.queryKey, result);
       void client.invalidateQueries({ queryKey: QUERY_KEYS.MYSTERY_ROOT });
       const last = result.attempts.at(-1);
+      // 최종 결과는 성공·실패음, 그 전에는 새 단서 두루마리가 펼쳐지는 종이 소리.
+      if (result.status === 'WON') sound.play('win');
+      else if (result.status === 'LOST') sound.play('lose');
+      else if (last?.clueText) sound.play('scroll');
       trackEvent('mystery_guess_submitted', { mystery_round: last?.number });
       if (last?.clueText)
         trackEvent('mystery_clue_revealed', { mystery_round: last.number, mystery_category: last.clueCategory });
@@ -99,6 +105,7 @@ export default function useMysteryGame() {
   useEffect(() => () => useModalStore.getState().closeMysteryResult(), []);
   const select = (field: keyof TMysteryGuess, id: string) => {
     if (!data || finished || mutation.isPending) return;
+    if (id) sound.play('card');
     setSelection({ date: data.gameDate, guess: { ...guess, [field]: id } });
   };
   const submit = () => {
@@ -114,5 +121,17 @@ export default function useMysteryGame() {
     mutation.mutate(pendingRequest.current);
   };
   const showResult = () => data && openResult(data.gameDate);
-  return { ...query, guess, select, submit, duplicate, finished, isSubmitting: mutation.isPending, showResult };
+  return {
+    ...query,
+    guess,
+    select,
+    submit,
+    duplicate,
+    finished,
+    isSubmitting: mutation.isPending,
+    showResult,
+    soundOn: sound.soundOn,
+    toggleSound: sound.toggleSound,
+    playSound: sound.play,
+  };
 }
