@@ -7,3 +7,4 @@ Disallow: /onboarding
 Disallow: /upload
 
 Sitemap: https://donggree.site/sitemap.xml
+Sitemap: https://donggree.site/api/sitemap/places.xml

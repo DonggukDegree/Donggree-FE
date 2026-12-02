@@ -22,9 +22,8 @@ vi.mock('@/hooks/place/usePlaceReviews', () => ({
     fetchNextPage: vi.fn(),
   }),
 }));
-vi.mock('@/hooks/user/useUserInfo', () => ({
-  default: () => ({ data: { identityVerified: false, schoolEmailVerified: true } }),
-}));
+// 쓰기 확인(비회원 로그인 유도·학생 인증)은 useMapWriteGuard가 맡는다. 표시만 검사하므로 통과로 둔다.
+vi.mock('@/hooks/place/useMapWriteGuard', () => ({ default: () => () => true }));
 
 const place = {
   id: 1,
@@ -41,7 +40,7 @@ const review = (id: number, overrides: Partial<TPlaceReview> = {}): TPlaceReview
   content: '짜장면이 맛있고 양이 많아요.',
   createdAt: '2026-11-12T18:00:00',
   updatedAt: '2026-11-12T18:00:00',
-  author: { nickname: '김아코', profileUrl: null },
+  author: { nickname: '김아코', profileUrl: null, staff: false },
   mine: false,
   hidden: false,
   ...overrides,
@@ -72,7 +71,7 @@ describe('리뷰 영역', () => {
   });
 
   it('다른 회원 리뷰는 기본 아바타·닉네임·별점·신고, 탈퇴 작성자는 탈퇴한 회원', () => {
-    state.reviews = [review(2), review(1, { author: { nickname: null, profileUrl: null }, rating: 2 })];
+    state.reviews = [review(2), review(1, { author: { nickname: null, profileUrl: null, staff: false }, rating: 2 })];
     const html = render();
     expect(html).toContain('김아코');
     expect(html).toContain('탈퇴한 회원');
@@ -83,8 +82,17 @@ describe('리뷰 영역', () => {
     expect(html).not.toContain('<img');
   });
 
+  it('승인된 교직원 작성자는 닉네임 옆에 교직원 배지 표시', () => {
+    state.reviews = [review(2), review(1, { author: { nickname: '박교직', profileUrl: null, staff: true } })];
+    const html = render();
+    expect(html).toMatch(
+      /<p class="flex[^"]*items-center[^"]*"><span class="truncate">박교직<\/span><span[^>]*>교직원<\/span>/,
+    );
+    expect(html.match(/>교직원</g)).toHaveLength(1);
+  });
+
   it('내 리뷰는 맨 위에 수정·삭제와 함께 두고 목록에서 빼며, 리뷰 쓰기 버튼은 숨김', () => {
-    const mine = review(3, { mine: true, author: { nickname: '동그리', profileUrl: null } });
+    const mine = review(3, { mine: true, author: { nickname: '동그리', profileUrl: null, staff: false } });
     state.myReview = mine;
     state.reviews = [mine, review(2)];
     const html = render();
@@ -98,7 +106,12 @@ describe('리뷰 영역', () => {
 
   it('목록의 숨긴 리뷰는 자리를 지키고 닉네임과 숨김 문구만, 별점·신고 버튼 없음', () => {
     state.reviews = [
-      review(5, { hidden: true, rating: null, content: null, author: { nickname: '박리뷰', profileUrl: null } }),
+      review(5, {
+        hidden: true,
+        rating: null,
+        content: null,
+        author: { nickname: '박리뷰', profileUrl: null, staff: false },
+      }),
     ];
     const html = render();
     expect(html).toContain('박리뷰');

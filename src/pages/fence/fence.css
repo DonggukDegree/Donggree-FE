@@ -580,6 +580,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+.fence-stats-list .fence-stats-value {
+  gap: 8px;
+}
+
+/* 같은 크기 기록 보유 회원 중 상위 퍼센트. 기록 옆에 작은 배지로 둔다. */
+.fence-stats-rank {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fence-green-soft);
+  color: var(--fence-green-deep);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
 .fence-stats-list li.is-current,
 .fence-stats-list li.is-current strong {
   color: var(--fence-green-deep);

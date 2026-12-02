@@ -1,7 +1,9 @@
 /**
- * [동글맵] 페이지 (/map)
- * 로그인 회원 누구나 캠퍼스 주변 장소를 지도에서 본다. 장소 선택은 ?place={id}로 주소창에 남겨
- * 링크로 공유할 수 있고, 뒤로 가기로 시트를 닫는다.
+ * [동글맵] 페이지 (/map, /map/places/{id})
+ * 비회원을 포함한 누구나 캠퍼스 주변 장소를 지도에서 본다. 장소 선택은 /map/places/{id} 주소로 남겨
+ * 링크로 공유·검색 노출할 수 있고, 뒤로 가기(또는 닫기)로 /map에 돌아온다. 예전 ?place={id} 링크는 새 주소로 바꾼다.
+ * 비회원은 장소를 누르거나 쓰기를 시도하거나 15초가 지나면 닫을 수 없는 로그인 유도를 받는다(들어오자마자 띄우지 않음).
+ * 장소 주소는 장소명 제목·설명·구조화 데이터를 검색 정보로 내보내고, 핀 외에 검색엔진이 따라갈 장소 링크 목록을 숨겨 둔다.
  *
  * 카카오 지도는 표시용으로만 쓰고, 장소 데이터는 동그리 서버에서 받는다.
  * 장소 추가(주황 + 버튼)는 인증 학생만 진행하며, 지도 중심 핀으로 위치를 정한 뒤 입력 폼으로 넘어간다.
@@ -12,7 +14,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Map as KakaoMap, useKakaoLoader } from 'react-kakao-maps-sdk';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import Plus from '@/assets/icons/plus.svg?react';
 import School from '@/assets/icons/school.svg?react';
@@ -26,13 +28,20 @@ import PlaceReportDialog from '@/components/map/placeReportDialog';
 import PlaceSheet from '@/components/map/placeSheet';
 import { CAMPUS_CENTER, MAP_INITIAL_LEVEL, MAP_MAX_LEVEL, MAP_MIN_LEVEL } from '@/constants/place';
 import { POINT_HINTS } from '@/constants/point';
+import { getPlacePagePath } from '@/constants/seo';
+import useMapLoginPrompt from '@/hooks/place/useMapLoginPrompt';
+import useMapViewer from '@/hooks/place/useMapViewer';
+import useMapWriteGuard from '@/hooks/place/useMapWriteGuard';
+import usePlaceDetail from '@/hooks/place/usePlaceDetail';
 import usePlaces from '@/hooks/place/usePlaces';
-import useUserInfo from '@/hooks/user/useUserInfo';
+import usePlacePageMeta from '@/hooks/seo/usePlacePageMeta';
 import { useModalStore } from '@/stores/modalStore';
 import type { TPlaceCategory, TPlaceDetail, TPlaceSubCategory, TPlaceSummary, TPlaceTag } from '@/types/place/TPlace';
 import type { TLatLng } from '@/types/place/TPlaceForm';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
+import { getErrorStatus } from '@/utils/error';
+import { promptMapLogin } from '@/utils/place/mapLoginPrompt';
 import { hasSeenMapOnboarding } from '@/utils/place/mapOnboarding';
 import {
   ALL_PLACES_FILTER,
@@ -44,7 +53,6 @@ import {
   toggleTagFilter,
   type TPlaceFilter,
 } from '@/utils/place/place';
-import { canWritePlace } from '@/utils/place/placeForm';
 
 const KAKAO_MAP_KEY = import.meta.env.VITE_KAKAO_MAP_KEY;
 type TMapMode = 'browse' | 'locate' | 'form' | 'edit';
@@ -52,38 +60,54 @@ const MAP_ZOOM_BUTTON_CLASS =
   'flex h-12 w-12 cursor-pointer items-center justify-center text-heading-5 text-coolgray-90 hover:text-primary-60 disabled:cursor-default disabled:text-coolgray-30';
 
 export default function DonggleMap() {
+  const { placeId: placeIdParam } = useParams();
+  const [searchParams] = useSearchParams();
+  const placeId = parsePlaceIdParam(placeIdParam ?? null);
+  const legacyPlaceId = placeIdParam === undefined ? parsePlaceIdParam(searchParams.get('place')) : null;
+  const { isGuest } = useMapViewer();
+  const { data: place, error } = usePlaceDetail(placeId);
+  usePlacePageMeta(placeId, place, getErrorStatus(error) === 404);
+  useMapLoginPrompt(isGuest);
+
+  // 예전 공유 링크(/map?place={id})는 장소 주소로, 잘못된 장소 주소는 지도로 바꾼다.
+  if (legacyPlaceId !== null) return <Navigate to={getPlacePagePath(legacyPlaceId)} replace />;
+  if (placeIdParam !== undefined && placeId === null) return <Navigate to="/map" replace />;
   // 키가 없으면 SDK를 부르지 않는다. (로더 훅은 조건부로 호출할 수 없어 화면을 나눈다)
   if (!KAKAO_MAP_KEY) return <MapUnavailable />;
-  return <DonggleMapView appKey={KAKAO_MAP_KEY} />;
+  return <DonggleMapView appKey={KAKAO_MAP_KEY} selectedId={placeId} isGuest={isGuest} />;
 }
 
-function DonggleMapView({ appKey }: { appKey: string }) {
+interface IMapViewProps {
+  selectedId: number | null;
+  isGuest: boolean;
+}
+
+function DonggleMapView({ appKey, ...props }: IMapViewProps & { appKey: string }) {
   const [isSdkLoading, sdkError] = useKakaoLoader({ appkey: appKey, libraries: ['services', 'clusterer'] });
   if (sdkError) return <MapUnavailable />;
   if (isSdkLoading) return <Loading />;
-  return <DonggleMapCanvas />;
+  return <DonggleMapCanvas {...props} />;
 }
 
-function DonggleMapCanvas() {
+function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
   const { data: places, isError, error, refetch } = usePlaces();
-  const { data: user } = useUserInfo();
-  const openStudentVerification = useModalStore((state) => state.openStudentVerification);
+  const canWrite = useMapWriteGuard();
+  // 로그인 유도가 떠 있는 동안 뒤 지도는 포커스·클릭을 받지 않는다.
+  const isLoginPromptOpen = useModalStore((state) => state.type === 'mapLoginPrompt');
   const [filter, setFilter] = useState<TPlaceFilter>(ALL_PLACES_FILTER);
   const [level, setLevel] = useState(MAP_INITIAL_LEVEL);
   // 등록 흐름: browse(둘러보기) → locate(핀 위치 지정) → form(입력). 등록 위치는 locate 확정 시점에 고정한다.
   const [mode, setMode] = useState<TMapMode>('browse');
   const [center, setCenter] = useState<TLatLng>(CAMPUS_CENTER);
   const [registerPoint, setRegisterPoint] = useState<TLatLng | null>(null);
-  // 수정 폼은 시트에서 본 장소 값과 버전으로 채운다. 선택 장소(?place=)는 그대로 두어 닫으면 시트로 돌아온다.
+  // 수정 폼은 시트에서 본 장소 값과 버전으로 채운다. 선택 장소(주소)는 그대로 두어 닫으면 시트로 돌아온다.
   const [editingPlace, setEditingPlace] = useState<TPlaceDetail | null>(null);
   const [reportingPlace, setReportingPlace] = useState<TPlaceDetail | null>(null);
   // 겹친 장소 묶음 핀의 목록. 지도를 누르거나 확대·축소하면 닫는다.
   const [openGroupKey, setOpenGroupKey] = useState<number | null>(null);
   const mapRef = useRef<kakao.maps.Map>(null);
-  const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const selectedId = parsePlaceIdParam(searchParams.get('place'));
   const visiblePlaces = filterPlaces(places ?? [], filter);
   // 세부 칩 줄이 열리면 안내 문구를 그 아래로 내린다.
   const hasSubChipRow = filter.mode === 'hiddenGem' || filter.category !== null;
@@ -110,16 +134,18 @@ function DonggleMapCanvas() {
 
   // 시트를 처음 열 때만 기록을 쌓아 뒤로 가기로 닫히게 하고, 열린 상태에서 다른 장소를 고르면 교체한다.
   const showPlace = (placeId: number) =>
-    setSearchParams({ place: String(placeId) }, { replace: selectedId !== null, state: { placeOpened: true } });
+    navigate(getPlacePagePath(placeId), { replace: selectedId !== null, state: { placeOpened: true } });
 
+  // 비회원도 고른 장소 주소로는 옮기고(로그인 후 그 장소로 돌아오도록) 로그인 유도를 띄운다.
   const openPlace = (place: TPlaceSummary) => {
     trackEvent('place_select', { place_category: place.category });
     showPlace(place.id);
+    if (isGuest) promptMapLogin('place_click', getPlacePagePath(place.id));
   };
 
   const closePlace = () => {
     if ((location.state as { placeOpened?: boolean } | null)?.placeOpened) navigate(-1);
-    else setSearchParams({}, { replace: true });
+    else navigate('/map', { replace: true });
   };
 
   // 칩을 바꾸면 펼쳐 둔 겹친 장소 목록은 닫는다.
@@ -159,32 +185,23 @@ function DonggleMapCanvas() {
     mapRef.current?.panTo(new kakao.maps.LatLng(CAMPUS_CENTER.lat, CAMPUS_CENTER.lng));
   };
 
-  // 미인증 회원은 버튼은 보되 누르면 인증 안내를 받는다. 서버도 쓰기 요청마다 다시 검증한다.
+  // 비회원은 로그인 유도, 미인증 회원은 인증 안내를 받는다(버튼은 보인다). 서버도 쓰기 요청마다 다시 검증한다.
   const startRegister = () => {
-    if (!canWritePlace(user)) {
-      openStudentVerification();
-      return;
-    }
+    if (!canWrite()) return;
     trackEvent('place_register_start');
-    if (selectedId !== null) setSearchParams({}, { replace: true });
+    if (selectedId !== null) navigate('/map', { replace: true });
     setMode('locate');
   };
 
   const startEdit = (place: TPlaceDetail) => {
-    if (!canWritePlace(user)) {
-      openStudentVerification();
-      return;
-    }
+    if (!canWrite()) return;
     trackEvent('place_edit_start', { place_category: place.category });
     setEditingPlace(place);
     setMode('edit');
   };
 
   const startReport = (place: TPlaceDetail) => {
-    if (!canWritePlace(user)) {
-      openStudentVerification();
-      return;
-    }
+    if (!canWrite()) return;
     trackEvent('place_report_start', { place_category: place.category });
     setReportingPlace(place);
   };
@@ -206,8 +223,33 @@ function DonggleMapCanvas() {
     showPlace(placeId);
   };
 
+  // isolate: 카카오 지도 내부 z-index가 전역 모달(로그인 유도 등) 위로 올라오지 않도록 지도 화면을 한 층으로 묶는다.
   return (
-    <div className="relative min-h-0 w-full flex-1 overflow-hidden">
+    <div className="relative isolate min-h-0 w-full flex-1 overflow-hidden" inert={isLoginPromptOpen}>
+      {/* 검색엔진·스크린 리더용 장소 링크 목록. 화면에는 숨기고 키보드 포커스가 들어오면 지도 위에 보여준다. */}
+      {places && places.length > 0 && (
+        <nav
+          aria-label="동글맵 장소 목록"
+          className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-16 focus-within:left-4 focus-within:z-40 focus-within:max-h-[60%] focus-within:w-60 focus-within:overflow-y-auto focus-within:rounded-lg focus-within:bg-white focus-within:p-3 focus-within:shadow-md"
+        >
+          <ul className="flex flex-col gap-1 text-body-s text-coolgray-90">
+            {places.map((place) => (
+              <li key={place.id}>
+                <Link
+                  to={getPlacePagePath(place.id)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    openPlace(place);
+                  }}
+                  className="block rounded px-2 py-1 hover:bg-coolgray-10"
+                >
+                  {place.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <KakaoMap
         ref={mapRef}
         center={CAMPUS_CENTER}

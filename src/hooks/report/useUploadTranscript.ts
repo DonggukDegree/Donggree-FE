@@ -8,12 +8,13 @@ import { putTranscript } from '@/apis/report/report';
 import Warning from '@/assets/icons/warning.svg?react';
 import type { TTranscriptNoticeParams } from '@/constants/analytics';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
-import { TRANSCRIPT_ERROR_MODAL } from '@/constants/report/reportModals';
+import { TRANSCRIPT_ERROR_MODAL, TRANSCRIPT_SERVER_ERROR_MODAL } from '@/constants/report/reportModals';
 import { useCoreMutation } from '@/hooks/customQuery';
 import { useModalStore } from '@/stores/modalStore';
 import { createAttemptId, getAnalyticsIdentityGeneration, trackEvent } from '@/utils/analytics/analytics';
 import { analyticsError, trackErrorShown } from '@/utils/analytics/analyticsError';
 import { getErrorCode, getErrorMessage, getErrorStatus } from '@/utils/error';
+import { checkTranscriptFile, trackInvalidTranscriptFile } from '@/utils/report/transcriptFileCheck';
 import { buildTranscriptUploadNotice } from '@/utils/report/transcriptUploadNotice';
 
 type TSubmission = { file: File; attemptId: string; generation: number };
@@ -69,11 +70,13 @@ export default function useUploadTranscript() {
       trackEvent('pdf_upload_failure', { attempt_id: attemptId, ...analyticsError('transcript_upload', error) });
       const status = getErrorStatus(error);
       const code = getErrorCode(error);
-      if (status === 404 || status === 500) {
+      if (status === 404) {
         navigate('/404', { replace: true, state: { analyticsError: analyticsError('transcript_upload', error) } });
         return;
       }
-      const modal = code ? TRANSCRIPT_ERROR_MODAL[code] : undefined;
+      // 서버 오류·응답 없음은 파일 문제가 아니므로 업로드 화면과 선택한 파일을 유지한 채 다시 시도를 안내한다.
+      const serverFailure = !status || status >= 500;
+      const modal = serverFailure ? TRANSCRIPT_SERVER_ERROR_MODAL : code ? TRANSCRIPT_ERROR_MODAL[code] : undefined;
       if (modal) {
         openAlert({
           icon: Warning,
@@ -96,9 +99,10 @@ export default function useUploadTranscript() {
   const mutate = (file: File) => {
     // React가 비활성 버튼을 다시 그리기 전의 이중 클릭도 차단한다.
     if (submitting.current) return;
-    if (file.type !== 'application/pdf' || file.size === 0) {
+    const check = checkTranscriptFile(file, 'submit');
+    if (check !== 'valid') {
       toast.error('내용이 있는 PDF 파일을 선택해주세요.');
-      trackEvent('error_shown', { error_source: 'transcript_upload', code: 'INVALID_PDF', status: 0 });
+      trackInvalidTranscriptFile(check, 'submit');
       return;
     }
     submitting.current = true;

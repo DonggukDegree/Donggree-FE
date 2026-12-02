@@ -9,7 +9,8 @@ import { getErrorStatus } from '@/utils/error';
 // 1) 인증 게이트: 사용자 정보 조회 실패 시 분기.
 //    - 응답 없음(서버 다운)·5xx → 에러 화면(미인증과 구분)
 //    - 4xx(미인증 등) → 로그인 화면 (401이면 axios 인터셉터가 refresh를 먼저 시도)
-// 2) 온보딩 게이트: 온보딩 미완료(studentId === null)면 무조건 온보딩 화면으로 강제하고,
+// 2) 온보딩 게이트: 온보딩 미완료(onboarded === false)면 무조건 온보딩 화면으로 강제하고,
+//    (교직원·외부인은 온보딩을 마쳐도 학번이 없으므로 학번 유무로 판단하지 않는다)
 //    완료한 사용자가 온보딩 화면에 진입하면 홈으로 돌려보낸다.
 export default function ProtectedRoute() {
   const { data, isPending, isError, error, refetch, isFetching } = useUserInfo();
@@ -32,7 +33,7 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  const needsOnboarding = data.studentId === null;
+  const needsOnboarding = !data.onboarded;
   const onOnboardingPage = pathname === '/onboarding';
 
   // 온보딩 미완료자는 온보딩 화면에서만 머무를 수 있다. (스킵 불가)

@@ -1,6 +1,6 @@
 /**
  * [공용] 전역 모달 스위치
- * 레이아웃에 한 번만 놓여, modalStore의 type에 따라 알림/온보딩/관리자 확인/설문/학생 인증 안내/동글맵 튜토리얼 모달 중 하나를 렌더한다.
+ * 레이아웃에 한 번만 놓여, modalStore의 type에 따라 알림/온보딩/관리자 확인/설문/학생 인증 안내/동글맵 튜토리얼·로그인 유도 모달 중 하나를 렌더한다.
  * 화면들은 모달 컴포넌트를 직접 그리지 않고 store에 열어 달라고만 요청한다.
  */
 import { useEffect } from 'react';
@@ -9,6 +9,7 @@ import AdminConfirmModal from '@/components/admin/common/adminConfirmModal';
 import Modal from '@/components/common/overlays/modal';
 import FenceHelpModal from '@/components/fence/fenceHelpModal';
 import FenceResultModal from '@/components/fence/fenceResultModal';
+import MapLoginPromptModal from '@/components/map/mapLoginPromptModal';
 import MapOnboardingModal from '@/components/map/mapOnboardingModal';
 import StudentVerificationModal from '@/components/map/studentVerificationModal';
 import MysteryHelpModal from '@/components/mystery/mysteryHelpModal';
@@ -40,5 +41,6 @@ export default function ModalProvider() {
   if (type === 'fenceResult') return <FenceResultModal />;
   if (type === 'fenceHelp') return <FenceHelpModal />;
   if (type === 'mapOnboarding') return <MapOnboardingModal />;
+  if (type === 'mapLoginPrompt') return <MapLoginPromptModal />;
   return null;
 }

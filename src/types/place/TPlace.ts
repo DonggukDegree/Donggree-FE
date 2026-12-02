@@ -84,6 +84,7 @@ export type TPlaceDetail = TPlaceSummary & {
   updatedAt: string; // 마지막 정보 수정 시각(ISO)
   version: number; // 정보 수정 요청에 그대로 돌려보내는 장소 버전. 다른 회원이 먼저 고치면 올라간다
   registrantNickname: string | null; // 최초 등록자 닉네임. 탈퇴 등으로 없으면 null("탈퇴한 회원")
+  registrantStaff: boolean; // 최초 등록자가 관리자 승인을 받은 교직원이면 true("교직원" 배지)
 };
 
 // POST /api/places 요청. 위치는 지도 중심 핀 좌표이며 주소는 보내지 않는다(카카오 주소 저장 금지).
@@ -127,7 +128,7 @@ export type TPlaceReview = {
   content: string | null; // 목록의 숨긴 리뷰면 null("신고되어 숨겨진 리뷰입니다."로 표시)
   createdAt: string;
   updatedAt: string;
-  author: { nickname: string | null; profileUrl: string | null };
+  author: { nickname: string | null; profileUrl: string | null; staff: boolean }; // staff: 승인된 교직원이면 배지 표시
   mine: boolean;
   hidden: boolean; // 신고 누적·관리자로 숨겨짐. 목록에서는 자리를 지키고 본문·별점이 비어 온다
 };

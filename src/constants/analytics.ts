@@ -5,15 +5,17 @@ export const PAGE_NAMES: Record<string, string> = {
   '/login/callback': '로그인 처리',
   '/faq': '자주 묻는 질문',
   '/upload': '성적표 업로드',
-  '/graduation': '졸업 확인',
+  '/graduation': '나의 학업 리포트',
   '/onboarding': '회원 정보 입력',
   '/my-page': '마이페이지',
-  '/my-page/profile': '프로필 수정',
+  '/my-page/profile': '프로필 관리',
   '/my-page/school-email-verification': '학교 이메일 인증',
-  '/my-page/academic-records': '학업정보관리',
+  '/my-page/academic-records': '학업 정보 관리',
   '/my-page/points': '포인트 내역',
   '/curriculum': '커리큘럼',
   '/map': '동글맵',
+  // 장소별 주소(/map/places/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
+  '/map/places/:placeId': '동글맵 장소',
   '/mystery': '정각원의 비밀',
   '/games': '미니 게임',
   '/slitherlink': '울타리치기 · 슬리더링크 퍼즐 게임',
@@ -33,6 +35,7 @@ export const EVENT_NAMES = {
   mystery_login_click: '추리 게임 로그인 유도 클릭',
   mystery_shared: '추리 결과 텍스트 복사',
   mystery_link_copied: '추리 게임 링크 복사',
+  mystery_sound_toggled: '정각원의 비밀 소리 켜기·끄기',
   game_select: '미니 게임 선택',
   fence_viewed: '울타리치기 진입',
   fence_started: '울타리치기 판 시작',
@@ -54,6 +57,10 @@ export const EVENT_NAMES = {
   login_click: '로그인 버튼 클릭',
   login_success: '로그인 성공',
   login_failure: '로그인 실패',
+  // 제출 이전 단계: 선택창 열기 → 정상 PDF 선택(또는 취소) → 제출 시작. 검증 차단은 error_shown 파라미터로 구분한다.
+  pdf_upload_picker_open: '성적표 파일 선택창 열기',
+  pdf_upload_picker_cancel: '성적표 파일 선택 취소',
+  pdf_upload_file_selected: '성적표 PDF 파일 선택 완료',
   pdf_upload_start: '성적표 제출 시작',
   pdf_upload: '성적표 처리·저장 성공',
   pdf_upload_failure: '성적표 제출·처리 실패',
@@ -91,6 +98,8 @@ export const EVENT_NAMES = {
   map_onboarding_shown: '동글맵 튜토리얼 표시',
   map_onboarding_complete: '동글맵 튜토리얼 시작하기 선택',
   student_verification_select: '학생 인증 안내에서 인증 방법 선택',
+  login_prompt_shown: '동글맵 로그인 유도 표시',
+  login_prompt_clicked: '동글맵 로그인 유도 클릭',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {
@@ -99,6 +108,14 @@ export type TTranscriptNoticeParams = {
   credit_gap: number;
   grade_review_count: number;
 };
+// 성적표 파일 검증에 막힌 단계(파일 선택 직후·제출 버튼)와 이유. 파일명·크기 등 파일 정보는 보내지 않는다.
+export const PDF_CHECK_STAGES = ['select', 'submit'] as const;
+export type TPdfCheckStage = (typeof PDF_CHECK_STAGES)[number];
+export const PDF_INVALID_REASONS = ['not_pdf', 'empty_file'] as const;
+export type TPdfInvalidReason = (typeof PDF_INVALID_REASONS)[number];
+// 성적표는 저장됐지만 졸업 리포트를 판정할 수 없는 이유(GRADUATION404_2의 세부 사유).
+export const REPORT_BLOCK_REASONS = ['department_unresolved', 'requirement_missing'] as const;
+export type TReportBlockReason = (typeof REPORT_BLOCK_REASONS)[number];
 export const ERROR_SOURCES = [
   'login',
   'transcript_upload',
@@ -119,3 +136,12 @@ export const ERROR_SOURCES = [
   'render',
 ] as const;
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
+// error_shown 공통 파라미터. 세부 사유는 해당 오류에서만 붙인다.
+export type TAnalyticsErrorParams = {
+  error_source: TErrorSource;
+  code: string;
+  status: number;
+  pdf_check_stage?: TPdfCheckStage;
+  pdf_invalid_reason?: TPdfInvalidReason;
+  report_block_reason?: TReportBlockReason;
+};

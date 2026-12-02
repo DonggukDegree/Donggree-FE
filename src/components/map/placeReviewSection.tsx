@@ -4,7 +4,7 @@
  * (서버는 10개씩 커서 조회, 받아 둔 리뷰가 모자랄 때만 다음 페이지를 요청). 신고 가능.
  * 작성자 닉네임이 없으면 "탈퇴한 회원", 프로필 사진이 없으면 기본 아바타를 쓴다.
  * 숨긴 리뷰는 목록에서 자리를 지키고 닉네임·날짜와 "신고되어 숨겨진 리뷰입니다."만 보여준다(별점·본문·신고 버튼 없음).
- * 작성·수정·신고는 인증 학생만 하며, 미인증 회원도 버튼은 보고 누르면 인증 안내를 받는다.
+ * 작성·수정·신고는 인증 학생만 하며, 미인증 회원도 버튼은 보고 누르면 인증 안내를, 비회원은 로그인 유도를 받는다.
  */
 import { useState } from 'react';
 
@@ -16,6 +16,7 @@ import Button from '@/components/common/inputs/button';
 import PlaceReviewFormDialog from '@/components/map/placeReviewFormDialog';
 import ReviewReportDialog from '@/components/map/reviewReportDialog';
 import { ReviewStars } from '@/components/map/reviewStars';
+import StaffBadge from '@/components/map/staffBadge';
 import {
   HIDDEN_REVIEW_LABEL,
   PLACE_REVIEW_INITIAL_COUNT,
@@ -23,14 +24,12 @@ import {
   WITHDRAWN_MEMBER_LABEL,
 } from '@/constants/place';
 import { POINT_HINTS } from '@/constants/point';
+import useMapWriteGuard from '@/hooks/place/useMapWriteGuard';
 import { usePlaceReviewDelete } from '@/hooks/place/usePlaceReviewMutations';
 import usePlaceReviews from '@/hooks/place/usePlaceReviews';
-import useUserInfo from '@/hooks/user/useUserInfo';
-import { useModalStore } from '@/stores/modalStore';
 import type { TPlaceDetail, TPlaceReview } from '@/types/place/TPlace';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { formatPlaceDate } from '@/utils/place/place';
-import { canWritePlace } from '@/utils/place/placeForm';
 import { formatAverageRating, shouldFoldReview } from '@/utils/place/placeReview';
 
 const ACTION_CLASS = 'flex cursor-pointer items-center gap-1 text-body-xs text-coolgray-60';
@@ -46,8 +45,7 @@ export default function PlaceReviewSection({ place }: { place: TPlaceDetail }) {
   const { reviews, myReview, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = usePlaceReviews(
     place.id,
   );
-  const { data: user } = useUserInfo();
-  const openStudentVerification = useModalStore((state) => state.openStudentVerification);
+  const canWrite = useMapWriteGuard();
   const [dialog, setDialog] = useState<TDialog>(null);
   const closeDialog = () => setDialog(null);
   const [visibleCount, setVisibleCount] = useState<number>(PLACE_REVIEW_INITIAL_COUNT);
@@ -61,12 +59,9 @@ export default function PlaceReviewSection({ place }: { place: TPlaceDetail }) {
     if (next > others.length && hasNextPage) void fetchNextPage();
   };
 
-  // 작성·수정·신고는 인증 학생만. 서버도 요청마다 다시 검증한다.
+  // 작성·수정·신고는 인증 학생만(비회원은 로그인 유도). 서버도 요청마다 다시 검증한다.
   const openIfVerified = (next: NonNullable<TDialog>) => {
-    if (!canWritePlace(user)) {
-      openStudentVerification();
-      return;
-    }
+    if (!canWrite()) return;
     if (next.type === 'write') trackEvent('place_review_write_start', { place_category: place.category });
     setDialog(next);
   };
@@ -208,9 +203,11 @@ function ReviewItem({ review, children }: { review: TPlaceReview; children?: Rea
           <UserThumb aria-hidden="true" className="h-8 w-8 shrink-0" />
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate text-body-s text-coolgray-90">
-            {review.author.nickname ?? WITHDRAWN_MEMBER_LABEL}
-            {review.mine && <span className="ml-1 text-body-xs text-primary-60">내 리뷰</span>}
+          {/* 닉네임만 말줄임하고 교직원 배지·내 리뷰 표시는 닉네임과 세로 가운데를 맞춘다. */}
+          <p className="flex min-w-0 items-center gap-1 text-body-s text-coolgray-90">
+            <span className="truncate">{review.author.nickname ?? WITHDRAWN_MEMBER_LABEL}</span>
+            {review.author.staff && <StaffBadge />}
+            {review.mine && <span className="shrink-0 text-body-xs text-primary-60">내 리뷰</span>}
           </p>
           <div className="flex items-center gap-1.5">
             {review.rating !== null && <ReviewStars rating={review.rating} className="text-body-xs" />}

@@ -9,6 +9,7 @@ import { useCoreQuery } from '@/hooks/customQuery';
 import { hasSessionHint, useAuthStore } from '@/stores/authStore';
 import { resetAnalyticsIdentity, syncAnalyticsIdentity } from '@/utils/analytics/analytics';
 import { getMemberIdFromAccessToken, getRoleFromAccessToken, isAdminRole } from '@/utils/auth/authRole';
+import { analyticsMemberType, isStudentMember } from '@/utils/user/memberType';
 
 // React effect보다 먼저 차단해 로그아웃·계정 전환 직후의 자동 전송도 막는다.
 export const observeAnalyticsIdentity = (queryClient: QueryClient) =>
@@ -41,7 +42,11 @@ export default function useAnalyticsIdentity() {
     enabled: sessionExpected && !admin,
     retry: false,
   });
-  const reportsEnabled = Boolean(token && role === 'STUDENT' && user.isSuccess && user.data?.studentId);
+  // 성적표는 온보딩을 마친 동국대 학생만 있다. 회원 유형은 토큰이 아니라 내 정보 기준으로 보고,
+  // 관리자(SUPER_ADMIN)는 학생이어도 분석 대상에서 빠지므로 조회하지 않는다.
+  const reportsEnabled = Boolean(
+    token && !admin && user.isSuccess && user.data?.onboarded && isStudentMember(user.data),
+  );
   const reports = useCoreQuery(QUERY_KEYS.GET_USER_REPORTS, ({ signal }) => getUserReports(signal, true), {
     enabled: reportsEnabled,
     retry: false,
@@ -57,14 +62,14 @@ export default function useAnalyticsIdentity() {
       return;
     }
     // 권한·사용자 확인 실패를 익명 사용자로 추측하지 않는다.
-    if (!token || role !== 'STUDENT' || !user.isSuccess || (reportsEnabled && reports.isPending)) {
+    if (!token || role === null || !user.isSuccess || (reportsEnabled && reports.isPending)) {
       syncAnalyticsIdentity('pending', null);
       return;
     }
     const meta = reportsEnabled && reports.isSuccess ? reports.data?.meta : undefined;
     syncAnalyticsIdentity('allowed', memberId, {
-      // 학교 이메일 또는 PDF 본인인증을 마친 회원을 학생으로, 그 밖의 로그인 회원을 일반 회원으로 나눈다.
-      member_type: user.data?.identityVerified || user.data?.schoolEmailVerified ? 'student' : 'member',
+      // 학생은 학교 이메일·PDF 본인인증 여부로, 교직원은 관리자 승인 여부로 나누고 외부인은 따로 본다.
+      member_type: user.data ? analyticsMemberType(user.data) : 'member',
       department: meta?.department ?? null,
       college_name: meta?.collegeName ?? null,
       admission_year: meta?.admissionYear ? String(meta.admissionYear) : null,
