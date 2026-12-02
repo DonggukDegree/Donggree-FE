@@ -28,6 +28,7 @@ const WEBSITE_JSON_LD: TJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   'name': SITE_NAME,
+  'alternateName': 'donggree',
   'url': `${SITE_URL}/`,
   'inLanguage': 'ko',
 };
@@ -55,21 +56,26 @@ const FENCE_JSON_LD: TJsonLd = {
 };
 
 export const SEO_PAGES: Record<string, TSeoPage> = {
-  '/': { jsonLd: [WEBSITE_JSON_LD, ORGANIZATION_JSON_LD] },
+  '/': {
+    title: '동국대 졸업판정 서비스 - 동국대학교 학생을 위한 졸업 요건 길잡이 | 동그리',
+    jsonLd: [WEBSITE_JSON_LD, ORGANIZATION_JSON_LD],
+  },
   '/games': {
+    title: '미니 게임·무료 일일 퍼즐 | 동그리',
     description:
       '동그리 미니 게임: 매일 한 문제 추리 게임 정각원의 비밀과, 데블스플랜 유배지 게임에 나온 슬리더링크 규칙의 울타리치기를 무료로 즐겨 보세요.',
   },
   '/slitherlink': {
+    title: '울타리치기 게임·슬리더링크 - 무료 미니 게임 | 동그리',
     description:
       '울타리치기는 점을 이어 끊기지 않는 하나의 울타리를 완성하는 슬리더링크(Slitherlink) 논리 퍼즐이에요. 데블스플랜 유배지 게임에 나온 그 규칙을 5×5·7×7·10×10 무한 랜덤 판으로, 동그리가 만든 무료 웹 게임에서 바로 즐겨 보세요.',
     jsonLd: [FENCE_JSON_LD],
   },
-  '/mystery': {},
+  '/mystery': { title: '정각원의 비밀 - 무료 미니 게임 | 동그리' },
   '/faq': {},
   // 동글맵은 비로그인에게도 공개한다. 장소별 주소는 PLACE_PAGE_PATH로 따로 다룬다.
   '/map': {
-    title: '동글맵 · 동국대 주변 맛집·카페 지도 | 동그리',
+    title: '동글맵 - 동국대 주변 맛집 지도 | 동그리',
     description: MAP_DESCRIPTION,
   },
 };

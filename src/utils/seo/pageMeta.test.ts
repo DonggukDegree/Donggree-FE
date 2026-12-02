@@ -43,6 +43,13 @@ describe('주소별 검색 정보', () => {
     expect(resolvePageMeta('/slitherlink').canonical).toBe('https://donggree.site/slitherlink');
   });
 
+  it('검색 제목을 정한 공개 화면은 모두 사이트 이름으로 끝남', () => {
+    publicPaths
+      .map((path) => SEO_PAGES[path]?.title)
+      .filter((title): title is string => Boolean(title))
+      .forEach((title) => expect(title.endsWith(' | 동그리')).toBe(true));
+  });
+
   it('설명이 없는 공개 화면은 기본 설명 사용', () => {
     expect(resolvePageMeta('/faq').description).toBe(DEFAULT_DESCRIPTION);
   });
