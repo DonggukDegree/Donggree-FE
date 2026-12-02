@@ -27,6 +27,8 @@ export default function useMysterySound() {
   }, []);
   const play = (kind: TMysterySound) => {
     if (!soundOnRef.current) return;
+    // 브라우저는 화면을 한 번이라도 누르기 전에는 소리를 막는다. 마우스를 올리기만 한 쓸어 넘기기는 그 전까지 건너뛴다.
+    if (kind === 'flick' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     noticeSilentMode();
     playMysterySound(kind);
   };
