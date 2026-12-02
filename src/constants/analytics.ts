@@ -5,21 +5,25 @@ export const PAGE_NAMES: Record<string, string> = {
   '/login/callback': '로그인 처리',
   '/faq': '자주 묻는 질문',
   '/upload': '성적표 업로드',
-  '/graduation': '졸업 확인',
+  '/graduation': '나의 학업 리포트',
   '/onboarding': '회원 정보 입력',
   '/my-page': '마이페이지',
-  '/my-page/profile': '프로필 수정',
+  '/my-page/profile': '프로필 관리',
   '/my-page/school-email-verification': '학교 이메일 인증',
-  '/my-page/academic-records': '학업정보관리',
+  '/my-page/academic-records': '학업 정보 관리',
   '/my-page/points': '포인트 내역',
   '/curriculum': '커리큘럼',
   '/map': '동글맵',
+  // 장소별 주소(/map/places/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
+  '/map/places/:placeId': '동글맵 장소',
   '/mystery': '정각원의 비밀',
   '/clubs': '동아리 쇼핑',
   '/clubs/register': '신규 동아리 등록',
   '/clubs/edit': '동아리 정보 수정',
   '/clubs/recruitment': '동아리 모집 등록',
   '/clubs/requests/edit': '동아리 요청 다시 보내기',
+  '/games': '미니 게임',
+  '/slitherlink': '울타리치기 · 슬리더링크 퍼즐 게임',
   '/404': '페이지를 찾을 수 없음',
   '/admin': '관리자',
   '/admin/course-classifications': '관리자 과목 관리',
@@ -36,8 +40,24 @@ export const EVENT_NAMES = {
   mystery_guess_submitted: '추리 제출',
   mystery_clue_revealed: '추리 단서 공개',
   mystery_completed: '오늘의 추리 종료',
+  mystery_login_click: '추리 게임 로그인 유도 클릭',
   mystery_shared: '추리 결과 텍스트 복사',
   mystery_link_copied: '추리 게임 링크 복사',
+  mystery_sound_toggled: '정각원의 비밀 소리 켜기·끄기',
+  game_select: '미니 게임 선택',
+  fence_viewed: '울타리치기 진입',
+  fence_started: '울타리치기 판 시작',
+  fence_hint_used: '울타리치기 힌트 사용',
+  fence_completed: '울타리치기 판 완성',
+  fence_login_click: '울타리치기 로그인 유도 클릭',
+  fence_link_copied: '울타리치기 게임 링크 복사',
+  fence_new_game: '울타리치기 새 판 요청',
+  fence_cleared: '울타리치기 전체 지우기',
+  fence_abandoned: '울타리치기 판 중도 이탈',
+  fence_help_opened: '울타리치기 게임 방법 열기',
+  fence_stats_opened: '울타리치기 내 기록 열기',
+  fence_sound_toggled: '울타리치기 소리 켜기·끄기',
+  fence_shared: '울타리치기 기록 공유',
   page_view: '화면 조회',
   start_click: '홈 시작 버튼 클릭',
   transcript_notice_shown: '성적표 확인 안내 표시',
@@ -45,6 +65,10 @@ export const EVENT_NAMES = {
   login_click: '로그인 버튼 클릭',
   login_success: '로그인 성공',
   login_failure: '로그인 실패',
+  // 제출 이전 단계: 선택창 열기 → 정상 PDF 선택(또는 취소) → 제출 시작. 검증 차단은 error_shown 파라미터로 구분한다.
+  pdf_upload_picker_open: '성적표 파일 선택창 열기',
+  pdf_upload_picker_cancel: '성적표 파일 선택 취소',
+  pdf_upload_file_selected: '성적표 PDF 파일 선택 완료',
   pdf_upload_start: '성적표 제출 시작',
   pdf_upload: '성적표 처리·저장 성공',
   pdf_upload_failure: '성적표 제출·처리 실패',
@@ -98,6 +122,8 @@ export const EVENT_NAMES = {
   club_recruitment_complete: '동아리 모집 등록 완료',
   club_request_resubmit_start: '동아리 요청 다시 보내기 시작',
   club_request_resubmit_complete: '동아리 요청 다시 보내기 완료',
+  login_prompt_shown: '동글맵 로그인 유도 표시',
+  login_prompt_clicked: '동글맵 로그인 유도 클릭',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {
@@ -106,6 +132,14 @@ export type TTranscriptNoticeParams = {
   credit_gap: number;
   grade_review_count: number;
 };
+// 성적표 파일 검증에 막힌 단계(파일 선택 직후·제출 버튼)와 이유. 파일명·크기 등 파일 정보는 보내지 않는다.
+export const PDF_CHECK_STAGES = ['select', 'submit'] as const;
+export type TPdfCheckStage = (typeof PDF_CHECK_STAGES)[number];
+export const PDF_INVALID_REASONS = ['not_pdf', 'empty_file'] as const;
+export type TPdfInvalidReason = (typeof PDF_INVALID_REASONS)[number];
+// 성적표는 저장됐지만 졸업 리포트를 판정할 수 없는 이유(GRADUATION404_2의 세부 사유).
+export const REPORT_BLOCK_REASONS = ['department_unresolved', 'requirement_missing'] as const;
+export type TReportBlockReason = (typeof REPORT_BLOCK_REASONS)[number];
 export const ERROR_SOURCES = [
   'login',
   'transcript_upload',
@@ -120,6 +154,7 @@ export const ERROR_SOURCES = [
   'donggle_map',
   'mystery',
   'club',
+  'fence',
   'mutation',
   'not_found',
   'server',
@@ -128,7 +163,7 @@ export const ERROR_SOURCES = [
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
 // BE 응답 봉투의 오류 코드(접두어 + HTTP 상태 + 순번). 새 BE 오류 접두어가 생기면 여기에 함께 추가한다.
 export const BACKEND_ERROR_CODE_PATTERN =
-  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|GRADUATION|MYSTERY|PLACE|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
+  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|MYSTERY|PLACE|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
 // FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
 export const FRONTEND_ERROR_CODES = [
   'NETWORK_ERROR',
@@ -142,3 +177,12 @@ export const FRONTEND_ERROR_CODES = [
   'NOT_FOUND',
   'VALIDATION_ERROR',
 ] as const;
+// error_shown 공통 파라미터. 세부 사유는 해당 오류에서만 붙인다.
+export type TAnalyticsErrorParams = {
+  error_source: TErrorSource;
+  code: string;
+  status: number;
+  pdf_check_stage?: TPdfCheckStage;
+  pdf_invalid_reason?: TPdfInvalidReason;
+  report_block_reason?: TReportBlockReason;
+};

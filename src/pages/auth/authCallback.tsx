@@ -18,6 +18,7 @@ import {
 import { analyticsError } from '@/utils/analytics/analyticsError';
 import { getRoleFromAccessToken, isAdminRole } from '@/utils/auth/authRole';
 import { consumeLoginAttempt } from '@/utils/auth/loginAttempt';
+import { clearLoginOrigin, readLoginOrigin, readLoginReturnPath } from '@/utils/auth/loginOrigin';
 import { formatSuspensionMessage, parseSuspensionParams, SUSPENSION_TOAST_ID } from '@/utils/auth/suspension';
 import { resetSurveyPromptForLogin } from '@/utils/surveyPrompt';
 
@@ -89,12 +90,22 @@ export default function AuthCallback() {
       })
       .then((user) => {
         if (generation !== getAnalyticsIdentityGeneration()) return;
-        trackEvent('login_success', { method: 'kakao', attempt_id: attemptId });
+        // 게임에서 넘어온 로그인이면 출처와 신규 가입 여부를 붙여 게임별 가입 유입을 본다.
+        const loginFrom = readLoginOrigin();
+        // 동글맵 로그인 유도에서 왔으면 보던 화면으로 돌려보낸다. 신규 회원은 온보딩을 마친 뒤 돌아간다.
+        const returnPath = readLoginReturnPath();
+        trackEvent('login_success', {
+          method: 'kakao',
+          attempt_id: attemptId,
+          login_from: loginFrom,
+          login_new_member: !user.onboarded,
+        });
+        if (user.onboarded) clearLoginOrigin();
         resetSurveyPromptForLogin();
         // 조회 결과를 캐시에 미리 심어, 이동한 페이지에서 useUserInfo가 중복 요청하지 않게 한다.
         queryClient.setQueryData(QUERY_KEYS.GET_USER_INFO, user);
-        // studentId가 없으면 온보딩 미완료 → 온보딩으로 강제, 완료 상태면 홈으로.
-        navigate(user.studentId === null ? '/onboarding' : '/', { replace: true });
+        // 온보딩 미완료면 온보딩으로 강제, 완료 상태면 보던 화면(없으면 홈)으로. (교직원·외부인은 완료해도 학번이 없다)
+        navigate(user.onboarded ? (returnPath ?? '/') : '/onboarding', { replace: true });
       })
       .catch((error: unknown) => {
         if (generation !== getAnalyticsIdentityGeneration()) return;

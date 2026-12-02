@@ -42,3 +42,9 @@ export type TGetReportSummaryResult = {
 };
 
 export type TGetReportSummaryResponse = TCommonResponse<TGetReportSummaryResult>;
+
+// 판정 불가(404 GRADUATION404_2) 응답의 result. 이전 서버는 null을 보낸다.
+// DEPARTMENT_UNRESOLVED: 성적표의 학과를 학과 목록과 연결하지 못함 / REQUIREMENT_SET_MISSING: 적용 가능한 졸업 요건 없음
+export type TReportUnavailableResult = {
+  reason: 'DEPARTMENT_UNRESOLVED' | 'REQUIREMENT_SET_MISSING';
+};

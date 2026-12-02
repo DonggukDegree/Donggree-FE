@@ -100,6 +100,84 @@ describe('GA 발송 경계', () => {
     });
   });
 
+  it('페이지 주소에는 utm 값만 남기고 로그인 토큰 같은 다른 쿼리는 버림', () => {
+    location.pathname = '/slitherlink';
+    location.search = '?utm_source=instagram&utm_campaign=fence&accessToken=secret&utm_medium=<x>';
+    analytics.trackPageView('/slitherlink', 'campaign');
+    const view = events().find((event) => event[1] === 'page_view' && event[2]?.page_path === '/slitherlink')?.[2];
+    expect(view?.page_location).toBe('https://donggree.site/slitherlink?utm_source=instagram&utm_campaign=fence');
+  });
+
+  it('게임 지표는 크기·진행률·이탈 이유·출처만 보내고 허용 밖 값은 버림', () => {
+    analytics.trackEvent('fence_abandoned', {
+      fence_size: 7,
+      fence_seconds: 42,
+      fence_progress: 35,
+      fence_reason: 'exit',
+      fence_state: '0102',
+    });
+    analytics.trackEvent('login_success', { method: 'kakao', login_from: 'fence', login_new_member: true });
+    analytics.trackEvent('onboarding_complete', { login_from: 'unknown', member_type: 'staff' });
+    analytics.trackEvent('onboarding_complete', { member_type: 'admin' });
+    const abandoned = events().find((event) => event[1] === 'fence_abandoned')?.[2];
+    expect(abandoned).toMatchObject({ fence_size: 7, fence_seconds: 42, fence_progress: 35, fence_reason: 'exit' });
+    expect(abandoned).not.toHaveProperty('fence_state');
+    expect(events().find((event) => event[1] === 'login_success')?.[2]).toMatchObject({
+      login_from: 'fence',
+      login_new_member: true,
+    });
+    const onboarding = events().filter((event) => event[1] === 'onboarding_complete');
+    expect(onboarding[0]?.[2]).not.toHaveProperty('login_from');
+    expect(onboarding[0]?.[2]).toMatchObject({ member_type: 'staff' });
+    expect(onboarding[1]?.[2]).not.toHaveProperty('member_type');
+  });
+
+  it('정각원의 비밀 소리 켜기·끄기는 참·거짓만 보냄', () => {
+    analytics.trackEvent('mystery_sound_toggled', { mystery_sound_on: false });
+    analytics.trackEvent('mystery_sound_toggled', { mystery_sound_on: 'off' });
+    const toggled = events().filter((event) => event[1] === 'mystery_sound_toggled');
+    expect(toggled[0]?.[2]).toMatchObject({ mystery_sound_on: false });
+    expect(toggled[1]?.[2]).not.toHaveProperty('mystery_sound_on');
+  });
+
+  it('장소 주소는 동글맵 장소 화면으로 조회를 남기고 잘못된 장소 주소는 보내지 않음', () => {
+    location.pathname = '/map/places/12';
+    analytics.trackPageView('/map/places/12', 'place');
+    const view = events().find((event) => event[1] === 'page_view' && event[2]?.page_path === '/map/places/12')?.[2];
+    expect(view).toMatchObject({ page_name_ko: '동글맵 장소', page_title: '동글맵 장소 | 동그리' });
+    location.pathname = '/map/places/abc';
+    analytics.trackPageView('/map/places/abc', 'bad');
+    expect(events().some((event) => event[2]?.page_path === '/map/places/abc')).toBe(false);
+  });
+
+  it('동글맵 로그인 유도는 계기·화면 종류만 보내고 허용 밖 값은 버림', () => {
+    location.pathname = '/map';
+    analytics.trackEvent('login_prompt_shown', { trigger: 'timer', page: 'map', place_name: '동국반점' });
+    analytics.trackEvent('login_prompt_clicked', { trigger: 'scroll', page: '/map/places/1' });
+    analytics.trackEvent('login_success', { method: 'kakao', login_from: 'map' });
+    const shown = events().find((event) => event[1] === 'login_prompt_shown')?.[2];
+    expect(shown).toMatchObject({ trigger: 'timer', page: 'map' });
+    expect(shown).not.toHaveProperty('place_name');
+    const clicked = events().find((event) => event[1] === 'login_prompt_clicked')?.[2];
+    expect(clicked).not.toHaveProperty('trigger');
+    expect(clicked).not.toHaveProperty('page');
+    expect(events().find((event) => event[1] === 'login_success')?.[2]).toMatchObject({ login_from: 'map' });
+  });
+
+  it('회원 유형은 비회원·회원·학생·교직원·승인 대기 교직원·외부인 중 하나만 사용자 속성으로 보냄', () => {
+    analytics.syncAnalyticsIdentity('allowed', 3, { member_type: 'student' });
+    const sets = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
+    expect(sets.at(-1)?.[2]).toMatchObject({ member_type: 'student' });
+    for (const memberType of ['staff', 'staff_pending', 'external'] as const) {
+      analytics.syncAnalyticsIdentity('allowed', 3, { member_type: memberType });
+      const current = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
+      expect(current.at(-1)?.[2]).toMatchObject({ member_type: memberType });
+    }
+    analytics.syncAnalyticsIdentity('allowed', null, { member_type: 'admin' as never });
+    const latest = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
+    expect(latest.at(-1)?.[2]).toMatchObject({ member_type: null });
+  });
+
   it('오류 위치를 error_source로 보내고 캠페인·개인정보 키는 버림', () => {
     analytics.trackEvent('error_shown', {
       error_source: 'transcript_upload',
@@ -147,6 +225,78 @@ describe('GA 발송 경계', () => {
     expect(payload('club_edit_complete')).not.toHaveProperty('club_id');
     expect(payload('student_verification_shown')).toMatchObject({ verification_context: 'club' });
     expect(payload('error_shown')).toMatchObject({ error_source: 'club', code: 'CLUB409_4', status: 409 });
+  });
+
+  it('성적표 제출 이전 단계 이벤트는 한국어 라벨과 함께 보내고 파일 정보는 버림', () => {
+    location.pathname = '/upload';
+    analytics.trackPageView('/upload', 'upload');
+    analytics.trackEvent('pdf_upload_picker_open', { file_name: '성적표_홍길동.pdf' });
+    analytics.trackEvent('pdf_upload_picker_cancel');
+    analytics.trackEvent('pdf_upload_file_selected', { file_name: '성적표_홍길동.pdf', file_size: 1024 });
+    const payload = (name: string) => events().find((event) => event[1] === name)?.[2] as Record<string, unknown>;
+    expect(payload('pdf_upload_picker_open')).toMatchObject({ event_label_ko: '성적표 파일 선택창 열기' });
+    expect(payload('pdf_upload_picker_cancel')).toMatchObject({ event_label_ko: '성적표 파일 선택 취소' });
+    expect(payload('pdf_upload_file_selected')).toMatchObject({ event_label_ko: '성적표 PDF 파일 선택 완료' });
+    expect(payload('pdf_upload_picker_open')).not.toHaveProperty('file_name');
+    expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_name');
+    expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_size');
+  });
+
+  it('검증 차단 단계·이유와 판정 불가 사유는 정해진 코드만 보냄', () => {
+    location.pathname = '/upload';
+    analytics.trackPageView('/upload', 'upload');
+    analytics.trackEvent('error_shown', {
+      error_source: 'transcript_upload',
+      code: 'INVALID_PDF',
+      status: 0,
+      pdf_check_stage: 'submit',
+      pdf_invalid_reason: 'empty_file',
+    });
+    analytics.trackEvent('error_shown', {
+      error_source: 'transcript_upload',
+      code: 'INVALID_PDF',
+      status: 0,
+      pdf_check_stage: 'upload',
+      pdf_invalid_reason: '성적표_홍길동.pdf',
+    });
+    location.pathname = '/graduation';
+    analytics.trackPageView('/graduation', 'graduation');
+    analytics.trackEvent('error_shown', {
+      error_source: 'graduation',
+      code: 'GRADUATION404_2',
+      status: 404,
+      report_block_reason: 'department_unresolved',
+    });
+    analytics.trackEvent('error_shown', {
+      error_source: 'graduation',
+      code: 'GRADUATION404_2',
+      status: 404,
+      report_block_reason: '컴퓨터공학과',
+    });
+    const shown = events()
+      .filter((event) => event[1] === 'error_shown')
+      .map((event) => event[2] as Record<string, unknown>);
+    expect(shown[0]).toMatchObject({ pdf_check_stage: 'submit', pdf_invalid_reason: 'empty_file' });
+    expect(shown[1]).not.toHaveProperty('pdf_check_stage');
+    expect(shown[1]).not.toHaveProperty('pdf_invalid_reason');
+    expect(shown[2]).toMatchObject({ code: 'GRADUATION404_2', report_block_reason: 'department_unresolved' });
+    expect(shown[3]).not.toHaveProperty('report_block_reason');
+  });
+
+  it('모든 이벤트에 한국어 라벨이 있고 기존 성적표 이벤트 이름과 라벨을 유지함', async () => {
+    const { EVENT_NAMES } = await import('@/constants/analytics');
+    for (const [name, label] of Object.entries(EVENT_NAMES)) {
+      expect(label, name).toMatch(/\S/);
+    }
+    expect(EVENT_NAMES).toMatchObject({
+      pdf_upload_start: '성적표 제출 시작',
+      pdf_upload: '성적표 처리·저장 성공',
+      pdf_upload_failure: '성적표 제출·처리 실패',
+      graduation_report_complete: '졸업 리포트 하단 노출',
+      pdf_upload_picker_open: '성적표 파일 선택창 열기',
+      pdf_upload_picker_cancel: '성적표 파일 선택 취소',
+      pdf_upload_file_selected: '성적표 PDF 파일 선택 완료',
+    });
   });
 
   it('F 확인 개수와 시작 위치·안내 사유를 보존하고 잘못된 값은 버림', () => {

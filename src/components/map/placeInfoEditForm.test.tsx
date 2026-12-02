@@ -37,6 +37,7 @@ const place: TPlaceDetail = {
   updatedAt: '2026-11-02T12:00:00',
   version: 2,
   registrantNickname: '김아코',
+  registrantStaff: false,
   averageRating: null,
   reviewCount: 0,
   tags: [],

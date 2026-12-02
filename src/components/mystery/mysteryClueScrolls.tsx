@@ -7,9 +7,12 @@ import type { TMysteryAttempt } from '@/types/mystery/TMystery';
 export default function MysteryClueScrolls({
   attempts,
   maxAttempts,
+  onUnfold,
 }: {
   attempts: TMysteryAttempt[];
   maxAttempts: number;
+  /** 지난 두루마리를 다시 펼칠 때(종이 소리) */
+  onUnfold?: () => void;
 }) {
   const count = attempts.length;
   const [selection, setSelection] = useState({ count, number: attempts.at(-1)?.number });
@@ -39,7 +42,10 @@ export default function MysteryClueScrolls({
                 aria-label={`${index + 1}번째 두루마리, ${attempt ? '펼쳐보기' : '봉인됨'}`}
                 aria-pressed={!!attempt && attempt.number === selectedNumber}
                 aria-controls={attempt ? 'mystery-unfurled-clue' : undefined}
-                onClick={() => setSelection({ count, number: attempt?.number })}
+                onClick={() => {
+                  if (attempt && attempt.number !== selectedNumber) onUnfold?.();
+                  setSelection({ count, number: attempt?.number });
+                }}
               >
                 <MysteryScrollToken opened={!!attempt} />
                 <span className="mystery-scroll-token-number" aria-hidden="true">

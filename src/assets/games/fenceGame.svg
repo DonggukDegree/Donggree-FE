@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="fg-fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#effbf2"/>
+      <stop offset="1" stop-color="#c9f0d4"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 18H58V38H78V78H38V58H18Z" fill="url(#fg-fill)"/>
+  <path d="M18 18H58V38H78V78H38V58H18Z" stroke="#34C759" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g stroke="#FFCC00" stroke-width="2.4" stroke-linecap="round">
+    <path d="M65.5 15.5l5 5M70.5 15.5l-5 5"/>
+    <path d="M25.5 75.5l5 5M30.5 75.5l-5 5"/>
+  </g>
+  <g fill="#C1C7CD">
+    <circle cx="78" cy="18" r="3.6"/>
+    <circle cx="38" cy="38" r="3.6"/>
+    <circle cx="58" cy="58" r="3.6"/>
+    <circle cx="18" cy="78" r="3.6"/>
+  </g>
+  <g fill="#34C759">
+    <circle cx="18" cy="18" r="3.8"/>
+    <circle cx="38" cy="18" r="3.8"/>
+    <circle cx="58" cy="18" r="3.8"/>
+    <circle cx="58" cy="38" r="3.8"/>
+    <circle cx="78" cy="38" r="3.8"/>
+    <circle cx="78" cy="58" r="3.8"/>
+    <circle cx="78" cy="78" r="3.8"/>
+    <circle cx="58" cy="78" r="3.8"/>
+    <circle cx="38" cy="78" r="3.8"/>
+    <circle cx="38" cy="58" r="3.8"/>
+    <circle cx="18" cy="58" r="3.8"/>
+    <circle cx="18" cy="38" r="3.8"/>
+  </g>
+  <text x="28" y="28" fill="#21272A" font-family="Pretendard, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">2</text>
+  <text x="68" y="68" fill="#21272A" font-family="Pretendard, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">2</text>
+  <path d="M28 54v-7" stroke="#248A3D" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M28 49c-3.6 0-6-2.4-6-5.6 3.6 0 6 2.4 6 5.6Z" fill="#6FDC8C"/>
+  <path d="M28 47.5c3.8 0 6.4-2.6 6.4-6-3.8 0-6.4 2.6-6.4 6Z" fill="#34C759"/>
+  <path d="M85 8l1.4 3.3 3.3 1.4-3.3 1.4L85 17.4l-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#A8E8B8"/>
+</svg>

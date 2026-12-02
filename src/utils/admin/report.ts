@@ -1,6 +1,8 @@
+import { MEMBER_TYPE_LABELS } from '@/constants/memberType';
 import { PLACE_REPORT_REASONS, PLACE_TAG_LABELS, REVIEW_REPORT_REASONS } from '@/constants/place';
 import type { TAdminInfoSnapshot, TAdminMember, TReportStatus } from '@/types/admin/TAdminReport';
 import type { TPlaceReportReason, TReviewReportReason } from '@/types/place/TPlace';
+import type { TMemberType } from '@/types/user/TGetUserInfo';
 
 // [관리자 > 신고 관리] 표시용 순수 함수.
 
@@ -31,6 +33,14 @@ export const formatAdminMember = (member: TAdminMember | null) => {
   const affiliation = [member.collegeName, member.departmentName].filter(Boolean).join(' ') || '학과 정보 없음';
   return `${name}${nickname} · ${member.studentId ?? '학번 없음'} · ${affiliation}`;
 };
+
+// 승인 대기 교직원 여부. 회원 목록 필터·배지·승인 버튼에 함께 쓴다.
+export const isStaffPending = (row: { memberType: TMemberType; staffApproved: boolean }) =>
+  row.memberType === 'STAFF' && !row.staffApproved;
+
+// 회원 유형 표시. 승인된 교직원은 그냥 "교직원", 승인 전이면 "교직원 승인 대기".
+export const formatAdminMemberType = (row: { memberType: TMemberType; staffApproved: boolean }) =>
+  isStaffPending(row) ? '교직원 승인 대기' : MEMBER_TYPE_LABELS[row.memberType];
 
 export const isSuspendedNow = (member: TAdminMember | null, now = new Date()) =>
   Boolean(member?.suspendedUntil && new Date(member.suspendedUntil).getTime() > now.getTime());

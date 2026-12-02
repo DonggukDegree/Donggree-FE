@@ -1,8 +1,13 @@
 import type { TClubListParams, TClubRequestStatus } from '@/types/club/TClub';
 
 export const QUERY_KEYS = {
+  // 비회원 오늘의 사건. 진행은 브라우저의 암호화 토큰으로만 이어진다.
+  MYSTERY_GUEST_TODAY: ['mystery', 'today', 'guest'] as const,
   MYSTERY_ROOT: ['mystery'] as const,
   MYSTERY_TODAY: (memberId: number | null) => ['mystery', 'today', memberId] as const,
+  // 울타리치기 통계는 로그인 회원만 있고, 계정 전환 때 섞이지 않도록 회원 ID를 키에 넣는다.
+  FENCE_ROOT: ['fence'] as const,
+  FENCE_STATISTICS: (memberId: number | null) => ['fence', 'statistics', memberId] as const,
   GET_USER_INFO: ['users', 'me'] as const,
   SCHOOL_EMAIL_VERIFICATION: ['users', 'me', 'school-email-verification'] as const,
   GET_USER_REPORTS: ['users', 'me', 'reports'] as const,
@@ -40,6 +45,8 @@ export const QUERY_KEYS = {
     ['admin', 'reports', target, 'detail', reportId] as const,
   GET_ADMIN_MEMBERS: (filters: object) => ['admin', 'reports', 'members', filters] as const,
   GET_ADMIN_MEMBER: (memberId: number) => ['admin', 'reports', 'members', 'detail', memberId] as const,
+  GET_ADMIN_MEMBER_POINTS: (memberId: number) => ['admin', 'reports', 'members', 'points', memberId] as const,
+  GET_ADMIN_PLACE: (placeId: number) => ['admin', 'reports', 'place-detail', placeId] as const,
   // 신고 관리 하단 전체 목록. 처리 후 ADMIN_REPORTS_ROOT 무효화에 함께 갱신되도록 같은 뿌리에 둔다.
   GET_ADMIN_PLACE_LIST: (filters: object) => ['admin', 'reports', 'place-list', filters] as const,
   GET_ADMIN_REVIEW_LIST: (filters: object) => ['admin', 'reports', 'review-list', filters] as const,

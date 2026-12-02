@@ -6,12 +6,11 @@ import Warning from '@/assets/icons/warning.svg?react';
 import Loading from '@/components/common/feedback/loading';
 import GraduationReport from '@/components/report/graduationReport';
 import { ERROR_CODE } from '@/constants/errorCodes';
-import { UNSUPPORTED_CURRICULUM_MODAL } from '@/constants/report/reportModals';
 import useReportSummary from '@/hooks/report/useReportSummary';
 import NotFound from '@/pages/exception/notFound';
 import { useModalStore } from '@/stores/modalStore';
-import { analyticsError } from '@/utils/analytics/analyticsError';
 import { getErrorCode } from '@/utils/error';
+import { buildReportUnavailableNotice } from '@/utils/report/reportUnavailable';
 
 export default function Graduation() {
   const navigate = useNavigate();
@@ -19,8 +18,8 @@ export default function Graduation() {
   const openAlert = useModalStore((state) => state.openAlert);
   const { data, isPending, isError, error } = useReportSummary();
   const errorCode = isError ? getErrorCode(error) : undefined;
-  // 적용 가능한 졸업 요건이 없으면(404 GRADUATION404_2) 미지원 안내 후 홈으로 보낸다.
-  // 업로드 단계의 학과 미등록(TRANSCRIPT400_3)과 학생 입장에서는 같은 상황이라 문구를 공유한다.
+  // 리포트를 판정할 수 없으면(404 GRADUATION404_2) 세부 사유별 안내 후 홈으로 보낸다.
+  // 성적표 저장은 이미 끝난 상태이므로 업로드 실패가 아닌 판정 불가로 안내한다.
   const isUnsupportedDept = errorCode === ERROR_CODE.NO_REQUIREMENT;
   useEffect(() => {
     if (!isUnsupportedDept) {
@@ -29,13 +28,14 @@ export default function Graduation() {
     }
     if (shownUnsupported.current) return;
     shownUnsupported.current = true;
-    // 적용 가능한 졸업 요건이 없어 리포트를 못 보는 이탈 지점을 집계한다.
+    // 리포트를 못 보는 이탈 지점을 사유(학과 미식별·요건 없음)와 함께 집계한다. 이전 서버 응답은 사유 없이 기록한다.
+    const { modal, analyticsError } = buildReportUnavailableNotice(error);
     openAlert({
-      analyticsError: analyticsError('graduation', error),
+      analyticsError,
       icon: Warning,
-      title: UNSUPPORTED_CURRICULUM_MODAL.title,
-      subtitle: UNSUPPORTED_CURRICULUM_MODAL.subtitle,
-      description: UNSUPPORTED_CURRICULUM_MODAL.description,
+      title: modal.title,
+      subtitle: modal.subtitle,
+      description: modal.description,
       buttonText: '닫기',
       buttonVariant: 'primary',
       onConfirm: () => navigate('/'),
@@ -51,7 +51,7 @@ export default function Graduation() {
     if (errorCode === ERROR_CODE.NO_GRADUATION_REPORT) {
       return <Navigate to="/upload" replace />;
     }
-    // 미지원 학과(404_2)는 위 모달을 띄우는 동안 로딩을 보여준다.
+    // 판정 불가(404_2)는 위 모달을 띄우는 동안 로딩을 보여준다.
     if (isUnsupportedDept) {
       return <Loading />;
     }

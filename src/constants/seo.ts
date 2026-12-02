@@ -1,0 +1,96 @@
+/**
+ * [공통 > SEO] 검색에 내보낼 공개 화면 목록과 화면별 제목·설명·구조화 데이터(JSON-LD)
+ * 여기 없는 화면(로그인·404·회원 전용)은 검색 제외(noindex)로 둔다. 동글맵 장소 주소는 장소 정보로 따로 만든다.
+ * public/sitemap.xml의 주소 목록, index.html의 기본 설명과 같게 유지한다(seo.test.ts로 대조).
+ * 미니 게임은 공식 게임으로 오해받지 않도록 "동그리가 만든"을 밝힌다.
+ */
+export const SITE_URL = 'https://donggree.site';
+export const SITE_NAME = '동그리';
+// 홈 검색 제목. index.html의 <title>·og:title과 같게 유지한다(네이버·카카오는 원본 HTML만 읽음).
+export const HOME_TITLE = '동국대 졸업판정 서비스 - 동국대학교 학생을 위한 졸업 요건 길잡이 | 동그리';
+// index.html의 기본 설명과 같은 문구. 화면별 설명이 없으면 이 문구를 쓴다.
+export const DEFAULT_DESCRIPTION =
+  '동국대학교 졸업 판정 서비스 동그리. nDRIMS(엔드림스) 취득교과목 영역별 분류표 PDF 한 장으로 부족한 학점과 필수 과목, 졸업 요건 충족 여부를 바로 확인하세요.';
+
+// 동글맵 화면과 정보가 아직 없는 장소 주소의 기본 설명.
+export const MAP_DESCRIPTION =
+  '동국대 학생들이 직접 등록하고 리뷰한 충무로·동국대 주변 맛집, 카페, 술집, 카공하기 좋은 곳을 지도에서 찾아보세요. 동그리 동글맵.';
+
+export type TJsonLd = Record<string, unknown>;
+export type TSeoPage = {
+  title?: string; // 없으면 PAGE_NAMES 기반 기본 제목(`화면명 | 동그리`)
+  description?: string; // 없으면 DEFAULT_DESCRIPTION
+  jsonLd?: TJsonLd[];
+};
+
+const PUBLISHER = { '@type': 'Organization', 'name': SITE_NAME, 'url': SITE_URL };
+
+// 검색 결과의 사이트 이름·로고 후보. 홈에만 둔다.
+const WEBSITE_JSON_LD: TJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  'name': SITE_NAME,
+  'alternateName': 'donggree',
+  'url': `${SITE_URL}/`,
+  'inLanguage': 'ko',
+};
+const ORGANIZATION_JSON_LD: TJsonLd = {
+  '@context': 'https://schema.org',
+  ...PUBLISHER,
+  'logo': `${SITE_URL}/logo.png`,
+};
+
+const FENCE_JSON_LD: TJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  'name': '울타리치기',
+  'alternateName': ['슬리더링크', 'Slitherlink', '울타리치기 게임', '유배지 게임'],
+  'url': `${SITE_URL}/slitherlink`,
+  'applicationCategory': 'GameApplication',
+  'genre': '논리 퍼즐',
+  'operatingSystem': 'Web',
+  'inLanguage': 'ko',
+  'isAccessibleForFree': true,
+  'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW' },
+  'description':
+    '점을 이어 하나의 울타리 고리를 만드는 슬리더링크 퍼즐. 데블스플랜 유배지 게임에 나온 규칙을 동그리가 무료 웹 게임으로 만들었어요.',
+  'publisher': PUBLISHER,
+};
+
+export const SEO_PAGES: Record<string, TSeoPage> = {
+  '/': {
+    title: HOME_TITLE,
+    jsonLd: [WEBSITE_JSON_LD, ORGANIZATION_JSON_LD],
+  },
+  '/games': {
+    title: '동국대 미니 게임 - 무료 일일 퍼즐·추리 게임 | 동그리',
+    description:
+      '동그리가 만든 동국대 미니 게임. 매일 한 문제 연등을 가져간 범인을 찾는 추리 게임 정각원의 비밀과, 데블스플랜 유배지 게임 규칙의 퍼즐 울타리치기를 무료로 즐겨 보세요.',
+  },
+  '/slitherlink': {
+    title: '울타리치기 게임·슬리더링크 - 무료 퍼즐 게임 | 동그리',
+    description:
+      '점을 이어 끊기지 않는 하나의 울타리를 완성하는 울타리치기 게임(슬리더링크·Slitherlink). 데블스플랜 유배지 게임에 나온 그 규칙을 5×5·7×7·10×10 무한 랜덤 판으로 무료로 즐겨 보세요.',
+    jsonLd: [FENCE_JSON_LD],
+  },
+  '/mystery': {
+    title: '정각원의 비밀 - 무료 일일 추리 게임 | 동그리',
+    description:
+      '매일 한 문제, 연등을 가져간 범인을 찾는 일일 추리 게임 정각원의 비밀. 단서를 모아 열 번 안에 범인을 추리하고 결과를 친구와 공유해 보세요. 동그리가 만든 무료 미니 게임이에요.',
+  },
+  '/faq': {
+    description:
+      '동그리 자주 묻는 질문. 동국대 졸업 요건 확인, 취득교과목 영역별 분류표 PDF 업로드, 졸업 판정 결과 보는 법 등 이용 방법을 모았어요.',
+  },
+  // 동글맵은 비로그인에게도 공개한다. 장소별 주소는 PLACE_PAGE_PATH로 따로 다룬다.
+  '/map': {
+    title: '동글맵 - 동국대 주변 맛집 지도·충무로 맛집 | 동그리',
+    description: MAP_DESCRIPTION,
+  },
+};
+
+export const getCanonicalUrl = (path: string) => `${SITE_URL}${path}`;
+
+// 동글맵 장소별 주소(/map/places/{id}). 장소 목록 sitemap은 서버(/api/sitemap/places.xml)가 만든다.
+export const PLACE_PAGE_PATH = /^\/map\/places\/([1-9]\d{0,17})$/;
+export const getPlacePagePath = (placeId: number) => `/map/places/${placeId}`;

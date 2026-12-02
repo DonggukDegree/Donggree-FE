@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 /**
  * [라우팅] 라우터 정의
  * 게이트는 3단으로 겹쳐 둔다.
- *  ProtectedRoute(인증 → 온보딩 강제) → ReportGate(성적표 필요) → AdminRoute(관리자 권한)
- * 홈·자주 묻는 질문·로그인·콜백·404만 인증 없이 접근할 수 있다.
+ *  ProtectedRoute(인증 → 온보딩 강제) → StudentRoute(동국대 학생 전용) → ReportGate(성적표 필요) → AdminRoute(관리자 권한)
+ * 홈·자주 묻는 질문·미니 게임 선택·울타리치기·동글맵·로그인·콜백·404는 인증 없이 접근할 수 있다.
+ * 동글맵은 MapRoute가 로그인 회원에게만 온보딩을 강제한다.
  *
  * 코드 분할: 첫 화면(홈·로그인·콜백·404)만 즉시 로드하고 나머지는 lazy로 나눈다.
  * 특히 관리자 3종은 일반 사용자가 평생 열지 않는 화면이라 초기 번들에 들어갈 이유가 없다.
@@ -36,6 +37,8 @@ import {
   Curriculum,
   DonggleMap,
   Faq,
+  Fence,
+  Games,
   Graduation,
   MyPage,
   Mystery,
@@ -45,8 +48,10 @@ import {
   SchoolEmailVerification,
   UploadPage,
 } from '@/routes/lazyPages';
+import MapRoute from '@/routes/mapRoute';
 import ProtectedRoute from '@/routes/protectedRoute';
 import ReportGate from '@/routes/reportGate';
+import StudentRoute from '@/routes/studentRoute';
 import TrackedPage from '@/routes/trackedPage';
 
 const tracked = (page: ReactNode) => <TrackedPage>{page}</TrackedPage>;
@@ -68,9 +73,35 @@ export const router = createBrowserRouter([
         index: true,
         element: tracked(<Home />),
       },
+      // 정각원의 비밀은 비회원도 같은 오늘의 사건을 푼다. 스트릭·통계·포인트는 로그인 회원만 서버에 쌓인다.
+      {
+        path: 'mystery',
+        element: tracked(<Mystery />),
+      },
       {
         path: 'faq',
         element: tracked(<Faq />),
+      },
+      // 미니 게임 선택 화면과 울타리치기는 비회원도 플레이한다. 기록·적립은 로그인 회원만 서버에 쌓인다.
+      {
+        path: 'games',
+        element: tracked(<Games />),
+      },
+      {
+        path: 'slitherlink',
+        element: tracked(<Fence />),
+      },
+      // 동글맵은 비회원도 열람한다(장소 선택·쓰기 시도·15초 체류 시 로그인 유도). 쓰기 권한은 화면·서버에서 따로 확인한다.
+      // 장소 주소(/map/places/{id})는 같은 지도 화면의 하위 경로라 장소를 바꿔도 지도가 다시 만들어지지 않는다.
+      {
+        element: <MapRoute />,
+        children: [
+          {
+            path: 'map',
+            element: tracked(<DonggleMap />),
+            children: [{ path: 'places/:placeId' }],
+          },
+        ],
       },
       // 그 외 라우트는 ProtectedRoute(인증 → 온보딩 게이트)를 통과해야 한다.
       {
@@ -87,13 +118,19 @@ export const router = createBrowserRouter([
                 path: 'profile',
                 element: tracked(<Profile />),
               },
+              // 학교 이메일 인증·학업정보관리는 동국대 학생 전용이다.
               {
-                path: 'school-email-verification',
-                element: tracked(<SchoolEmailVerification />),
-              },
-              {
-                path: 'academic-records',
-                element: tracked(<AcademicRecords />),
+                element: <StudentRoute />,
+                children: [
+                  {
+                    path: 'school-email-verification',
+                    element: tracked(<SchoolEmailVerification />),
+                  },
+                  {
+                    path: 'academic-records',
+                    element: tracked(<AcademicRecords />),
+                  },
+                ],
               },
               {
                 path: 'points',
@@ -105,16 +142,7 @@ export const router = createBrowserRouter([
             path: 'curriculum',
             element: tracked(<Curriculum />),
           },
-          {
-            path: 'mystery',
-            element: tracked(<Mystery />),
-          },
-          // 동글맵은 로그인 회원 누구나 열람한다. 장소 등록 등 쓰기 권한은 화면·서버에서 따로 확인한다.
-          {
-            path: 'map',
-            element: tracked(<DonggleMap />),
-          },
-          // 동아리는 로그인 회원이 열람한다. 공개 열람 범위(비로그인 허용)는 미정이라 동글맵과 같은 위치에 둔다.
+          // 동아리는 로그인 회원이 열람한다. 공개 열람 범위(비로그인 허용)는 미정이다.
           // 등록·수정·모집·다시 요청 화면은 학생 인증 게이트를 한 번 더 통과시킨다.
           {
             path: 'clubs',
@@ -131,23 +159,29 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          // 졸업 판정은 성적표가 있어야 의미가 있으므로 리포트 게이트를 한 번 더 통과시킨다.
+          // 졸업 판정·성적표 업로드는 동국대 학생 전용이다. 교직원·외부인은 업로드로 보내지 않고 안내 화면을 본다.
           {
-            element: <ReportGate />,
+            element: <StudentRoute />,
             children: [
+              // 졸업 판정은 성적표가 있어야 의미가 있으므로 리포트 게이트를 한 번 더 통과시킨다.
               {
-                path: 'graduation',
-                element: tracked(<Graduation />),
+                element: <ReportGate />,
+                children: [
+                  {
+                    path: 'graduation',
+                    element: tracked(<Graduation />),
+                  },
+                ],
+              },
+              {
+                path: 'upload',
+                element: tracked(<UploadPage />),
               },
             ],
           },
           {
             path: 'onboarding',
             element: tracked(<OnBoarding />),
-          },
-          {
-            path: 'upload',
-            element: tracked(<UploadPage />),
           },
           {
             element: <AdminRoute />,
