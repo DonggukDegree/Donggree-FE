@@ -65,7 +65,7 @@ export const buildPlaceJsonLd = (place: TPlaceDetail): TJsonLd => {
 };
 
 export const buildPlacePageMeta = (place: TPlaceDetail): TPageMetaOverride => ({
-  title: `${compact(place.name)} | 동글맵 | ${SITE_NAME}`,
+  title: `${compact(place.name)} - 동국대생이 추천하는 충무로 맛집·추천 장소 | ${SITE_NAME}`,
   description: buildPlaceDescription(place),
   jsonLd: [buildPlaceJsonLd(place)],
 });

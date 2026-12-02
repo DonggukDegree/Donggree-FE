@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PAGE_NAMES } from '@/constants/analytics';
-import { DEFAULT_DESCRIPTION, SEO_PAGES, SITE_URL } from '@/constants/seo';
+import { DEFAULT_DESCRIPTION, HOME_TITLE, SEO_PAGES, SITE_URL } from '@/constants/seo';
 import { resolvePageMeta, setPageMetaOverride } from '@/utils/seo/pageMeta';
 
 import indexHtml from '../../../index.html?raw';
@@ -35,6 +35,12 @@ describe('공개 화면 목록', () => {
     expect(indexHtml).toContain(`content="${DEFAULT_DESCRIPTION}"`);
     expect(indexHtml).not.toMatch(/name="robots"/);
   });
+
+  it('index.html 원본 제목·공유 제목이 홈 검색 제목과 같음', () => {
+    expect(indexHtml).toContain(`<title>${HOME_TITLE}</title>`);
+    expect(indexHtml).toContain(`<meta property="og:title" content="${HOME_TITLE}" />`);
+    expect(SEO_PAGES['/']?.title).toBe(HOME_TITLE);
+  });
 });
 
 describe('주소별 검색 정보', () => {
@@ -43,8 +49,16 @@ describe('주소별 검색 정보', () => {
     expect(resolvePageMeta('/slitherlink').canonical).toBe('https://donggree.site/slitherlink');
   });
 
-  it('설명이 없는 공개 화면은 기본 설명 사용', () => {
-    expect(resolvePageMeta('/faq').description).toBe(DEFAULT_DESCRIPTION);
+  it('검색 제목을 정한 공개 화면은 모두 사이트 이름으로 끝남', () => {
+    publicPaths
+      .map((path) => SEO_PAGES[path]?.title)
+      .filter((title): title is string => Boolean(title))
+      .forEach((title) => expect(title.endsWith(' | 동그리')).toBe(true));
+  });
+
+  it('설명이 없는 공개 화면(홈)은 기본 설명 사용', () => {
+    expect(SEO_PAGES['/']?.description).toBeUndefined();
+    expect(resolvePageMeta('/').description).toBe(DEFAULT_DESCRIPTION);
   });
 
   it('로그인·회원 전용·없는 주소는 검색 제외', () => {

@@ -34,9 +34,9 @@ export default function Home() {
               <br />
               <span className="text-primary-90">동그리로 선명하게.</span>
             </h1>
-            <p className="text-heading-6 lg:text-heading-5" data-hero-enter>
+            <h2 className="text-heading-6 lg:text-heading-5" data-hero-enter>
               동국대학교 학생을 위한 졸업 요건 길잡이
-            </p>
+            </h2>
             <p className="text-body-m lg:text-body-l text-coolgray-60" data-hero-enter>
               PDF 한 장만 업로드하면, 이수 현황을 자동 분석하고
               <br className="hidden lg:block" /> 부족한 학점과 필수 과목을 한눈에 보여드려요.

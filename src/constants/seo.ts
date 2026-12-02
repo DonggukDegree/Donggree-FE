@@ -6,13 +6,15 @@
  */
 export const SITE_URL = 'https://donggree.site';
 export const SITE_NAME = '동그리';
+// 홈 검색 제목. index.html의 <title>·og:title과 같게 유지한다(네이버·카카오는 원본 HTML만 읽음).
+export const HOME_TITLE = '동국대 졸업판정 서비스 - 동국대학교 학생을 위한 졸업 요건 길잡이 | 동그리';
 // index.html의 기본 설명과 같은 문구. 화면별 설명이 없으면 이 문구를 쓴다.
 export const DEFAULT_DESCRIPTION =
-  '동국대학교 학생을 위한 졸업 요건 길잡이. PDF 한 장만 업로드하면 이수 현황을 자동 분석하고 부족한 학점과 필수 과목을 한눈에 보여드려요.';
+  '동국대학교 졸업 판정 서비스 동그리. nDRIMS(엔드림스) 취득교과목 영역별 분류표 PDF 한 장으로 부족한 학점과 필수 과목, 졸업 요건 충족 여부를 바로 확인하세요.';
 
 // 동글맵 화면과 정보가 아직 없는 장소 주소의 기본 설명.
 export const MAP_DESCRIPTION =
-  '동국대학교 학생들이 직접 등록하고 리뷰한 학교 주변 맛집·카페·술집·스터디 공간을 지도에서 찾아보세요. 동그리 동글맵.';
+  '동국대 학생들이 직접 등록하고 리뷰한 충무로·동국대 주변 맛집, 카페, 술집, 카공하기 좋은 곳을 지도에서 찾아보세요. 동그리 동글맵.';
 
 export type TJsonLd = Record<string, unknown>;
 export type TSeoPage = {
@@ -28,13 +30,14 @@ const WEBSITE_JSON_LD: TJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   'name': SITE_NAME,
+  'alternateName': 'donggree',
   'url': `${SITE_URL}/`,
   'inLanguage': 'ko',
 };
 const ORGANIZATION_JSON_LD: TJsonLd = {
   '@context': 'https://schema.org',
   ...PUBLISHER,
-  'logo': `${SITE_URL}/og-image.png`,
+  'logo': `${SITE_URL}/logo.png`,
 };
 
 const FENCE_JSON_LD: TJsonLd = {
@@ -55,21 +58,33 @@ const FENCE_JSON_LD: TJsonLd = {
 };
 
 export const SEO_PAGES: Record<string, TSeoPage> = {
-  '/': { jsonLd: [WEBSITE_JSON_LD, ORGANIZATION_JSON_LD] },
+  '/': {
+    title: HOME_TITLE,
+    jsonLd: [WEBSITE_JSON_LD, ORGANIZATION_JSON_LD],
+  },
   '/games': {
+    title: '동국대 미니 게임 - 무료 일일 퍼즐·추리 게임 | 동그리',
     description:
-      '동그리 미니 게임: 매일 한 문제 추리 게임 정각원의 비밀과, 데블스플랜 유배지 게임에 나온 슬리더링크 규칙의 울타리치기를 무료로 즐겨 보세요.',
+      '동그리가 만든 동국대 미니 게임. 매일 한 문제 연등을 가져간 범인을 찾는 추리 게임 정각원의 비밀과, 데블스플랜 유배지 게임 규칙의 퍼즐 울타리치기를 무료로 즐겨 보세요.',
   },
   '/slitherlink': {
+    title: '울타리치기 게임·슬리더링크 - 무료 퍼즐 게임 | 동그리',
     description:
-      '울타리치기는 점을 이어 끊기지 않는 하나의 울타리를 완성하는 슬리더링크(Slitherlink) 논리 퍼즐이에요. 데블스플랜 유배지 게임에 나온 그 규칙을 5×5·7×7·10×10 무한 랜덤 판으로, 동그리가 만든 무료 웹 게임에서 바로 즐겨 보세요.',
+      '점을 이어 끊기지 않는 하나의 울타리를 완성하는 울타리치기 게임(슬리더링크·Slitherlink). 데블스플랜 유배지 게임에 나온 그 규칙을 5×5·7×7·10×10 무한 랜덤 판으로 무료로 즐겨 보세요.',
     jsonLd: [FENCE_JSON_LD],
   },
-  '/mystery': {},
-  '/faq': {},
+  '/mystery': {
+    title: '정각원의 비밀 - 무료 일일 추리 게임 | 동그리',
+    description:
+      '매일 한 문제, 연등을 가져간 범인을 찾는 일일 추리 게임 정각원의 비밀. 단서를 모아 열 번 안에 범인을 추리하고 결과를 친구와 공유해 보세요. 동그리가 만든 무료 미니 게임이에요.',
+  },
+  '/faq': {
+    description:
+      '동그리 자주 묻는 질문. 동국대 졸업 요건 확인, 취득교과목 영역별 분류표 PDF 업로드, 졸업 판정 결과 보는 법 등 이용 방법을 모았어요.',
+  },
   // 동글맵은 비로그인에게도 공개한다. 장소별 주소는 PLACE_PAGE_PATH로 따로 다룬다.
   '/map': {
-    title: '동글맵 · 동국대 주변 맛집·카페 지도 | 동그리',
+    title: '동글맵 - 동국대 주변 맛집 지도·충무로 맛집 | 동그리',
     description: MAP_DESCRIPTION,
   },
 };
