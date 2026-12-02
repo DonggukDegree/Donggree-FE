@@ -32,7 +32,7 @@ const place = (overrides: Partial<TPlaceDetail> = {}): TPlaceDetail => ({
 
 describe('장소 주소 검색 정보', () => {
   it('제목은 장소명 | 동글맵 | 동그리', () => {
-    expect(buildPlacePageMeta(place()).title).toBe('동국반점 | 동글맵 | 동그리');
+    expect(buildPlacePageMeta(place()).title).toBe('동국반점 - 동국대생이 추천하는 충무로 맛집·추천 장소 | 동그리');
   });
 
   it('설명은 분류·장소명·장소 설명·리뷰 요약을 한 줄로 묶음', () => {
