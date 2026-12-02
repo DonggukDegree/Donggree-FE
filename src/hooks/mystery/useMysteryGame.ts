@@ -17,6 +17,7 @@ import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
 import { getErrorStatus } from '@/utils/error';
 import { sameMysteryGuess } from '@/utils/mystery/mystery';
 import { readGuestProgress, saveGuestProgress } from '@/utils/mystery/mysteryGuestProgress';
+import { createUuid } from '@/utils/uuid';
 
 const emptyGuess: TMysteryGuess = { departmentId: '', buildingId: '', methodId: '' };
 export default function useMysteryGame() {
@@ -116,7 +117,7 @@ export default function useMysteryGame() {
       pendingRequest.current.gameDate !== data.gameDate ||
       !sameMysteryGuess(pendingRequest.current, guess)
     ) {
-      pendingRequest.current = { ...guess, gameDate: data.gameDate, requestId: crypto.randomUUID() };
+      pendingRequest.current = { ...guess, gameDate: data.gameDate, requestId: createUuid() };
     }
     mutation.mutate(pendingRequest.current);
   };
