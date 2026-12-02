@@ -45,6 +45,9 @@ const TONES: Record<'win' | 'lose', TTone[]> = {
   ],
 };
 
+// 전체 음량(사용자 QA 후 약 70%로 낮춤). 녹음·합성 모두 여기에 곱한다.
+const VOLUME = 0.7;
+
 const pick = (urls: string[]) => urls[Math.floor(Math.random() * urls.length)] ?? urls[0] ?? '';
 
 /** 녹음을 미리 받아 둔다. 첫 사용자 동작 뒤에 부른다. */
@@ -54,15 +57,19 @@ export const preloadMysterySounds = () => {
 
 export const playMysterySound = (sound: TMysterySound) => {
   if (sound === 'win' || sound === 'lose') {
-    playTones(TONES[sound]);
+    playTones(TONES[sound].map((tone) => ({ ...tone, gain: tone.gain * VOLUME })));
     return;
   }
   if (sound === 'scroll') {
-    if (!playSample(SCROLL_SAMPLE, { gain: 0.9 })) playNoise(SCROLL_NOISE);
+    if (!playSample(SCROLL_SAMPLE, { gain: 0.9 * VOLUME }))
+      playNoise({ ...SCROLL_NOISE, gain: SCROLL_NOISE.gain * VOLUME });
     return;
   }
   // 카드 위를 쓸며 넘길 때는 같은 녹음을 작고 빠르게 낸다.
   const flick = sound === 'flick';
-  const played = playSample(pick(CARD_SAMPLES), flick ? { gain: 0.35, rate: 1.25 } : { gain: 0.9 });
-  if (!played) playNoise(flick ? FLICK_NOISE : CARD_NOISE);
+  const played = playSample(pick(CARD_SAMPLES), { gain: (flick ? 0.35 : 0.9) * VOLUME, rate: flick ? 1.25 : 1 });
+  if (!played) {
+    const noise = flick ? FLICK_NOISE : CARD_NOISE;
+    playNoise({ ...noise, gain: noise.gain * VOLUME });
+  }
 };
