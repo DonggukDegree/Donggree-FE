@@ -49,6 +49,15 @@ describe('주소별 검색 정보', () => {
     expect(resolvePageMeta('/slitherlink').canonical).toBe('https://donggree.site/slitherlink');
   });
 
+  it('공개 화면 제목은 40자, 설명은 80자 이내(네이버 서치어드바이저 권장 길이, 공백 포함)', () => {
+    expect(HOME_TITLE.length).toBeLessThanOrEqual(40);
+    expect(DEFAULT_DESCRIPTION.length).toBeLessThanOrEqual(80);
+    publicPaths.forEach((path) => {
+      expect(SEO_PAGES[path]?.title?.length ?? 0).toBeLessThanOrEqual(40);
+      expect(SEO_PAGES[path]?.description?.length ?? 0).toBeLessThanOrEqual(80);
+    });
+  });
+
   it('검색 제목을 정한 공개 화면은 모두 사이트 이름으로 끝남', () => {
     publicPaths
       .map((path) => SEO_PAGES[path]?.title)
