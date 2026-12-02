@@ -11,7 +11,7 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { create } from 'zustand';
 
-import type { TErrorSource, TTranscriptNoticeParams } from '@/constants/analytics';
+import type { TAnalyticsErrorParams, TTranscriptNoticeParams } from '@/constants/analytics';
 import type { TFenceSize } from '@/types/fence/TFence';
 import { createAttemptId } from '@/utils/analytics/analytics';
 import type { TLoginPromptPage, TLoginPromptTrigger } from '@/utils/place/mapLoginPrompt';
@@ -31,7 +31,7 @@ type TModalType =
 
 interface IAlertContent {
   analyticsDisplayId?: string;
-  analyticsError?: { error_source: TErrorSource; code: string; status: number };
+  analyticsError?: TAnalyticsErrorParams;
   analyticsNotice?: TTranscriptNoticeParams;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   title: string;

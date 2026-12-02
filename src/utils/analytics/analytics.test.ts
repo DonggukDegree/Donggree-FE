@@ -186,6 +186,78 @@ describe('GA 발송 경계', () => {
     expect(payload).not.toHaveProperty('email');
   });
 
+  it('성적표 제출 이전 단계 이벤트는 한국어 라벨과 함께 보내고 파일 정보는 버림', () => {
+    location.pathname = '/upload';
+    analytics.trackPageView('/upload', 'upload');
+    analytics.trackEvent('pdf_upload_picker_open', { file_name: '성적표_홍길동.pdf' });
+    analytics.trackEvent('pdf_upload_picker_cancel');
+    analytics.trackEvent('pdf_upload_file_selected', { file_name: '성적표_홍길동.pdf', file_size: 1024 });
+    const payload = (name: string) => events().find((event) => event[1] === name)?.[2] as Record<string, unknown>;
+    expect(payload('pdf_upload_picker_open')).toMatchObject({ event_label_ko: '성적표 파일 선택창 열기' });
+    expect(payload('pdf_upload_picker_cancel')).toMatchObject({ event_label_ko: '성적표 파일 선택 취소' });
+    expect(payload('pdf_upload_file_selected')).toMatchObject({ event_label_ko: '성적표 PDF 파일 선택 완료' });
+    expect(payload('pdf_upload_picker_open')).not.toHaveProperty('file_name');
+    expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_name');
+    expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_size');
+  });
+
+  it('검증 차단 단계·이유와 판정 불가 사유는 정해진 코드만 보냄', () => {
+    location.pathname = '/upload';
+    analytics.trackPageView('/upload', 'upload');
+    analytics.trackEvent('error_shown', {
+      error_source: 'transcript_upload',
+      code: 'INVALID_PDF',
+      status: 0,
+      pdf_check_stage: 'submit',
+      pdf_invalid_reason: 'empty_file',
+    });
+    analytics.trackEvent('error_shown', {
+      error_source: 'transcript_upload',
+      code: 'INVALID_PDF',
+      status: 0,
+      pdf_check_stage: 'upload',
+      pdf_invalid_reason: '성적표_홍길동.pdf',
+    });
+    location.pathname = '/graduation';
+    analytics.trackPageView('/graduation', 'graduation');
+    analytics.trackEvent('error_shown', {
+      error_source: 'graduation',
+      code: 'GRADUATION404_2',
+      status: 404,
+      report_block_reason: 'department_unresolved',
+    });
+    analytics.trackEvent('error_shown', {
+      error_source: 'graduation',
+      code: 'GRADUATION404_2',
+      status: 404,
+      report_block_reason: '컴퓨터공학과',
+    });
+    const shown = events()
+      .filter((event) => event[1] === 'error_shown')
+      .map((event) => event[2] as Record<string, unknown>);
+    expect(shown[0]).toMatchObject({ pdf_check_stage: 'submit', pdf_invalid_reason: 'empty_file' });
+    expect(shown[1]).not.toHaveProperty('pdf_check_stage');
+    expect(shown[1]).not.toHaveProperty('pdf_invalid_reason');
+    expect(shown[2]).toMatchObject({ code: 'GRADUATION404_2', report_block_reason: 'department_unresolved' });
+    expect(shown[3]).not.toHaveProperty('report_block_reason');
+  });
+
+  it('모든 이벤트에 한국어 라벨이 있고 기존 성적표 이벤트 이름과 라벨을 유지함', async () => {
+    const { EVENT_NAMES } = await import('@/constants/analytics');
+    for (const [name, label] of Object.entries(EVENT_NAMES)) {
+      expect(label, name).toMatch(/\S/);
+    }
+    expect(EVENT_NAMES).toMatchObject({
+      pdf_upload_start: '성적표 제출 시작',
+      pdf_upload: '성적표 처리·저장 성공',
+      pdf_upload_failure: '성적표 제출·처리 실패',
+      graduation_report_complete: '졸업 리포트 하단 노출',
+      pdf_upload_picker_open: '성적표 파일 선택창 열기',
+      pdf_upload_picker_cancel: '성적표 파일 선택 취소',
+      pdf_upload_file_selected: '성적표 PDF 파일 선택 완료',
+    });
+  });
+
   it('F 확인 개수와 시작 위치·안내 사유를 보존하고 잘못된 값은 버림', () => {
     analytics.trackEvent('transcript_notice_shown', { grade_review_count: 2, notice_reason: 'both', credit_gap: 3 });
     analytics.trackEvent('start_click', { placement: 'hero' });
