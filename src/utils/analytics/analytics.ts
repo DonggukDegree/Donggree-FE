@@ -1,5 +1,13 @@
 /** [공통 > 분석] 환경·권한·URL·개인정보를 검사하는 유일한 GA 발송 경로 */
-import { ERROR_SOURCES, EVENT_NAMES, PAGE_NAMES, type TAnalyticsEvent } from '@/constants/analytics';
+import {
+  ERROR_SOURCES,
+  EVENT_NAMES,
+  PAGE_NAMES,
+  PDF_CHECK_STAGES,
+  PDF_INVALID_REASONS,
+  REPORT_BLOCK_REASONS,
+  type TAnalyticsEvent,
+} from '@/constants/analytics';
 import {
   PLACE_CATEGORIES,
   PLACE_REPORT_REASONS,
@@ -261,6 +269,10 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'member_type' && ONBOARDING_MEMBER_TYPES.includes(String(value))) result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;
     if (key === 'error_source' && ERROR_SOURCES.includes(value as (typeof ERROR_SOURCES)[number])) result[key] = value;
+    // 성적표 파일 검증 차단 단계·이유와 리포트 판정 불가 사유는 정해진 코드만 보낸다.
+    if (key === 'pdf_check_stage' && PDF_CHECK_STAGES.some((stage) => stage === value)) result[key] = value;
+    if (key === 'pdf_invalid_reason' && PDF_INVALID_REASONS.some((reason) => reason === value)) result[key] = value;
+    if (key === 'report_block_reason' && REPORT_BLOCK_REASONS.some((reason) => reason === value)) result[key] = value;
     if (
       key === 'code' &&
       typeof value === 'string' &&
