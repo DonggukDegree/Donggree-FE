@@ -61,11 +61,13 @@ const enabledEnvironment = () =>
   window.location.protocol === 'https:' &&
   ['donggree.site', 'www.donggree.site'].includes(window.location.hostname);
 export const isExcludedPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
-// 동적 주소(동글맵 장소)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
+// 동적 주소(동글맵 장소·동아리)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
 const PLACE_PAGE_PATH = /^\/map\/places\/[1-9]\d{0,17}$/;
+const CLUB_PAGE_PATH = /^\/clubs\/[1-9]\d{0,17}$/;
 export const getPageKey = (path: string) => {
   if (Object.hasOwn(PAGE_NAMES, path)) return path;
   if (PLACE_PAGE_PATH.test(path)) return '/map/places/:placeId';
+  if (CLUB_PAGE_PATH.test(path)) return '/clubs/:clubId';
   return null;
 };
 const pageName = (path: string) => {
@@ -265,10 +267,11 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
     if (key === 'method' && value === 'kakao') result[key] = value;
-    if (key === 'login_from' && ['fence', 'mystery', 'map'].includes(String(value))) result[key] = value;
-    // 동글맵 로그인 유도: 띄운 계기(장소 선택·체류 시간·쓰기 시도)와 화면 종류(지도·장소 주소)만 보낸다.
-    if (key === 'trigger' && ['place_click', 'timer', 'write'].includes(String(value))) result[key] = value;
-    if (key === 'page' && ['map', 'map_place'].includes(String(value))) result[key] = value;
+    if (key === 'login_from' && ['fence', 'mystery', 'map', 'clubs'].includes(String(value))) result[key] = value;
+    // 비회원 로그인 유도: 띄운 계기(장소·동아리 선택, 찜, 체류 시간, 쓰기 시도)와 화면 종류(지도·장소 주소·동아리 쇼핑)만 보낸다.
+    if (key === 'trigger' && ['place_click', 'club_click', 'favorite', 'timer', 'write'].includes(String(value)))
+      result[key] = value;
+    if (key === 'page' && ['map', 'map_place', 'clubs', 'club_page'].includes(String(value))) result[key] = value;
     if (key === 'login_new_member' && typeof value === 'boolean') result[key] = value;
     if (key === 'member_type' && ONBOARDING_MEMBER_TYPES.includes(String(value))) result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;

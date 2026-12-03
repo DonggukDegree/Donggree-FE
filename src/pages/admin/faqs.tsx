@@ -3,13 +3,16 @@
  * 사용자 화면(/faq)에 노출되는 자주 묻는 질문을 등록·수정·삭제하는 화면.
  * 구성: 작성 가이드 콜아웃 / 등록·수정 폼 / 등록된 질문 목록.
  * 상태·검증·저장은 useFaqEditor가 담당하고, 이 파일은 배치만 한다.
+ * 승인된 교직원은 등록·수정만 하고 삭제는 못 하므로 삭제 버튼을 숨긴다(서버도 삭제를 막는다).
  */
 import FaqForm from '@/components/admin/faq/faqForm';
 import FaqTable from '@/components/admin/faq/faqTable';
 import useFaqEditor from '@/hooks/admin/editors/useFaqEditor';
+import useAdminAccess from '@/hooks/auth/useAdminAccess';
 
 export default function AdminFaqs() {
   const editor = useFaqEditor();
+  const canDelete = useAdminAccess().access === 'full';
 
   return (
     <main className="flex-1 bg-primary-30/30 px-10 py-12">
@@ -17,7 +20,8 @@ export default function AdminFaqs() {
         <div className="flex flex-col gap-2">
           <h1 className="text-heading-3 text-coolgray-90">FAQ 관리</h1>
           <p className="text-body-m text-coolgray-90">
-            사용자 화면의 <span className="font-semibold">자주 묻는 질문</span>에 노출되는 글을 등록·수정·삭제합니다.
+            사용자 화면의 <span className="font-semibold">자주 묻는 질문</span>에 노출되는 글을{' '}
+            {canDelete ? '등록·수정·삭제합니다.' : '등록·수정합니다. 삭제가 필요하면 관리자에게 문의해주세요.'}
           </p>
         </div>
 
@@ -85,7 +89,7 @@ export default function AdminFaqs() {
           isError={editor.isError}
           isSaving={editor.isSaving}
           onEdit={editor.startEdit}
-          onRemove={editor.remove}
+          onRemove={canDelete ? editor.remove : undefined}
         />
       </div>
     </main>

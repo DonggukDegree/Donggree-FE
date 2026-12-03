@@ -2,6 +2,7 @@
  * [관리자 > FAQ 관리] 등록된 질문 목록
  * 페이지 하단의 표. 사용자 화면과 같은 목록(GET /api/faqs)을 태그 필터 없이 그대로 보여 준다.
  * 행의 '수정'을 누르면 위 폼으로 올라가고, '삭제'는 확인 모달을 거친 뒤 지운다.
+ * 삭제는 전체 관리자만 할 수 있어, 교직원 화면에서는 onRemove 없이 그려 '삭제' 버튼을 숨긴다.
  */
 import TruncatedCell from '@/components/admin/common/truncatedCell';
 import Button from '@/components/common/inputs/button';
@@ -15,7 +16,7 @@ interface IFaqTableProps {
   isError: boolean;
   isSaving: boolean;
   onEdit: (faq: TFaq) => void;
-  onRemove: (faq: TFaq) => void;
+  onRemove?: (faq: TFaq) => void; // 없으면 삭제 버튼을 숨긴다(교직원)
 }
 
 const HEADER_CELL_CLASS = 'px-4 py-3 text-left text-body-s font-semibold text-primary-90';
@@ -102,14 +103,16 @@ export default function FaqTable({ faqs, editingId, isLoading, isError, isSaving
                       >
                         수정
                       </Button>
-                      <Button
-                        variant={isSaving ? 'disabled' : 'alert'}
-                        disabled={isSaving}
-                        onClick={() => onRemove(faq)}
-                        className="w-16 py-2"
-                      >
-                        삭제
-                      </Button>
+                      {onRemove && (
+                        <Button
+                          variant={isSaving ? 'disabled' : 'alert'}
+                          disabled={isSaving}
+                          onClick={() => onRemove(faq)}
+                          className="w-16 py-2"
+                        >
+                          삭제
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

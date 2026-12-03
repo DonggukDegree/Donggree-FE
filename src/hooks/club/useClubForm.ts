@@ -14,6 +14,7 @@ import { postClub, putClub, resubmitMyClubRequest, uploadClubImage } from '@/api
 import { createAdminClub, updateAdminClub, uploadAdminClubImage } from '@/apis/club/clubAdmin';
 import { CLUB_LIMITS } from '@/constants/club';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
+import { getClubPagePath } from '@/constants/seo';
 import useClubWriteError from '@/hooks/club/useClubWriteError';
 import { useCoreMutation } from '@/hooks/customQuery';
 import type { TClubDetail, TClubField, TClubSaveRequest, TClubSaveResult, TClubSaveValue } from '@/types/club/TClub';
@@ -203,7 +204,7 @@ export default function useClubForm(
             ? '수정 요청을 보냈어요. 관리자 확인 후 반영돼요.'
             : '등록 요청을 보냈어요. 관리자 확인 후 목록에 보여요.',
       );
-      navigate(club ? `/clubs?club=${club.id}` : '/clubs');
+      navigate(club ? getClubPagePath(club.id) : '/clubs');
     },
     onError: (error) => handleWriteError(error, '요청을 보내지 못했어요. 잠시 후 다시 시도해주세요.'),
   });

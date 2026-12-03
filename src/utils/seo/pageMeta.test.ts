@@ -25,6 +25,8 @@ describe('공개 화면 목록', () => {
     expect(robotsTxt).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
     // 동글맵 장소별 주소는 서버가 만드는 sitemap으로 알린다.
     expect(robotsTxt).toContain(`Sitemap: ${SITE_URL}/api/sitemap/places.xml`);
+    // 동아리별 주소도 서버가 만드는 sitemap으로 알린다.
+    expect(robotsTxt).toContain(`Sitemap: ${SITE_URL}/api/sitemap/clubs.xml`);
   });
 
   it('공개 화면은 모두 등록된 페이지', () => {
@@ -91,6 +93,23 @@ describe('주소별 검색 정보', () => {
   it('동글맵은 비로그인 공개 화면으로 검색에 노출', () => {
     expect(resolvePageMeta('/map')).toMatchObject({ indexable: true, canonical: 'https://donggree.site/map' });
     expect(resolvePageMeta('/map').title).toContain('동글맵');
+  });
+
+  it('동아리 쇼핑 목록·동아리 주소는 비로그인 공개 화면으로 노출하고, 등록·수정 화면은 검색 제외', () => {
+    expect(resolvePageMeta('/clubs')).toMatchObject({
+      indexable: true,
+      canonical: 'https://donggree.site/clubs',
+      title: '동아리 쇼핑 - 안전한 동국대 동아리 쇼핑은 동그리에서 | 동그리',
+    });
+    expect(resolvePageMeta('/clubs/12')).toMatchObject({
+      indexable: true,
+      canonical: 'https://donggree.site/clubs/12',
+      title: null,
+    });
+    ['/clubs/0', '/clubs/abc'].forEach((path) => expect(resolvePageMeta(path).indexable).toBe(false));
+    ['/clubs/register', '/clubs/edit', '/clubs/recruitment', '/clubs/requests/edit'].forEach((path) =>
+      expect(resolvePageMeta(path).indexable).toBe(false),
+    );
   });
 
   it('장소 주소는 장소별 대표 주소로 노출하고, 장소 정보가 오면 제목·설명·구조화 데이터를 덮음', () => {

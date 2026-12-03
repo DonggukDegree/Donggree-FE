@@ -6,18 +6,18 @@
  */
 import { useLocation } from 'react-router-dom';
 
-import useMapViewer from '@/hooks/place/useMapViewer';
+import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import { useModalStore } from '@/stores/modalStore';
-import { guardGuestAction, promptMapLogin } from '@/utils/place/mapLoginPrompt';
+import { guardGuestAction, promptLogin } from '@/utils/auth/loginPrompt';
 import { canWritePlace } from '@/utils/place/placeForm';
 
 export default function useMapWriteGuard() {
-  const { user, isGuest } = useMapViewer();
+  const { user, isGuest } = usePublicViewer();
   const { pathname } = useLocation();
   const openStudentVerification = useModalStore((state) => state.openStudentVerification);
 
   return () => {
-    if (!guardGuestAction(isGuest, 'write', (trigger) => promptMapLogin(trigger, pathname))) return false;
+    if (!guardGuestAction(isGuest, 'write', (trigger) => promptLogin(trigger, pathname))) return false;
     if (!canWritePlace(user)) {
       openStudentVerification();
       return false;

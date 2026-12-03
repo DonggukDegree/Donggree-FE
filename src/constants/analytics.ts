@@ -18,6 +18,8 @@ export const PAGE_NAMES: Record<string, string> = {
   '/map/places/:placeId': '동글맵 장소',
   '/mystery': '정각원의 비밀',
   '/clubs': '동아리 쇼핑',
+  // 동아리별 주소(/clubs/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
+  '/clubs/:clubId': '동아리 상세',
   '/clubs/register': '신규 동아리 등록',
   '/clubs/edit': '동아리 정보 수정',
   '/clubs/recruitment': '동아리 모집 등록',
@@ -122,8 +124,8 @@ export const EVENT_NAMES = {
   club_recruitment_complete: '동아리 모집 등록 완료',
   club_request_resubmit_start: '동아리 요청 다시 보내기 시작',
   club_request_resubmit_complete: '동아리 요청 다시 보내기 완료',
-  login_prompt_shown: '동글맵 로그인 유도 표시',
-  login_prompt_clicked: '동글맵 로그인 유도 클릭',
+  login_prompt_shown: '비회원 로그인 유도 표시(동글맵·동아리)',
+  login_prompt_clicked: '비회원 로그인 유도 클릭(동글맵·동아리)',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {
