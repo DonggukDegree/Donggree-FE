@@ -1,10 +1,11 @@
 /**
  * [동아리] 상세 모달
- * 카드를 누르면 열린다. 주소에 ?club=ID가 붙어 링크로 바로 열 수 있다.
+ * 카드를 누르면 열린다. 동아리 주소(/clubs/{id})로 바로 열 수 있고, 그 주소의 검색 제목·설명·구조화 데이터를 채운다.
+ * 비회원도 보지만 운영진 이름·학과는 서버가 주지 않아 로그인 안내로 대신한다.
  * 사진 아래 모집 상태 배지와 오른쪽 원형 버튼(수정 펜·모집 등록 +), 이름·소속·분야, 그 아래 '동아리 정보'·'모집 정보' 탭.
  * 동아리 정보는 기본 정보 목록(동아리 관련 링크 포함) → 소개 → 운영진, 모집 정보는 상태 안내 박스 → 모집 기수·기간·관련 링크 → 모집 안내.
  * 승인 이력이 있는 회원은 바로 반영, 그 외 회원은 관리자 승인 요청이라 버튼 이름(정보 수정/수정 요청)이 달라진다.
- * 미인증 회원이 수정·모집 버튼을 누르면 학생 인증 안내를 띄운다.
+ * 수정·모집 버튼은 교직원에게 숨기고, 비회원은 로그인 유도, 외부인은 읽기 전용 안내, 미인증 학생은 학생 인증 안내를 띄운다.
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -16,8 +17,11 @@ import { ClubImageFallback } from '@/components/club/clubCard';
 import ClubFavoriteButton from '@/components/club/clubFavoriteButton';
 import Loading from '@/components/common/feedback/loading';
 import { CLUB_POINTS } from '@/constants/club';
+import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import { useClubDetail } from '@/hooks/club/useClubQueries';
 import useClubWriteGuard from '@/hooks/club/useClubWriteGuard';
+import useClubPageMeta from '@/hooks/seo/useClubPageMeta';
+import { useModalStore } from '@/stores/modalStore';
 import type { TClubDetail, TClubLink } from '@/types/club/TClub';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
@@ -26,10 +30,12 @@ import {
   getRecruitmentStatus,
   getRecruitmentStatusLabel,
   getRecruitmentTone,
+  showsClubWriteActions,
   type TRecruitmentTone,
 } from '@/utils/club/club';
 import { toAssetUrl } from '@/utils/club/clubImage';
 import { formatDateTime } from '@/utils/date';
+import { getErrorStatus } from '@/utils/error';
 
 interface IClubDetailModalProps {
   clubId: number;
@@ -170,6 +176,7 @@ const unknown = <span className="text-coolgray-60">미확인</span>;
 const countText = (label: string, count: number | null) => (count === null ? `${label} 미확인` : `${label} ${count}명`);
 
 function ClubInfoTab({ club }: { club: TClubDetail }) {
+  const { isGuest } = usePublicViewer();
   const hasMembers = club.generationMemberCount !== null || club.totalMemberCount !== null;
   return (
     <div className="flex flex-col gap-6">
@@ -203,7 +210,13 @@ function ClubInfoTab({ club }: { club: TClubDetail }) {
 
       <p className="whitespace-pre-line break-keep text-body-m text-coolgray-90">{club.description}</p>
 
-      {club.officers.length > 0 && (
+      {isGuest && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-heading-6 text-coolgray-90">운영진</h3>
+          <p className="text-body-s text-coolgray-60">운영진 정보는 로그인하면 볼 수 있어요.</p>
+        </section>
+      )}
+      {!isGuest && club.officers.length > 0 && (
         <section className="flex flex-col gap-2">
           <h3 className="text-heading-6 text-coolgray-90">{club.generation ? `${club.generation}기 ` : ''}운영진</h3>
           <ul className="flex flex-col gap-1">
@@ -311,11 +324,12 @@ function TooltipIconButton({
 function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
   const navigate = useNavigate();
   const guardWrite = useClubWriteGuard();
+  const { user } = usePublicViewer();
   const [tab, setTab] = useState<TDetailTab>('INFO');
   const hasOpenRecruitment = club.recruitment !== null && getRecruitmentStatus(club.recruitment, now) !== 'CLOSED';
   const editLabel = club.canEditDirectly ? '정보 수정' : '수정 요청';
   const recruitmentLabel = hasOpenRecruitment ? '모집 수정' : '모집 등록';
-  // 버튼은 누구에게나 보이고, 미인증 회원이 누르면 학생 인증 안내를 띄운다.
+  // 버튼은 교직원(학생이 될 수 없음)에게 숨기고, 비회원은 로그인 유도, 외부인은 읽기 전용 안내, 미인증 학생은 학생 인증 안내.
   const applied = club.canEditDirectly ? 'direct' : 'pending';
   const startEdit = () =>
     guardWrite(() => {
@@ -335,14 +349,16 @@ function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <RecruitmentBadge recruitment={club.recruitment} now={now} size="lg" />
-            <div className="flex gap-2">
-              <TooltipIconButton label={editLabel} onClick={startEdit}>
-                <Pencil className="h-4 w-4 lg:h-5 lg:w-5" />
-              </TooltipIconButton>
-              <TooltipIconButton label={recruitmentLabel} onClick={startRecruitment}>
-                <Plus className="h-4 w-4 lg:h-5 lg:w-5" />
-              </TooltipIconButton>
-            </div>
+            {showsClubWriteActions(user) && (
+              <div className="flex gap-2">
+                <TooltipIconButton label={editLabel} onClick={startEdit}>
+                  <Pencil className="h-4 w-4 lg:h-5 lg:w-5" />
+                </TooltipIconButton>
+                <TooltipIconButton label={recruitmentLabel} onClick={startRecruitment}>
+                  <Plus className="h-4 w-4 lg:h-5 lg:w-5" />
+                </TooltipIconButton>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1.5">
             <h2 id="club-detail-title" className="text-heading-4 lg:text-heading-3 text-coolgray-90">
@@ -367,6 +383,11 @@ function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
 
 export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailModalProps) {
   const { data: club, isLoading, isError, error } = useClubDetail(clubId);
+  // 비회원 로그인 유도(z-40)가 뜨면 상세를 그 아래(z-30)로 내려, 흐린 배경 뒤에 두고 유도 모달이 맨 위에 오게 한다.
+  // 헤더(z-50)는 그대로 위에 남아 다른 메뉴로는 떠날 수 있다(동글맵과 같음).
+  const isLoginPromptOpen = useModalStore((state) => state.type === 'loginPrompt');
+  // 없는 동아리 주소는 검색에서 뺀다.
+  useClubPageMeta(clubId, club, getErrorStatus(error) === 404);
   useEffect(() => {
     if (isError) trackErrorShown('club', error, true);
   }, [isError, error]);
@@ -381,7 +402,7 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-overlay lg:items-center lg:p-6"
+      className={`fixed inset-0 ${isLoginPromptOpen ? 'z-30' : 'z-50'} flex items-end justify-center bg-overlay lg:items-center lg:p-6`}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

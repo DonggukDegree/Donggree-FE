@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { TClubRecruitment, TClubSummary } from '@/types/club/TClub';
 import {
+  canWriteClub,
   EMPTY_CLUB_FILTERS,
   filterClubs,
   getRecruitmentBadge,
@@ -11,6 +12,7 @@ import {
   getRecruitmentTone,
   isValidContact,
   isValidHttpsUrl,
+  showsClubWriteActions,
   sortClubs,
 } from '@/utils/club/club';
 
@@ -168,5 +170,29 @@ describe('입력 검증', () => {
     expect(isValidContact('010-1234-5678')).toBe(true);
     expect(isValidContact('01012345678')).toBe(true);
     expect(isValidContact('카톡 아이디')).toBe(false);
+  });
+});
+
+describe('동아리 쓰기 권한', () => {
+  const member = (memberType: 'STUDENT' | 'STAFF' | 'EXTERNAL' | 'SUPER_ADMIN', verified: boolean) => ({
+    memberType,
+    identityVerified: verified,
+    schoolEmailVerified: false,
+  });
+
+  it('인증한 동국대 학생(최고 관리자 포함)만 쓸 수 있고, 교직원·외부인은 인증 표시가 있어도 불가', () => {
+    expect(canWriteClub(member('STUDENT', true))).toBe(true);
+    expect(canWriteClub(member('SUPER_ADMIN', true))).toBe(true);
+    expect(canWriteClub(member('STUDENT', false))).toBe(false);
+    expect(canWriteClub(member('STAFF', true))).toBe(false);
+    expect(canWriteClub(member('EXTERNAL', true))).toBe(false);
+    expect(canWriteClub(undefined)).toBe(false);
+  });
+
+  it('쓰기 버튼은 교직원에게만 숨기고 비회원·외부인·학생에게는 보임', () => {
+    expect(showsClubWriteActions({ memberType: 'STAFF' })).toBe(false);
+    expect(showsClubWriteActions({ memberType: 'EXTERNAL' })).toBe(true);
+    expect(showsClubWriteActions({ memberType: 'STUDENT' })).toBe(true);
+    expect(showsClubWriteActions(undefined)).toBe(true);
   });
 });

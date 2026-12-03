@@ -10,6 +10,7 @@ import type {
   TClubSummary,
 } from '@/types/club/TClub';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
+import { isStudentMember } from '@/utils/user/memberType';
 
 // 시작 포함·마감 제외. 조기 마감은 기간보다 우선하고, 상시모집은 기간 없이 열려 있다.
 export const getRecruitmentStatus = (recruitment: TClubRecruitment | null, now: Date): TClubRecruitmentStatus => {
@@ -139,6 +140,13 @@ export const parseClubIdParam = (value: string | null): number | null => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
-// PDF 본인인증 또는 학교 이메일 인증 회원만 동아리 등록·수정·모집·다시 요청을 쓸 수 있다(BE 학생 인증 기준과 같음).
-export const canWriteClub = (user: Pick<TUserInfo, 'identityVerified' | 'schoolEmailVerified'> | undefined) =>
-  Boolean(user?.identityVerified || user?.schoolEmailVerified);
+// 동국대 학생(SUPER_ADMIN 포함) 중 PDF 본인인증 또는 학교 이메일 인증 회원만 동아리 등록·수정·모집·다시 요청을 쓸 수 있다
+// (BE 학생 인증 기준과 같음). 교직원·외부인은 인증 표시가 있어도 읽기만 한다.
+export const canWriteClub = (
+  user: Pick<TUserInfo, 'memberType' | 'identityVerified' | 'schoolEmailVerified'> | undefined,
+) => isStudentMember(user) && Boolean(user?.identityVerified || user?.schoolEmailVerified);
+
+// 동아리 쓰기 버튼(신규 등록·내 요청 내역·정보 수정·모집 등록)을 보여 줄지. 교직원(승인 여부 무관)은 학생이 될 수 없어 숨긴다.
+// 외부인·비회원에게는 보이되 누르면 읽기 전용 안내를, 미인증 학생에게는 학생 인증 안내를 띄운다.
+export const showsClubWriteActions = (user: Pick<TUserInfo, 'memberType'> | null | undefined) =>
+  user?.memberType !== 'STAFF';

@@ -9,6 +9,7 @@ import defaultClubImage from '@/assets/brand/common.svg';
 import { ClubShield, ClubTagChips, RecruitmentBadge } from '@/components/club/clubBadges';
 import ClubFavoriteButton from '@/components/club/clubFavoriteButton';
 import Skeleton from '@/components/common/feedback/skeleton';
+import { getClubPagePath } from '@/constants/seo';
 import useAutoRotate from '@/hooks/club/useAutoRotate';
 import type { TClubSummary } from '@/types/club/TClub';
 import { toAssetUrl } from '@/utils/club/clubImage';
@@ -56,13 +57,19 @@ function CardPhotos({ urls }: { urls: string[] }) {
   );
 }
 
-// 카드 전체는 상세를 여는 버튼이고, 찜 하트는 버튼 안에 둘 수 없어 사진 칸 위에 따로 겹친다.
+// 카드 전체는 동아리 주소(/clubs/{id})로 가는 링크다. 검색 엔진이 목록에서 동아리별 주소를 따라갈 수 있게 실제 href를 두고,
+// 일반 클릭은 화면 안에서 상세를 열며(onSelect), 새 탭 열기(Ctrl·⌘·Shift·가운데 클릭)는 브라우저 기본 동작에 맡긴다.
+// 찜 하트는 링크 안에 둘 수 없어 사진 칸 위에 따로 겹친다.
 export default function ClubCard({ club, now, onSelect }: IClubCardProps) {
   return (
     <div className="group relative h-full hover:animate-float motion-reduce:hover:animate-none">
-      <button
-        type="button"
-        onClick={() => onSelect(club.id)}
+      <a
+        href={getClubPagePath(club.id)}
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onSelect(club.id);
+        }}
         className="flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white text-left shadow-[0_2px_10px_rgba(17,24,39,0.06)] transition-shadow duration-300 group-hover:shadow-[0_14px_28px_rgba(17,24,39,0.14)] focus-visible:outline-2 focus-visible:outline-primary-60"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-coolgray-10">
@@ -78,7 +85,7 @@ export default function ClubCard({ club, now, onSelect }: IClubCardProps) {
           </div>
           <ClubTagChips affiliation={club.affiliation} fields={club.fields} />
         </div>
-      </button>
+      </a>
       <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/3]">
         <ClubFavoriteButton clubId={club.id} className="pointer-events-auto absolute bottom-1 right-1" />
       </div>

@@ -24,7 +24,7 @@ vi.mock('@/hooks/place/usePlaces', () => ({
 vi.mock('@/hooks/place/usePlaceDetail', () => ({
   default: () => ({ data: undefined, isPending: true, isError: false, error: null }),
 }));
-vi.mock('@/hooks/place/useMapViewer', () => ({
+vi.mock('@/hooks/auth/usePublicViewer', () => ({
   default: () => ({
     user: state.isGuest
       ? undefined

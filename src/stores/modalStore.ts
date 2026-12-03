@@ -5,7 +5,7 @@
  *  - alert: 안내 / onboarding: 온보딩 / confirm: 관리자 저장 확인 / survey: 만족도 조사
  *  - studentVerification: 동글맵·동아리 쓰기 전 학생 인증 안내(학교 이메일·성적표 두 경로, 화면별 문구·돌아갈 곳)
  *  - mapOnboarding: 동글맵 첫 방문 튜토리얼
- *  - mapLoginPrompt: 동글맵 비회원 로그인 유도(닫기 없음, 지도를 떠날 때만 닫힘)
+ *  - loginPrompt: 동글맵·동아리 쇼핑 비회원 로그인 유도(닫기 없음, 화면을 떠날 때만 닫힘)
  *  - fenceResult: 울타리치기 완성 결과·통계(결과 없이 열면 통계만) / fenceHelp: 울타리치기 게임 방법
  */
 import type { ComponentType, ReactNode, SVGProps } from 'react';
@@ -14,7 +14,7 @@ import { create } from 'zustand';
 import type { TAnalyticsErrorParams, TTranscriptNoticeParams } from '@/constants/analytics';
 import type { TFenceSize } from '@/types/fence/TFence';
 import { createAttemptId } from '@/utils/analytics/analytics';
-import type { TLoginPromptPage, TLoginPromptTrigger } from '@/utils/place/mapLoginPrompt';
+import type { TLoginPromptPage, TLoginPromptTrigger } from '@/utils/auth/loginPrompt';
 
 // 학생 인증 안내를 띄운 화면. 안내 문구와 인증 후 돌아갈 곳을 고른다.
 export type TVerificationContext = 'place' | 'club';
@@ -26,7 +26,7 @@ type TModalType =
   | 'survey'
   | 'studentVerification'
   | 'mapOnboarding'
-  | 'mapLoginPrompt'
+  | 'loginPrompt'
   | 'mysteryHelp'
   | 'mysteryResult'
   | 'fenceHelp'
@@ -67,14 +67,14 @@ export interface IFenceResultContent {
 }
 
 // 로그인 유도를 띄운 계기와 화면. 클릭 기록에 그대로 붙인다.
-export interface IMapLoginPromptContent {
+export interface ILoginPromptContent {
   trigger: TLoginPromptTrigger;
   page: TLoginPromptPage;
 }
 
 interface IModalState {
   type: TModalType | null;
-  mapLoginPrompt: IMapLoginPromptContent | null;
+  loginPrompt: ILoginPromptContent | null;
   mysteryDate: string | null;
   verificationContext: TVerificationContext;
   fenceResult: IFenceResultContent | null;
@@ -90,7 +90,7 @@ interface IModalActions {
   openSurvey: () => void;
   openStudentVerification: (context?: TVerificationContext) => void;
   openMapOnboarding: () => void;
-  openMapLoginPrompt: (content: IMapLoginPromptContent) => void;
+  openLoginPrompt: (content: ILoginPromptContent) => void;
   closeModal: () => void;
   openMysteryHelp: () => void;
   openMysteryResult: (date: string) => void;
@@ -103,7 +103,7 @@ interface IModalActions {
 
 const initialState: IModalState = {
   type: null,
-  mapLoginPrompt: null,
+  loginPrompt: null,
   mysteryDate: null,
   verificationContext: 'place',
   fenceResult: null,
@@ -125,7 +125,7 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
   // 튜토리얼은 이미 열린 다른 모달을 덮어쓰지 않는다.
   openMapOnboarding: () => set((state) => (state.type === null ? { ...initialState, type: 'mapOnboarding' } : state)),
   // 로그인 유도는 튜토리얼 등 열린 모달을 덮는다. 로그인 없이는 더 볼 수 없게 하는 마지막 단계라서다.
-  openMapLoginPrompt: (content) => set({ ...initialState, type: 'mapLoginPrompt', mapLoginPrompt: content }),
+  openLoginPrompt: (content) => set({ ...initialState, type: 'loginPrompt', loginPrompt: content }),
   openMysteryResult: (date) => set({ ...initialState, type: 'mysteryResult', mysteryDate: date }),
   openMysteryHelp: () => set({ ...initialState, type: 'mysteryHelp' }),
   closeMysteryResult: () => set((state) => (state.type === 'mysteryResult' ? initialState : state)),
