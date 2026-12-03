@@ -5,6 +5,8 @@
  *  - 규칙 관리 탭: 체크한 규칙이 위 수정 폼으로 올라간다.
  *  - 세트 관리 탭: 체크가 '이 세트에 포함할 규칙' 선택이 된다.
  * 탭별 상태·저장 로직은 useGraduationRuleEditor / useRequirementSetEditor가 담당한다.
+ * 승인된 교직원은 목록 조회만 하므로 탭·수정 폼·행 선택 없이 규칙 목록과 필터만 보여 준다
+ * (필터의 졸업 세트 선택으로 세트별 규칙 구성도 조회할 수 있다). 서버도 저장을 막는다.
  */
 import { useState } from 'react';
 
@@ -15,6 +17,7 @@ import RequirementSetFilters from '@/components/admin/requirementSet/requirement
 import RequirementSetForm from '@/components/admin/requirementSet/requirementSetForm';
 import useGraduationRuleEditor from '@/hooks/admin/editors/useGraduationRuleEditor';
 import useRequirementSetEditor from '@/hooks/admin/editors/useRequirementSetEditor';
+import useAdminAccess from '@/hooks/auth/useAdminAccess';
 
 type TGraduationRequirementTab = 'rules' | 'sets';
 
@@ -27,6 +30,7 @@ export default function AdminGraduationRequirements() {
   const [activeTab, setActiveTab] = useState<TGraduationRequirementTab>('rules');
   const ruleEditor = useGraduationRuleEditor();
   const setEditor = useRequirementSetEditor();
+  const readOnly = useAdminAccess().access !== 'full';
 
   // 하단 규칙 테이블은 두 탭이 공유한다. 현재 탭에 따라 해당 컨트롤러로 선택을 위임한다.
   const handleTableToggleAll = (checked: boolean) => {
@@ -53,11 +57,19 @@ export default function AdminGraduationRequirements() {
         <div className="flex flex-col gap-2">
           <h1 className="text-heading-3 text-coolgray-90">졸업 요건 관리</h1>
           <p className="text-body-m text-coolgray-90">
-            졸업 규칙을 관리하고, 선택한 규칙들을 조합해 학과별 졸업 요건 세트를 구성합니다.
+            {readOnly
+              ? '졸업 규칙 목록을 조회합니다. 필터에서 졸업 세트를 고르면 그 세트에 포함된 규칙만 볼 수 있어요.'
+              : '졸업 규칙을 관리하고, 선택한 규칙들을 조합해 학과별 졸업 요건 세트를 구성합니다.'}
           </p>
         </div>
 
-        <div className="flex justify-center">
+        {readOnly && (
+          <div className="rounded-2xl border border-primary-60/20 bg-white px-8 py-6 text-body-m text-primary-90 shadow-sm">
+            * 교직원 계정은 목록 조회만 할 수 있어요. 수정이 필요하면 관리자에게 문의해주세요.
+          </div>
+        )}
+
+        <div className={readOnly ? 'hidden' : 'flex justify-center'}>
           <div className="flex rounded-full bg-white p-1 shadow-sm">
             {TABS.map((tab) => (
               <button
@@ -74,13 +86,13 @@ export default function AdminGraduationRequirements() {
           </div>
         </div>
 
-        {ruleEditor.isRuleTypeError && (
+        {!readOnly && ruleEditor.isRuleTypeError && (
           <div className="rounded-2xl border border-alert/30 bg-white px-6 py-4 text-body-m text-alert">
             규칙 종류 목록을 불러오지 못했습니다. 새 규칙 추가는 제한될 수 있습니다.
           </div>
         )}
 
-        {activeTab === 'rules' ? (
+        {readOnly ? null : activeTab === 'rules' ? (
           <>
             {/* 안내 콜아웃. 필터가 목록 위로 내려가면서 이 박스가 가로를 꽉 채운다. */}
             <div className="flex flex-col gap-2 rounded-2xl border border-primary-60/20 bg-white p-8 shadow-sm">
@@ -179,6 +191,7 @@ export default function AdminGraduationRequirements() {
           isLoading={ruleEditor.isRulesLoading}
           isError={ruleEditor.isRulesError}
           mode={activeTab === 'rules' ? 'rule' : 'set'}
+          readOnly={readOnly}
           onToggleAll={handleTableToggleAll}
           onToggleRow={handleTableToggleRow}
         />
