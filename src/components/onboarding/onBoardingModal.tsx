@@ -177,9 +177,11 @@ export default function OnBoardingModal() {
               )
             </span>
           </label>
-          {/* 개인정보 수집·이용 동의 상세: '자세히'를 누르면 펼쳐진다. */}
+          {/* 개인정보 수집·이용 동의 상세: '자세히'를 누르면 펼쳐진다.
+              PC 모달은 내용 폭에 맞춰지므로, 긴 안내 줄이 모달을 옆으로 넓히지 않게 폭 계산에서 빼고(contain: inline-size)
+              지금 폭 안에서 줄바꿈해 세로로만 늘어나게 한다. */}
           {showPrivacyDetail && (
-            <div className="ml-7 flex flex-col gap-1 rounded-lg bg-coolgray-10 px-4 py-3 text-body-s text-coolgray-90">
+            <div className="ml-7 flex flex-col gap-1 rounded-lg bg-coolgray-10 px-4 py-3 text-body-s text-coolgray-90 break-keep [contain:inline-size]">
               <span>▸ 수집 목적: 회원 식별, 서비스 제공</span>
               <span>▸ 수집 항목: 이름, 학번, 이메일</span>
               <span>▸ 보유 기간: 회원 탈퇴 시까지 (관련 법령에 따라 일정 기간 보관)</span>
