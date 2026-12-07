@@ -2,13 +2,16 @@
  * [동아리] 목록 페이지 (/clubs)
  * 쇼핑몰 콘셉트. 자주 묻는 질문처럼 가운데 아이콘·제목, 그 아래 자동으로 넘어가는 광고 배너,
  * 필터 바로 위 오른쪽에 내 요청 내역·신규 동아리 등록, 필터(소속 분류·활동 분야·모집 상태)와 정렬(이름·마감 임박·인원 많은·오래된 순),
- * 그 아래 4:3 카드 갤러리(모바일 2열·태블릿 3열·PC 4열). 목록은 커서 기반으로 12개씩 받고, 목록 끝에 가까워지면 자동으로 이어 받는다(불러오는 동안 카드 뼈대). 카드를 누르면 ?club=ID로 상세 모달이 열려 뒤로가기로 닫힌다.
+ * 그 아래 4:3 카드 갤러리(모바일 2열·태블릿 3열·PC 4열). 목록은 커서 기반으로 12개씩 받고, 목록 끝에 가까워지면 자동으로 이어 받는다(불러오는 동안 카드 뼈대). 카드를 누르면 동아리 주소(/clubs/{id}, 검색 노출용)로 옮겨 상세 모달이 열리고 뒤로가기로 닫힌다. 예전 주소(?club=ID)는 새 주소로 바꾼다.
  * 오른쪽 아래 떠 있는 버튼: 맨 위로 가기, 그 아래 찜한 동아리만 모아보기(다시 누르면 전체).
  * 목록·배너·찜은 BE 동아리 API(apis/club/club.ts)에서 받는다.
- * 신규 동아리 등록 버튼은 누구에게나 보이고, 미인증 회원이 누르면 학생 인증 안내를 띄운다.
+ * 내 요청 내역·신규 동아리 등록 버튼은 교직원(학생이 될 수 없음)에게 숨긴다. 비회원이 누르면 로그인 유도, 외부인은 읽기 전용 안내,
+ * 미인증 학생이 등록을 누르면 학생 인증 안내를 띄운다.
+ * 목록·동아리 주소는 비로그인에게도 공개한다(동글맵과 같음, 상세의 운영진 정보는 회원에게만). 비회원이 동아리를 누르거나
+ * 찜·쓰기를 시도하거나 15초 머무르면 닫을 수 없는 로그인 유도를 띄우고, 로그인 후에는 보던 동아리 주소로 돌아온다.
  */
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import Users from '@/assets/icons/users.svg?react';
 import ClubBannerCarousel from '@/components/club/clubBannerCarousel';
@@ -24,15 +27,21 @@ import ScrollToTopButton, {
 } from '@/components/common/inputs/scrollToTopButton';
 import FloatingActionStack from '@/components/common/overlays/floatingActionStack';
 import { CLUB_LIST_PAGE_SIZE } from '@/constants/club';
+import { CLUB_PAGE_PATH, getClubPagePath } from '@/constants/seo';
+import useLoginPrompt from '@/hooks/auth/useLoginPrompt';
+import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import { useFavoriteClubIds } from '@/hooks/club/useClubFavorites';
 import { useClubBanners, useClubs } from '@/hooks/club/useClubQueries';
 import useClubWriteGuard from '@/hooks/club/useClubWriteGuard';
 import useInView from '@/hooks/useInView';
 import useLoadMoreTrigger from '@/hooks/useLoadMoreTrigger';
+import { useModalStore } from '@/stores/modalStore';
 import type { TClubBanner, TClubFilters, TClubSort } from '@/types/club/TClub';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
-import { countActiveFilters, EMPTY_CLUB_FILTERS, parseClubIdParam } from '@/utils/club/club';
+import { promptLogin } from '@/utils/auth/loginPrompt';
+import { countActiveFilters, EMPTY_CLUB_FILTERS, parseClubIdParam, showsClubWriteActions } from '@/utils/club/club';
+import { isStudentMember } from '@/utils/user/memberType';
 
 const PILL_BUTTON_CLASS =
   'shrink-0 cursor-pointer rounded-full border border-coolgray-30 bg-white px-4 py-2 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60';
@@ -48,8 +57,14 @@ const FILTER_GROUPS: Record<keyof TClubFilters, 'affiliation' | 'field' | 'recru
 
 export default function Clubs() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const selectedClubId = parseClubIdParam(searchParams.get('club'));
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const selectedClubId = parseClubIdParam(useParams().clubId ?? null);
+  const legacyClubId = parseClubIdParam(searchParams.get('club'));
+  const { user, isGuest } = usePublicViewer();
+  const openStudentVerification = useModalStore((state) => state.openStudentVerification);
+  useLoginPrompt(isGuest);
+  const isLoginPromptOpen = useModalStore((state) => state.type === 'loginPrompt');
   const [filters, setFilters] = useState<TClubFilters>(EMPTY_CLUB_FILTERS);
   const [sort, setSort] = useState<TClubSort>('NAME');
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
@@ -76,6 +91,10 @@ export default function Clubs() {
   useEffect(() => {
     if (isError) trackErrorShown('club', error, true);
   }, [isError, error]);
+  // 예전 동아리 주소(/clubs?club=ID, 배너·공유 링크)는 동아리별 주소로 바꾼다.
+  useEffect(() => {
+    if (legacyClubId !== null) navigate(getClubPagePath(legacyClubId), { replace: true });
+  }, [legacyClubId, navigate]);
   const [headerRef, headerInView] = useInView();
   const listTopRef = useRef<HTMLDivElement>(null);
 
@@ -85,6 +104,10 @@ export default function Clubs() {
   };
 
   const toggleFavoritesOnly = () => {
+    if (isGuest) {
+      promptLogin('favorite', location.pathname);
+      return;
+    }
     trackEvent('club_favorites_view', { club_favorites_only: !favoritesOnly });
     setFavoritesOnly((prev) => !prev);
     scrollToList();
@@ -108,36 +131,20 @@ export default function Clubs() {
     setSort(next);
   };
 
-  // 목록에서 연 모달은 뒤로가기로 닫고, 링크로 바로 들어온 모달은 주소만 정리한다.
-  const openedFromList = useRef(false);
-
+  // 목록에서 연 상세는 기록을 쌓아 뒤로가기로 닫고, 주소로 바로 들어온 상세는 목록 주소로 바꿔 닫는다(동글맵 장소와 같음).
+  // 비회원도 고른 동아리 주소로는 옮기고(로그인 후 그 동아리로 돌아오도록) 로그인 유도를 띄운다.
   const openClub = (clubId: number, entry: 'card' | 'banner' = 'card') => {
     trackEvent('club_select', { club_id: clubId, club_entry: entry });
-    openedFromList.current = true;
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('club', String(clubId));
-      return next;
-    });
+    navigate(getClubPagePath(clubId), { replace: selectedClubId !== null, state: { clubOpened: true } });
+    if (isGuest) promptLogin('club_click', getClubPagePath(clubId));
   };
 
   const closeClub = () => {
-    if (openedFromList.current) {
-      openedFromList.current = false;
-      navigate(-1);
-      return;
-    }
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete('club');
-        return next;
-      },
-      { replace: true },
-    );
+    if ((location.state as { clubOpened?: boolean } | null)?.clubOpened) navigate(-1);
+    else navigate('/clubs', { replace: true });
   };
 
-  // 동아리 홍보 배너(/clubs?club=ID)는 목록에서 카드를 누른 것처럼 상세를 열고, 서비스 안 다른 경로는 해당 화면으로,
+  // 동아리 홍보 배너(/clubs/ID, 예전 /clubs?club=ID)는 목록에서 카드를 누른 것처럼 상세를 열고, 서비스 안 다른 경로는 해당 화면으로,
   // 외부 주소(고객지원 채팅 등)는 https만 새 창으로 열고, 그 밖의 주소는 무시한다.
   const openBanner = (banner: TClubBanner) => {
     let url: URL;
@@ -152,7 +159,10 @@ export default function Clubs() {
       window.open(url.href, '_blank', 'noopener,noreferrer');
       return;
     }
-    const clubId = url.pathname === '/clubs' ? parseClubIdParam(url.searchParams.get('club')) : null;
+    const clubId =
+      url.pathname === '/clubs'
+        ? parseClubIdParam(url.searchParams.get('club'))
+        : parseClubIdParam(CLUB_PAGE_PATH.exec(url.pathname)?.[1] ?? null);
     trackEvent('club_banner_click', {
       club_banner_id: banner.id,
       club_banner_target: clubId !== null ? 'club' : 'internal',
@@ -161,19 +171,32 @@ export default function Clubs() {
     else navigate(`${url.pathname}${url.search}`);
   };
 
+  // 비회원은 로그인 유도, 회원은 학생 인증 확인을 거친다(useClubWriteGuard).
   const startRegister = () =>
     guardWrite(() => {
       trackEvent('club_register_start');
       navigate('/clubs/register');
     });
 
+  // 비회원은 로그인 유도, 요청을 보낼 수 없는 외부인은 빈 내역 대신 읽기 전용 안내를 띄운다.
   const openRequests = () => {
+    if (isGuest) {
+      promptLogin('write', location.pathname);
+      return;
+    }
+    if (!isStudentMember(user)) {
+      openStudentVerification('club');
+      return;
+    }
     trackEvent('club_requests_open');
     setIsRequestsOpen(true);
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-8 lg:gap-8 lg:px-10 lg:py-16">
+    <div
+      className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-8 lg:gap-8 lg:px-10 lg:py-16"
+      inert={isLoginPromptOpen}
+    >
       <div
         ref={headerRef}
         className={`flex flex-col items-center gap-4 text-center lg:gap-6 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
@@ -190,14 +213,16 @@ export default function Clubs() {
       {banners && <ClubBannerCarousel banners={banners} onSelect={openBanner} />}
 
       <div ref={listTopRef} className="flex scroll-mt-24 flex-col gap-3">
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={openRequests} className={PILL_BUTTON_CLASS}>
-            내 요청 내역
-          </button>
-          <button type="button" onClick={startRegister} className={PILL_BUTTON_CLASS}>
-            신규 동아리 등록
-          </button>
-        </div>
+        {showsClubWriteActions(user) && (
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={openRequests} className={PILL_BUTTON_CLASS}>
+              내 요청 내역
+            </button>
+            <button type="button" onClick={startRegister} className={PILL_BUTTON_CLASS}>
+              신규 동아리 등록
+            </button>
+          </div>
+        )}
         <ClubFilterBar filters={filters} sort={sort} onToggle={toggleFilter} onSortChange={changeSort} />
       </div>
 

@@ -1,9 +1,9 @@
-/** [라우팅] 동글맵 공개 게이트: 비회원 열람, 로그인 회원 온보딩 강제, 서버 오류 구분 */
+/** [라우팅] 공개 화면 게이트(동글맵·동아리 쇼핑): 비회원 열람, 로그인 회원 온보딩 강제, 서버 오류 구분 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import MapRoute from '@/routes/mapRoute';
+import PublicViewerRoute from '@/routes/publicViewerRoute';
 
 const state = vi.hoisted(() => ({
   viewer: {
@@ -16,17 +16,18 @@ const state = vi.hoisted(() => ({
     refetch: () => {},
   },
 }));
-vi.mock('@/hooks/place/useMapViewer', () => ({ default: () => state.viewer }));
+vi.mock('@/hooks/auth/usePublicViewer', () => ({ default: () => state.viewer }));
 vi.mock('@/pages/exception/serverError', () => ({ default: () => <p>서버 오류</p> }));
 
-const render = () =>
+const render = (path = '/map/places/3') =>
   renderToStaticMarkup(
-    <MemoryRouter initialEntries={['/map/places/3']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route element={<MapRoute />}>
+        <Route element={<PublicViewerRoute />}>
           <Route path="map" element={<p>지도 화면</p>}>
             <Route path="places/:placeId" />
           </Route>
+          <Route path="clubs" element={<p>동아리 화면</p>} />
         </Route>
         <Route path="onboarding" element={<p>온보딩 화면</p>} />
         <Route path="login" element={<p>로그인 화면</p>} />
@@ -34,7 +35,7 @@ const render = () =>
     </MemoryRouter>,
   );
 
-describe('동글맵 공개 게이트', () => {
+describe('공개 화면 게이트(동글맵·동아리 쇼핑)', () => {
   beforeEach(() => {
     state.viewer = {
       user: undefined,
@@ -49,6 +50,15 @@ describe('동글맵 공개 게이트', () => {
 
   it('비회원은 로그인 화면으로 보내지 않고 장소 주소를 그대로 보여줌', () => {
     expect(render()).toContain('지도 화면');
+  });
+
+  it('비회원은 동아리 쇼핑 목록도 로그인 없이 봄', () => {
+    expect(render('/clubs?club=3')).toContain('동아리 화면');
+  });
+
+  it('온보딩 미완료 회원은 동아리 목록에서도 온보딩으로 이동', () => {
+    state.viewer = { ...state.viewer, isGuest: false, user: { onboarded: false } };
+    expect(render('/clubs')).toBe('');
   });
 
   it('온보딩을 마친 회원은 지도 표시', () => {

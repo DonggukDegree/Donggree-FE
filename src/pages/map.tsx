@@ -29,8 +29,8 @@ import PlaceSheet from '@/components/map/placeSheet';
 import { CAMPUS_CENTER, MAP_INITIAL_LEVEL, MAP_MAX_LEVEL, MAP_MIN_LEVEL } from '@/constants/place';
 import { POINT_HINTS } from '@/constants/point';
 import { getPlacePagePath } from '@/constants/seo';
-import useMapLoginPrompt from '@/hooks/place/useMapLoginPrompt';
-import useMapViewer from '@/hooks/place/useMapViewer';
+import useLoginPrompt from '@/hooks/auth/useLoginPrompt';
+import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import useMapWriteGuard from '@/hooks/place/useMapWriteGuard';
 import usePlaceDetail from '@/hooks/place/usePlaceDetail';
 import usePlaces from '@/hooks/place/usePlaces';
@@ -40,8 +40,8 @@ import type { TPlaceCategory, TPlaceDetail, TPlaceSubCategory, TPlaceSummary, TP
 import type { TLatLng } from '@/types/place/TPlaceForm';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
+import { promptLogin } from '@/utils/auth/loginPrompt';
 import { getErrorStatus } from '@/utils/error';
-import { promptMapLogin } from '@/utils/place/mapLoginPrompt';
 import { hasSeenMapOnboarding } from '@/utils/place/mapOnboarding';
 import {
   ALL_PLACES_FILTER,
@@ -64,10 +64,10 @@ export default function DonggleMap() {
   const [searchParams] = useSearchParams();
   const placeId = parsePlaceIdParam(placeIdParam ?? null);
   const legacyPlaceId = placeIdParam === undefined ? parsePlaceIdParam(searchParams.get('place')) : null;
-  const { isGuest } = useMapViewer();
+  const { isGuest } = usePublicViewer();
   const { data: place, error } = usePlaceDetail(placeId);
   usePlacePageMeta(placeId, place, getErrorStatus(error) === 404);
-  useMapLoginPrompt(isGuest);
+  useLoginPrompt(isGuest);
 
   // 예전 공유 링크(/map?place={id})는 장소 주소로, 잘못된 장소 주소는 지도로 바꾼다.
   if (legacyPlaceId !== null) return <Navigate to={getPlacePagePath(legacyPlaceId)} replace />;
@@ -93,7 +93,7 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
   const { data: places, isError, error, refetch } = usePlaces();
   const canWrite = useMapWriteGuard();
   // 로그인 유도가 떠 있는 동안 뒤 지도는 포커스·클릭을 받지 않는다.
-  const isLoginPromptOpen = useModalStore((state) => state.type === 'mapLoginPrompt');
+  const isLoginPromptOpen = useModalStore((state) => state.type === 'loginPrompt');
   const [filter, setFilter] = useState<TPlaceFilter>(ALL_PLACES_FILTER);
   const [level, setLevel] = useState(MAP_INITIAL_LEVEL);
   // 등록 흐름: browse(둘러보기) → locate(핀 위치 지정) → form(입력). 등록 위치는 locate 확정 시점에 고정한다.
@@ -140,7 +140,7 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
   const openPlace = (place: TPlaceSummary) => {
     trackEvent('place_select', { place_category: place.category });
     showPlace(place.id);
-    if (isGuest) promptMapLogin('place_click', getPlacePagePath(place.id));
+    if (isGuest) promptLogin('place_click', getPlacePagePath(place.id));
   };
 
   const closePlace = () => {

@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 
 import { putClubRecruitment, resubmitMyRecruitmentRequest } from '@/apis/club/club';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
+import { getClubPagePath } from '@/constants/seo';
 import type { TClubResubmit } from '@/hooks/club/useClubForm';
 import useClubWriteError from '@/hooks/club/useClubWriteError';
 import { useCoreMutation } from '@/hooks/customQuery';
@@ -80,7 +81,7 @@ export default function useClubRecruitmentForm(
               ? '다시 요청을 보냈어요. 관리자 확인 후 반영돼요.'
               : '모집 등록 요청을 보냈어요. 관리자 확인 후 반영돼요.',
         );
-        navigate(resubmit ? '/clubs' : `/clubs?club=${club.id}`);
+        navigate(resubmit ? '/clubs' : getClubPagePath(club.id));
       },
       onError: (error) => handleWriteError(error, '요청을 보내지 못했어요. 잠시 후 다시 시도해주세요.'),
     },

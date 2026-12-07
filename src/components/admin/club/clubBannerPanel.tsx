@@ -375,7 +375,7 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
 
       <Field
         label="링크 *"
-        hint="동그리 안 화면은 /로 시작(예: /clubs?club=3은 그 동아리 상세), 외부 주소는 https://만 새 창으로 열려요."
+        hint="동그리 안 화면은 /로 시작(예: /clubs/3은 그 동아리 상세), 외부 주소는 https://만 새 창으로 열려요."
         error={errors.link}
       >
         <input

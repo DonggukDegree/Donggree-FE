@@ -10,6 +10,7 @@ import { KeywordSearch } from '@/components/admin/report/reportListControls';
 import { RecruitmentBadge } from '@/components/club/clubBadges';
 import Button from '@/components/common/inputs/button';
 import { CLUB_AFFILIATION_LABELS, CLUB_REGISTRATION_LABELS } from '@/constants/club';
+import { getClubPagePath } from '@/constants/seo';
 import { useRevokeClubEditor } from '@/hooks/admin/mutations/useAdminClubActions';
 import { useAdminClubs } from '@/hooks/admin/queries/useAdminClubs';
 import { useModalStore } from '@/stores/modalStore';
@@ -139,7 +140,7 @@ function ClubManageDetail({ club }: { club: TAdminClub }) {
           <Button className="flex-1 py-2.5" onClick={() => navigate(`/admin/clubs/edit?club=${club.id}`)}>
             정보 수정
           </Button>
-          <Button variant="outlined" className="flex-1 py-2.5" onClick={() => navigate(`/clubs?club=${club.id}`)}>
+          <Button variant="outlined" className="flex-1 py-2.5" onClick={() => navigate(getClubPagePath(club.id))}>
             공개 화면 보기
           </Button>
         </div>
