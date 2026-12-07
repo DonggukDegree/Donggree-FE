@@ -1,0 +1,17 @@
+/**
+ * [공통 > 기능 플래그] 아직 출시하지 않은 서비스를 운영 화면에서 숨긴다.
+ * - 새 서비스: FEATURES에 `이름: readFlag(import.meta.env.VITE_FEATURE_이름, false)`를 추가하고
+ *   라우트·진입 링크·홈 노출을 FEATURES.이름으로 함께 감싼다. (Vite는 정적으로 쓴 env 이름만 치환하므로 이름을 직접 적는다)
+ * - 로컬·QA: `.env.local` 등에 `VITE_FEATURE_이름=true`로 켠다.
+ * - 출시: 마지막 PR에서 기본값을 true로 바꾸고, 안정화 뒤 플래그와 분기를 지운다.
+ */
+
+/** 'true'·'false'만 인정하고, 비었거나 다른 값이면 기본값을 쓴다 */
+export const readFlag = (value: string | undefined, defaultValue: boolean): boolean => {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return defaultValue;
+};
+
+/** 현재 개발 중인 서비스 플래그 목록. 출시된 서비스는 두지 않는다. */
+export const FEATURES = {} satisfies Record<string, boolean>;
