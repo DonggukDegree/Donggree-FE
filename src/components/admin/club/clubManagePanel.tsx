@@ -2,6 +2,7 @@
  * [관리자 > 동아리 관리 > 동아리]
  * 왼쪽에 동아리 목록(먼저 등록된 순 No, 이름 검색)과 임시 등록 버튼, 오른쪽에 고른 동아리의 상태·정보 수정 버튼과
  * 직접 수정 권한이 있는 회원 목록(권한 회수)을 둔다. 회수하면 그 회원의 다음 수정부터 다시 승인 요청이 된다.
+ * 맨 아래 동아리 삭제는 확인 창을 거치며, 지우면 오른쪽 상세를 닫는다.
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +12,7 @@ import { RecruitmentBadge } from '@/components/club/clubBadges';
 import Button from '@/components/common/inputs/button';
 import { CLUB_AFFILIATION_LABELS, CLUB_REGISTRATION_LABELS } from '@/constants/club';
 import { getClubPagePath } from '@/constants/seo';
-import { useRevokeClubEditor } from '@/hooks/admin/mutations/useAdminClubActions';
+import { useDeleteClub, useRevokeClubEditor } from '@/hooks/admin/mutations/useAdminClubActions';
 import { useAdminClubs } from '@/hooks/admin/queries/useAdminClubs';
 import { useModalStore } from '@/stores/modalStore';
 import type { TAdminClub, TAdminClubEditor } from '@/types/club/TClubAdmin';
@@ -97,7 +98,7 @@ export default function ClubManagePanel() {
       </section>
       <section aria-label="동아리 상세" className="rounded-2xl bg-white p-6 shadow-sm xl:col-span-2">
         {selected ? (
-          <ClubManageDetail club={selected} />
+          <ClubManageDetail club={selected} onDeleted={() => setSelectedId(null)} />
         ) : (
           <p className="py-10 text-center text-body-m text-coolgray-60">왼쪽에서 동아리를 골라주세요.</p>
         )}
@@ -106,9 +107,10 @@ export default function ClubManagePanel() {
   );
 }
 
-function ClubManageDetail({ club }: { club: TAdminClub }) {
+function ClubManageDetail({ club, onDeleted }: { club: TAdminClub; onDeleted: () => void }) {
   const navigate = useNavigate();
   const revoke = useRevokeClubEditor();
+  const remove = useDeleteClub();
   const openConfirm = useModalStore((state) => state.openConfirm);
 
   const confirmRevoke = (editor: TAdminClubEditor) =>
@@ -119,6 +121,16 @@ function ClubManageDetail({ club }: { club: TAdminClub }) {
       confirmText: '권한 회수',
       confirmVariant: 'alert',
       onConfirm: () => revoke.mutate({ clubId: club.id, memberId: editor.memberId }),
+    });
+
+  const confirmDelete = () =>
+    openConfirm({
+      title: '동아리 관리',
+      action: `‘${club.name}’ 동아리를 삭제할까요?`,
+      description: '모집·요청 내역·직접 수정 권한·찜과 사진이 함께 삭제되고 되돌릴 수 없어요. 이미 준 포인트는 남아요.',
+      confirmText: '삭제',
+      confirmVariant: 'alert',
+      onConfirm: () => remove.mutate(club.id, { onSuccess: onDeleted }),
     });
 
   return (
@@ -180,6 +192,17 @@ function ClubManageDetail({ club }: { club: TAdminClub }) {
             ))}
           </ul>
         )}
+      </div>
+
+      <div className="flex flex-col gap-2 border-t border-coolgray-10 pt-4">
+        <button
+          type="button"
+          disabled={remove.isPending}
+          onClick={confirmDelete}
+          className="w-fit cursor-pointer rounded-full border border-coolgray-30 px-3 py-1 text-body-s text-alert hover:border-alert disabled:cursor-default disabled:opacity-40"
+        >
+          동아리 삭제
+        </button>
       </div>
     </div>
   );

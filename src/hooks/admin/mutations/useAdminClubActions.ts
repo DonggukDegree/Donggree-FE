@@ -1,5 +1,5 @@
 /**
- * [관리자 > 동아리 관리] 승인·반려·권한 회수·배너 저장/삭제/순서 변경
+ * [관리자 > 동아리 관리] 승인·반려·동아리 삭제·권한 회수·배너 저장/삭제/순서 변경
  * 처리 결과가 공개 목록·상세·내 요청 내역에도 보이므로 동아리 캐시(CLUBS_ROOT)를 통째로 무효화한다.
  */
 import { useQueryClient } from '@tanstack/react-query';
@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import {
   approveAdminClubRequest,
+  deleteAdminClub,
   deleteAdminClubBanner,
   moveAdminClubBanner,
   rejectAdminClubRequest,
@@ -28,6 +29,8 @@ export const useApproveClubRequest = () =>
   useCoreMutation(approveAdminClubRequest, { onSuccess: useAfterAction('요청을 승인했어요.') });
 export const useRejectClubRequest = () =>
   useCoreMutation(rejectAdminClubRequest, { onSuccess: useAfterAction('요청을 반려했어요.') });
+export const useDeleteClub = () =>
+  useCoreMutation(deleteAdminClub, { onSuccess: useAfterAction('동아리를 삭제했어요.') });
 export const useRevokeClubEditor = () =>
   useCoreMutation(revokeAdminClubEditor, { onSuccess: useAfterAction('직접 수정 권한을 회수했어요.') });
 export const useSaveClubBanner = () =>
