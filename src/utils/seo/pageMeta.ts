@@ -1,5 +1,7 @@
 /** [공통 > SEO] 주소별 검색 정보 계산과 head 반영 */
 import {
+  CLUB_PAGE_PATH,
+  CLUBS_DESCRIPTION,
   DEFAULT_DESCRIPTION,
   getCanonicalUrl,
   MAP_DESCRIPTION,
@@ -16,7 +18,7 @@ export type TResolvedPageMeta = {
   jsonLd: string[];
 };
 
-// 화면이 데이터를 받아 정하는 검색 정보(동글맵 장소명 등). 주소가 같을 때만 기본값을 덮는다.
+// 화면이 데이터를 받아 정하는 검색 정보(동글맵 장소명·동아리명 등). 주소가 같을 때만 기본값을 덮는다.
 export type TPageMetaOverride = {
   title?: string;
   description?: string;
@@ -48,7 +50,9 @@ export const resolvePageMeta = (pathname: string): TResolvedPageMeta => {
     ? SEO_PAGES[pathname]
     : PLACE_PAGE_PATH.test(pathname)
       ? { description: MAP_DESCRIPTION }
-      : undefined;
+      : CLUB_PAGE_PATH.test(pathname)
+        ? { description: CLUBS_DESCRIPTION }
+        : undefined;
   if (!page) return NOT_INDEXED(DEFAULT_DESCRIPTION);
   const extra = override?.pathname === pathname ? override.meta : undefined;
   if (extra?.indexable === false) return NOT_INDEXED(extra.description ?? page.description ?? DEFAULT_DESCRIPTION);

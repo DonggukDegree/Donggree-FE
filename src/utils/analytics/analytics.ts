@@ -1,13 +1,16 @@
 /** [공통 > 분석] 환경·권한·URL·개인정보를 검사하는 유일한 GA 발송 경로 */
 import {
+  BACKEND_ERROR_CODE_PATTERN,
   ERROR_SOURCES,
   EVENT_NAMES,
+  FRONTEND_ERROR_CODES,
   PAGE_NAMES,
   PDF_CHECK_STAGES,
   PDF_INVALID_REASONS,
   REPORT_BLOCK_REASONS,
   type TAnalyticsEvent,
 } from '@/constants/analytics';
+import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
 import {
   PLACE_CATEGORIES,
   PLACE_REPORT_REASONS,
@@ -58,11 +61,13 @@ const enabledEnvironment = () =>
   window.location.protocol === 'https:' &&
   ['donggree.site', 'www.donggree.site'].includes(window.location.hostname);
 export const isExcludedPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
-// 동적 주소(동글맵 장소)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
+// 동적 주소(동글맵 장소·동아리)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
 const PLACE_PAGE_PATH = /^\/map\/places\/[1-9]\d{0,17}$/;
+const CLUB_PAGE_PATH = /^\/clubs\/[1-9]\d{0,17}$/;
 export const getPageKey = (path: string) => {
   if (Object.hasOwn(PAGE_NAMES, path)) return path;
   if (PLACE_PAGE_PATH.test(path)) return '/map/places/:placeId';
+  if (CLUB_PAGE_PATH.test(path)) return '/clubs/:clubId';
   return null;
 };
 const pageName = (path: string) => {
@@ -262,10 +267,11 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
     if (key === 'method' && value === 'kakao') result[key] = value;
-    if (key === 'login_from' && ['fence', 'mystery', 'map'].includes(String(value))) result[key] = value;
-    // 동글맵 로그인 유도: 띄운 계기(장소 선택·체류 시간·쓰기 시도)와 화면 종류(지도·장소 주소)만 보낸다.
-    if (key === 'trigger' && ['place_click', 'timer', 'write'].includes(String(value))) result[key] = value;
-    if (key === 'page' && ['map', 'map_place'].includes(String(value))) result[key] = value;
+    if (key === 'login_from' && ['fence', 'mystery', 'map', 'clubs'].includes(String(value))) result[key] = value;
+    // 비회원 로그인 유도: 띄운 계기(장소·동아리 선택, 찜, 체류 시간, 쓰기 시도)와 화면 종류(지도·장소 주소·동아리 쇼핑)만 보낸다.
+    if (key === 'trigger' && ['place_click', 'club_click', 'favorite', 'timer', 'write'].includes(String(value)))
+      result[key] = value;
+    if (key === 'page' && ['map', 'map_place', 'clubs', 'club_page'].includes(String(value))) result[key] = value;
     if (key === 'login_new_member' && typeof value === 'boolean') result[key] = value;
     if (key === 'member_type' && ONBOARDING_MEMBER_TYPES.includes(String(value))) result[key] = value;
     if (key === 'attempt_id' && typeof value === 'string' && /^[a-z0-9-]{12,64}$/i.test(value)) result[key] = value;
@@ -277,9 +283,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (
       key === 'code' &&
       typeof value === 'string' &&
-      /^(?:COMMON|USER|TRANSCRIPT|GRADUATION|EMAIL|PLACE|MYSTERY)\d{3}_\d{1,2}$|^(?:NETWORK_ERROR|UNKNOWN_ERROR|INVALID_PDF|LOGIN_FAILED|MISSING_TOKEN|MEMBER_SUSPENDED|USER_CHECK_FAILED|RENDER_ERROR|NOT_FOUND|VALIDATION_ERROR)$/.test(
-        value,
-      )
+      (BACKEND_ERROR_CODE_PATTERN.test(value) || (FRONTEND_ERROR_CODES as readonly string[]).includes(value))
     )
       result[key] = value;
     if (
@@ -292,6 +296,30 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'duplicate_type' && ['exact', 'similar'].includes(String(value))) result[key] = value;
     if (key === 'verification_method' && ['school_email', 'transcript'].includes(String(value))) result[key] = value;
+    if (key === 'verification_context' && ['place', 'club'].includes(String(value))) result[key] = value;
+    // 동아리는 동아리·배너 ID(공개 목록의 번호)와 고정 코드만 보내고, 이름·링크 주소 등 입력값은 보내지 않는다.
+    if (
+      ['club_id', 'club_banner_id'].includes(key) &&
+      typeof value === 'number' &&
+      Number.isSafeInteger(value) &&
+      value > 0
+    )
+      result[key] = value;
+    if (['club_favorite_on', 'club_favorites_only', 'club_filter_on'].includes(key) && typeof value === 'boolean')
+      result[key] = value;
+    if (key === 'club_entry' && ['card', 'banner'].includes(String(value))) result[key] = value;
+    if (key === 'club_banner_target' && ['club', 'internal', 'external'].includes(String(value))) result[key] = value;
+    if (key === 'club_filter_group' && ['affiliation', 'field', 'recruitment_status'].includes(String(value)))
+      result[key] = value;
+    if (
+      key === 'club_filter_value' &&
+      [...CLUB_AFFILIATIONS, ...CLUB_FIELDS, ...CLUB_RECRUITMENT_STATUSES].some((option) => option.value === value)
+    )
+      result[key] = value;
+    if (key === 'club_sort' && CLUB_SORTS.some((option) => option.value === value)) result[key] = value;
+    if (key === 'club_link_area' && ['info', 'recruitment'].includes(String(value))) result[key] = value;
+    if (key === 'club_applied' && ['direct', 'pending'].includes(String(value))) result[key] = value;
+    if (key === 'club_request_type' && ['REGISTER', 'EDIT', 'RECRUITMENT'].includes(String(value))) result[key] = value;
     // 신고는 사유 코드만 보내고 사용자가 쓴 설명은 보내지 않는다.
     if (
       key === 'report_reason' &&

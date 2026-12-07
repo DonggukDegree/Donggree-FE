@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
  * [라우팅] 라우터 정의
  * 게이트는 3단으로 겹쳐 둔다.
  *  ProtectedRoute(인증 → 온보딩 강제) → StudentRoute(동국대 학생 전용) → ReportGate(성적표 필요) → AdminRoute(관리자 권한)
- * 홈·자주 묻는 질문·미니 게임 선택·울타리치기·동글맵·로그인·콜백·404는 인증 없이 접근할 수 있다.
- * 동글맵은 MapRoute가 로그인 회원에게만 온보딩을 강제한다.
+ * 홈·자주 묻는 질문·미니 게임 선택·울타리치기·동글맵·동아리 쇼핑 목록·로그인·콜백·404는 인증 없이 접근할 수 있다.
+ * 동글맵·동아리 쇼핑 목록은 PublicViewerRoute가 로그인 회원에게만 온보딩을 강제한다.
  *
  * 코드 분할: 첫 화면(홈·로그인·콜백·404)만 즉시 로드하고 나머지는 lazy로 나눈다.
  * 특히 관리자 3종은 일반 사용자가 평생 열지 않는 화면이라 초기 번들에 들어갈 이유가 없다.
@@ -18,13 +18,22 @@ import Login from '@/pages/auth/login';
 import NotFound from '@/pages/exception/notFound';
 import Home from '@/pages/home';
 import AdminRoute from '@/routes/adminRoute';
+import ClubWriteGate from '@/routes/clubWriteGate';
 import {
   AcademicRecords,
+  AdminClubEdit,
+  AdminClubRegister,
+  AdminClubs,
   AdminCourseClassifications,
   AdminFaqs,
   AdminGraduationRequirements,
   AdminReportPreview,
   AdminReports,
+  ClubEdit,
+  ClubRecruitment,
+  ClubRegister,
+  ClubRequestEdit,
+  Clubs,
   Curriculum,
   DonggleMap,
   Faq,
@@ -39,8 +48,8 @@ import {
   SchoolEmailVerification,
   UploadPage,
 } from '@/routes/lazyPages';
-import MapRoute from '@/routes/mapRoute';
 import ProtectedRoute from '@/routes/protectedRoute';
+import PublicViewerRoute from '@/routes/publicViewerRoute';
 import ReportGate from '@/routes/reportGate';
 import StudentRoute from '@/routes/studentRoute';
 import TrackedPage from '@/routes/trackedPage';
@@ -84,14 +93,18 @@ export const router = createBrowserRouter([
       },
       // 동글맵은 비회원도 열람한다(장소 선택·쓰기 시도·15초 체류 시 로그인 유도). 쓰기 권한은 화면·서버에서 따로 확인한다.
       // 장소 주소(/map/places/{id})는 같은 지도 화면의 하위 경로라 장소를 바꿔도 지도가 다시 만들어지지 않는다.
+      // 동아리 쇼핑 목록도 비회원이 열람한다(동아리 선택·찜·등록 시도·15초 체류 시 로그인 유도). 상세·쓰기는 로그인 회원만.
       {
-        element: <MapRoute />,
+        element: <PublicViewerRoute />,
         children: [
           {
             path: 'map',
             element: tracked(<DonggleMap />),
             children: [{ path: 'places/:placeId' }],
           },
+          // 동아리별 주소(/clubs/{id})도 같은 목록 화면의 하위 경로라 상세를 오가도 목록이 다시 만들어지지 않는다.
+          // 숫자가 아닌 /clubs/register 등은 정적 경로가 우선해 아래 쓰기 화면으로 간다.
+          { path: 'clubs', element: tracked(<Clubs />), children: [{ path: ':clubId' }] },
         ],
       },
       // 그 외 라우트는 ProtectedRoute(인증 → 온보딩 게이트)를 통과해야 한다.
@@ -132,6 +145,21 @@ export const router = createBrowserRouter([
           {
             path: 'curriculum',
             element: tracked(<Curriculum />),
+          },
+          // 동아리 등록·수정·모집·다시 요청 화면은 로그인 후 학생 인증 게이트를 한 번 더 통과시킨다(교직원·외부인 불가).
+          {
+            path: 'clubs',
+            children: [
+              {
+                element: <ClubWriteGate />,
+                children: [
+                  { path: 'register', element: tracked(<ClubRegister />) },
+                  { path: 'edit', element: tracked(<ClubEdit />) },
+                  { path: 'recruitment', element: tracked(<ClubRecruitment />) },
+                  { path: 'requests/edit', element: tracked(<ClubRequestEdit />) },
+                ],
+              },
+            ],
           },
           // 졸업 판정·성적표 업로드는 동국대 학생 전용이다. 교직원·외부인은 업로드로 보내지 않고 안내 화면을 본다.
           {
@@ -183,6 +211,14 @@ export const router = createBrowserRouter([
                   {
                     path: 'reports',
                     element: tracked(<AdminReports />),
+                  },
+                  {
+                    path: 'clubs',
+                    children: [
+                      { index: true, element: tracked(<AdminClubs />) },
+                      { path: 'register', element: tracked(<AdminClubRegister />) },
+                      { path: 'edit', element: tracked(<AdminClubEdit />) },
+                    ],
                   },
                 ],
               },

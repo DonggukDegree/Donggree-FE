@@ -1,20 +1,19 @@
 /**
  * [관리자] 화면 오른쪽 아래의 관리자 모드 전환 버튼
- * 관리자 계정에서만 노출되며, 헤더 폭을 차지하지 않고 학생/관리자 화면 사이를 오간다.
+ * 관리자 계정과 승인된 교직원에게만 노출되며, 헤더 폭을 차지하지 않고 학생/관리자 화면 사이를 오간다.
  */
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import useCurrentRole from '@/hooks/auth/useCurrentRole';
-import { isAdminRole } from '@/utils/auth/authRole';
+import useAdminAccess from '@/hooks/auth/useAdminAccess';
 
-// ADMIN/SUPER_ADMIN 사용자에게만 보이는 학생/관리자 화면 전환 버튼.
+// 전체 관리자와 승인된 교직원에게만 보이는 학생/관리자 화면 전환 버튼.
 export default function AdminModeToggle() {
-  const role = useCurrentRole();
+  const { access } = useAdminAccess();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isAdminPage = pathname.startsWith('/admin');
 
-  if (!isAdminRole(role)) return null;
+  if (access === null) return null;
 
   return (
     <button

@@ -17,6 +17,13 @@ export const PAGE_NAMES: Record<string, string> = {
   // 장소별 주소(/map/places/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
   '/map/places/:placeId': '동글맵 장소',
   '/mystery': '정각원의 비밀',
+  '/clubs': '동아리 쇼핑',
+  // 동아리별 주소(/clubs/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
+  '/clubs/:clubId': '동아리 상세',
+  '/clubs/register': '신규 동아리 등록',
+  '/clubs/edit': '동아리 정보 수정',
+  '/clubs/recruitment': '동아리 모집 등록',
+  '/clubs/requests/edit': '동아리 요청 다시 보내기',
   '/games': '미니 게임',
   '/slitherlink': '울타리치기 · 슬리더링크 퍼즐 게임',
   '/404': '페이지를 찾을 수 없음',
@@ -26,6 +33,9 @@ export const PAGE_NAMES: Record<string, string> = {
   '/admin/faqs': '관리자 FAQ 관리',
   '/admin/report-preview': '관리자 PDF 리포트 테스트',
   '/admin/reports': '관리자 신고 관리',
+  '/admin/clubs': '관리자 동아리 관리',
+  '/admin/clubs/register': '관리자 동아리 임시 등록',
+  '/admin/clubs/edit': '관리자 동아리 정보 수정',
 };
 export const EVENT_NAMES = {
   mystery_viewed: '정각원의 비밀 진입',
@@ -98,8 +108,24 @@ export const EVENT_NAMES = {
   map_onboarding_shown: '동글맵 튜토리얼 표시',
   map_onboarding_complete: '동글맵 튜토리얼 시작하기 선택',
   student_verification_select: '학생 인증 안내에서 인증 방법 선택',
-  login_prompt_shown: '동글맵 로그인 유도 표시',
-  login_prompt_clicked: '동글맵 로그인 유도 클릭',
+  club_select: '동아리 상세 열기',
+  club_banner_click: '동아리 배너 클릭',
+  club_favorite_toggle: '동아리 찜 누르기',
+  club_favorites_view: '찜한 동아리 모아보기 전환',
+  club_filter_select: '동아리 필터 선택',
+  club_sort_select: '동아리 정렬 변경',
+  club_apply_link_click: '동아리 관련 링크 클릭',
+  club_requests_open: '동아리 내 요청 내역 열기',
+  club_register_start: '동아리 등록 시작',
+  club_register_complete: '동아리 등록 요청 완료',
+  club_edit_start: '동아리 정보 수정 시작',
+  club_edit_complete: '동아리 정보 수정 완료',
+  club_recruitment_start: '동아리 모집 등록 시작',
+  club_recruitment_complete: '동아리 모집 등록 완료',
+  club_request_resubmit_start: '동아리 요청 다시 보내기 시작',
+  club_request_resubmit_complete: '동아리 요청 다시 보내기 완료',
+  login_prompt_shown: '비회원 로그인 유도 표시(동글맵·동아리)',
+  login_prompt_clicked: '비회원 로그인 유도 클릭(동글맵·동아리)',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {
@@ -129,6 +155,7 @@ export const ERROR_SOURCES = [
   'points',
   'donggle_map',
   'mystery',
+  'club',
   'fence',
   'mutation',
   'not_found',
@@ -136,6 +163,22 @@ export const ERROR_SOURCES = [
   'render',
 ] as const;
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
+// BE 응답 봉투의 오류 코드(접두어 + HTTP 상태 + 순번). 새 BE 오류 접두어가 생기면 여기에 함께 추가한다.
+export const BACKEND_ERROR_CODE_PATTERN =
+  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|MYSTERY|PLACE|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
+// FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
+export const FRONTEND_ERROR_CODES = [
+  'NETWORK_ERROR',
+  'UNKNOWN_ERROR',
+  'INVALID_PDF',
+  'LOGIN_FAILED',
+  'MISSING_TOKEN',
+  'MEMBER_SUSPENDED',
+  'USER_CHECK_FAILED',
+  'RENDER_ERROR',
+  'NOT_FOUND',
+  'VALIDATION_ERROR',
+] as const;
 // error_shown 공통 파라미터. 세부 사유는 해당 오류에서만 붙인다.
 export type TAnalyticsErrorParams = {
   error_source: TErrorSource;

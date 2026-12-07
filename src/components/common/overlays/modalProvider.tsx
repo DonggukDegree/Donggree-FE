@@ -6,12 +6,12 @@
 import { useEffect } from 'react';
 
 import AdminConfirmModal from '@/components/admin/common/adminConfirmModal';
+import LoginPromptModal from '@/components/common/overlays/loginPromptModal';
 import Modal from '@/components/common/overlays/modal';
+import StudentVerificationModal from '@/components/common/overlays/studentVerificationModal';
 import FenceHelpModal from '@/components/fence/fenceHelpModal';
 import FenceResultModal from '@/components/fence/fenceResultModal';
-import MapLoginPromptModal from '@/components/map/mapLoginPromptModal';
 import MapOnboardingModal from '@/components/map/mapOnboardingModal';
-import StudentVerificationModal from '@/components/map/studentVerificationModal';
 import MysteryHelpModal from '@/components/mystery/mysteryHelpModal';
 import MysteryResultModal from '@/components/mystery/mysteryResultModal';
 import OnBoardingModal from '@/components/onboarding/onBoardingModal';
@@ -41,6 +41,6 @@ export default function ModalProvider() {
   if (type === 'fenceResult') return <FenceResultModal />;
   if (type === 'fenceHelp') return <FenceHelpModal />;
   if (type === 'mapOnboarding') return <MapOnboardingModal />;
-  if (type === 'mapLoginPrompt') return <MapLoginPromptModal />;
+  if (type === 'loginPrompt') return <LoginPromptModal />;
   return null;
 }

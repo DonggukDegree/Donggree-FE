@@ -1,3 +1,5 @@
+import type { TClubListParams, TClubRequestStatus } from '@/types/club/TClub';
+
 export const QUERY_KEYS = {
   // 비회원 오늘의 사건. 진행은 브라우저의 암호화 토큰으로만 이어진다.
   MYSTERY_GUEST_TODAY: ['mystery', 'today', 'guest'] as const,
@@ -21,6 +23,18 @@ export const QUERY_KEYS = {
   GET_PLACES: ['places', 'list'] as const,
   GET_PLACE_DETAIL: (placeId: number) => ['places', 'detail', placeId] as const,
   GET_PLACE_REVIEWS: (placeId: number) => ['places', 'reviews', placeId] as const,
+  // 동아리. 등록·수정·모집 저장 후 이 접두사로 목록·상세·내 요청을 함께 무효화한다.
+  CLUBS_ROOT: ['clubs'] as const,
+  GET_CLUBS: (params: TClubListParams) => ['clubs', 'list', params] as const,
+  GET_CLUB_DETAIL: (clubId: number) => ['clubs', 'detail', clubId] as const,
+  GET_MY_CLUB_REQUESTS: ['clubs', 'my-requests'] as const,
+  GET_MY_CLUB_REQUEST: (requestId: number) => ['clubs', 'my-requests', requestId] as const,
+  GET_CLUB_BANNERS: ['clubs', 'banners'] as const,
+  GET_CLUB_FAVORITES: ['clubs', 'favorites'] as const,
+  // 관리자 동아리 관리. CLUBS_ROOT 아래에 두어 승인·저장 후 공개 화면과 함께 무효화한다.
+  ADMIN_CLUB_REQUESTS: (status: TClubRequestStatus | null) => ['clubs', 'admin', 'requests', status] as const,
+  ADMIN_CLUBS: (keyword: string) => ['clubs', 'admin', 'clubs', keyword] as const,
+  ADMIN_CLUB_BANNERS: ['clubs', 'admin', 'banners'] as const,
   FAQS_ROOT: ['faqs'] as const,
   GET_FAQS: (tag: string | null) => ['faqs', { tag }] as const,
   ADMIN_ROOT: ['admin'] as const,

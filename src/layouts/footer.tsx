@@ -19,6 +19,7 @@ import {
 const NAV_ITEMS = [
   { name: '졸업 판정', type: 'link', path: '/graduation' },
   { name: '동글맵', type: 'link', path: '/map' },
+  { name: '동아리 쇼핑', type: 'link', path: '/clubs' },
   { name: '미니 게임', type: 'link', path: '/games' },
   { name: '커리큘럼', type: 'toast' },
   { name: '고객지원', type: 'external', href: KAKAO_CHAT_URL },

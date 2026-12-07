@@ -3,14 +3,17 @@
  * 학업이수 가이드 기준의 과목별 이수 영역 분류를 조회·수정·추가하는 화면.
  * 구성: 안내 콜아웃 / 수정 폼 / 필터 바 + 조회 결과 목록.
  * 상태·검증·저장은 useCourseClassificationEditor가 담당하고, 이 파일은 배치만 한다.
+ * 승인된 교직원은 목록 조회만 하므로 수정 폼과 행 선택을 숨긴다(서버도 저장을 막는다).
  */
 import CourseClassificationFilters from '@/components/admin/courseClassification/courseClassificationFilters';
 import CourseClassificationForm from '@/components/admin/courseClassification/courseClassificationForm';
 import CourseClassificationTable from '@/components/admin/courseClassification/courseClassificationTable';
 import useCourseClassificationEditor from '@/hooks/admin/editors/useCourseClassificationEditor';
+import useAdminAccess from '@/hooks/auth/useAdminAccess';
 
 export default function AdminCourseClassifications() {
   const editor = useCourseClassificationEditor();
+  const readOnly = useAdminAccess().access !== 'full';
 
   return (
     <main className="flex-1 bg-primary-30/30 px-10 py-12">
@@ -18,7 +21,9 @@ export default function AdminCourseClassifications() {
         <div className="flex flex-col gap-2">
           <h1 className="text-heading-3 text-coolgray-90">과목 관리</h1>
           <p className="text-body-m text-coolgray-90">
-            과목 분류를 필터로 조회하고, 선택한 분류를 수정하거나 새 분류를 추가합니다.
+            {readOnly
+              ? '과목 분류를 필터로 조회합니다.'
+              : '과목 분류를 필터로 조회하고, 선택한 분류를 수정하거나 새 분류를 추가합니다.'}
           </p>
         </div>
 
@@ -42,20 +47,28 @@ export default function AdminCourseClassifications() {
             따라서 해당 페이지에서는 학업 이수 가이드를 기준으로 공통교양이나 학문기초 과목의 이수 영역을 적용년도에
             대해 분류하고 관리합니다.
           </p>
-          <p className="text-body-m text-primary-90">
-            * 수정 시 DB에 즉시 반영되므로, 반드시 수정 내용을 검토한 뒤 저장해주세요.
-          </p>
+          {readOnly ? (
+            <p className="text-body-m text-primary-90">
+              * 교직원 계정은 목록 조회만 할 수 있어요. 수정이 필요하면 관리자에게 문의해주세요.
+            </p>
+          ) : (
+            <p className="text-body-m text-primary-90">
+              * 수정 시 DB에 즉시 반영되므로, 반드시 수정 내용을 검토한 뒤 저장해주세요.
+            </p>
+          )}
         </div>
 
-        <CourseClassificationForm
-          areaTypes={editor.areaTypes}
-          drafts={editor.drafts}
-          isSaving={editor.isSaving}
-          onChange={editor.changeDraft}
-          onAddNew={editor.addDraft}
-          onRemove={editor.removeDraft}
-          onSubmit={editor.submit}
-        />
+        {!readOnly && (
+          <CourseClassificationForm
+            areaTypes={editor.areaTypes}
+            drafts={editor.drafts}
+            isSaving={editor.isSaving}
+            onChange={editor.changeDraft}
+            onAddNew={editor.addDraft}
+            onRemove={editor.removeDraft}
+            onSubmit={editor.submit}
+          />
+        )}
 
         {/* 필터 바는 조회 결과 목록 바로 위에 둔다. */}
         <CourseClassificationFilters
@@ -70,12 +83,13 @@ export default function AdminCourseClassifications() {
           onReset={editor.resetFilters}
         />
 
-        {/* 목록에서 행을 체크하면 위 수정 폼에 해당 행이 편집 상태로 추가된다. */}
+        {/* 목록에서 행을 체크하면 위 수정 폼에 해당 행이 편집 상태로 추가된다(조회 전용이면 체크 없음). */}
         <CourseClassificationTable
           courses={editor.courses}
           selectedIds={editor.selectedIds}
           isLoading={editor.isCourseLoading}
           isError={editor.isCourseError}
+          readOnly={readOnly}
           onToggleAll={editor.selectRows}
           onToggleRow={editor.selectRow}
         />

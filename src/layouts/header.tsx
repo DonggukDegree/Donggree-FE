@@ -12,10 +12,13 @@ import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
 import { KAKAO_CHAT_URL } from '@/constants/links';
+import useAdminAccess from '@/hooks/auth/useAdminAccess';
+import { canOpenAdminPath } from '@/utils/auth/adminAccess';
 
 const NAV_ITEMS = [
   { name: '졸업 판정', path: '/graduation' },
   { name: '동글맵', path: '/map' },
+  { name: '동아리 쇼핑', path: '/clubs' },
   { name: '미니 게임', path: '/games' },
   { name: '자주 묻는 질문', path: '/faq' },
 ] as const;
@@ -34,6 +37,7 @@ const ADMIN_NAV_ITEMS = [
   { name: 'FAQ 관리', path: '/admin/faqs' },
   { name: 'PDF 리포트 테스트', path: '/admin/report-preview' },
   { name: '신고 관리', path: '/admin/reports' },
+  { name: '동아리 관리', path: '/admin/clubs' },
 ] as const;
 
 // 모바일 드로어 안 항목 공통 스타일. (가로 배치가 아니라 세로 목록이므로 PC와 모양을 따로 둔다)
@@ -72,19 +76,7 @@ export default function Header() {
             <Link to="/admin">
               <Logo className="hover:cursor-pointer w-40 h-auto" />
             </Link>
-            <div className="flex items-center gap-2 text-button-m">
-              {ADMIN_NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.path}
-                  className={`${navBaseClass} ${
-                    isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
+            <AdminNav pathname={pathname} navBaseClass={navBaseClass} />
           </div>
         </div>
       </header>
@@ -210,5 +202,26 @@ export default function Header() {
         </div>
       )}
     </header>
+  );
+}
+
+// 관리자 헤더 메뉴. 승인된 교직원에게는 열 수 있는 화면(과목·졸업 요건·FAQ·PDF 테스트)만 보여 준다.
+// 관리자 화면에서만 그려 교직원 승인 확인(내 정보 조회)이 다른 화면 헤더에서 일어나지 않게 한다.
+function AdminNav({ pathname, navBaseClass }: { pathname: string; navBaseClass: string }) {
+  const { access } = useAdminAccess();
+  return (
+    <div className="flex items-center gap-2 text-button-m">
+      {ADMIN_NAV_ITEMS.filter((item) => canOpenAdminPath(access, item.path)).map((item) => (
+        <Link
+          key={item.name}
+          to={item.path}
+          className={`${navBaseClass} ${
+            isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
+          }`}
+        >
+          {item.name}
+        </Link>
+      ))}
+    </div>
   );
 }

@@ -164,6 +164,22 @@ describe('GA 발송 경계', () => {
     expect(events().find((event) => event[1] === 'login_success')?.[2]).toMatchObject({ login_from: 'map' });
   });
 
+  it('동아리 쇼핑 로그인 유도는 동아리 선택·찜 계기와 clubs 화면, 로그인 출처 clubs를 보냄', () => {
+    location.pathname = '/clubs';
+    analytics.trackEvent('login_prompt_shown', { trigger: 'club_click', page: 'clubs', club_id: 3 });
+    analytics.trackEvent('login_prompt_clicked', { trigger: 'favorite', page: 'clubs' });
+    analytics.trackEvent('login_success', { method: 'kakao', login_from: 'clubs' });
+    expect(events().find((event) => event[1] === 'login_prompt_shown')?.[2]).toMatchObject({
+      trigger: 'club_click',
+      page: 'clubs',
+    });
+    expect(events().find((event) => event[1] === 'login_prompt_clicked')?.[2]).toMatchObject({
+      trigger: 'favorite',
+      page: 'clubs',
+    });
+    expect(events().find((event) => event[1] === 'login_success')?.[2]).toMatchObject({ login_from: 'clubs' });
+  });
+
   it('회원 유형은 비회원·회원·학생·교직원·승인 대기 교직원·외부인 중 하나만 사용자 속성으로 보냄', () => {
     analytics.syncAnalyticsIdentity('allowed', 3, { member_type: 'student' });
     const sets = browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'set');
@@ -192,6 +208,39 @@ describe('GA 발송 경계', () => {
     expect(payload).not.toHaveProperty('source');
     expect(payload).not.toHaveProperty('medium');
     expect(payload).not.toHaveProperty('email');
+  });
+
+  it('동아리 이벤트는 ID·고정 코드만 보내고 동아리 오류 코드를 그대로 보존', () => {
+    location.pathname = '/clubs';
+    analytics.trackEvent('club_filter_select', {
+      club_filter_group: 'field',
+      club_filter_value: 'ACADEMIC',
+      club_filter_on: true,
+    });
+    analytics.trackEvent('club_sort_select', { club_sort: 'UNKNOWN' });
+    analytics.trackEvent('club_apply_link_click', {
+      club_id: 3,
+      club_link_area: 'recruitment',
+      url: 'https://open.kakao.com/x',
+      label: '오픈채팅',
+    });
+    analytics.trackEvent('club_edit_complete', { club_id: -1, club_applied: 'direct' });
+    analytics.trackEvent('student_verification_shown', { verification_context: 'club' });
+    analytics.trackEvent('error_shown', { error_source: 'club', code: 'CLUB409_4', status: 409 });
+    const payload = (name: string) => events().find((event) => event[1] === name)?.[2];
+    expect(payload('club_filter_select')).toMatchObject({
+      club_filter_group: 'field',
+      club_filter_value: 'ACADEMIC',
+      club_filter_on: true,
+    });
+    expect(payload('club_sort_select')).not.toHaveProperty('club_sort');
+    expect(payload('club_apply_link_click')).toMatchObject({ club_id: 3, club_link_area: 'recruitment' });
+    expect(payload('club_apply_link_click')).not.toHaveProperty('url');
+    expect(payload('club_apply_link_click')).not.toHaveProperty('label');
+    expect(payload('club_edit_complete')).toMatchObject({ club_applied: 'direct' });
+    expect(payload('club_edit_complete')).not.toHaveProperty('club_id');
+    expect(payload('student_verification_shown')).toMatchObject({ verification_context: 'club' });
+    expect(payload('error_shown')).toMatchObject({ error_source: 'club', code: 'CLUB409_4', status: 409 });
   });
 
   it('성적표 제출 이전 단계 이벤트는 한국어 라벨과 함께 보내고 파일 정보는 버림', () => {
@@ -302,5 +351,15 @@ describe('GA 발송 경계', () => {
     analytics.syncAnalyticsIdentity('allowed', null);
     analytics.trackEvent('start_click');
     expect(events()).toHaveLength(before);
+  });
+});
+
+describe('동아리 주소 화면 이름', () => {
+  it('동아리별 주소는 동아리 상세 한 화면으로 묶음', async () => {
+    const { getPageKey } = await import('@/utils/analytics/analytics');
+    expect(getPageKey('/clubs/12')).toBe('/clubs/:clubId');
+    expect(getPageKey('/clubs')).toBe('/clubs');
+    expect(getPageKey('/clubs/register')).toBe('/clubs/register');
+    expect(getPageKey('/clubs/0')).toBeNull();
   });
 });

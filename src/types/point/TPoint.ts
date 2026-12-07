@@ -8,6 +8,9 @@ export type TPointReason =
   | 'PLACE_REVIEW'
   | 'PLACE_INFO_EDIT'
   | 'MYSTERY_SOLVED'
+  | 'CLUB_FIRST_REGISTRATION'
+  | 'CLUB_RECRUITMENT'
+  | 'CLUB_GENERATION_UPDATE'
   | 'FENCE_SOLVED';
 
 // GET /api/points/me. 숨김으로 회수된 적립은 합계에서 빠진다.
