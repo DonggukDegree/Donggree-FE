@@ -13,6 +13,8 @@ interface ImportMetaEnv {
   readonly VITE_GA_ID?: string;
   // 카카오 지도 JavaScript 키. 카카오 콘솔의 JavaScript SDK 도메인에 등록된 도메인에서만 동작한다.
   readonly VITE_KAKAO_MAP_KEY?: string;
+  // 기능 플래그(constants/features.ts). 로컬·QA에서 미출시 서비스를 켤 때만 'true'로 둔다.
+  readonly [key: `VITE_FEATURE_${string}`]: string | undefined;
 }
 
 interface ImportMeta {
