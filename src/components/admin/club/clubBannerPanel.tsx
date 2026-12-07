@@ -2,9 +2,9 @@
  * [관리자 > 동아리 관리 > 배너]
  * 왼쪽은 노출 순서대로 배너 목록(No = 노출 순서, 순서 바꾸기·노출 상태), 오른쪽은 고른 배너의 입력 폼과 실제 모양 미리보기.
  * 글자 배너(라벨·제목·설명·배경색)와 이미지 배너(PC·모바일 이미지, 글자는 이미지 안에)를 고를 수 있다.
- * 이미지는 고르면 바로 서버에 올리고 받은 경로를 저장한다.
+ * 이미지는 고르면 브라우저 안에서만 미리 보여주고, 저장할 때 서버에 올려 받은 주소로 저장한다(고르기만 한 이미지가 저장소에 남지 않게).
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { uploadAdminClubImage } from '@/apis/club/clubAdmin';
@@ -179,42 +179,25 @@ function ImagePicker({
   hint,
   value,
   error,
-  onChange,
+  onPick,
+  onClear,
 }: {
   label: string;
   hint: string;
   value: string;
   error?: string;
-  onChange: (url: string) => void;
+  onPick: (file: File) => void;
+  onClear: () => void;
 }) {
-  const [isUploading, setIsUploading] = useState(false);
-
-  const upload = async (file: File) => {
-    setIsUploading(true);
-    try {
-      const uploaded = await uploadAdminClubImage({ file, purpose: 'BANNER' });
-      onChange(uploaded.url);
-    } catch (uploadError) {
-      toast.error((uploadError as TResponseError).response?.data?.message ?? '이미지를 올리지 못했어요.');
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
   return (
     <Field label={label} hint={hint} error={error}>
       <div className="flex items-center gap-3">
-        <label
-          className={`rounded-full border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-90 ${
-            isUploading ? 'cursor-default opacity-60' : 'cursor-pointer hover:border-primary-60 hover:text-primary-60'
-          }`}
-        >
-          {isUploading ? '올리는 중' : value ? '이미지 바꾸기' : '이미지 올리기'}
+        <label className="cursor-pointer rounded-full border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60">
+          {value ? '이미지 바꾸기' : '이미지 고르기'}
           <input
             type="file"
             accept={CLUB_LIMITS.IMAGE_TYPES.join(',')}
             className="sr-only"
-            disabled={isUploading}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -224,14 +207,14 @@ function ImagePicker({
                 toast.error(reason);
                 return;
               }
-              void upload(file);
+              onPick(file);
             }}
           />
         </label>
         {value && (
           <button
             type="button"
-            onClick={() => onChange('')}
+            onClick={onClear}
             className="cursor-pointer text-body-s text-coolgray-60 underline underline-offset-2 hover:text-alert"
           >
             지우기
@@ -242,6 +225,10 @@ function ImagePicker({
   );
 }
 
+// 이미지 배너의 PC·모바일 이미지 칸
+type TBannerImageKey = 'imageUrl' | 'mobileImageUrl';
+const BANNER_IMAGE_KEYS: TBannerImageKey[] = ['imageUrl', 'mobileImageUrl'];
+
 function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onDone: () => void }) {
   const save = useSaveClubBanner();
   const remove = useDeleteClubBanner();
@@ -250,18 +237,60 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
   const [errors, setErrors] = useState<ReturnType<typeof validateBannerForm>>({});
   const update = <K extends keyof TClubBannerForm>(key: K, value: TClubBannerForm[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+  // 고른 이미지 파일(저장할 때 올린다). 폼에는 미리보기용 브라우저 주소를 넣어 둔다.
+  const [pickedFiles, setPickedFiles] = useState<Partial<Record<TBannerImageKey, File>>>({});
+  const [isUploading, setIsUploading] = useState(false);
+  const objectUrls = useRef<string[]>([]);
   const isText = form.mode === 'TEXT';
   const preview = { id: banner?.id ?? 0, ...toBannerSave(form) };
 
-  const submit = () => {
+  // 미리보기 주소는 화면을 떠날 때 해제한다.
+  useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+
+  const pickImage = (key: TBannerImageKey, file: File) => {
+    const url = URL.createObjectURL(file);
+    objectUrls.current.push(url);
+    update(key, url);
+    setPickedFiles((prev) => ({ ...prev, [key]: file }));
+  };
+  const clearImage = (key: TBannerImageKey) => {
+    update(key, '');
+    setPickedFiles((prev) => ({ ...prev, [key]: undefined }));
+  };
+
+  // 고른 이미지를 올려 받은 주소로 바꾼다. 받은 주소는 폼에도 남겨 저장 실패 후 다시 누를 때 또 올리지 않는다.
+  const uploadPickedImages = async (): Promise<TClubBannerForm> => {
+    if (isText) return form;
+    const uploaded: Partial<Record<TBannerImageKey, string>> = {};
+    for (const key of BANNER_IMAGE_KEYS) {
+      const file = pickedFiles[key];
+      if (file) uploaded[key] = (await uploadAdminClubImage({ file, purpose: 'BANNER' })).url;
+    }
+    setForm((prev) => ({ ...prev, ...uploaded }));
+    setPickedFiles({});
+    return { ...form, ...uploaded };
+  };
+
+  const submit = async () => {
     const nextErrors = validateBannerForm(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       toast.error('입력하지 않았거나 잘못된 항목을 확인해주세요.');
       return;
     }
-    save.mutate({ bannerId: banner?.id ?? null, body: toBannerSave(form) }, { onSuccess: onDone });
+    setIsUploading(true);
+    let ready: TClubBannerForm;
+    try {
+      ready = await uploadPickedImages();
+    } catch (uploadError) {
+      toast.error((uploadError as TResponseError).response?.data?.message ?? '이미지를 올리지 못했어요.');
+      return;
+    } finally {
+      setIsUploading(false);
+    }
+    save.mutate({ bannerId: banner?.id ?? null, body: toBannerSave(ready) }, { onSuccess: onDone });
   };
+  const isSaving = isUploading || save.isPending;
 
   const confirmDelete = () =>
     banner &&
@@ -350,13 +379,15 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
             hint="권장 2240×512px(약 4.4:1). 글자는 이미지 안에 넣어주세요. JPG·PNG·WEBP, 5MB 이하"
             value={form.imageUrl}
             error={errors.image}
-            onChange={(url) => update('imageUrl', url)}
+            onPick={(file) => pickImage('imageUrl', file)}
+            onClear={() => clearImage('imageUrl')}
           />
           <ImagePicker
             label="모바일 이미지"
             hint="권장 1312×704px(약 1.9:1). 비우면 PC 이미지를 같이 써요."
             value={form.mobileImageUrl}
-            onChange={(url) => update('mobileImageUrl', url)}
+            onPick={(file) => pickImage('mobileImageUrl', file)}
+            onClear={() => clearImage('mobileImageUrl')}
           />
           <Field
             label="이미지 설명 *"
@@ -422,8 +453,14 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
           <Button variant="outlined" className="w-24 py-2.5" onClick={onDone}>
             취소
           </Button>
-          <Button variant={save.isPending ? 'disabled' : 'primary'} className="w-24 py-2.5" onClick={submit}>
-            저장
+          <Button
+            variant={isSaving ? 'disabled' : 'primary'}
+            className="w-24 py-2.5"
+            onClick={() => {
+              if (!isSaving) void submit();
+            }}
+          >
+            {isUploading ? '올리는 중' : '저장'}
           </Button>
         </div>
       </div>

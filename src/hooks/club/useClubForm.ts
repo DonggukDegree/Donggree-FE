@@ -1,8 +1,9 @@
 /**
  * [동아리] 등록·정보 수정 폼 상태
  * 새 동아리는 항상 승인 요청이고, 기존 동아리는 직접 수정 권한이 있는 회원이면 바로 반영한다.
- * 고른 사진은 한 장씩 가로 4:3 크롭 화면을 거쳐, 자른 사진을 바로 올려 사진 ID를 받는다.
- * 크롭·올리기가 끝나기 전에는 제출 버튼을 끈다. 올리기에 실패한 사진은 빼고 알린다.
+ * 고른 사진은 한 장씩 가로 4:3 크롭 화면을 거쳐 브라우저 안에서만 미리 보여준다.
+ * 사진은 제출할 때 올려 사진 ID를 받은 뒤 저장한다(고르기만 하고 나간 사진이 저장소에 남지 않게).
+ * 크롭이 끝나기 전에는 제출 버튼을 끈다. 올리기에 실패하면 저장하지 않고 알린다.
  * 학생 인증 필요(CLUB403_1)로 막히면 학생 인증 안내를 띄우고, GA 완료 이벤트는 저장에 성공했을 때만 보낸다.
  */
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,6 +42,13 @@ import {
   validateClubForm,
   validateClubImageFile,
 } from '@/utils/club/clubForm';
+
+// 제출 중 사진 올리기 실패. 저장 실패와 다른 안내를 띄우려고 구분한다.
+class ClubImageUploadError extends Error {
+  constructor(cause: unknown) {
+    super('club image upload failed', { cause });
+  }
+}
 
 // admin: 관리자 화면에서 쓰면 승인 없이 바로 저장한다(새 동아리는 임시 등록). 요청자 연락처·동의도 받지 않는다.
 // resubmit: 내 요청 내역에서 검토 중·반려 요청을 고쳐 다시 보낼 때. 보냈던 입력값으로 채우고 항상 승인 요청으로 보낸다.
@@ -111,21 +119,33 @@ export default function useClubForm(
       return { ...prev, images, representativeImageKey };
     });
 
-  // 관리자는 관리자 업로드(학생 인증 불필요)를 쓴다. 올리는 사이 사진을 지웠으면 결과를 버린다.
-  const uploadDraft = async (draft: TClubImageDraft) => {
-    if (!draft.file) return;
-    try {
-      const uploaded = admin
-        ? await uploadAdminClubImage({ file: draft.file, purpose: 'CLUB' })
-        : await uploadClubImage(draft.file);
+  // 제출할 때 아직 안 올린 사진을 순서대로 올린다. 관리자는 관리자 업로드(학생 인증 불필요)를 쓴다.
+  // 받은 사진 ID는 폼에도 남겨, 저장이 실패해 다시 누를 때 같은 사진을 또 올리지 않는다.
+  const uploadPendingImages = async (target: TClubForm): Promise<TClubForm> => {
+    const images: TClubImageDraft[] = [];
+    // 중간에 실패해도 이미 올린 사진 ID는 폼에 남긴다.
+    const remember = () =>
       setForm((prev) => ({
         ...prev,
-        images: prev.images.map((image) => (image.key === draft.key ? { ...image, existingId: uploaded.id } : image)),
+        images: prev.images.map((image) => images.find((done) => done.key === image.key) ?? image),
       }));
-    } catch (error) {
-      removeImage(draft.key);
-      handleWriteError(error, '사진을 올리지 못했어요. 다시 골라주세요.');
+    for (const image of target.images) {
+      if (image.existingId !== null || !image.file) {
+        images.push(image);
+        continue;
+      }
+      try {
+        const uploaded = admin
+          ? await uploadAdminClubImage({ file: image.file, purpose: 'CLUB' })
+          : await uploadClubImage(image.file);
+        images.push({ ...image, existingId: uploaded.id });
+      } catch (error) {
+        remember();
+        throw new ClubImageUploadError(error);
+      }
     }
+    remember();
+    return { ...target, images };
   };
 
   // 고른 사진은 검사 후 크롭 대기열에 넣는다. 크롭 화면은 대기열 맨 앞 사진을 보여준다.
@@ -144,7 +164,7 @@ export default function useClubForm(
     if (queued.length > 0) setCropQueue((prev) => [...prev, ...queued]);
   };
 
-  // 자른 사진을 사진 목록에 넣고 바로 올린다.
+  // 자른 사진을 사진 목록에 넣는다(올리기는 제출할 때).
   const confirmCrop = (file: File) => {
     setCropQueue((prev) => prev.slice(1));
     if (file.size > CLUB_LIMITS.IMAGE_BYTES_MAX) {
@@ -160,13 +180,13 @@ export default function useClubForm(
       return { ...prev, images, representativeImageKey: prev.representativeImageKey ?? images[0]?.key ?? null };
     });
     setErrors((prev) => ({ ...prev, images: undefined }));
-    void uploadDraft(draft);
   };
 
   // 크롭을 취소한 사진은 올리지 않고 다음 사진으로 넘어간다.
   const cancelCrop = () => setCropQueue((prev) => prev.slice(1));
 
-  const saveClub = async (body: TClubSaveRequest): Promise<TClubSaveResult> => {
+  const saveClub = async (target: TClubForm): Promise<TClubSaveResult> => {
+    const body: TClubSaveRequest = toClubSaveRequest(await uploadPendingImages(target), needsApproval);
     if (admin) {
       const { clubId } = club ? await updateAdminClub({ clubId: club.id, body }) : await createAdminClub(body);
       return { applied: 'DIRECT', clubId };
@@ -206,10 +226,14 @@ export default function useClubForm(
       );
       navigate(club ? getClubPagePath(club.id) : '/clubs');
     },
-    onError: (error) => handleWriteError(error, '요청을 보내지 못했어요. 잠시 후 다시 시도해주세요.'),
+    onError: (error) =>
+      error instanceof ClubImageUploadError
+        ? handleWriteError(error.cause, '사진을 올리지 못했어요. 잠시 후 다시 시도해주세요.')
+        : handleWriteError(error, '요청을 보내지 못했어요. 잠시 후 다시 시도해주세요.'),
   });
 
-  const isUploading = cropQueue.length > 0 || form.images.some((image) => image.existingId === null);
+  // 크롭 중인 사진이 남아 있으면 제출을 막는다(사진 올리기는 제출 중 isSubmitting에 포함).
+  const isUploading = cropQueue.length > 0;
 
   const submit = () => {
     const nextErrors = validateClubForm(form, needsApproval);
@@ -218,7 +242,7 @@ export default function useClubForm(
       toast.error('입력하지 않았거나 잘못된 항목을 확인해주세요.');
       return;
     }
-    mutation.mutate(toClubSaveRequest(form, needsApproval));
+    mutation.mutate(form);
   };
 
   return {
@@ -229,7 +253,7 @@ export default function useClubForm(
     needsApproval,
     isSubmitting: mutation.isPending,
     isUploading,
-    // 필수 칸을 다 채우고 사진 크롭·올리기가 끝나야 제출 버튼이 켜진다.
+    // 필수 칸을 다 채우고 사진 크롭이 끝나야 제출 버튼이 켜진다.
     canSubmit: isClubFormComplete(form, needsApproval) && !isUploading && !mutation.isPending,
     update,
     toggleField,

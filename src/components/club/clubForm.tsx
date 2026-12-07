@@ -197,7 +197,8 @@ export default function ClubForm({
                   }`}
                 >
                   <img src={toAssetUrl(image.url)} alt="" className="h-full w-full object-cover" />
-                  {image.existingId === null && (
+                  {/* 사진은 제출할 때 올리므로, 제출 중에만 아직 안 올린 사진에 표시한다. */}
+                  {clubForm.isSubmitting && image.existingId === null && (
                     <span className="absolute inset-0 flex items-center justify-center bg-coolgray-90/40 text-body-s font-semibold text-white">
                       올리는 중
                     </span>
