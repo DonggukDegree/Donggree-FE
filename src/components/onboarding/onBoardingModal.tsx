@@ -9,7 +9,7 @@ import { useState } from 'react';
 import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
-import { TERMS_OF_SERVICE_URL } from '@/constants/links';
+import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
 import useOnboarding from '@/hooks/auth/useOnboarding';
 import { useModalStore } from '@/stores/modalStore';
 import type { TSelectableMemberType } from '@/types/user/TGetUserInfo';
@@ -36,8 +36,6 @@ export default function OnBoardingModal() {
   const [agreedPrivacy, setAgreedPrivacy] = useState(false);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [agreedAge, setAgreedAge] = useState(false);
-  // 개인정보 수집·이용 동의의 '자세히' 토글: 펼치면 수집 항목 안내를 아래로 보여준다.
-  const [showPrivacyDetail, setShowPrivacyDetail] = useState(false);
 
   if (type !== 'onboarding') return null;
 
@@ -162,32 +160,19 @@ export default function OnBoardingModal() {
             />
             <span className="text-body-m">
               [필수] 개인정보 수집·이용 동의 (
-              {/* '자세히'는 외부 링크가 아니라 아래로 펼쳐지는 토글. label 안에 있으므로 클릭이 체크박스로 전파되지 않게 막는다. */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setShowPrivacyDetail((prev) => !prev);
-                }}
-                className="underline cursor-pointer"
+              {/* 클릭이 체크박스 토글로 전파되지 않도록 막고, 개인정보 처리방침 문서를 새 탭으로 연다. */}
+              <a
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="underline"
               >
                 자세히
-              </button>
+              </a>
               )
             </span>
           </label>
-          {/* 개인정보 수집·이용 동의 상세: '자세히'를 누르면 펼쳐진다.
-              PC 모달은 내용 폭에 맞춰지므로, 긴 안내 줄이 모달을 옆으로 넓히지 않게 폭 계산에서 빼고(contain: inline-size)
-              지금 폭 안에서 줄바꿈해 세로로만 늘어나게 한다. */}
-          {showPrivacyDetail && (
-            <div className="ml-7 flex flex-col gap-1 rounded-lg bg-coolgray-10 px-4 py-3 text-body-s text-coolgray-90 break-keep [contain:inline-size]">
-              <span>▸ 수집 목적: 회원 식별, 서비스 제공</span>
-              <span>▸ 수집 항목: 이름, 학번, 이메일</span>
-              <span>▸ 보유 기간: 회원 탈퇴 시까지 (관련 법령에 따라 일정 기간 보관)</span>
-              <span>▸ 거부 권리: 동의를 거부할 수 있으나, 거부 시 서비스 이용이 제한됩니다.</span>
-            </div>
-          )}
           <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
