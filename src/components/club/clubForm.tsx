@@ -3,7 +3,8 @@
  * 필수: 이름·소속 분류(칩 1개)·활동 분야(칩 최대 3개)·소개(100자 이상)·창립일자(날짜 또는 모름)·동아리방(위치 또는 없음),
  * 기수제면 기수와 활동 기간.
  * 선택: 사진(0~3장·가로 4:3 크롭·대표 선택)·인원(한 기수 선발·전체 활동 중)·운영진·관련 링크(최대 3개).
- * 승인이 필요한 요청이면 요청자 연락처와 수집 동의를 마지막에 받는다. 필수 칸을 다 채워야 제출 버튼이 켜진다.
+ * 승인이 필요한 요청이면 요청자 연락처와 수집 동의를 마지막에 받는다. 오류가 없어야 제출 버튼이 켜진다.
+ * 입력칸에 단 data-error-key로 포커스가 벗어난 칸을 건드린 것으로 기록하고, 버튼이 꺼진 이유는 버튼 아래에 요약한다.
  */
 import { useNavigate } from 'react-router-dom';
 
@@ -45,6 +46,7 @@ export default function ClubForm({
       <form
         noValidate
         className="flex flex-col gap-8"
+        onBlur={(event) => clubForm.touchFromElement(event.target)}
         onSubmit={(event) => {
           event.preventDefault();
           clubForm.submit();
@@ -62,6 +64,7 @@ export default function ClubForm({
 
         <FormSection title="동아리 이름" required error={errors.name}>
           <input
+            data-error-key="name"
             value={form.name}
             maxLength={CLUB_LIMITS.NAME_MAX}
             placeholder="예: 동그리"
@@ -90,6 +93,7 @@ export default function ClubForm({
         <FormSection title="동아리 소개" required error={errors.description}>
           <textarea
             rows={6}
+            data-error-key="description"
             value={form.description}
             maxLength={CLUB_LIMITS.DESCRIPTION_MAX}
             placeholder="어떤 활동을 하는지, 어떤 사람에게 추천하는지 소개해주세요."
@@ -116,6 +120,7 @@ export default function ClubForm({
             <input
               type="date"
               aria-label="창립일자"
+              data-error-key="foundedDate"
               value={form.foundedUnknown ? '' : form.foundedDate}
               disabled={form.foundedUnknown}
               onChange={(event) => update('foundedDate', event.target.value)}
@@ -153,6 +158,7 @@ export default function ClubForm({
                 현재 기수
                 <input
                   inputMode="numeric"
+                  data-error-key="generation"
                   value={form.generation}
                   placeholder="예: 24"
                   onChange={(event) => update('generation', event.target.value)}
@@ -163,6 +169,7 @@ export default function ClubForm({
                 활동 시작일
                 <input
                   type="date"
+                  data-error-key="activityPeriod"
                   value={form.activityStartDate}
                   onChange={(event) => update('activityStartDate', event.target.value)}
                   className={`${inputClass(errors.activityPeriod)} ${dateTextClass(form.activityStartDate)}`}
@@ -172,6 +179,7 @@ export default function ClubForm({
                 활동 마감일
                 <input
                   type="date"
+                  data-error-key="activityPeriod"
                   value={form.activityEndDate}
                   onChange={(event) => update('activityEndDate', event.target.value)}
                   className={`${inputClass(errors.activityPeriod)} ${dateTextClass(form.activityEndDate)}`}
@@ -258,6 +266,7 @@ export default function ClubForm({
         <FormSection title="동아리방 위치" required error={errors.roomLocation}>
           <div className="flex items-center gap-3">
             <input
+              data-error-key="roomLocation"
               value={form.noRoom ? '' : form.roomLocation}
               maxLength={CLUB_LIMITS.ROOM_MAX}
               disabled={form.noRoom}
@@ -283,6 +292,7 @@ export default function ClubForm({
               한 기수 선발 인원
               <input
                 inputMode="numeric"
+                data-error-key="memberCount"
                 value={form.generationMemberCount}
                 placeholder="예: 15"
                 onChange={(event) => update('generationMemberCount', event.target.value)}
@@ -293,6 +303,7 @@ export default function ClubForm({
               전체 활동 중 인원 (OB 포함)
               <input
                 inputMode="numeric"
+                data-error-key="memberCount"
                 value={form.totalMemberCount}
                 placeholder="예: 120"
                 onChange={(event) => update('totalMemberCount', event.target.value)}
@@ -308,7 +319,7 @@ export default function ClubForm({
           error={errors.officers}
         >
           {form.officers.map((row) => (
-            <div key={row.key} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
+            <div key={row.key} data-error-key="officers" className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
               <input
                 value={row.role}
                 maxLength={CLUB_LIMITS.OFFICER_TEXT_MAX}
@@ -354,14 +365,16 @@ export default function ClubForm({
           )}
         </FormSection>
 
-        <ClubLinkFields
-          description={`인스타그램, 공식 홈페이지 등 보일 이름(${CLUB_LIMITS.LINK_LABEL_MAX}자 이내)과 https:// 주소를 최대 ${CLUB_LIMITS.LINKS_MAX}개까지 넣을 수 있어요. 모집 링크는 모집 등록에서 따로 넣어요.`}
-          links={form.links}
-          error={errors.links}
-          onAdd={clubForm.addLink}
-          onChange={clubForm.changeLink}
-          onRemove={clubForm.removeLink}
-        />
+        <div data-error-key="links">
+          <ClubLinkFields
+            description={`인스타그램, 공식 홈페이지 등 보일 이름(${CLUB_LIMITS.LINK_LABEL_MAX}자 이내)과 https:// 주소를 최대 ${CLUB_LIMITS.LINKS_MAX}개까지 넣을 수 있어요. 모집 링크는 모집 등록에서 따로 넣어요.`}
+            links={form.links}
+            error={errors.links}
+            onAdd={clubForm.addLink}
+            onChange={clubForm.changeLink}
+            onRemove={clubForm.removeLink}
+          />
+        </div>
 
         {clubForm.needsApproval && (
           <RequesterConsentFields
@@ -395,6 +408,11 @@ export default function ClubForm({
                       : '저장하기'}
           </Button>
         </div>
+        {clubForm.blockedReason && !clubForm.isSubmitting && (
+          <p role="status" className="-mt-6 break-keep text-center text-body-xs text-alert">
+            {clubForm.blockedReason}
+          </p>
+        )}
       </form>
       {clubForm.cropTarget && (
         <ClubImageCropModal

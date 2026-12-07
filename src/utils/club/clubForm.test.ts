@@ -7,7 +7,10 @@ import {
   createRecruitmentForm,
   isClubFormComplete,
   isRecruitmentFormComplete,
+  parseClubFormErrorKeys,
+  pickVisibleClubFormErrors,
   recruitmentFormFromSave,
+  summarizeClubFormErrors,
   toClubSaveRequest,
   toRecruitmentSaveRequest,
   validateClubForm,
@@ -70,6 +73,55 @@ describe('isClubFormComplete', () => {
     const form = filledForm({ generation: '', activityStartDate: '', activityEndDate: '' });
     expect(isClubFormComplete(form, true)).toBe(false);
     expect(isClubFormComplete({ ...form, hasGeneration: false }, true)).toBe(true);
+  });
+});
+
+describe('입력 오류 안내', () => {
+  it('제출 버튼 활성화는 입력칸 오류와 항상 같다(형식 오류도 버튼을 끈다)', () => {
+    const badLink = filledForm({ links: [{ key: 'a', label: '홈페이지', url: 'http://x.com' }] });
+    expect(validateClubForm(badLink, true).links).toBeDefined();
+    expect(isClubFormComplete(badLink, true)).toBe(false);
+    const badContact = filledForm({ contact: '연락처' });
+    expect(isClubFormComplete(badContact, true)).toBe(false);
+    expect(isClubFormComplete(badContact, false)).toBe(true);
+  });
+
+  it('빈 폼은 필수 항목을 폼 순서대로 요약한다', () => {
+    const labels = summarizeClubFormErrors(validateClubForm(createEmptyClubForm(), true));
+    expect(labels).toEqual([
+      '동아리 이름',
+      '소속 분류',
+      '활동 분야',
+      '동아리 소개(100자 이상)',
+      '창립일자',
+      '현재 기수',
+      '활동 기간',
+      '동아리방 위치',
+      '동아리와의 관계',
+      '연락처',
+      '개인정보 수집 동의',
+    ]);
+    expect(summarizeClubFormErrors(validateClubForm(filledForm(), true))).toEqual([]);
+  });
+
+  it('승인이 필요 없으면 연락처·동의는 요약에 없다', () => {
+    const labels = summarizeClubFormErrors(
+      validateClubForm(filledForm({ name: '', contact: '', consent: false }), false),
+    );
+    expect(labels).toEqual(['동아리 이름']);
+  });
+
+  it('건드린 칸의 오류만 보이고, 제출을 시도하면 모두 보인다', () => {
+    const errors = validateClubForm(createEmptyClubForm(), true);
+    expect(pickVisibleClubFormErrors(errors, new Set(), false)).toEqual({});
+    expect(pickVisibleClubFormErrors(errors, new Set(['name']), false)).toEqual({ name: errors.name });
+    expect(pickVisibleClubFormErrors(errors, new Set(), true)).toEqual(errors);
+  });
+
+  it('data-error-key 값은 공백으로 여러 키를 받고 모르는 값은 버린다', () => {
+    expect(parseClubFormErrorKeys('generation activityPeriod')).toEqual(['generation', 'activityPeriod']);
+    expect(parseClubFormErrorKeys('name unknown')).toEqual(['name']);
+    expect(parseClubFormErrorKeys(null)).toEqual([]);
   });
 });
 

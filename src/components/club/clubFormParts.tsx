@@ -127,6 +127,7 @@ export function RequesterConsentFields({
           </div>
           <input
             aria-label="확인 연락처"
+            data-error-key="contact"
             value={contact}
             maxLength={CLUB_LIMITS.CONTACT_MAX}
             placeholder="example@dgu.ac.kr 또는 010-0000-0000"
