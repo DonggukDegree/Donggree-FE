@@ -41,6 +41,8 @@ export type TAdminClubEditor = {
 export type TAdminClub = TClubSummary & {
   editors: TAdminClubEditor[];
   updatedAt: string;
+  // 숨긴 동아리. 회원 목록·상세·찜·사이트맵에서 빠지고 관리자 화면에만 보인다.
+  hidden: boolean;
 };
 
 // 관리자 배너. 꺼져 있거나 노출 기간 밖이면 공개 목록에 내려가지 않는다. order가 작을수록 먼저 보인다.

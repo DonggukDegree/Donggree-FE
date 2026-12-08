@@ -34,6 +34,7 @@ export const QUERY_KEYS = {
   // 관리자 동아리 관리. CLUBS_ROOT 아래에 두어 승인·저장 후 공개 화면과 함께 무효화한다.
   ADMIN_CLUB_REQUESTS: (status: TClubRequestStatus | null) => ['clubs', 'admin', 'requests', status] as const,
   ADMIN_CLUBS: (keyword: string) => ['clubs', 'admin', 'clubs', keyword] as const,
+  ADMIN_CLUB_DETAIL: (clubId: number) => ['clubs', 'admin', 'detail', clubId] as const,
   ADMIN_CLUB_BANNERS: ['clubs', 'admin', 'banners'] as const,
   FAQS_ROOT: ['faqs'] as const,
   GET_FAQS: (tag: string | null) => ['faqs', { tag }] as const,

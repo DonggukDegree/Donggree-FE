@@ -1,10 +1,13 @@
 /**
  * [동아리] 등록·정보 수정 폼
- * 필수: 이름·소속 분류(칩 1개)·활동 분야(칩 최대 3개)·소개(100자 이상)·창립일자(날짜 또는 모름)·동아리방(위치 또는 없음),
+ * 필수: 이름·소속 분류(칩 1개)·활동 분야(칩 최대 3개)·소개(20자 이상)·창립일자(날짜 또는 모름)·동아리방(위치 또는 없음),
  * 기수제면 기수와 활동 기간.
  * 선택: 사진(0~3장·가로 4:3 크롭·대표 선택)·인원(한 기수 선발·전체 활동 중)·운영진·관련 링크(최대 3개).
- * 승인이 필요한 요청이면 요청자 연락처와 수집 동의를 마지막에 받는다. 필수 칸을 다 채워야 제출 버튼이 켜진다.
+ * 승인이 필요한 요청이면 요청자 연락처와 수집 동의를 마지막에 받는다.
+ * 제출 버튼은 항상 누를 수 있고(사진 크롭·전송 중 제외), 빠진 항목이 있으면 모든 칸 아래 오류를 보이고 첫 오류 칸으로 이동한다.
+ * 입력칸에 단 data-error-key로 포커스가 벗어난 칸을 건드린 것으로 기록한다. 입력한 내용이 있으면 취소 전에 한 번 더 묻는다.
  */
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ChoiceChips, ClubLinkFields, FormSection, RequesterConsentFields } from '@/components/club/clubFormParts';
@@ -14,6 +17,7 @@ import Toggle from '@/components/common/inputs/toggle';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_LIMITS, CLUB_POINTS } from '@/constants/club';
 import { INPUT_CLASS } from '@/constants/inputStyles';
 import useClubForm, { type TClubResubmit } from '@/hooks/club/useClubForm';
+import { useModalStore } from '@/stores/modalStore';
 import type { TClubDetail, TClubSaveValue } from '@/types/club/TClub';
 import { dateTextClass } from '@/utils/club/clubForm';
 import { toAssetUrl } from '@/utils/club/clubImage';
@@ -33,7 +37,37 @@ export default function ClubForm({
 }) {
   const navigate = useNavigate();
   const clubForm = useClubForm(club, { admin, resubmit });
-  const { form, errors, update } = clubForm;
+  const { form, errors, update, errorFocusRequest } = clubForm;
+  const openConfirm = useModalStore((state) => state.openConfirm);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // 오류가 있는 채로 제출하면 첫 오류 칸(폼 순서)으로 화면을 옮기고 그 칸의 첫 입력에 포커스한다.
+  useEffect(() => {
+    if (errorFocusRequest === 0) return;
+    const message = formRef.current?.querySelector('[data-field-error]');
+    const field = message?.closest('section') ?? message?.parentElement;
+    if (!field) return;
+    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field
+      .querySelector<HTMLElement>('input:not([disabled]), textarea:not([disabled]), button:not([disabled])')
+      ?.focus({ preventScroll: true });
+  }, [errorFocusRequest]);
+
+  const cancel = () => {
+    if (!clubForm.isDirty) {
+      navigate(-1);
+      return;
+    }
+    openConfirm({
+      title: '작성 취소',
+      action: '작성을 그만두고 나갈까요?',
+      description: '여기서 나가면 입력한 내용이 모두 지워져요.',
+      confirmText: '나가기',
+      cancelText: '계속 작성',
+      confirmVariant: 'alert',
+      onConfirm: () => navigate(-1),
+    });
+  };
   const pointHint = !club
     ? `처음 등록한 동아리가 승인되면 ${CLUB_POINTS.FIRST_REGISTRATION}P를 드려요.`
     : club.firstRegistrationRewardAvailable
@@ -43,8 +77,10 @@ export default function ClubForm({
   return (
     <>
       <form
+        ref={formRef}
         noValidate
         className="flex flex-col gap-8"
+        onBlur={(event) => clubForm.touchFromElement(event.target)}
         onSubmit={(event) => {
           event.preventDefault();
           clubForm.submit();
@@ -62,6 +98,7 @@ export default function ClubForm({
 
         <FormSection title="동아리 이름" required error={errors.name}>
           <input
+            data-error-key="name"
             value={form.name}
             maxLength={CLUB_LIMITS.NAME_MAX}
             placeholder="예: 동그리"
@@ -90,6 +127,7 @@ export default function ClubForm({
         <FormSection title="동아리 소개" required error={errors.description}>
           <textarea
             rows={6}
+            data-error-key="description"
             value={form.description}
             maxLength={CLUB_LIMITS.DESCRIPTION_MAX}
             placeholder="어떤 활동을 하는지, 어떤 사람에게 추천하는지 소개해주세요."
@@ -116,6 +154,7 @@ export default function ClubForm({
             <input
               type="date"
               aria-label="창립일자"
+              data-error-key="foundedDate"
               value={form.foundedUnknown ? '' : form.foundedDate}
               disabled={form.foundedUnknown}
               onChange={(event) => update('foundedDate', event.target.value)}
@@ -153,6 +192,7 @@ export default function ClubForm({
                 현재 기수
                 <input
                   inputMode="numeric"
+                  data-error-key="generation"
                   value={form.generation}
                   placeholder="예: 24"
                   onChange={(event) => update('generation', event.target.value)}
@@ -163,6 +203,7 @@ export default function ClubForm({
                 활동 시작일
                 <input
                   type="date"
+                  data-error-key="activityPeriod"
                   value={form.activityStartDate}
                   onChange={(event) => update('activityStartDate', event.target.value)}
                   className={`${inputClass(errors.activityPeriod)} ${dateTextClass(form.activityStartDate)}`}
@@ -172,6 +213,7 @@ export default function ClubForm({
                 활동 마감일
                 <input
                   type="date"
+                  data-error-key="activityPeriod"
                   value={form.activityEndDate}
                   onChange={(event) => update('activityEndDate', event.target.value)}
                   className={`${inputClass(errors.activityPeriod)} ${dateTextClass(form.activityEndDate)}`}
@@ -197,7 +239,8 @@ export default function ClubForm({
                   }`}
                 >
                   <img src={toAssetUrl(image.url)} alt="" className="h-full w-full object-cover" />
-                  {image.existingId === null && (
+                  {/* 사진은 제출할 때 올리므로, 제출 중에만 아직 안 올린 사진에 표시한다. */}
+                  {clubForm.isSubmitting && image.existingId === null && (
                     <span className="absolute inset-0 flex items-center justify-center bg-coolgray-90/40 text-body-s font-semibold text-white">
                       올리는 중
                     </span>
@@ -257,6 +300,7 @@ export default function ClubForm({
         <FormSection title="동아리방 위치" required error={errors.roomLocation}>
           <div className="flex items-center gap-3">
             <input
+              data-error-key="roomLocation"
               value={form.noRoom ? '' : form.roomLocation}
               maxLength={CLUB_LIMITS.ROOM_MAX}
               disabled={form.noRoom}
@@ -282,6 +326,7 @@ export default function ClubForm({
               한 기수 선발 인원
               <input
                 inputMode="numeric"
+                data-error-key="memberCount"
                 value={form.generationMemberCount}
                 placeholder="예: 15"
                 onChange={(event) => update('generationMemberCount', event.target.value)}
@@ -292,6 +337,7 @@ export default function ClubForm({
               전체 활동 중 인원 (OB 포함)
               <input
                 inputMode="numeric"
+                data-error-key="memberCount"
                 value={form.totalMemberCount}
                 placeholder="예: 120"
                 onChange={(event) => update('totalMemberCount', event.target.value)}
@@ -307,7 +353,7 @@ export default function ClubForm({
           error={errors.officers}
         >
           {form.officers.map((row) => (
-            <div key={row.key} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
+            <div key={row.key} data-error-key="officers" className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
               <input
                 value={row.role}
                 maxLength={CLUB_LIMITS.OFFICER_TEXT_MAX}
@@ -353,14 +399,16 @@ export default function ClubForm({
           )}
         </FormSection>
 
-        <ClubLinkFields
-          description={`인스타그램, 공식 홈페이지 등 보일 이름(${CLUB_LIMITS.LINK_LABEL_MAX}자 이내)과 https:// 주소를 최대 ${CLUB_LIMITS.LINKS_MAX}개까지 넣을 수 있어요. 모집 링크는 모집 등록에서 따로 넣어요.`}
-          links={form.links}
-          error={errors.links}
-          onAdd={clubForm.addLink}
-          onChange={clubForm.changeLink}
-          onRemove={clubForm.removeLink}
-        />
+        <div data-error-key="links">
+          <ClubLinkFields
+            description={`인스타그램, 공식 홈페이지 등 보일 이름(${CLUB_LIMITS.LINK_LABEL_MAX}자 이내)과 https:// 주소를 최대 ${CLUB_LIMITS.LINKS_MAX}개까지 넣을 수 있어요. 모집 링크는 모집 등록에서 따로 넣어요.`}
+            links={form.links}
+            error={errors.links}
+            onAdd={clubForm.addLink}
+            onChange={clubForm.changeLink}
+            onRemove={clubForm.removeLink}
+          />
+        </div>
 
         {clubForm.needsApproval && (
           <RequesterConsentFields
@@ -375,7 +423,7 @@ export default function ClubForm({
         )}
 
         <div className="flex gap-2">
-          <Button type="button" variant="outlined" className="flex-1" onClick={() => navigate(-1)}>
+          <Button type="button" variant="outlined" className="flex-1" onClick={cancel}>
             취소
           </Button>
           <Button type="submit" variant={clubForm.canSubmit ? 'primary' : 'disabled'} className="flex-1">
