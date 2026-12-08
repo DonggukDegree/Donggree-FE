@@ -250,7 +250,7 @@ export default function Clubs() {
       {!isPending && !isError && clubs.length === 0 && (
         <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">
           {favoritesOnly && favoriteIds.length === 0
-            ? '아직 찜한 동아리가 없어요. 사진의 하트를 눌러 찜해보세요.'
+            ? '아직 찜한 동아리가 없어요. 마음에 드는 동아리를 찜해서 모아보세요.'
             : countActiveFilters(filters) > 0 || favoritesOnly
               ? '조건에 맞는 동아리가 없어요.'
               : '아직 등록된 동아리가 없어요.'}

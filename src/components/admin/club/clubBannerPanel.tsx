@@ -360,11 +360,7 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 className="text-heading-6 text-coolgray-90">{banner ? '배너 수정' : '새 배너'}</h2>
-        <ScaledBannerPreview
-          banner={preview}
-          layout="desktop"
-          label="PC 미리보기 (실제 목록 크기를 칸에 맞게 줄였어요)"
-        />
+        <ScaledBannerPreview banner={preview} layout="desktop" label="PC 미리보기" />
         <ScaledBannerPreview
           banner={preview}
           layout="mobile"
