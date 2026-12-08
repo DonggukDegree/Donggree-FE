@@ -33,6 +33,7 @@ const club = {
   ],
   canEditDirectly: false,
   firstRegistrationRewardAvailable: false,
+  favoriteCount: 0,
   updatedAt: '2026-12-01T09:00:00',
 } as unknown as TClubDetail;
 

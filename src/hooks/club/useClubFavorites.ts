@@ -40,7 +40,11 @@ export function useToggleClubFavorite() {
         trackErrorShown('club', error);
         toast.error(error.response?.data?.message ?? '찜을 저장하지 못했어요. 다시 시도해주세요.');
       },
-      onSettled: () => void queryClient.invalidateQueries({ queryKey: key }),
+      onSettled: (_data, _error, { clubId }) => {
+        void queryClient.invalidateQueries({ queryKey: key });
+        // 상세의 찜 수 안내도 서버 값으로 다시 맞춘다.
+        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GET_CLUB_DETAIL(clubId) });
+      },
     },
   );
   return (clubId: number, favorite: boolean) => mutation.mutate({ clubId, favorite });

@@ -2,7 +2,8 @@
  * [동아리] 상세 모달
  * 카드를 누르면 열린다. 동아리 주소(/clubs/{id})로 바로 열 수 있고, 그 주소의 검색 제목·설명·구조화 데이터를 채운다.
  * 비회원도 보지만 운영진 이름·학과는 서버가 주지 않아 로그인 안내로 대신한다.
- * 사진 아래 모집 상태 배지와 오른쪽 원형 버튼(수정 펜·모집 등록 +), 이름·소속·분야, 그 아래 '동아리 정보'·'모집 정보' 탭.
+ * 사진 아래 모집 상태 배지와 오른쪽 원형 버튼(수정 펜·모집 등록 +), 이름·소속·분야·찜 수(1명 이상일 때), 그 아래 '동아리 정보'·'모집 정보' 탭.
+ * 창립일·동아리방이 비어 있으면 등록 상태와 무관하게 '모름'·'없음'으로 보여준다(폼은 둘 중 하나를 고르게 한다).
  * 동아리 정보는 기본 정보 목록(동아리 관련 링크 포함) → 소개 → 운영진, 모집 정보는 상태 안내 박스 → 모집 기수·기간·관련 링크 → 모집 안내.
  * 승인 이력이 있는 회원은 바로 반영, 그 외 회원은 관리자 승인 요청이라 버튼 이름(정보 수정/수정 요청)이 달라진다.
  * 수정·모집 버튼은 교직원에게 숨기고, 비회원은 로그인 유도, 외부인은 읽기 전용 안내, 미인증 학생은 학생 인증 안내를 띄운다.
@@ -14,7 +15,7 @@ import Pencil from '@/assets/icons/pencil.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
 import { ClubShield, ClubTagChips, RecruitmentBadge } from '@/components/club/clubBadges';
 import { ClubImageFallback } from '@/components/club/clubCard';
-import ClubFavoriteButton from '@/components/club/clubFavoriteButton';
+import ClubFavoriteButton, { HEART_PATH } from '@/components/club/clubFavoriteButton';
 import Loading from '@/components/common/feedback/loading';
 import { CLUB_POINTS } from '@/constants/club';
 import usePublicViewer from '@/hooks/auth/usePublicViewer';
@@ -172,6 +173,20 @@ function DetailTabBar({ selected, onSelect }: { selected: TDetailTab; onSelect: 
   );
 }
 
+// 활동 분야 아래 찜 수 안내. 찜 하트와 같은 색·모양이며 0명이면 보이지 않는다.
+function FavoriteCount({ count }: { count: number }) {
+  // 서버가 값을 아직 주지 않는 동안(배포 순서 차이)에도 깨진 문구 없이 숨긴다.
+  if (!(count > 0)) return null;
+  return (
+    <p className="flex items-center gap-1 text-body-s font-semibold text-[#FF3B5C]">
+      <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0">
+        <path d={HEART_PATH} fill="#FF3B5C" />
+      </svg>
+      {count}명의 동글인이 찜한 동아리예요!
+    </p>
+  );
+}
+
 const unknown = <span className="text-coolgray-60">미확인</span>;
 const countText = (label: string, count: number | null) => (count === null ? `${label} 미확인` : `${label} ${count}명`);
 
@@ -181,7 +196,7 @@ function ClubInfoTab({ club }: { club: TClubDetail }) {
   return (
     <div className="flex flex-col gap-6">
       <dl className="flex flex-col gap-2">
-        <InfoRow label="창립일자">{club.foundedDate ? formatClubDate(club.foundedDate) : unknown}</InfoRow>
+        <InfoRow label="창립일자">{club.foundedDate ? formatClubDate(club.foundedDate) : '모름'}</InfoRow>
         <InfoRow label="활동 기간">
           {club.generation !== null
             ? `${club.generation}기 / ${formatClubDate(club.activityStartDate)} ~ ${formatClubDate(club.activityEndDate)}`
@@ -197,7 +212,7 @@ function ClubInfoTab({ club }: { club: TClubDetail }) {
             unknown
           )}
         </InfoRow>
-        <InfoRow label="동아리방">{club.roomLocation ?? (club.registration === 'OFFICIAL' ? '없음' : unknown)}</InfoRow>
+        <InfoRow label="동아리방">{club.roomLocation ?? '없음'}</InfoRow>
         <InfoRow label="현재 활동 상태">
           {club.activityConfirmed ? '현재 활동 중' : <span className="text-coolgray-60">현재 활동 미확인</span>}
         </InfoRow>
@@ -371,6 +386,7 @@ function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
             />
           </div>
           <ClubTagChips affiliation={club.affiliation} fields={club.fields} size="lg" />
+          <FavoriteCount count={club.favoriteCount} />
         </div>
 
         <DetailTabBar selected={tab} onSelect={setTab} />
