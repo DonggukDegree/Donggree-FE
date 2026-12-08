@@ -1,6 +1,7 @@
 /**
  * [관리자 > 동아리 관리 > 배너]
  * 왼쪽은 노출 순서대로 배너 목록(No = 노출 순서, 순서 바꾸기·노출 상태), 오른쪽은 고른 배너의 입력 폼과 실제 모양 미리보기.
+ * 미리보기는 PC·모바일 배너를 실제 목록 크기로 그린 뒤 칸 폭에 맞춰 줄여, 줄바꿈이 실제와 같게 보인다.
  * 글자 배너(라벨·제목·설명·배경색)와 이미지 배너(PC·모바일 이미지, 글자는 이미지 안에)를 고를 수 있다. 글자 칸은 아래에 글자 수/최대를 보여준다.
  * 이미지는 고르면 브라우저 안에서만 미리 보여주고, 저장할 때 서버에 올려 받은 주소로 저장한다(고르기만 한 이미지가 저장소에 남지 않게).
  */
@@ -8,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { uploadAdminClubImage } from '@/apis/club/clubAdmin';
-import ClubBannerCarousel from '@/components/club/clubBannerCarousel';
+import ClubBannerFace from '@/components/club/clubBannerFace';
 import { ChoiceChips } from '@/components/club/clubFormParts';
 import Button from '@/components/common/inputs/button';
 import Toggle from '@/components/common/inputs/toggle';
@@ -17,6 +18,7 @@ import { ADMIN_INPUT_CLASS } from '@/constants/inputStyles';
 import { useDeleteClubBanner, useMoveClubBanner, useSaveClubBanner } from '@/hooks/admin/mutations/useAdminClubActions';
 import { useAdminClubBanners } from '@/hooks/admin/queries/useAdminClubs';
 import { useModalStore } from '@/stores/modalStore';
+import type { TClubBanner } from '@/types/club/TClub';
 import type { TAdminBannerStatus, TAdminClubBanner, TClubBannerForm } from '@/types/club/TClubAdmin';
 import type { TResponseError } from '@/types/common';
 import {
@@ -26,6 +28,7 @@ import {
   toBannerSave,
   validateBannerForm,
 } from '@/utils/club/clubAdmin';
+import { bannerFrameClass, bannerFrameStyle } from '@/utils/club/clubBannerFrame';
 import { toAssetUrl } from '@/utils/club/clubImage';
 
 const STATUS_BADGE: Record<TAdminBannerStatus, string> = {
@@ -237,14 +240,40 @@ function ImagePicker({
   );
 }
 
-// 이미지 배너의 PC·모바일 이미지 칸
-// 모바일 화면(폭 639px 이하) 배너 모습. 목록 캐러셀은 화면 폭으로 이미지를 고르므로 PC에서도 보이도록 따로 그린다.
-function MobileBannerPreview({ src, alt }: { src: string; alt: string }) {
+// 실제 목록 배너 크기. PC는 목록 최대 폭(1120px - 좌우 여백 80px), 모바일은 375px 화면(좌우 여백 32px) 기준.
+const PREVIEW_SIZES = { desktop: { width: 1040, height: 256 }, mobile: { width: 343, height: 176 } } as const;
+
+// 배너를 실제 크기로 그린 뒤 칸 폭에 맞춰 통째로 줄인다. 글자가 작아 보여도 줄바꿈·여백은 실제 목록과 같다.
+function ScaledBannerPreview({
+  banner,
+  layout,
+  label,
+}: {
+  banner: TClubBanner;
+  layout: 'desktop' | 'mobile';
+  label: string;
+}) {
+  const { width, height } = PREVIEW_SIZES[layout];
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setScale(Math.min(1, entry.contentRect.width / width));
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [width]);
   return (
-    <div className="flex flex-col gap-1 pt-2">
-      <p className="text-body-xs text-coolgray-60">모바일 미리보기 (모바일 이미지가 없으면 PC 이미지를 써요)</p>
-      <div className="h-44 w-full max-w-[375px] overflow-hidden rounded-2xl bg-coolgray-10">
-        {src && <img src={toAssetUrl(src)} alt={alt} className="h-full w-full object-cover" />}
+    <div className="flex flex-col gap-1">
+      <p className="text-body-xs text-coolgray-60">{label}</p>
+      <div ref={boxRef} className="w-full" style={{ maxWidth: width, height: height * scale }}>
+        <div className="origin-top-left overflow-hidden rounded-2xl" style={{ width, transform: `scale(${scale})` }}>
+          <div style={bannerFrameStyle(banner)} className={bannerFrameClass(layout)}>
+            <ClubBannerFace banner={banner} layout={layout} />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -331,9 +360,20 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 className="text-heading-6 text-coolgray-90">{banner ? '배너 수정' : '새 배너'}</h2>
-        <p className="text-body-xs text-coolgray-60">PC 미리보기 (실제 목록에서는 PC 기준 높이로 보여요)</p>
-        <ClubBannerCarousel banners={[preview]} onSelect={() => undefined} />
-        {!isText && <MobileBannerPreview src={form.mobileImageUrl || form.imageUrl} alt={form.title} />}
+        <ScaledBannerPreview
+          banner={preview}
+          layout="desktop"
+          label="PC 미리보기 (실제 목록 크기를 칸에 맞게 줄였어요)"
+        />
+        <ScaledBannerPreview
+          banner={preview}
+          layout="mobile"
+          label={
+            isText
+              ? '모바일 미리보기 (375px 화면 기준)'
+              : '모바일 미리보기 (375px 화면 기준, 모바일 이미지가 없으면 PC 이미지를 써요)'
+          }
+        />
       </div>
 
       <ChoiceChips options={MODE_OPTIONS} selected={[form.mode]} onToggle={(value) => update('mode', value)} />
