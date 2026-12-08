@@ -218,7 +218,7 @@ function Filter() {
   );
 }
 
-// 3. 숨은 맛집: 숨은 맛집 칩을 누르면 태그 칩이 열리고, 숨은 맛집인 곳만 남색 ✨ 핀으로 바뀐다.
+// 3. 숨은 맛집: 숨은 맛집 칩을 누르면 테마 칩이 열리고, 숨은 맛집인 곳만 남색 ✨ 핀으로 바뀐 뒤 '동글맵에만' 배지가 뜬다.
 function HiddenGem() {
   const tapAt = 700;
   const pins: { category: TPlaceCategory; left: string; top: string; isGem: boolean }[] = [
@@ -237,6 +237,14 @@ function HiddenGem() {
           />
         </Tap>
         <Swap at={tapAt} before={<Chip look="selected">전체</Chip>} after={<Chip>전체</Chip>} />
+        <span className="guide-pop ml-auto self-center" style={timing(tapAt + 1300)}>
+          <span
+            className="guide-pulse block rounded-full border border-[#1f2a5c] bg-white px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-[#1f2a5c]"
+            style={timing(tapAt + 1800)}
+          >
+            동글맵에만 ✨
+          </span>
+        </span>
       </div>
       <div className="flex gap-1.5">
         {['혼밥 맛집', '공부 맛집', '지름길 맛집'].map((label, index) => (
@@ -290,7 +298,7 @@ function Register() {
   );
 }
 
-// 5. 리뷰·정보 수정: 별이 하나씩 채워지고 리뷰가 올라가며 100P, 이어서 '장소 수정' 칩이 눌리고 정보가 고쳐진다.
+// 5. 리뷰·정보 수정: 별이 하나씩 채워지고 리뷰가 올라간 뒤 100P, 이어서 '장소 수정' 칩이 눌려 정보가 고쳐진 뒤 100P.
 function Review() {
   const starGap = 180;
   const reviewAt = 300 + starGap * 5;
@@ -317,7 +325,7 @@ function Review() {
             </span>
           ))}
         </span>
-        {pointBadge(timing(reviewAt + 400), '+100P')}
+        {pointBadge(timing(reviewAt + 800), '+100P')}
       </div>
       <div className="mt-2 flex flex-col gap-1.5 rounded-lg bg-coolgray-10 p-2">
         <span className="guide-rise block h-1.5 w-full rounded-full bg-coolgray-30" style={timing(reviewAt)} />
@@ -328,6 +336,7 @@ function Review() {
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-coolgray-10">
           <span className="guide-fill block h-full bg-primary-60/50" style={timing(editAt + 300, 700)} />
         </span>
+        {pointBadge(timing(editAt + 1100), '+100P')}
       </div>
     </div>
   );

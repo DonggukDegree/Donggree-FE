@@ -194,10 +194,15 @@ export const MAP_ONBOARDING_STEPS: (TGuideStep & { illustration: TMapGuideIllust
   },
   {
     illustration: 'hiddenGem',
-    title: '동국대생만 아는 숨은 맛집',
+    title: '동글맵에만 있는 숨은 맛집',
+    lead: '동국대생이 강력히 추천하는 곳에만 따로 다는 태그예요.',
     items: [
-      { emoji: '✨', text: "'숨은 맛집' 칩을 누르면 숨은 맛집으로 꼽힌 곳만 남색 핀으로 보여요" },
-      { emoji: '🏷️', text: '혼밥·밥약·공부·지름길처럼 상황에 맞는 태그로 골라 보세요' },
+      { emoji: '✨', text: '여러 장소 중 다른 학생들에게 특히 추천하고 싶은 테마가 있는 곳에 달아요' },
+      { emoji: '🎓', text: '동국대생이라면 누구나 장소를 등록하거나 수정할 때 숨은 맛집으로 표시할 수 있어요' },
+      {
+        emoji: '🏷️',
+        text: "'숨은 맛집' 칩을 누르면 남색 핀으로 모아 보고, 혼밥·밥약·공부·지름길 같은 테마로 골라 볼 수 있어요",
+      },
     ],
   },
   {
@@ -220,7 +225,7 @@ export const MAP_ONBOARDING_STEPS: (TGuideStep & { illustration: TMapGuideIllust
   },
   {
     illustration: 'controls',
-    title: '지도 버튼도 써 보세요',
+    title: '버튼으로 빠르게 이동해요',
     items: [
       { emoji: '📍', text: '내 위치 버튼으로 지금 있는 곳을 지도에 표시해요. 위치는 저장하지 않아요' },
       { emoji: '🏫', text: '학교 버튼을 누르면 언제든 학교 앞으로 돌아와요' },
