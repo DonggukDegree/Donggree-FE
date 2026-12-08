@@ -87,10 +87,10 @@
   }
 }
 
-/* 누른 자리에서 퍼지는 물결. 끝나면 보이지 않는다. */
+/* 누른 자리에서 퍼지는 물결. 누르기 전(지연 동안)과 끝난 뒤에는 보이지 않도록 시작 모습을 미리 채우지 않는다. */
 .guide-ripple {
   opacity: 0;
-  animation: guide-ripple 0.7s ease-out var(--delay, 0s) both;
+  animation: guide-ripple 0.7s ease-out var(--delay, 0s) forwards;
 }
 @keyframes guide-ripple {
   from {
