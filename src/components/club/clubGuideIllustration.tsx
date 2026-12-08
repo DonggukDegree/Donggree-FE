@@ -213,7 +213,7 @@ function Update() {
     'inline-flex items-center whitespace-nowrap rounded-[3px] px-2 py-1 text-body-xs font-semibold leading-none text-white';
   return (
     <div className="w-56 overflow-hidden rounded-xl bg-white shadow-sm">
-      <div className="flex h-11 items-center justify-center bg-primary-30 text-[24px]">🎸</div>
+      <div className="flex h-11 items-center justify-center bg-coolgray-10 text-[24px]">🎸</div>
       <div className="flex flex-col gap-2 p-3">
         <div className="flex items-center justify-between">
           <span className="relative inline-flex">
