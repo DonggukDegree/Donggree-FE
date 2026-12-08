@@ -3,6 +3,7 @@
  * 쇼핑몰 콘셉트. 자주 묻는 질문처럼 가운데 아이콘·제목, 그 아래 자동으로 넘어가는 광고 배너,
  * 필터 바로 위 오른쪽에 내 요청 내역·신규 동아리 등록·사용 설명(?, 누구에게나), 필터(소속 분류·활동 분야·모집 상태)와 정렬(이름·마감 임박·인원 많은·오래된 순),
  * 그 아래 4:3 카드 갤러리(모바일 2열·태블릿 3열·PC 4열). 목록은 커서 기반으로 12개씩 받고, 목록 끝에 가까워지면 자동으로 이어 받는다(불러오는 동안 카드 뼈대). 카드를 누르면 동아리 주소(/clubs/{id}, 검색 노출용)로 옮겨 상세 모달이 열리고 뒤로가기로 닫힌다. 예전 주소(?club=ID)는 새 주소로 바꾼다.
+ * 처음 들어오면 사용 설명을 한 번 자동으로 띄운다(동아리 주소로 바로 들어왔으면 상세를 닫은 뒤). 다시 보려면 ? 버튼.
  * 오른쪽 아래 떠 있는 버튼: 맨 위로 가기, 그 아래 찜한 동아리만 모아보기(다시 누르면 전체).
  * 목록·배너·찜은 BE 동아리 API(apis/club/club.ts)에서 받는다.
  * 내 요청 내역·신규 동아리 등록 버튼은 교직원(학생이 될 수 없음)에게 숨긴다. 비회원이 누르면 로그인 유도, 외부인은 읽기 전용 안내,
@@ -42,6 +43,7 @@ import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
 import { promptLogin } from '@/utils/auth/loginPrompt';
 import { countActiveFilters, EMPTY_CLUB_FILTERS, parseClubIdParam, showsClubWriteActions } from '@/utils/club/club';
+import { hasSeenClubGuide } from '@/utils/club/clubGuide';
 import { isStudentMember } from '@/utils/user/memberType';
 
 const PILL_BUTTON_CLASS =
@@ -93,6 +95,22 @@ export default function Clubs() {
   useEffect(() => {
     if (isError) trackErrorShown('club', error, true);
   }, [isError, error]);
+  // 처음 온 사람에게 사용 설명을 한 번 띄운다. 동아리 주소로 바로 들어왔으면 상세를 닫은 뒤 띄우고,
+  // 다른 모달(로그인 유도 등)이 떠 있으면 덮지 않는다. 본 기록은 설명을 닫을 때 남긴다.
+  useEffect(() => {
+    if (selectedClubId !== null || hasSeenClubGuide()) return;
+    const modal = useModalStore.getState();
+    if (modal.type !== null) return;
+    modal.openClubGuide();
+    trackEvent('club_guide_shown');
+  }, [selectedClubId]);
+  // 사용 설명은 전역 모달이라, 뒤로 가기 등으로 화면을 떠나면 다른 화면에 남지 않도록 닫는다.
+  useEffect(
+    () => () => {
+      if (useModalStore.getState().type === 'clubGuide') useModalStore.getState().closeModal();
+    },
+    [],
+  );
   // 예전 동아리 주소(/clubs?club=ID, 배너·공유 링크)는 동아리별 주소로 바꾼다.
   useEffect(() => {
     if (legacyClubId !== null) navigate(getClubPagePath(legacyClubId), { replace: true });

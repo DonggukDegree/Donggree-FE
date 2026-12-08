@@ -2,6 +2,7 @@
  * [공용] 비회원 로그인 유도 판정 (동글맵·동아리 쇼핑)
  * 들어오자마자 띄우지 않고, 장소·동아리를 누르거나(place_click·club_click) 찜·쓰기를 시도하거나(favorite·write)
  * 화면에 15초 머무르면(timer) 띄운다. 한 번 뜨면 닫을 수 없어 가장 먼저 생긴 계기만 기록한다. 회원은 어떤 경우에도 띄우지 않는다.
+ * 15초가 됐을 때 사용 설명(동글맵 튜토리얼·동아리 쇼핑 사용 설명)을 보고 있으면 덮지 않고, 설명을 닫은 뒤 띄운다.
  */
 import { useModalStore } from '@/stores/modalStore';
 import { trackEvent } from '@/utils/analytics/analytics';
@@ -28,6 +29,8 @@ export const promptLogin = (trigger: TLoginPromptTrigger, pathname: string) => {
   return true;
 };
 
+const GUIDE_MODAL_TYPES: ReadonlySet<string | null> = new Set(['mapOnboarding', 'clubGuide']);
+
 /** 비회원이면 일정 시간 뒤 유도를 예약하고 취소 함수를 돌려준다. 회원이면 예약하지 않는다. */
 export const scheduleLoginPrompt = (
   isGuest: boolean,
@@ -35,8 +38,22 @@ export const scheduleLoginPrompt = (
   delay = LOGIN_PROMPT_DELAY_MS,
 ) => {
   if (!isGuest) return () => {};
-  const timer = setTimeout(() => onPrompt('timer'), delay);
-  return () => clearTimeout(timer);
+  let stopWaiting = () => {};
+  const timer = setTimeout(() => {
+    if (!GUIDE_MODAL_TYPES.has(useModalStore.getState().type)) {
+      onPrompt('timer');
+      return;
+    }
+    stopWaiting = useModalStore.subscribe((state) => {
+      if (GUIDE_MODAL_TYPES.has(state.type)) return;
+      stopWaiting();
+      onPrompt('timer');
+    });
+  }, delay);
+  return () => {
+    clearTimeout(timer);
+    stopWaiting();
+  };
 };
 
 /** 장소·동아리 선택이나 찜·쓰기 전에 확인한다. 비회원이면 유도를 띄우고 false(진행 중단)를 돌려준다. */
