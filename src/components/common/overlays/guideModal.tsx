@@ -85,7 +85,7 @@ export default function GuideModal<TStep extends TGuideStep>({
 
         <div className="flex flex-col items-center gap-5 px-6 pt-6 pb-6">
           {/* 단계마다 목록 길이가 달라도 점·버튼 위치가 덜 흔들리도록 최소 높이를 둔다. */}
-          <div className="flex min-h-64 w-full flex-col gap-3">
+          <div className="flex min-h-66 w-full flex-col gap-3">
             <div className="flex flex-col items-center gap-1 text-center">
               <h2 id={titleId} className="break-keep text-heading-5 text-coolgray-90">
                 {step.title}
