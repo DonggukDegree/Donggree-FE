@@ -175,7 +175,8 @@ function DetailTabBar({ selected, onSelect }: { selected: TDetailTab; onSelect: 
 
 // 활동 분야 아래 찜 수 안내. 찜 하트와 같은 색·모양이며 0명이면 보이지 않는다.
 function FavoriteCount({ count }: { count: number }) {
-  if (count <= 0) return null;
+  // 서버가 값을 아직 주지 않는 동안(배포 순서 차이)에도 깨진 문구 없이 숨긴다.
+  if (!(count > 0)) return null;
   return (
     <p className="flex items-center gap-1 text-body-s font-semibold text-[#FF3B5C]">
       <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0">
