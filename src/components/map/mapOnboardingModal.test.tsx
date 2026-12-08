@@ -1,11 +1,14 @@
 /** [동글맵] 첫 방문 튜토리얼 모달의 첫 단계 구성 검사 */
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import MapOnboardingModal from '@/components/map/mapOnboardingModal';
 import { MAP_ONBOARDING_STEPS } from '@/constants/place';
+import { useModalStore } from '@/stores/modalStore';
 
 describe('MapOnboardingModal', () => {
+  afterEach(() => useModalStore.getState().closeModal());
+
   it('첫 단계는 이미지 자리·제목·본문·진행 점 4개와 다음 버튼만 보여주고 이전 버튼은 없다', () => {
     const html = renderToStaticMarkup(<MapOnboardingModal />);
 
@@ -20,6 +23,20 @@ describe('MapOnboardingModal', () => {
     expect(html).toContain('>다음</button>');
     expect(html).not.toContain('이전');
     expect(html).not.toContain('시작하기');
+  });
+
+  it('첫 방문 튜토리얼에는 닫기 버튼이 없다', () => {
+    expect(renderToStaticMarkup(<MapOnboardingModal />)).not.toContain('사용 설명 닫기');
+  });
+
+  it('? 버튼으로 다시 열면 다른 모달이 있어도 다시 보기로 열리고, 닫으면 초기화된다', () => {
+    useModalStore.getState().openFenceHelp();
+    useModalStore.getState().replayMapOnboarding();
+    expect(useModalStore.getState()).toMatchObject({ type: 'mapOnboarding', mapOnboardingReplay: true });
+
+    useModalStore.getState().closeModal();
+    useModalStore.getState().openMapOnboarding();
+    expect(useModalStore.getState()).toMatchObject({ type: 'mapOnboarding', mapOnboardingReplay: false });
   });
 
   it('튜토리얼은 4단계이고 마지막은 숨은 맛집 안내다', () => {

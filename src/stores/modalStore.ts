@@ -4,7 +4,7 @@
  * 실제 렌더는 레이아웃의 ModalProvider가 type을 보고 결정한다.
  *  - alert: 안내 / onboarding: 온보딩 / confirm: 관리자 저장 확인 / survey: 만족도 조사
  *  - studentVerification: 동글맵·동아리 쓰기 전 학생 인증 안내(학교 이메일·성적표 두 경로, 화면별 문구·돌아갈 곳)
- *  - mapOnboarding: 동글맵 첫 방문 튜토리얼 / clubGuide: 동아리 쇼핑 사용 설명
+ *  - mapOnboarding: 동글맵 첫 방문 튜토리얼(? 버튼으로 다시 보면 닫기 가능) / clubGuide: 동아리 쇼핑 사용 설명
  *  - loginPrompt: 동글맵·동아리 쇼핑 비회원 로그인 유도(닫기 없음, 화면을 떠날 때만 닫힘)
  *  - fenceResult: 울타리치기 완성 결과·통계(결과 없이 열면 통계만) / fenceHelp: 울타리치기 게임 방법
  */
@@ -78,6 +78,7 @@ interface IModalState {
   loginPrompt: ILoginPromptContent | null;
   mysteryDate: string | null;
   verificationContext: TVerificationContext;
+  mapOnboardingReplay: boolean; // 지도 ? 버튼으로 다시 연 튜토리얼이면 true(언제든 닫을 수 있다)
   fenceResult: IFenceResultContent | null;
   fenceNewGame: (() => void) | null; // 결과 없이 통계만 열어도 새 판을 시작할 수 있게 따로 둔다
   alertContent: IAlertContent | null;
@@ -91,6 +92,7 @@ interface IModalActions {
   openSurvey: () => void;
   openStudentVerification: (context?: TVerificationContext) => void;
   openMapOnboarding: () => void;
+  replayMapOnboarding: () => void;
   openClubGuide: () => void;
   openLoginPrompt: (content: ILoginPromptContent) => void;
   closeModal: () => void;
@@ -108,6 +110,7 @@ const initialState: IModalState = {
   loginPrompt: null,
   mysteryDate: null,
   verificationContext: 'place',
+  mapOnboardingReplay: false,
   fenceResult: null,
   fenceNewGame: null,
   alertContent: null,
@@ -126,6 +129,8 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
     set({ ...initialState, type: 'studentVerification', verificationContext: context }),
   // 튜토리얼은 이미 열린 다른 모달을 덮어쓰지 않는다.
   openMapOnboarding: () => set((state) => (state.type === null ? { ...initialState, type: 'mapOnboarding' } : state)),
+  // 사용자가 직접 다시 보는 튜토리얼은 바로 연다.
+  replayMapOnboarding: () => set({ ...initialState, type: 'mapOnboarding', mapOnboardingReplay: true }),
   openClubGuide: () => set({ ...initialState, type: 'clubGuide' }),
   // 로그인 유도는 튜토리얼 등 열린 모달을 덮는다. 로그인 없이는 더 볼 수 없게 하는 마지막 단계라서다.
   openLoginPrompt: (content) => set({ ...initialState, type: 'loginPrompt', loginPrompt: content }),
