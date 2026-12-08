@@ -181,3 +181,70 @@ export const CLUB_BANNER_STATUS_LABELS: Record<TAdminBannerStatus, string> = {
   ENDED: '노출 종료',
   OFF: '꺼짐',
 };
+
+// ── 사용 설명 ──
+// 동아리 쇼핑 사용 설명 모달 단계. illustration은 단계 위쪽 애니메이션 그림(clubGuideIllustration) 종류.
+export type TClubGuideIllustration = 'filter' | 'verify' | 'kinds' | 'active' | 'register' | 'update';
+export const CLUB_GUIDE_STEPS: {
+  illustration: TClubGuideIllustration;
+  title: string;
+  lead?: string;
+  items: { emoji: string; text: string }[];
+}[] = [
+  {
+    illustration: 'filter',
+    title: '믿고 지원하는 동아리 쇼핑',
+    lead: '누구나 안심하고 지원할 수 있도록 만들었어요.',
+    items: [
+      { emoji: '❌', text: '불순한 목적을 가진 동아리' },
+      { emoji: '❌', text: '실체 없는 허위 동아리' },
+      { emoji: '✅', text: '동국대생이 검증한 안전한 동아리만 모았어요' },
+    ],
+  },
+  {
+    illustration: 'verify',
+    title: '이렇게 검증해요',
+    items: [
+      { emoji: '🎓', text: '인증된 동국대생만 등록을 요청할 수 있어요' },
+      { emoji: '🔍', text: '관리자가 안전한 동아리인지 직접 찾아봐요' },
+      { emoji: '📞', text: '필요하면 요청자 연락처로 활동 내용을 한 번 더 확인해요' },
+      { emoji: '✅', text: '검증을 통과해 승인된 동아리만 올라가요' },
+    ],
+  },
+  {
+    illustration: 'kinds',
+    title: '동국대생을 모집한다면 어디든',
+    lead: '교내 중앙동아리만이 아니에요.',
+    items: [
+      { emoji: '📚', text: '학과 소모임' },
+      { emoji: '🤝', text: '여러 학교가 함께하는 연합 동아리' },
+      { emoji: '🗳️', text: '학생회 같은 학생자치기구까지 등록할 수 있어요' },
+    ],
+  },
+  {
+    illustration: 'active',
+    title: '지금도 활동 중인지 확인해요',
+    items: [
+      { emoji: '📅', text: '등록할 때 동아리 활동 기간을 함께 받아요' },
+      { emoji: '🔄', text: '최소 6개월마다 정보를 업데이트받아요' },
+      { emoji: '🟢', text: "그래서 '현재 활동 중'인 동아리인지 바로 알 수 있어요" },
+    ],
+  },
+  {
+    illustration: 'register',
+    title: '우리 동아리도 올려 보세요',
+    items: [
+      { emoji: '✍️', text: "'신규 동아리 등록'으로 등록을 요청하면 돼요" },
+      { emoji: '📝', text: '자세히 소개할수록 신뢰도가 높아져 더 빨리 승인돼요' },
+      { emoji: '🙌', text: '동아리를 찾는 학생들도 믿고 지원할 수 있어요' },
+    ],
+  },
+  {
+    illustration: 'update',
+    title: '정보 수정과 모집 등록',
+    items: [
+      { emoji: '✏️', text: '등록된 동아리 정보가 부족하면 동아리 상세의 연필 버튼으로 고칠 수 있어요' },
+      { emoji: '➕', text: '신규 부원을 모집할 때는 + 버튼으로 모집을 등록해 모집 중임을 알려요' },
+    ],
+  },
+];

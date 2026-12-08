@@ -116,6 +116,8 @@ export const EVENT_NAMES = {
   club_sort_select: '동아리 정렬 변경',
   club_apply_link_click: '동아리 관련 링크 클릭',
   club_requests_open: '동아리 내 요청 내역 열기',
+  club_guide_open: '동아리 쇼핑 사용 설명 열기',
+  club_guide_complete: '동아리 쇼핑 사용 설명 끝까지 보기',
   club_register_start: '동아리 등록 시작',
   club_register_complete: '동아리 등록 요청 완료',
   club_edit_start: '동아리 정보 수정 시작',

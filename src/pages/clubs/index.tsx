@@ -1,7 +1,7 @@
 /**
  * [동아리] 목록 페이지 (/clubs)
  * 쇼핑몰 콘셉트. 자주 묻는 질문처럼 가운데 아이콘·제목, 그 아래 자동으로 넘어가는 광고 배너,
- * 필터 바로 위 오른쪽에 내 요청 내역·신규 동아리 등록, 필터(소속 분류·활동 분야·모집 상태)와 정렬(이름·마감 임박·인원 많은·오래된 순),
+ * 필터 바로 위 오른쪽에 내 요청 내역·신규 동아리 등록·사용 설명(?, 누구에게나), 필터(소속 분류·활동 분야·모집 상태)와 정렬(이름·마감 임박·인원 많은·오래된 순),
  * 그 아래 4:3 카드 갤러리(모바일 2열·태블릿 3열·PC 4열). 목록은 커서 기반으로 12개씩 받고, 목록 끝에 가까워지면 자동으로 이어 받는다(불러오는 동안 카드 뼈대). 카드를 누르면 동아리 주소(/clubs/{id}, 검색 노출용)로 옮겨 상세 모달이 열리고 뒤로가기로 닫힌다. 예전 주소(?club=ID)는 새 주소로 바꾼다.
  * 오른쪽 아래 떠 있는 버튼: 맨 위로 가기, 그 아래 찜한 동아리만 모아보기(다시 누르면 전체).
  * 목록·배너·찜은 BE 동아리 API(apis/club/club.ts)에서 받는다.
@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
+import Help from '@/assets/icons/help.svg?react';
 import Users from '@/assets/icons/users.svg?react';
 import ClubBannerCarousel from '@/components/club/clubBannerCarousel';
 import ClubCard, { ClubCardSkeleton } from '@/components/club/clubCard';
@@ -63,6 +64,7 @@ export default function Clubs() {
   const legacyClubId = parseClubIdParam(searchParams.get('club'));
   const { user, isGuest } = usePublicViewer();
   const openStudentVerification = useModalStore((state) => state.openStudentVerification);
+  const openClubGuide = useModalStore((state) => state.openClubGuide);
   useLoginPrompt(isGuest);
   const isLoginPromptOpen = useModalStore((state) => state.type === 'loginPrompt');
   const [filters, setFilters] = useState<TClubFilters>(EMPTY_CLUB_FILTERS);
@@ -192,6 +194,11 @@ export default function Clubs() {
     setIsRequestsOpen(true);
   };
 
+  const openGuide = () => {
+    trackEvent('club_guide_open');
+    openClubGuide();
+  };
+
   return (
     <div
       className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-8 lg:gap-8 lg:px-10 lg:py-16"
@@ -213,16 +220,26 @@ export default function Clubs() {
       {banners && <ClubBannerCarousel banners={banners} onSelect={openBanner} />}
 
       <div ref={listTopRef} className="flex scroll-mt-24 flex-col gap-3">
-        {showsClubWriteActions(user) && (
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={openRequests} className={PILL_BUTTON_CLASS}>
-              내 요청 내역
-            </button>
-            <button type="button" onClick={startRegister} className={PILL_BUTTON_CLASS}>
-              신규 동아리 등록
-            </button>
-          </div>
-        )}
+        <div className="flex justify-end gap-2">
+          {showsClubWriteActions(user) && (
+            <>
+              <button type="button" onClick={openRequests} className={PILL_BUTTON_CLASS}>
+                내 요청 내역
+              </button>
+              <button type="button" onClick={startRegister} className={PILL_BUTTON_CLASS}>
+                신규 동아리 등록
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            aria-label="동아리 쇼핑 사용 설명"
+            onClick={openGuide}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-coolgray-30 bg-white text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
+          >
+            <Help aria-hidden="true" className="h-5 w-5" />
+          </button>
+        </div>
         <ClubFilterBar filters={filters} sort={sort} onToggle={toggleFilter} onSortChange={changeSort} />
       </div>
 
@@ -249,11 +266,17 @@ export default function Clubs() {
       )}
       {!isPending && !isError && clubs.length === 0 && (
         <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">
-          {favoritesOnly && favoriteIds.length === 0
-            ? '아직 찜한 동아리가 없어요. 마음에 드는 동아리를 찜해서 모아보세요.'
-            : countActiveFilters(filters) > 0 || favoritesOnly
-              ? '조건에 맞는 동아리가 없어요.'
-              : '아직 등록된 동아리가 없어요.'}
+          {favoritesOnly && favoriteIds.length === 0 ? (
+            // 모바일·태블릿에서는 두 문장을 나눠 한 줄씩 보여준다.
+            <>
+              아직 찜한 동아리가 없어요.
+              <br className="lg:hidden" /> 마음에 드는 동아리를 찜해서 모아보세요.
+            </>
+          ) : countActiveFilters(filters) > 0 || favoritesOnly ? (
+            '조건에 맞는 동아리가 없어요.'
+          ) : (
+            '아직 등록된 동아리가 없어요.'
+          )}
         </p>
       )}
       {(isPending || clubs.length > 0) && (
