@@ -162,7 +162,7 @@ export const CLUB_REGISTRATION_LABELS: Record<TClubRegistration, string> = {
 
 export const CLUB_BANNER_LIMITS = {
   EYEBROW_MAX: 12,
-  TITLE_MAX: 30,
+  TITLE_MAX: 40,
   DESCRIPTION_MAX: 60,
 };
 
