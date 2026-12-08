@@ -218,7 +218,7 @@ function Filter() {
   );
 }
 
-// 3. 숨은 맛집: 숨은 맛집 칩을 누르면 테마 칩이 열리고, 숨은 맛집인 곳만 남색 ✨ 핀으로 바뀐 뒤 '동글맵에만' 배지가 뜬다.
+// 3. 숨은 맛집: 숨은 맛집 칩을 누르면 테마 칩이 열리고, 숨은 맛집인 곳만 남색 ✨ 핀으로 바뀐다.
 function HiddenGem() {
   const tapAt = 700;
   const pins: { category: TPlaceCategory; left: string; top: string; isGem: boolean }[] = [
@@ -237,14 +237,6 @@ function HiddenGem() {
           />
         </Tap>
         <Swap at={tapAt} before={<Chip look="selected">전체</Chip>} after={<Chip>전체</Chip>} />
-        <span className="guide-pop ml-auto self-center" style={timing(tapAt + 1300)}>
-          <span
-            className="guide-pulse block rounded-full border border-[#1f2a5c] bg-white px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-[#1f2a5c]"
-            style={timing(tapAt + 1800)}
-          >
-            동글맵에만 ✨
-          </span>
-        </span>
       </div>
       <div className="flex gap-1.5">
         {['혼밥 맛집', '공부 맛집', '지름길 맛집'].map((label, index) => (

@@ -195,13 +195,13 @@ export const MAP_ONBOARDING_STEPS: (TGuideStep & { illustration: TMapGuideIllust
   {
     illustration: 'hiddenGem',
     title: '동글맵에만 있는 숨은 맛집',
-    lead: '동국대생이 강력히 추천하는 곳에만 따로 다는 태그예요.',
+    lead: '동국대생이 강력히 추천하는 곳에만 다는 태그예요.',
     items: [
       { emoji: '✨', text: '여러 장소 중 다른 학생들에게 특히 추천하고 싶은 테마가 있는 곳에 달아요' },
       { emoji: '🎓', text: '동국대생이라면 누구나 장소를 등록하거나 수정할 때 숨은 맛집으로 표시할 수 있어요' },
       {
         emoji: '🏷️',
-        text: "'숨은 맛집' 칩을 누르면 남색 핀으로 모아 보고, 혼밥·밥약·공부·지름길 같은 테마로 골라 볼 수 있어요",
+        text: "'숨은 맛집' 칩을 누르면 혼밥·밥약·공부·지름길 같은 테마로 골라 볼 수 있어요",
       },
     ],
   },
