@@ -104,6 +104,8 @@ export type TClubDetail = Omit<TClubSummary, 'imageUrls'> & {
   canEditDirectly: boolean;
   // 아직 회원 최초 등록자가 없는 동아리(관리자 임시 등록)면 첫 승인 시 500P.
   firstRegistrationRewardAvailable: boolean;
+  // 이 동아리를 찜한 회원 수(탈퇴 회원 제외).
+  favoriteCount: number;
   updatedAt: string;
 };
 
