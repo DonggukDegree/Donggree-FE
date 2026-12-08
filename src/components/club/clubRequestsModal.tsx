@@ -49,7 +49,7 @@ export default function ClubRequestsModal({ onClose }: { onClose: () => void }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-overlay lg:items-center lg:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 lg:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -58,7 +58,7 @@ export default function ClubRequestsModal({ onClose }: { onClose: () => void }) 
         role="dialog"
         aria-modal="true"
         aria-labelledby="club-requests-title"
-        className="flex max-h-[85dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-2xl bg-white lg:rounded-2xl"
+        className="flex max-h-[80dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-white"
       >
         <div className="flex items-center justify-between border-b border-coolgray-20 px-5 py-4">
           <h2 id="club-requests-title" className="text-heading-6 text-coolgray-90">
