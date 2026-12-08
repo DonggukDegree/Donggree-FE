@@ -119,8 +119,8 @@ export default function GuideModal<TStep extends TGuideStep>({
             ))}
           </ol>
 
-          {/* 첫 단계에도 자리는 남겨 다음 버튼이 항상 오른쪽 끝에 오게 한다. */}
-          <div className="flex w-full items-center justify-between gap-3">
+          {/* 첫 단계에도 자리는 남겨 다음 버튼이 항상 오른쪽 끝에 오게 하고, 이전 버튼(테두리) 높이로 줄 높이를 고정한다. */}
+          <div className="flex min-h-11 w-full items-center justify-between gap-3">
             {isFirst ? (
               <span aria-hidden="true" />
             ) : (
