@@ -96,15 +96,15 @@ export const clubFormFromDetail = (club: TClubDetail): TClubForm => {
     fields: [...club.fields],
     description: club.description,
     foundedDate: club.foundedDate ?? '',
-    // 임시 등록 동아리는 창립일을 아직 모르는 상태라 '모름'으로 채우지 않는다.
-    foundedUnknown: club.registration === 'OFFICIAL' && club.foundedDate === null,
+    // 폼은 창립일을 넣거나 '모르겠어요'를 체크해야 저장되므로, 비어 있으면 등록 상태와 무관하게 체크로 되살린다.
+    foundedUnknown: club.foundedDate === null,
     hasGeneration: club.generation !== null,
     generation: club.generation?.toString() ?? '',
     activityStartDate: club.activityStartDate ?? '',
     activityEndDate: club.activityEndDate ?? '',
     roomLocation: club.roomLocation ?? '',
-    // 임시 등록 동아리는 동아리방을 아직 모르는 상태라 '없음'으로 채우지 않는다.
-    noRoom: club.registration === 'OFFICIAL' && club.roomLocation === null,
+    // 동아리방도 위치를 넣거나 '없음'을 체크해야 저장되므로, 비어 있으면 '없음'으로 되살린다.
+    noRoom: club.roomLocation === null,
     generationMemberCount: club.generationMemberCount?.toString() ?? '',
     totalMemberCount: club.totalMemberCount?.toString() ?? '',
     officers: club.officers.map((officer) => ({ key: createRowKey('officer'), ...officer })),

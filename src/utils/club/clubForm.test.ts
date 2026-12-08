@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { TClubDetail } from '@/types/club/TClub';
 import type { TClubForm, TClubRecruitmentForm } from '@/types/club/TClubForm';
 import {
+  clubFormFromDetail,
   clubFormFromSave,
   createEmptyClubForm,
   createRecruitmentForm,
@@ -265,5 +267,45 @@ describe('보낸 요청으로 다시 채우기', () => {
     expect(form.requesterRole).toBe('MEMBER');
     expect(form.consent).toBe(false);
     expect(toRecruitmentSaveRequest({ ...form, consent: true }, true)).toEqual(body);
+  });
+});
+
+describe('clubFormFromDetail', () => {
+  const detail = (patch: Partial<TClubDetail>): TClubDetail =>
+    ({
+      id: 1,
+      name: '소리마루',
+      affiliation: 'CENTRAL',
+      fields: ['PERFORMANCE'],
+      registration: 'PROVISIONAL',
+      description: '밴드 동아리예요.',
+      foundedDate: null,
+      generation: null,
+      activityStartDate: null,
+      activityEndDate: null,
+      roomLocation: null,
+      generationMemberCount: null,
+      totalMemberCount: null,
+      officers: [],
+      links: [],
+      images: [],
+      representativeImageId: null,
+      ...patch,
+    }) as unknown as TClubDetail;
+
+  it('임시 등록이어도 비어 있는 창립일·동아리방은 모르겠어요·없음 체크로 되살린다', () => {
+    for (const registration of ['PROVISIONAL', 'OFFICIAL'] as const) {
+      const form = clubFormFromDetail(detail({ registration }));
+      expect(form.foundedUnknown).toBe(true);
+      expect(form.noRoom).toBe(true);
+    }
+  });
+
+  it('값이 있으면 체크하지 않고 값을 채운다', () => {
+    const form = clubFormFromDetail(detail({ foundedDate: '1987-03-02', roomLocation: '학생회관 312호' }));
+    expect(form.foundedUnknown).toBe(false);
+    expect(form.foundedDate).toBe('1987-03-02');
+    expect(form.noRoom).toBe(false);
+    expect(form.roomLocation).toBe('학생회관 312호');
   });
 });
