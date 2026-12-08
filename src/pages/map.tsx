@@ -11,7 +11,7 @@
  * 신고 모달은 시트 위에 띄운다.
  * 레이아웃은 /map에서만 폭 제한·푸터를 풀고 헤더 아래 화면 전체를 지도로 쓴다.
  * 이 브라우저에서 튜토리얼을 끝까지 본 적이 없으면 처음 들어올 때 4단계 튜토리얼 모달을 띄운다.
- * 칩 줄 오른쪽 끝 ? 버튼으로 튜토리얼을 언제든 다시 볼 수 있다(닫기 가능).
+ * ? 버튼(PC는 칩 줄 오른쪽 끝, 모바일·태블릿은 칩 줄 아래 오른쪽)으로 사용 설명을 언제든 다시 볼 수 있다(닫기 가능).
  * 오른쪽 아래 버튼: 확대·축소, 내 위치로 이동(브라우저 위치 권한, 위치는 화면에만 쓰고 저장·전송하지 않음), 학교로 이동, 장소 추가.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -117,9 +117,11 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const visiblePlaces = filterPlaces(places ?? [], filter);
-  // 세부 칩 줄이 열리면 안내 문구를 그 아래로 내린다.
+  // 세부 칩 줄이 열리면 칩 아래 요소를 그 아래로 내린다. 모바일·태블릿은 칩 바로 아래 오른쪽에 ? 버튼이 있어,
+  // 안내 문구가 버튼과 겹치지 않도록 한 줄 더 내린다. PC는 ? 버튼이 칩 줄 오른쪽 끝에 있다.
   const hasSubChipRow = filter.mode === 'hiddenGem' || filter.category !== null;
-  const bannerTop = hasSubChipRow ? 'top-26' : 'top-16';
+  const helpTop = hasSubChipRow ? 'top-26' : 'top-16';
+  const bannerTop = hasSubChipRow ? 'top-38 lg:top-26' : 'top-28 lg:top-16';
   const isBrowsing = mode === 'browse';
 
   useEffect(() => {
@@ -332,26 +334,27 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
       </KakaoMap>
 
       {isBrowsing && (
-        // 칩 줄 오른쪽 끝에 사용 설명(?) 버튼을 띄운다. 칩은 그 왼쪽까지만 가로로 넘긴다.
-        <div className={`absolute inset-x-0 top-3 z-20 flex items-start ${selectedId !== null ? 'lg:left-100' : ''}`}>
-          <div className="min-w-0 flex-1">
-            <PlaceCategoryChips
-              filter={filter}
-              onSelectCategory={selectCategory}
-              onToggleHiddenGem={toggleHiddenGem}
-              onToggleSubCategory={toggleSubCategory}
-              onToggleTag={toggleTag}
-            />
-          </div>
-          <button
-            type="button"
-            aria-label="동글맵 사용 설명"
-            onClick={openHelp}
-            className="mt-1 mr-4 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-coolgray-60 shadow-md hover:text-primary-60"
-          >
-            <Help aria-hidden="true" className="h-6 w-6" />
-          </button>
+        // PC는 칩을 ? 버튼 왼쪽까지만 가로로 넘긴다. 모바일·태블릿은 칩이 화면 끝까지 가고 ? 버튼은 그 아래 줄로 내린다.
+        <div className={`absolute inset-x-0 top-3 z-20 lg:right-14 ${selectedId !== null ? 'lg:left-100' : ''}`}>
+          <PlaceCategoryChips
+            filter={filter}
+            onSelectCategory={selectCategory}
+            onToggleHiddenGem={toggleHiddenGem}
+            onToggleSubCategory={toggleSubCategory}
+            onToggleTag={toggleTag}
+          />
         </div>
+      )}
+      {isBrowsing && (
+        // 사용 설명(?) 버튼. 학교로 이동 버튼과 같은 검정 아이콘.
+        <button
+          type="button"
+          aria-label="동글맵 사용 설명"
+          onClick={openHelp}
+          className={`absolute right-4 ${helpTop} z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-coolgray-90 shadow-md hover:text-primary-60 lg:top-4`}
+        >
+          <Help aria-hidden="true" className="h-6 w-6" />
+        </button>
       )}
 
       {isBrowsing && isError && (

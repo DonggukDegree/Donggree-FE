@@ -1,7 +1,4 @@
-import mapOnboarding1 from '@/assets/map/onboarding1.webp';
-import mapOnboarding2 from '@/assets/map/onboarding2.webp';
-import mapOnboarding3 from '@/assets/map/onboarding3.webp';
-import mapOnboarding4 from '@/assets/map/onboarding4.webp';
+import type { TGuideStep } from '@/types/guide';
 import type {
   TPlaceCategory,
   TPlaceReportReason,
@@ -172,26 +169,62 @@ export const PLACE_REVIEW_MORE_COUNT = 10;
 // 이 거리(m) 안의 장소는 최대로 확대해도 라벨 핀이 겹쳐 고를 수 없으므로 개수 핀 하나로 묶는다.
 export const PLACE_OVERLAP_GROUP_METERS = 5;
 
-// 동글맵 첫 방문 튜토리얼 단계. image는 4:3 프리뷰 이미지(1200×900)로, 비어 있으면 같은 비율의 빈 자리를 보여준다.
-export const MAP_ONBOARDING_STEPS: { title: string; body: string; image?: string }[] = [
+// 동글맵 사용 설명(첫 방문 튜토리얼·? 다시 보기) 단계. illustration은 단계 위쪽 애니메이션 그림(mapGuideIllustration) 종류.
+// 포인트 금액은 constants/point의 적립 기준과 같아야 한다.
+export type TMapGuideIllustration = 'intro' | 'filter' | 'hiddenGem' | 'register' | 'review' | 'controls';
+export const MAP_ONBOARDING_STEPS: (TGuideStep & { illustration: TMapGuideIllustration })[] = [
   {
-    title: '동글맵이 출시되었어요!',
-    body: '상단 칩을 눌러 학교 주변 "동글인 보증" 맛집을 알아보세요.\n기여하면 동그리 포인트도 모을 수 있어요.',
-    image: mapOnboarding1,
+    illustration: 'intro',
+    title: '동국대생이 함께 만드는 지도',
+    lead: '학교 주변 장소를 동국대생이 직접 모으고 검증해요.',
+    items: [
+      { emoji: '📍', text: '학교 반경 1.5km 안의 음식점·카페·술집·스터디 공간을 모았어요' },
+      { emoji: '🙋', text: '동국대생이 직접 등록하고, 다녀와서 리뷰로 검증한 곳이에요' },
+      { emoji: '⭐', text: '핀에 붙은 별점은 동국대생 리뷰의 평균이에요' },
+    ],
   },
   {
-    title: '좋아하는 장소를 등록해요.',
-    body: '새내기 동글인을 위해 직접 장소를 등록하고 공유해 주세요.',
-    image: mapOnboarding2,
+    illustration: 'filter',
+    title: '칩으로 원하는 장소만 골라요',
+    items: [
+      { emoji: '🍚', text: '위쪽 칩에서 음식점·카페·스터디 같은 카테고리를 골라요' },
+      { emoji: '🔎', text: '카테고리를 고르면 한식·디저트처럼 세부 종류로 더 좁힐 수 있어요' },
+      { emoji: '👆', text: '핀을 누르면 영업시간·메뉴·리뷰를 한눈에 볼 수 있어요' },
+    ],
   },
   {
-    title: '장소 정보를 보완하고, 리뷰를 적을 수 있어요.',
-    body: '장소 수정을 통해 더 나은 정보를 제공하고, 리뷰를 달아 이 장소를 검증해주세요.',
-    image: mapOnboarding3,
+    illustration: 'hiddenGem',
+    title: '동국대생만 아는 숨은 맛집',
+    items: [
+      { emoji: '✨', text: "'숨은 맛집' 칩을 누르면 숨은 맛집으로 꼽힌 곳만 남색 핀으로 보여요" },
+      { emoji: '🏷️', text: '혼밥·밥약·공부·지름길처럼 상황에 맞는 태그로 골라 보세요' },
+    ],
   },
   {
-    title: '숨은 맛집을 찾아내요!',
-    body: '동글맵만의 숨은 맛집을 등록해 동국대생만 공유하는 진짜 명소를 모아봐요.',
-    image: mapOnboarding4,
+    illustration: 'register',
+    title: '좋아하는 장소를 등록해요',
+    items: [
+      { emoji: '➕', text: '오른쪽 아래 주황색 + 버튼으로 새 장소를 등록해요' },
+      { emoji: '🎁', text: '새 장소를 등록하면 500P를 받아요' },
+      { emoji: '✨', text: '나만 알던 곳이라면 숨은 맛집으로 표시해 후배들과 나눠 주세요' },
+    ],
+  },
+  {
+    illustration: 'review',
+    title: '리뷰와 정보 수정으로 함께 다듬어요',
+    items: [
+      { emoji: '⭐', text: '다녀온 곳에 별점과 리뷰를 남기면 100P, 아직 리뷰가 없던 곳이면 500P를 받아요' },
+      { emoji: '✏️', text: "영업시간·메뉴가 달라졌다면 '장소 수정'으로 고쳐 주세요 (100P)" },
+      { emoji: '🚨', text: '폐업했거나 정보가 틀린 장소는 신고해 주세요' },
+    ],
+  },
+  {
+    illustration: 'controls',
+    title: '지도 버튼도 써 보세요',
+    items: [
+      { emoji: '📍', text: '내 위치 버튼으로 지금 있는 곳을 지도에 표시해요. 위치는 저장하지 않아요' },
+      { emoji: '🏫', text: '학교 버튼을 누르면 언제든 학교 앞으로 돌아와요' },
+      { emoji: '❓', text: '오른쪽 위 ? 버튼으로 이 설명을 다시 볼 수 있어요' },
+    ],
   },
 ];
