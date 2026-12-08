@@ -37,7 +37,11 @@ export function FormSection({
         {description && <p className="break-keep text-body-xs lg:text-body-s text-coolgray-60">{description}</p>}
       </div>
       {children}
-      {error && <p className="text-body-xs text-alert">{error}</p>}
+      {error && (
+        <p data-field-error className="text-body-xs text-alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
@@ -127,6 +131,7 @@ export function RequesterConsentFields({
           </div>
           <input
             aria-label="확인 연락처"
+            data-error-key="contact"
             value={contact}
             maxLength={CLUB_LIMITS.CONTACT_MAX}
             placeholder="example@dgu.ac.kr 또는 010-0000-0000"
@@ -153,7 +158,11 @@ export function RequesterConsentFields({
           <li>보유 기간: 요청일로부터 1년 (파기 요청 시 즉시 파기)</li>
           <li>동의하지 않으면 등록이 불가해요.</li>
         </ul>
-        {errors.consent && <p className="text-body-xs text-alert">{errors.consent}</p>}
+        {errors.consent && (
+          <p data-field-error className="text-body-xs text-alert">
+            {errors.consent}
+          </p>
+        )}
       </div>
     </div>
   );

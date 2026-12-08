@@ -7,6 +7,8 @@ import {
   createRecruitmentForm,
   isClubFormComplete,
   isRecruitmentFormComplete,
+  parseClubFormErrorKeys,
+  pickVisibleClubFormErrors,
   recruitmentFormFromSave,
   toClubSaveRequest,
   toRecruitmentSaveRequest,
@@ -36,9 +38,10 @@ describe('isClubFormComplete', () => {
     expect(isClubFormComplete(filledForm(), true)).toBe(true);
   });
 
-  it('소개는 100자 이상이어야 한다', () => {
-    expect(isClubFormComplete(filledForm({ description: '짧은 소개' }), true)).toBe(false);
-    expect(validateClubForm(filledForm({ description: '짧은 소개' }), true).description).toBeDefined();
+  it('소개는 20자 이상이어야 한다', () => {
+    expect(isClubFormComplete(filledForm({ description: '가'.repeat(19) }), true)).toBe(false);
+    expect(validateClubForm(filledForm({ description: '가'.repeat(19) }), true).description).toBeDefined();
+    expect(isClubFormComplete(filledForm({ description: '가'.repeat(20) }), true)).toBe(true);
   });
 
   it('창립일은 날짜를 쓰거나 모르겠어요를 체크해야 한다', () => {
@@ -70,6 +73,55 @@ describe('isClubFormComplete', () => {
     const form = filledForm({ generation: '', activityStartDate: '', activityEndDate: '' });
     expect(isClubFormComplete(form, true)).toBe(false);
     expect(isClubFormComplete({ ...form, hasGeneration: false }, true)).toBe(true);
+  });
+});
+
+describe('입력 오류 안내', () => {
+  it('제출 버튼 활성화는 입력칸 오류와 항상 같다(형식 오류도 버튼을 끈다)', () => {
+    const badLink = filledForm({ links: [{ key: 'a', label: '홈페이지', url: 'http://x.com' }] });
+    expect(validateClubForm(badLink, true).links).toBeDefined();
+    expect(isClubFormComplete(badLink, true)).toBe(false);
+    const badContact = filledForm({ contact: '연락처' });
+    expect(isClubFormComplete(badContact, true)).toBe(false);
+    expect(isClubFormComplete(badContact, false)).toBe(true);
+  });
+
+  it('빈 폼은 필수 항목마다 오류가 있다', () => {
+    expect(Object.keys(validateClubForm(createEmptyClubForm(), true)).sort()).toEqual(
+      [
+        'name',
+        'affiliation',
+        'fields',
+        'description',
+        'foundedDate',
+        'generation',
+        'activityPeriod',
+        'roomLocation',
+        'requesterRole',
+        'contact',
+        'consent',
+      ].sort(),
+    );
+    expect(validateClubForm(filledForm(), true)).toEqual({});
+  });
+
+  it('승인이 필요 없으면 연락처·동의 오류는 없다', () => {
+    expect(Object.keys(validateClubForm(filledForm({ name: '', contact: '', consent: false }), false))).toEqual([
+      'name',
+    ]);
+  });
+
+  it('건드린 칸의 오류만 보이고, 제출을 시도하면 모두 보인다', () => {
+    const errors = validateClubForm(createEmptyClubForm(), true);
+    expect(pickVisibleClubFormErrors(errors, new Set(), false)).toEqual({});
+    expect(pickVisibleClubFormErrors(errors, new Set(['name']), false)).toEqual({ name: errors.name });
+    expect(pickVisibleClubFormErrors(errors, new Set(), true)).toEqual(errors);
+  });
+
+  it('data-error-key 값은 공백으로 여러 키를 받고 모르는 값은 버린다', () => {
+    expect(parseClubFormErrorKeys('generation activityPeriod')).toEqual(['generation', 'activityPeriod']);
+    expect(parseClubFormErrorKeys('name unknown')).toEqual(['name']);
+    expect(parseClubFormErrorKeys(null)).toEqual([]);
   });
 });
 

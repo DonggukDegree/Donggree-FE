@@ -4,8 +4,8 @@
  */
 import ClubForm from '@/components/club/clubForm';
 import Loading from '@/components/common/feedback/loading';
+import { useAdminClubDetail } from '@/hooks/admin/queries/useAdminClubs';
 import useClubIdParam from '@/hooks/club/useClubIdParam';
-import { useClubDetail } from '@/hooks/club/useClubQueries';
 import NotFound from '@/pages/exception/notFound';
 import type { TClubDetail } from '@/types/club/TClub';
 
@@ -37,7 +37,7 @@ export function AdminClubRegister() {
 
 export function AdminClubEdit() {
   const clubId = useClubIdParam();
-  const { data: club, isPending, isError, error } = useClubDetail(clubId);
+  const { data: club, isPending, isError, error } = useAdminClubDetail(clubId);
 
   if (clubId === null) return <NotFound />;
   if (isPending) return <Loading />;
