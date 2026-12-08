@@ -1,9 +1,9 @@
 /**
  * [관리자 > 동아리 관리] API
- * 요청 승인·반려, 동아리 임시 등록·정보 수정·삭제·직접 수정 권한 회수, 목록 상단 배너 관리, 관리자 사진 올리기.
+ * 요청 승인·반려, 동아리 임시 등록·정보 수정·숨김·직접 수정 권한 회수, 목록 상단 배너 관리, 관리자 사진 올리기.
  */
 import axiosInstance from '@/apis/axiosInstance';
-import type { TClubRequestStatus, TClubSaveRequest, TClubUploadedImage } from '@/types/club/TClub';
+import type { TClubDetail, TClubRequestStatus, TClubSaveRequest, TClubUploadedImage } from '@/types/club/TClub';
 import type { TAdminClub, TAdminClubBanner, TAdminClubBannerSave, TAdminClubRequest } from '@/types/club/TClubAdmin';
 import type { TCommonResponse } from '@/types/common';
 
@@ -33,9 +33,15 @@ export const getAdminClubs = async (keyword: string): Promise<TAdminClub[]> => {
   return data.result;
 };
 
-// 동아리 삭제(되돌릴 수 없음). 분야·모집·요청 내역·직접 수정 권한·찜·사진을 함께 지우고 적립 내역은 남긴다. 없으면 404(CLUB404_1).
-export const deleteAdminClub = async (clubId: number): Promise<void> => {
-  await axiosInstance.delete(`/api/admin/clubs/${clubId}`);
+// 관리자 동아리 상세(수정 화면용). 숨긴 동아리도 준다. 없으면 404(CLUB404_1).
+export const getAdminClubDetail = async (clubId: number): Promise<TClubDetail> => {
+  const { data } = await axiosInstance.get<TCommonResponse<TClubDetail>>(`/api/admin/clubs/${clubId}`);
+  return data.result;
+};
+
+// 동아리 숨김(true)·숨김 해제(false). 숨기면 회원 목록·상세·찜·사이트맵에서 빠지고, 정보·사진·모집·찜·요청 내역은 남는다.
+export const setAdminClubHidden = async ({ clubId, hidden }: { clubId: number; hidden: boolean }): Promise<void> => {
+  await axiosInstance.patch(`/api/admin/clubs/${clubId}/hidden`, { hidden });
 };
 
 export const revokeAdminClubEditor = async ({ clubId, memberId }: { clubId: number; memberId: number }) => {

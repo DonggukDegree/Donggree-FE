@@ -10,7 +10,6 @@ import {
   parseClubFormErrorKeys,
   pickVisibleClubFormErrors,
   recruitmentFormFromSave,
-  summarizeClubFormErrors,
   toClubSaveRequest,
   toRecruitmentSaveRequest,
   validateClubForm,
@@ -39,9 +38,10 @@ describe('isClubFormComplete', () => {
     expect(isClubFormComplete(filledForm(), true)).toBe(true);
   });
 
-  it('소개는 100자 이상이어야 한다', () => {
-    expect(isClubFormComplete(filledForm({ description: '짧은 소개' }), true)).toBe(false);
-    expect(validateClubForm(filledForm({ description: '짧은 소개' }), true).description).toBeDefined();
+  it('소개는 20자 이상이어야 한다', () => {
+    expect(isClubFormComplete(filledForm({ description: '가'.repeat(19) }), true)).toBe(false);
+    expect(validateClubForm(filledForm({ description: '가'.repeat(19) }), true).description).toBeDefined();
+    expect(isClubFormComplete(filledForm({ description: '가'.repeat(20) }), true)).toBe(true);
   });
 
   it('창립일은 날짜를 쓰거나 모르겠어요를 체크해야 한다', () => {
@@ -86,29 +86,29 @@ describe('입력 오류 안내', () => {
     expect(isClubFormComplete(badContact, false)).toBe(true);
   });
 
-  it('빈 폼은 필수 항목을 폼 순서대로 요약한다', () => {
-    const labels = summarizeClubFormErrors(validateClubForm(createEmptyClubForm(), true));
-    expect(labels).toEqual([
-      '동아리 이름',
-      '소속 분류',
-      '활동 분야',
-      '동아리 소개(100자 이상)',
-      '창립일자',
-      '현재 기수',
-      '활동 기간',
-      '동아리방 위치',
-      '동아리와의 관계',
-      '연락처',
-      '개인정보 수집 동의',
-    ]);
-    expect(summarizeClubFormErrors(validateClubForm(filledForm(), true))).toEqual([]);
+  it('빈 폼은 필수 항목마다 오류가 있다', () => {
+    expect(Object.keys(validateClubForm(createEmptyClubForm(), true)).sort()).toEqual(
+      [
+        'name',
+        'affiliation',
+        'fields',
+        'description',
+        'foundedDate',
+        'generation',
+        'activityPeriod',
+        'roomLocation',
+        'requesterRole',
+        'contact',
+        'consent',
+      ].sort(),
+    );
+    expect(validateClubForm(filledForm(), true)).toEqual({});
   });
 
-  it('승인이 필요 없으면 연락처·동의는 요약에 없다', () => {
-    const labels = summarizeClubFormErrors(
-      validateClubForm(filledForm({ name: '', contact: '', consent: false }), false),
-    );
-    expect(labels).toEqual(['동아리 이름']);
+  it('승인이 필요 없으면 연락처·동의 오류는 없다', () => {
+    expect(Object.keys(validateClubForm(filledForm({ name: '', contact: '', consent: false }), false))).toEqual([
+      'name',
+    ]);
   });
 
   it('건드린 칸의 오류만 보이고, 제출을 시도하면 모두 보인다', () => {

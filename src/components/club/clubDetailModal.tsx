@@ -222,8 +222,8 @@ function ClubInfoTab({ club }: { club: TClubDetail }) {
           <ul className="flex flex-col gap-1">
             {club.officers.map((officer) => (
               <li key={`${officer.role}-${officer.name}`} className="text-body-s text-coolgray-90">
-                <span className="text-coolgray-60">{officer.role}</span> {officer.name}
-                {officer.department && <span className="text-coolgray-60"> · {officer.department}</span>}
+                <span className="text-coolgray-60">{officer.role}</span>
+                {officer.department && <span className="text-coolgray-60"> {officer.department}</span>} {officer.name}
               </li>
             ))}
           </ul>

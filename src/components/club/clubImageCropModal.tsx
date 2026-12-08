@@ -92,7 +92,7 @@ export default function ClubImageCropModal({ target, remaining, onConfirm, onCan
             value={zoom}
             aria-label="사진 확대"
             onChange={(event) => setZoom(Number(event.target.value))}
-            className="w-full cursor-pointer accent-primary-60"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-coolgray-30 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-60 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary-60 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-primary-60"
           />
         </label>
 

@@ -1,6 +1,6 @@
 /**
  * [동아리] 등록·수정·모집 폼 변환과 검증
- * 필수: 이름·소개(100자 이상)·소속 분류·활동 분야(1~3개)·창립일(날짜 또는 모름)·동아리방(위치 또는 없음), 기수제면 기수와 활동 기간.
+ * 필수: 이름·소개(20자 이상)·소속 분류·활동 분야(1~3개)·창립일(날짜 또는 모름)·동아리방(위치 또는 없음), 기수제면 기수와 활동 기간.
  * 승인이 필요한 요청이면 요청자 연락처와 수집 동의도 필수. 사진·운영진·인원은 선택.
  * 동아리 폼은 validateClubForm 결과 하나로 제출 버튼 활성화와 입력칸 오류 문구를 함께 정해 둘이 어긋나지 않게 한다.
  * 모집 폼의 is…Complete는 필수 칸이 다 찼는지만 보고, 형식 오류는 제출할 때 validate…가 알려준다.
@@ -194,29 +194,24 @@ const optionalNumber = (value: string) => (value.trim() ? Number(value) : null);
 export const isClubFormComplete = (form: TClubForm, needsApproval: boolean) =>
   Object.keys(validateClubForm(form, needsApproval)).length === 0;
 
-// 버튼 아래 '확인이 필요한 항목' 요약에 쓰는 짧은 이름. 폼에 보이는 순서대로 둔다.
-const CLUB_FORM_ERROR_LABELS: Record<TClubFormErrorKey, string> = {
-  name: '동아리 이름',
-  affiliation: '소속 분류',
-  fields: '활동 분야',
-  description: `동아리 소개(${CLUB_LIMITS.DESCRIPTION_MIN}자 이상)`,
-  foundedDate: '창립일자',
-  generation: '현재 기수',
-  activityPeriod: '활동 기간',
-  images: '사진',
-  roomLocation: '동아리방 위치',
-  memberCount: '인원(숫자)',
-  officers: '운영진(직책·이름)',
-  links: '관련 링크',
-  requesterRole: '동아리와의 관계',
-  contact: '연락처',
-  consent: '개인정보 수집 동의',
-};
-
-export const summarizeClubFormErrors = (errors: TClubFormErrors): string[] =>
-  (Object.keys(CLUB_FORM_ERROR_LABELS) as TClubFormErrorKey[])
-    .filter((key) => errors[key])
-    .map((key) => CLUB_FORM_ERROR_LABELS[key]);
+// 입력칸·묶음의 data-error-key에 쓸 수 있는 오류 키.
+const CLUB_FORM_ERROR_KEYS: ReadonlySet<string> = new Set<TClubFormErrorKey>([
+  'name',
+  'affiliation',
+  'fields',
+  'description',
+  'foundedDate',
+  'generation',
+  'activityPeriod',
+  'images',
+  'roomLocation',
+  'memberCount',
+  'officers',
+  'links',
+  'requesterRole',
+  'contact',
+  'consent',
+]);
 
 // 입력칸 아래 오류는 그 칸을 건드린 뒤(또는 제출을 시도한 뒤)에만 보여 처음 연 폼이 온통 빨갛지 않게 한다.
 export const pickVisibleClubFormErrors = (
@@ -230,7 +225,7 @@ export const pickVisibleClubFormErrors = (
 
 // 입력칸·묶음에 단 data-error-key 값(공백으로 여러 개)을 오류 키로 바꾼다. 모르는 값은 버린다.
 export const parseClubFormErrorKeys = (value: string | null | undefined): TClubFormErrorKey[] =>
-  (value ?? '').split(' ').filter((key): key is TClubFormErrorKey => key in CLUB_FORM_ERROR_LABELS);
+  (value ?? '').split(' ').filter((key): key is TClubFormErrorKey => CLUB_FORM_ERROR_KEYS.has(key));
 
 export const toClubSaveRequest = (form: TClubForm, needsApproval: boolean): TClubSaveRequest => ({
   name: form.name.trim(),

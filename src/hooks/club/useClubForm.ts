@@ -39,11 +39,9 @@ import {
   createEmptyClubForm,
   createOfficerRow,
   createRowKey,
-  isClubFormComplete,
   parseClubFormErrorKeys,
   pickVisibleClubFormErrors,
   removeLinkRow,
-  summarizeClubFormErrors,
   toClubSaveRequest,
   validateClubForm,
   validateClubImageFile,
@@ -77,9 +75,13 @@ export default function useClubForm(
   const [form, setForm] = useState<TClubForm>(() =>
     resubmit ? clubFormFromSave(resubmit.body) : club ? clubFormFromDetail(club) : createEmptyClubForm(),
   );
+  // 취소 확인에 쓰는 처음 값. 처음 값과 다르면 입력한 내용이 있는 것으로 본다.
+  const [initialForm] = useState(form);
   const [errors, setErrors] = useState<TClubFormErrors>({});
   const [touched, setTouched] = useState<ReadonlySet<TClubFormErrorKey>>(() => new Set());
   const [submitTried, setSubmitTried] = useState(false);
+  // 오류가 있는 채로 제출하면 1씩 늘려 화면이 첫 오류 칸으로 이동하게 한다.
+  const [errorFocusRequest, setErrorFocusRequest] = useState(0);
   // 크롭 화면을 기다리는 고른 사진(맨 앞이 지금 크롭 중인 사진).
   const [cropQueue, setCropQueue] = useState<TClubImageCropTarget[]>([]);
   const objectUrls = useRef<string[]>([]);
@@ -267,21 +269,13 @@ export default function useClubForm(
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setSubmitTried(true);
-      toast.error('입력하지 않았거나 잘못된 항목을 확인해주세요.');
+      setErrorFocusRequest((count) => count + 1);
       return;
     }
     mutation.mutate(form);
   };
 
   const liveErrors = validateClubForm(form, needsApproval);
-  const missingLabels = summarizeClubFormErrors(liveErrors);
-  // 제출 버튼이 꺼진 이유. 고쳐야 할 항목이 먼저, 그다음 사진 크롭 대기.
-  const blockedReason =
-    missingLabels.length > 0
-      ? `확인이 필요한 항목: ${missingLabels.join(', ')}`
-      : isUploading
-        ? '사진 자르기를 마치면 버튼이 켜져요.'
-        : null;
 
   return {
     admin,
@@ -291,14 +285,15 @@ export default function useClubForm(
       ...pickVisibleClubFormErrors(liveErrors, touched, submitTried),
       ...(errors.images && { images: errors.images }),
     },
-    blockedReason,
+    errorFocusRequest,
+    isDirty: cropQueue.length > 0 || form !== initialForm,
     touchFromElement,
     isEditing,
     needsApproval,
     isSubmitting: mutation.isPending,
     isUploading,
-    // 오류가 없고 사진 크롭이 끝나야 제출 버튼이 켜진다. 사진은 제출할 때 올린다.
-    canSubmit: isClubFormComplete(form, needsApproval) && !isUploading && !mutation.isPending,
+    // 제출 버튼은 항상 누를 수 있고, 사진 크롭 중·전송 중에만 막는다. 빠진 항목은 제출 시 오류 칸으로 안내한다.
+    canSubmit: !isUploading && !mutation.isPending,
     update,
     toggleField,
     addOfficer,
