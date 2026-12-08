@@ -55,6 +55,27 @@ describe('비회원 로그인 유도', () => {
     expect(useModalStore.getState().type).toBeNull();
   });
 
+  it('15초에 사용 설명을 보고 있으면 덮지 않고, 설명을 닫은 뒤 띄움', () => {
+    const cancel = scheduleLoginPrompt(true, prompt);
+    useModalStore.getState().openClubGuide();
+    vi.advanceTimersByTime(LOGIN_PROMPT_DELAY_MS);
+    expect(useModalStore.getState().type).toBe('clubGuide');
+    expect(track).not.toHaveBeenCalled();
+    useModalStore.getState().closeModal();
+    expect(useModalStore.getState().loginPrompt).toEqual({ trigger: 'timer', page: 'map_place' });
+    cancel();
+  });
+
+  it('사용 설명을 보는 중에 화면을 떠나면(예약 취소) 설명을 닫아도 띄우지 않음', () => {
+    const cancel = scheduleLoginPrompt(true, prompt);
+    useModalStore.getState().openMapOnboarding();
+    vi.advanceTimersByTime(LOGIN_PROMPT_DELAY_MS);
+    cancel();
+    useModalStore.getState().closeModal();
+    expect(useModalStore.getState().type).toBeNull();
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it('장소 선택은 시간과 무관하게 바로 띄우고, 이후 계기는 기록을 바꾸지 않음', () => {
     const cancel = scheduleLoginPrompt(true, prompt);
     expect(prompt('place_click')).toBe(true);
@@ -72,7 +93,7 @@ describe('비회원 로그인 유도', () => {
     expect(useModalStore.getState().loginPrompt?.trigger).toBe('write');
   });
 
-  it('튜토리얼 등 열린 모달을 덮고, 지도를 떠나면 닫힘', () => {
+  it('장소·동아리 선택 등 바로 띄우는 계기는 튜토리얼을 덮고, 지도를 떠나면 닫힘', () => {
     useModalStore.getState().openMapOnboarding();
     promptLogin('timer', '/map');
     expect(useModalStore.getState()).toMatchObject({ type: 'loginPrompt', loginPrompt: { page: 'map' } });

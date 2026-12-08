@@ -1,20 +1,14 @@
 /**
  * [동아리] 사용 설명 단계별 그림
- * 단계마다 key로 새로 그려져 들어올 때 한 번 재생되고, 강조 요소(승인 카드·활동 중 배지 등)만 계속 움직인다.
- * 장식용이라 스크린 리더에는 숨기고, 내용은 아래 문구가 전한다. 애니메이션 규칙은 clubGuide.css.
+ * 공용 GuideModal 위쪽 칸에 들어간다. 단계에 들어올 때 한 번 재생되고, 강조 요소(승인 카드·활동 중 배지 등)만 계속 움직인다.
+ * 버튼·배지는 실제 동아리 상세 화면과 같은 모양으로 그린다. 애니메이션 규칙은 guideModal.css.
  */
-import '@/components/club/clubGuide.css';
+import type { ComponentType, ReactNode } from 'react';
 
-import type { ComponentType, CSSProperties } from 'react';
-
+import Pencil from '@/assets/icons/pencil.svg?react';
+import Plus from '@/assets/icons/plus.svg?react';
 import type { TClubGuideIllustration } from '@/constants/club';
-
-// 순서대로 나타나게 할 지연(ms)과, 막대가 채워지는 시간(ms).
-const timing = (delayMs: number, durationMs?: number) =>
-  ({
-    '--delay': `${delayMs}ms`,
-    ...(durationMs === undefined ? {} : { '--duration': `${durationMs}ms` }),
-  }) as CSSProperties;
+import { guideTiming as timing } from '@/utils/guide';
 
 // 1. 목적: 수상한·허위 동아리는 걸러지고 검증된 동아리만 남는다.
 function Filter() {
@@ -28,24 +22,24 @@ function Filter() {
       {cards.map((card) => (
         <div
           key={card.label}
-          className={`relative ${card.accepted ? '' : 'club-guide-reject'}`}
+          className={`relative ${card.accepted ? '' : 'guide-reject'}`}
           style={card.accepted ? undefined : timing(card.delay + 250)}
         >
           <div
-            className={`flex w-20 flex-col items-center gap-1.5 rounded-xl bg-white px-2 py-3 shadow-sm ${card.accepted ? 'club-guide-pulse' : ''}`}
+            className={`flex w-20 flex-col items-center gap-1.5 rounded-xl bg-white px-2 py-3 shadow-sm ${card.accepted ? 'guide-pulse' : ''}`}
             style={card.accepted ? timing(card.delay + 450) : undefined}
           >
             <span className="text-[28px] leading-none">{card.emoji}</span>
             <span className="break-keep text-center text-[11px] text-coolgray-90">{card.label}</span>
             {card.accepted && (
               <span
-                className="club-guide-pop absolute inset-0 rounded-xl ring-2 ring-primary-60"
+                className="guide-pop absolute inset-0 rounded-xl ring-2 ring-primary-60"
                 style={timing(card.delay)}
               />
             )}
           </div>
           <span
-            className={`club-guide-pop absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold text-white ${card.accepted ? 'bg-chip-green' : 'bg-chip-red'}`}
+            className={`guide-pop absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold text-white ${card.accepted ? 'bg-chip-green' : 'bg-chip-red'}`}
             style={timing(card.delay)}
           >
             {card.accepted ? '✓' : '✕'}
@@ -69,23 +63,20 @@ function Verify() {
     <div className="relative flex w-full max-w-80 justify-between px-2">
       <span className="absolute top-[21px] right-10 left-10 h-0.5 bg-coolgray-20" />
       <span
-        className="club-guide-fill absolute top-[21px] right-10 left-10 h-0.5 bg-primary-60"
+        className="guide-fill absolute top-[21px] right-10 left-10 h-0.5 bg-primary-60"
         style={timing(200, gap * (steps.length - 1))}
       />
       {steps.map((step, index) => (
         <div key={step.label} className="relative flex w-16 flex-col items-center gap-1.5">
-          <span
-            className={index === steps.length - 1 ? 'club-guide-pulse' : ''}
-            style={timing(200 + gap * index + 400)}
-          >
+          <span className={index === steps.length - 1 ? 'guide-pulse' : ''} style={timing(200 + gap * index + 400)}>
             <span
-              className="club-guide-light flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary-60 bg-primary-30 text-[20px]"
+              className="guide-light flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary-60 bg-primary-30 text-[20px]"
               style={timing(200 + gap * index)}
             >
               {step.emoji}
             </span>
           </span>
-          <span className="club-guide-rise text-[11px] text-coolgray-90" style={timing(200 + gap * index)}>
+          <span className="guide-rise text-[11px] text-coolgray-90" style={timing(200 + gap * index)}>
             {step.label}
           </span>
         </div>
@@ -108,7 +99,7 @@ function Kinds() {
         {kinds.map((kind, index) => (
           <span
             key={kind.label}
-            className="club-guide-pop flex items-center justify-center gap-1.5 rounded-full border border-primary-60 bg-white px-3 py-2 text-[13px] font-semibold text-coolgray-90 shadow-sm"
+            className="guide-pop flex items-center justify-center gap-1.5 rounded-full border border-primary-60 bg-white px-3 py-2 text-[13px] font-semibold text-coolgray-90 shadow-sm"
             style={timing(200 + index * 350)}
           >
             <span aria-hidden="true">{kind.emoji}</span>
@@ -116,23 +107,25 @@ function Kinds() {
           </span>
         ))}
       </div>
-      <span className="club-guide-rise text-[12px] font-semibold text-primary-90" style={timing(1800)}>
+      <span className="guide-rise text-[12px] font-semibold text-primary-90" style={timing(1800)}>
         동국대생을 모집하는 곳이라면 어디든!
       </span>
     </div>
   );
 }
 
-// 4. 활동 확인: 활동 기간 막대가 차오르며 6개월마다 확인 점이 켜지고, 끝에 '현재 활동 중'이 뜬다.
+// 4. 활동 확인: 활동 기간 막대가 차오르며 6개월마다 확인 점이 켜진다.
+// 6개월 점 바로 아래 가운데에 갱신 아이콘, 그 아래에 '현재 활동 중' 배지가 뜬다.
 function Active() {
   const checkpoints = ['등록', '6개월', '12개월'];
   const gap = 1000;
+  const doneAt = 200 + gap * (checkpoints.length - 1);
   return (
-    <div className="flex w-full max-w-72 flex-col items-center gap-7 px-5">
+    <div className="flex w-full max-w-72 flex-col items-center px-5">
       <div className="relative w-full">
         <div className="h-2 rounded-full bg-coolgray-20" />
         <div
-          className="club-guide-fill absolute inset-0 h-2 rounded-full bg-chip-green"
+          className="guide-fill absolute inset-0 h-2 rounded-full bg-chip-green"
           style={timing(200, gap * (checkpoints.length - 1))}
         />
         {checkpoints.map((label, index) => (
@@ -142,7 +135,7 @@ function Active() {
             style={{ left: `${(index / (checkpoints.length - 1)) * 100}%` }}
           >
             <span
-              className="club-guide-pop flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-chip-green text-[10px] text-white shadow-sm"
+              className="guide-pop flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-chip-green text-[10px] text-white shadow-sm"
               style={timing(200 + gap * index)}
             >
               ✓
@@ -151,12 +144,14 @@ function Active() {
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-2">
-        <span className="club-guide-spin text-[16px] leading-none">🔄</span>
-        <span className="club-guide-pop" style={timing(200 + gap * (checkpoints.length - 1) + 300)}>
+      <div className="mt-10 flex flex-col items-center gap-2.5">
+        <span className="guide-pop" style={timing(200 + gap)}>
+          <span className="guide-spin block text-[20px] leading-none">🔄</span>
+        </span>
+        <span className="guide-pop" style={timing(doneAt + 300)}>
           <span
-            className="club-guide-pulse block rounded-full bg-chip-green-bg px-3 py-1 text-[12px] font-semibold text-chip-green"
-            style={timing(200 + gap * (checkpoints.length - 1) + 800)}
+            className="guide-pulse block rounded-full bg-chip-green-bg px-3 py-1 text-[12px] font-semibold text-chip-green"
+            style={timing(doneAt + 800)}
           >
             현재 활동 중
           </span>
@@ -176,7 +171,7 @@ function Register() {
       {lines.map((width, index) => (
         <div key={width} className="mt-2 h-2 rounded-full bg-coolgray-10">
           <div
-            className="club-guide-fill h-full rounded-full bg-primary-60/50"
+            className="guide-fill h-full rounded-full bg-primary-60/50"
             style={{ width, ...timing(300 + gap * index, 450) }}
           />
         </div>
@@ -184,11 +179,11 @@ function Register() {
       <div className="mt-3 flex items-center gap-2 text-[10px] text-coolgray-60">
         신뢰도
         <div className="h-1.5 flex-1 rounded-full bg-coolgray-10">
-          <div className="club-guide-fill h-full rounded-full bg-chip-green" style={timing(300, gap * lines.length)} />
+          <div className="guide-fill h-full rounded-full bg-chip-green" style={timing(300, gap * lines.length)} />
         </div>
       </div>
       <span
-        className="club-guide-pop absolute -right-5 -bottom-3 rotate-[-12deg] rounded-md border-2 border-chip-green bg-white px-2 py-0.5 text-[13px] font-bold text-chip-green"
+        className="guide-pop absolute -right-5 -bottom-3 rotate-[-12deg] rounded-md border-2 border-chip-green bg-white px-2 py-0.5 text-[13px] font-bold text-chip-green"
         style={timing(300 + gap * lines.length + 300)}
       >
         승인 ✓
@@ -197,31 +192,57 @@ function Register() {
   );
 }
 
-// 6. 정보 수정·모집 등록: 연필이 정보를 고치고, + 버튼으로 '모집 중' 배지가 붙는다.
-function Update() {
+// 실제 동아리 상세의 원형 테두리 버튼(수정 펜·모집 등록 +)과 같은 모양. 정해진 때에 눌리며 물결이 퍼진다.
+function DetailIconButton({ pressAt, children }: { pressAt: number; children: ReactNode }) {
   return (
-    <div className="relative w-44 rounded-xl bg-white p-2.5 shadow-sm">
-      <div className="relative flex h-16 items-center justify-center rounded-lg bg-primary-30 text-[28px]">
-        🎸
-        <span
-          className="club-guide-pop absolute top-1.5 left-1.5 rounded-full bg-primary-60 px-2 py-0.5 text-[10px] font-semibold text-white"
-          style={timing(1600)}
-        >
-          모집 중
-        </span>
-      </div>
-      <div className="mt-2 h-2 w-3/4 rounded-full bg-coolgray-20" />
-      <div className="mt-1.5 h-2 w-1/2 overflow-hidden rounded-full bg-coolgray-10">
-        <div className="club-guide-fill h-full bg-primary-60/50" style={timing(400, 1200)} />
-      </div>
-      <span className="club-guide-write absolute top-[78px] left-4 text-[18px] leading-none">✏️</span>
-      <div className="absolute top-3 -right-5 flex flex-col gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[14px] shadow-md">✏️</span>
-        <span className="club-guide-pulse" style={timing(1200)}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-60 text-[18px] font-bold text-white shadow-md">
-            +
+    <span className="guide-press relative inline-flex" style={timing(pressAt)}>
+      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-coolgray-30 bg-white text-coolgray-90">
+        {children}
+      </span>
+      <span className="guide-ripple absolute inset-0 rounded-full bg-primary-60/40" style={timing(pressAt)} />
+    </span>
+  );
+}
+
+// 6. 정보 수정·모집 등록: 동아리 상세처럼 사진 아래 모집 배지와 펜·+ 버튼을 두고,
+// 펜을 누르면 정보 줄이 다시 채워지고, +를 누르면 '모집 전' 배지가 '마감 D-7'로 바뀐다.
+function Update() {
+  const editAt = 600;
+  const recruitAt = 2000;
+  const badgeClass =
+    'inline-flex items-center whitespace-nowrap rounded-[3px] px-2 py-1 text-body-xs font-semibold leading-none text-white';
+  return (
+    <div className="w-56 overflow-hidden rounded-xl bg-white shadow-sm">
+      <div className="flex h-11 items-center justify-center bg-primary-30 text-[24px]">🎸</div>
+      <div className="flex flex-col gap-2 p-3">
+        <div className="flex items-center justify-between">
+          <span className="relative inline-flex">
+            <span className={`guide-pop bg-alert ${badgeClass}`} style={timing(recruitAt + 300)}>
+              마감 D-7
+            </span>
+            <span
+              className={`guide-fade-out absolute top-0 left-0 bg-[#7B61FF] ${badgeClass}`}
+              style={timing(recruitAt + 150)}
+            >
+              모집 전
+            </span>
           </span>
-        </span>
+          <div className="flex gap-2">
+            <DetailIconButton pressAt={editAt}>
+              <Pencil className="h-4 w-4" />
+            </DetailIconButton>
+            <DetailIconButton pressAt={recruitAt}>
+              <Plus className="h-4 w-4" />
+            </DetailIconButton>
+          </div>
+        </div>
+        <p className="text-[13px] font-bold text-coolgray-90">우리 밴드 동아리</p>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-coolgray-10">
+          <div className="guide-fill h-full bg-primary-60/50" style={timing(editAt + 300, 700)} />
+        </div>
+        <div className="h-2 w-2/3 overflow-hidden rounded-full bg-coolgray-10">
+          <div className="guide-fill h-full bg-primary-60/50" style={timing(editAt + 700, 500)} />
+        </div>
       </div>
     </div>
   );
@@ -238,12 +259,5 @@ const ILLUSTRATIONS: Record<TClubGuideIllustration, ComponentType> = {
 
 export default function ClubGuideIllustration({ kind }: { kind: TClubGuideIllustration }) {
   const Illustration = ILLUSTRATIONS[kind];
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-44 w-full shrink-0 items-center justify-center overflow-hidden bg-primary-30/70 px-4"
-    >
-      <Illustration />
-    </div>
-  );
+  return <Illustration />;
 }

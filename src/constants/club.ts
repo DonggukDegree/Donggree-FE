@@ -13,6 +13,7 @@ import type {
   TClubSort,
 } from '@/types/club/TClub';
 import type { TAdminBannerStatus } from '@/types/club/TClubAdmin';
+import type { TGuideStep } from '@/types/guide';
 
 export const CLUB_AFFILIATIONS: { value: TClubAffiliation; label: string }[] = [
   { value: 'CENTRAL', label: '교내 중앙동아리' },
@@ -185,12 +186,7 @@ export const CLUB_BANNER_STATUS_LABELS: Record<TAdminBannerStatus, string> = {
 // ── 사용 설명 ──
 // 동아리 쇼핑 사용 설명 모달 단계. illustration은 단계 위쪽 애니메이션 그림(clubGuideIllustration) 종류.
 export type TClubGuideIllustration = 'filter' | 'verify' | 'kinds' | 'active' | 'register' | 'update';
-export const CLUB_GUIDE_STEPS: {
-  illustration: TClubGuideIllustration;
-  title: string;
-  lead?: string;
-  items: { emoji: string; text: string }[];
-}[] = [
+export const CLUB_GUIDE_STEPS: (TGuideStep & { illustration: TClubGuideIllustration })[] = [
   {
     illustration: 'filter',
     title: '믿고 지원하는 동아리 쇼핑',
@@ -218,7 +214,7 @@ export const CLUB_GUIDE_STEPS: {
     items: [
       { emoji: '📚', text: '학과 소모임' },
       { emoji: '🤝', text: '여러 학교가 함께하는 연합 동아리' },
-      { emoji: '🗳️', text: '학생회 같은 학생자치기구까지 등록할 수 있어요' },
+      { emoji: '🗳️', text: '총학생회, 동아리 연합회 같은 학생자치기구까지 등록할 수 있어요' },
     ],
   },
   {
