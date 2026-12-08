@@ -1,7 +1,7 @@
 /**
  * [관리자 > 동아리 관리 > 배너]
  * 왼쪽은 노출 순서대로 배너 목록(No = 노출 순서, 순서 바꾸기·노출 상태), 오른쪽은 고른 배너의 입력 폼과 실제 모양 미리보기.
- * 글자 배너(라벨·제목·설명·배경색)와 이미지 배너(PC·모바일 이미지, 글자는 이미지 안에)를 고를 수 있다.
+ * 글자 배너(라벨·제목·설명·배경색)와 이미지 배너(PC·모바일 이미지, 글자는 이미지 안에)를 고를 수 있다. 글자 칸은 아래에 글자 수/최대를 보여준다.
  * 이미지는 고르면 브라우저 안에서만 미리 보여주고, 저장할 때 서버에 올려 받은 주소로 저장한다(고르기만 한 이미지가 저장소에 남지 않게).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -145,15 +145,18 @@ export default function ClubBannerPanel() {
   );
 }
 
+// count를 주면 입력칸 아래 오른쪽에 지금 글자 수/최대 글자 수를 보여주고, 최대에 닿으면 주황으로 바꾼다.
 function Field({
   label,
   hint,
   error,
+  count,
   children,
 }: {
   label: string;
   hint?: string;
   error?: string;
+  count?: { length: number; max: number };
   children: React.ReactNode;
 }) {
   return (
@@ -161,7 +164,16 @@ function Field({
       <span className="text-body-s font-semibold text-coolgray-90">{label}</span>
       {hint && <span className="break-keep text-body-xs text-coolgray-60">{hint}</span>}
       {children}
-      {error && <span className="text-body-xs text-alert">{error}</span>}
+      {(error || count) && (
+        <p className="flex justify-between gap-2 text-body-xs">
+          <span className="text-alert">{error}</span>
+          {count && (
+            <span className={`shrink-0 ${count.length >= count.max ? 'text-primary-60' : 'text-coolgray-60'}`}>
+              {count.length}/{count.max}
+            </span>
+          )}
+        </p>
+      )}
     </div>
   );
 }
@@ -332,6 +344,7 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
             label="작은 라벨"
             hint={`제목 위 작은 표시예요. 가운데점 없이 짧게(예: EVENT, AD). ${CLUB_BANNER_LIMITS.EYEBROW_MAX}자 이내`}
             error={errors.eyebrow}
+            count={{ length: form.eyebrow.length, max: CLUB_BANNER_LIMITS.EYEBROW_MAX }}
           >
             <input
               value={form.eyebrow}
@@ -345,6 +358,7 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
             label="제목 *"
             hint={`줄을 바꾸면 배너에서도 줄이 바뀌어요. ${CLUB_BANNER_LIMITS.TITLE_MAX}자 이내`}
             error={errors.title}
+            count={{ length: form.title.length, max: CLUB_BANNER_LIMITS.TITLE_MAX }}
           >
             <textarea
               rows={2}
@@ -355,7 +369,12 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
               className={`${ADMIN_INPUT_CLASS} resize-none`}
             />
           </Field>
-          <Field label="설명" hint={`${CLUB_BANNER_LIMITS.DESCRIPTION_MAX}자 이내`} error={errors.description}>
+          <Field
+            label="설명"
+            hint={`${CLUB_BANNER_LIMITS.DESCRIPTION_MAX}자 이내`}
+            error={errors.description}
+            count={{ length: form.description.length, max: CLUB_BANNER_LIMITS.DESCRIPTION_MAX }}
+          >
             <input
               value={form.description}
               maxLength={CLUB_BANNER_LIMITS.DESCRIPTION_MAX}
@@ -406,6 +425,7 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
             label="이미지 설명 *"
             hint={`화면 읽기 프로그램이 읽는 대체 텍스트예요. 이미지 속 문구를 적어주세요. ${CLUB_BANNER_LIMITS.TITLE_MAX}자 이내`}
             error={errors.title}
+            count={{ length: form.title.length, max: CLUB_BANNER_LIMITS.TITLE_MAX }}
           >
             <input
               value={form.title}
