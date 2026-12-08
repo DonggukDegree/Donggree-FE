@@ -226,6 +226,18 @@ function ImagePicker({
 }
 
 // 이미지 배너의 PC·모바일 이미지 칸
+// 모바일 화면(폭 639px 이하) 배너 모습. 목록 캐러셀은 화면 폭으로 이미지를 고르므로 PC에서도 보이도록 따로 그린다.
+function MobileBannerPreview({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="flex flex-col gap-1 pt-2">
+      <p className="text-body-xs text-coolgray-60">모바일 미리보기 (모바일 이미지가 없으면 PC 이미지를 써요)</p>
+      <div className="h-44 w-full max-w-[375px] overflow-hidden rounded-2xl bg-coolgray-10">
+        {src && <img src={toAssetUrl(src)} alt={alt} className="h-full w-full object-cover" />}
+      </div>
+    </div>
+  );
+}
+
 type TBannerImageKey = 'imageUrl' | 'mobileImageUrl';
 const BANNER_IMAGE_KEYS: TBannerImageKey[] = ['imageUrl', 'mobileImageUrl'];
 
@@ -307,8 +319,9 @@ function BannerEditor({ banner, onDone }: { banner: TAdminClubBanner | null; onD
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 className="text-heading-6 text-coolgray-90">{banner ? '배너 수정' : '새 배너'}</h2>
-        <p className="text-body-xs text-coolgray-60">미리보기 (실제 목록에서는 PC 기준 높이로 보여요)</p>
+        <p className="text-body-xs text-coolgray-60">PC 미리보기 (실제 목록에서는 PC 기준 높이로 보여요)</p>
         <ClubBannerCarousel banners={[preview]} onSelect={() => undefined} />
+        {!isText && <MobileBannerPreview src={form.mobileImageUrl || form.imageUrl} alt={form.title} />}
       </div>
 
       <ChoiceChips options={MODE_OPTIONS} selected={[form.mode]} onToggle={(value) => update('mode', value)} />
