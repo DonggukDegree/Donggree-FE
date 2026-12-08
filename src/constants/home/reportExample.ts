@@ -4,13 +4,18 @@ import { COURSE_LABEL } from '@/types/course';
 import type { TGetReportDetailResult, TReportAreaDetail } from '@/types/report/TGetReportDetail';
 import type { TGetReportSummaryResult } from '@/types/report/TGetReportSummary';
 
-function detail(areaDetails: TReportAreaDetail[], unsatisfiedReasons: string[] = []): TGetReportDetailResult {
+function detail(
+  areaDetails: TReportAreaDetail[],
+  unsatisfiedReasons: string[] = [],
+  gpa: number | null = null,
+): TGetReportDetailResult {
   const earnedCredits = areaDetails.reduce((sum, item) => sum + item.earnedCredits, 0);
   const targetCredits = areaDetails.reduce((sum, item) => sum + item.targetCredits, 0);
   return {
     areaDetails,
     unsatisfiedReasons,
     creditStatus: { earnedCredits, targetCredits, remainingCredits: Math.max(0, targetCredits - earnedCredits) },
+    gpa,
   };
 }
 
@@ -23,9 +28,9 @@ export const REPORT_EXAMPLE_DETAILS = {
         earnedCredits: 3,
         satisfied: false,
         items: [
-          { title: '자아와명상1', credit: 1, status: 'SATISFIED', detail: null },
-          { title: '자아와명상2', credit: 1, status: 'UNSATISFIED', detail: null },
-          { title: '불교와인간', credit: 2, status: 'SATISFIED', detail: null },
+          { title: '자아와명상1', credit: 1, status: 'SATISFIED', detail: null, grade: 'A+', detailGrades: null },
+          { title: '자아와명상2', credit: 1, status: 'UNSATISFIED', detail: null, grade: null, detailGrades: null },
+          { title: '불교와인간', credit: 2, status: 'SATISFIED', detail: null, grade: 'A0', detailGrades: null },
         ],
       },
       {
@@ -33,10 +38,20 @@ export const REPORT_EXAMPLE_DETAILS = {
         targetCredits: 3,
         earnedCredits: 3,
         satisfied: true,
-        items: [{ title: '자연과기술명작세미나', credit: 3, status: 'OPTIONAL', detail: null }],
+        items: [
+          {
+            title: '자연과기술명작세미나',
+            credit: 3,
+            status: 'OPTIONAL',
+            detail: null,
+            grade: 'B+',
+            detailGrades: null,
+          },
+        ],
       },
     ],
     ['자아와명상2는 필수 과목입니다.', '동국인성을 4학점 이상 이수해야 합니다.'],
+    3.83,
   ),
   LIBERAL_ARTS: detail([]),
   ACADEMIC_FOUNDATION: detail(
@@ -47,9 +62,9 @@ export const REPORT_EXAMPLE_DETAILS = {
         earnedCredits: 6,
         satisfied: false,
         items: [
-          { title: '확률및통계학', credit: 3, status: 'SATISFIED', detail: null },
-          { title: '미적분학및연습1', credit: 3, status: 'SATISFIED', detail: null },
-          { title: '공학선형대수학', credit: 3, status: 'UNSATISFIED', detail: null },
+          { title: '확률및통계학', credit: 3, status: 'SATISFIED', detail: null, grade: 'A0', detailGrades: null },
+          { title: '미적분학및연습1', credit: 3, status: 'SATISFIED', detail: null, grade: 'B0', detailGrades: null },
+          { title: '공학선형대수학', credit: 3, status: 'UNSATISFIED', detail: null, grade: null, detailGrades: null },
         ],
       },
       {
@@ -58,12 +73,20 @@ export const REPORT_EXAMPLE_DETAILS = {
         earnedCredits: 7,
         satisfied: true,
         items: [
-          { title: '개론', credit: 3, status: 'SATISFIED', detail: ['물리학개론'] },
-          { title: '실험', credit: 4, status: 'SATISFIED', detail: ['일반물리학및실험1'] },
+          { title: '개론', credit: 3, status: 'SATISFIED', detail: ['물리학개론'], grade: null, detailGrades: ['A+'] },
+          {
+            title: '실험',
+            credit: 4,
+            status: 'SATISFIED',
+            detail: ['일반물리학및실험1'],
+            grade: null,
+            detailGrades: ['C+'],
+          },
         ],
       },
     ],
     ['공학선형대수학은 필수 과목입니다.', '수학을 9학점 이상 이수해야 합니다.'],
+    3.42,
   ),
   FIRST_MAJOR: {
     ...detail([], ['제1전공 졸업 이수 학점이 부족합니다.']),
