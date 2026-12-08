@@ -62,6 +62,8 @@ function ImageGallery({ club }: { club: TClubDetail }) {
   const move = (delta: number) => setIndex((prev) => (prev + delta + ordered.length) % ordered.length);
 
   // 사진을 가로로 이어 붙인 띠를 옮겨, 버튼을 눌러도 옆으로 미끄러지듯 넘어간다.
+  // 사진은 모두 4:3으로 잘라 올리지만 픽셀 반올림(예: 1389×1042)으로 비율이 아주 조금 어긋날 수 있어,
+  // contain이면 가장자리에 배경 줄이 비친다. 목록 카드처럼 cover로 칸을 꽉 채운다.
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-coolgray-10">
       <div
@@ -74,7 +76,7 @@ function ImageGallery({ club }: { club: TClubDetail }) {
             src={toAssetUrl(image.url)}
             alt={`${club.name} 사진 ${order + 1}`}
             aria-hidden={order !== index}
-            className="h-full w-full shrink-0 object-contain"
+            className="h-full w-full shrink-0 object-cover"
           />
         ))}
       </div>
