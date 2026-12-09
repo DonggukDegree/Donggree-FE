@@ -3,7 +3,7 @@
  * 학업 리포트 화면 중단. 이 회원에게 적용되는 이수구분(공통교양·전공 등)을 탭으로 두고,
  * 활성 탭의 상세(영역 카드 · 미충족 사유 · 영역 이수 현황)만 조회해 그린다.
  * 탭마다 별도 캐시라 한 번 본 탭은 다시 눌러도 즉시 표시된다.
- * 탭바 오른쪽 위 '성적 보기' 토글을 켜면 과목별 성적 칩과 탭 평균 학점을 함께 보여 준다. (탭을 바꿔도 유지)
+ * 탭바 오른쪽 위 '성적 보기' 토글을 켜면 과목별 성적 칩과 영역 평균 학점(탭 평점)을 함께 보여 준다. (탭을 바꿔도 유지)
  */
 import { useState } from 'react';
 
@@ -157,7 +157,7 @@ function CourseTabPanel({ data, showGrades }: { data?: TGetReportDetailResult; s
           </div>
           {showGrades && (
             <div className="flex justify-between gap-2 text-button-s lg:text-heading-6 text-coolgray-90">
-              <span>평균 학점</span>
+              <span>영역 평균 학점</span>
               <span>{formatGpa(data.gpa)}</span>
             </div>
           )}
