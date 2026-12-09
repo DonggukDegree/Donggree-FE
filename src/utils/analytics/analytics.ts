@@ -294,6 +294,8 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'course_type' && typeof value === 'string' && COURSE_TYPES.includes(value as TCourseType))
       result[key] = value;
+    // 성적 보기는 켬·끔 여부만 보내고 실제 성적·평점은 보내지 않는다.
+    if (key === 'grades_on' && typeof value === 'boolean') result[key] = value;
     if (key === 'duplicate_type' && ['exact', 'similar'].includes(String(value))) result[key] = value;
     if (key === 'verification_method' && ['school_email', 'transcript'].includes(String(value))) result[key] = value;
     if (key === 'verification_context' && ['place', 'club'].includes(String(value))) result[key] = value;

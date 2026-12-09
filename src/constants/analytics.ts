@@ -87,6 +87,7 @@ export const EVENT_NAMES = {
   school_email_verification_success: '학교 이메일 인증 성공',
   school_email_verification_failure: '학교 이메일 인증 실패',
   report_area_tab_click: '리포트 영역 탭 선택',
+  report_grade_toggle: '리포트 성적 보기 전환',
   unsupported_major_notice: '판정 정확도 유의사항 표시',
   place_category_select: '동글맵 카테고리 칩 선택',
   place_sub_filter_select: '동글맵 세부 칩 선택',

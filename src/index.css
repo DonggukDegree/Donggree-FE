@@ -18,6 +18,17 @@
   --color-chip-green-bg: #32936f1f;
   --color-chip-red: #cc5f5f;
   --color-chip-red-bg: #f57e771f;
+  /* 성적 칩 (A 파랑 · B 주황 · C 노랑 · D 갈색 · F 회색) */
+  --color-chip-blue: #3d6fd1;
+  --color-chip-blue-bg: #3d6fd11f;
+  --color-chip-orange: #e07720;
+  --color-chip-orange-bg: #f08a2a1f;
+  --color-chip-yellow: #b58900;
+  --color-chip-yellow-bg: #f2c2001f;
+  --color-chip-brown: #8a5a36;
+  --color-chip-brown-bg: #8a5a361f;
+  --color-chip-gray: #697077;
+  --color-chip-gray-bg: #6970771f;
 
   /* Default */
   --color-white: #ffffff;
