@@ -10,7 +10,6 @@ import AdditionalRequirementNotice from '@/components/report/additionalRequireme
 import CourseSummaryCard from '@/components/report/courseSummaryCard';
 import CourseTabView from '@/components/report/courseTabView';
 import ProgressBar from '@/components/report/progressBar';
-import { READY_MESSAGE } from '@/constants/links';
 import { UNSUPPORTED_MAJOR_MODAL } from '@/constants/report/reportModals';
 import useInView from '@/hooks/useInView';
 import { useModalStore } from '@/stores/modalStore';
@@ -225,19 +224,12 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
               다시 하기
             </Button>
           ) : (
-            <>
-              <Button
-                variant="outlined"
-                className="w-60 max-w-full"
-                onClick={preview?.onEdit ?? (() => navigate('/my-page/academic-records'))}
-              >
-                내 학업 정보 수정
-              </Button>
-              {/* 커리큘럼 기능은 아직 미개발이라 페이지 이동 대신 준비 중 토스트로 안내한다. */}
-              <Button className="w-60 max-w-full" onClick={() => toast(READY_MESSAGE)}>
-                커리큘럼 확인하기
-              </Button>
-            </>
+            <Button
+              className="w-60 max-w-full"
+              onClick={preview?.onEdit ?? (() => navigate('/my-page/academic-records'))}
+            >
+              내 학업 정보 수정
+            </Button>
           )}
         </div>
       </div>

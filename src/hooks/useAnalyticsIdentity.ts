@@ -7,7 +7,7 @@ import { getUserInfo } from '@/apis/user/user';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import { useCoreQuery } from '@/hooks/customQuery';
 import { hasSessionHint, useAuthStore } from '@/stores/authStore';
-import { resetAnalyticsIdentity, syncAnalyticsIdentity } from '@/utils/analytics/analytics';
+import { markOperatorDevice, resetAnalyticsIdentity, syncAnalyticsIdentity } from '@/utils/analytics/analytics';
 import { getMemberIdFromAccessToken, getRoleFromAccessToken, isAdminRole } from '@/utils/auth/authRole';
 import { analyticsMemberType, isStudentMember } from '@/utils/user/memberType';
 
@@ -54,6 +54,8 @@ export default function useAnalyticsIdentity() {
 
   useEffect(() => {
     if (admin) {
+      // 이 기기는 이후 로그아웃·일반 계정이어도 운영자 기기로 보고 통계에서 뺀다.
+      markOperatorDevice();
       syncAnalyticsIdentity('excluded', null);
       return;
     }

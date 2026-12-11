@@ -11,11 +11,16 @@
  * 신고 모달은 시트 위에 띄운다.
  * 레이아웃은 /map에서만 폭 제한·푸터를 풀고 헤더 아래 화면 전체를 지도로 쓴다.
  * 이 브라우저에서 튜토리얼을 끝까지 본 적이 없으면 처음 들어올 때 4단계 튜토리얼 모달을 띄운다.
+ * 칩 줄 오른쪽 끝 ? 버튼(칩 영역과 나뉨)으로 사용 설명을 언제든 다시 볼 수 있다(닫기 가능).
+ * 오른쪽 아래 버튼: 확대·축소, 내 위치로 이동(브라우저 위치 권한, 위치는 화면에만 쓰고 저장·전송하지 않음), 학교로 이동, 장소 추가.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Map as KakaoMap, useKakaoLoader } from 'react-kakao-maps-sdk';
+import { CustomOverlayMap, Map as KakaoMap, useKakaoLoader } from 'react-kakao-maps-sdk';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
 
+import Help from '@/assets/icons/help.svg?react';
+import Locate from '@/assets/icons/locate.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
 import School from '@/assets/icons/school.svg?react';
 import Loading from '@/components/common/feedback/loading';
@@ -105,6 +110,9 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
   const [reportingPlace, setReportingPlace] = useState<TPlaceDetail | null>(null);
   // 겹친 장소 묶음 핀의 목록. 지도를 누르거나 확대·축소하면 닫는다.
   const [openGroupKey, setOpenGroupKey] = useState<number | null>(null);
+  // 내 위치는 브라우저에서만 쓰고 서버·GA로 보내지 않는다.
+  const [myLocation, setMyLocation] = useState<TLatLng | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   const mapRef = useRef<kakao.maps.Map>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -183,6 +191,41 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
   const moveToCampus = () => {
     mapRef.current?.setLevel(MAP_INITIAL_LEVEL);
     mapRef.current?.panTo(new kakao.maps.LatLng(CAMPUS_CENTER.lat, CAMPUS_CENTER.lng));
+  };
+
+  // 브라우저 위치 권한으로 현재 위치를 한 번 받아 지도를 옮기고 파란 점으로 표시한다. 너무 멀리 보고 있으면 기본 확대로 맞춘다.
+  const moveToMyLocation = () => {
+    if (isLocating) return;
+    if (!('geolocation' in navigator)) {
+      toast.error('이 브라우저에서는 현재 위치를 확인할 수 없어요.');
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setIsLocating(false);
+        const point = { lat: position.coords.latitude, lng: position.coords.longitude };
+        setMyLocation(point);
+        if (level > MAP_INITIAL_LEVEL) mapRef.current?.setLevel(MAP_INITIAL_LEVEL);
+        mapRef.current?.panTo(new kakao.maps.LatLng(point.lat, point.lng));
+        trackEvent('map_my_location');
+      },
+      (geoError) => {
+        setIsLocating(false);
+        trackEvent('map_my_location_failed');
+        toast.error(
+          geoError.code === geoError.PERMISSION_DENIED
+            ? '위치 권한을 허용하면 내 위치로 이동할 수 있어요. 브라우저 설정에서 위치 권한을 확인해주세요.'
+            : '현재 위치를 확인하지 못했어요. 잠시 후 다시 시도해주세요.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  };
+
+  const openHelp = () => {
+    trackEvent('map_help_opened');
+    useModalStore.getState().replayMapOnboarding();
   };
 
   // 비회원은 로그인 유도, 미인증 회원은 인증 안내를 받는다(버튼은 보인다). 서버도 쓰기 요청마다 다시 검증한다.
@@ -267,6 +310,14 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
           setCenter({ lat: next.getLat(), lng: next.getLng() });
         }}
       >
+        {myLocation && (
+          <CustomOverlayMap position={myLocation} zIndex={5}>
+            <span aria-label="내 위치" role="img" className="relative flex h-5 w-5 items-center justify-center">
+              <span className="absolute inset-0 animate-ping rounded-full bg-[#3b82f6]/40" />
+              <span className="h-4 w-4 rounded-full border-[3px] border-white bg-[#3b82f6] shadow-md" />
+            </span>
+          </CustomOverlayMap>
+        )}
         {isBrowsing && (
           <PlaceMarkers
             places={visiblePlaces}
@@ -281,14 +332,26 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
       </KakaoMap>
 
       {isBrowsing && (
-        <div className={`absolute inset-x-0 top-3 z-20 ${selectedId !== null ? 'lg:left-100' : ''}`}>
-          <PlaceCategoryChips
-            filter={filter}
-            onSelectCategory={selectCategory}
-            onToggleHiddenGem={toggleHiddenGem}
-            onToggleSubCategory={toggleSubCategory}
-            onToggleTag={toggleTag}
-          />
+        // 칩 영역과 사용 설명(?) 버튼 영역을 나눈다. 칩(윗줄·세부 줄)은 ? 버튼 왼쪽에서 끝나고, 끝부분은 흐리게 사라져
+        // 가로로 넘길 칩이 더 있음을 보여준다. ? 버튼은 학교로 이동 버튼과 같은 검정 아이콘.
+        <div className={`absolute inset-x-0 top-3 z-20 flex items-start ${selectedId !== null ? 'lg:left-100' : ''}`}>
+          <div className="min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
+            <PlaceCategoryChips
+              filter={filter}
+              onSelectCategory={selectCategory}
+              onToggleHiddenGem={toggleHiddenGem}
+              onToggleSubCategory={toggleSubCategory}
+              onToggleTag={toggleTag}
+            />
+          </div>
+          <button
+            type="button"
+            aria-label="동글맵 사용 설명"
+            onClick={openHelp}
+            className="mt-1 mr-4 ml-1 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-coolgray-90 shadow-md hover:text-primary-60"
+          >
+            <Help aria-hidden="true" className="h-6 w-6" />
+          </button>
         </div>
       )}
 
@@ -346,6 +409,17 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
               <span aria-hidden="true">−</span>
             </button>
           </div>
+          <button
+            type="button"
+            aria-label="내 위치로 이동"
+            aria-busy={isLocating}
+            onClick={moveToMyLocation}
+            className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white shadow-md hover:text-primary-60 ${
+              myLocation ? 'text-[#3b82f6]' : 'text-coolgray-90'
+            }`}
+          >
+            <Locate aria-hidden="true" className={`h-6 w-6 ${isLocating ? 'animate-pulse' : ''}`} />
+          </button>
           <button
             type="button"
             aria-label="학교로 이동"

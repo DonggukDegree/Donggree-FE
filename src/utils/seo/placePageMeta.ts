@@ -4,9 +4,8 @@
  * 음식점·카페·술집만 사업장 타입을 쓰고, 스터디·생활 등 학교 시설이 섞인 분류는 일반 장소(Place)로 둔다.
  */
 import { PLACE_CATEGORY_BY_VALUE, PLACE_SUB_CATEGORY_LABELS } from '@/constants/place';
-import { getCanonicalUrl, getPlacePagePath, SITE_NAME, type TJsonLd } from '@/constants/seo';
+import { getCanonicalUrl, getPlacePagePath, SITE_NAME, type TJsonLd, type TPageMetaOverride } from '@/constants/seo';
 import type { TPlaceCategory, TPlaceDetail } from '@/types/place/TPlace';
-import type { TPageMetaOverride } from '@/utils/seo/pageMeta';
 
 const DESCRIPTION_MAX_LENGTH = 155;
 
@@ -25,6 +24,18 @@ export const getPlaceCategoryLabel = (place: Pick<TPlaceDetail, 'category' | 'su
   const category = PLACE_CATEGORY_BY_VALUE[place.category].label;
   return place.subCategory.endsWith('ETC') ? category : `${category} · ${PLACE_SUB_CATEGORY_LABELS[place.subCategory]}`;
 };
+
+// 검색 제목에 넣을 분류. 음식점·카페·술집은 "일식 맛집"처럼 맛집을 붙이고, 그 밖의 분류는 상세 분류명(기타면 "장소")만 쓴다.
+const FOOD_CATEGORIES: readonly TPlaceCategory[] = ['RESTAURANT', 'CAFE', 'BAR'];
+export const getPlaceTitleKeyword = (place: Pick<TPlaceDetail, 'category' | 'subCategory'>) => {
+  const isEtc = place.subCategory.endsWith('ETC');
+  if (!FOOD_CATEGORIES.includes(place.category)) return isEtc ? '장소' : PLACE_SUB_CATEGORY_LABELS[place.subCategory];
+  if (!isEtc) return `${PLACE_SUB_CATEGORY_LABELS[place.subCategory]} 맛집`;
+  return place.category === 'RESTAURANT' ? '맛집' : `${PLACE_CATEGORY_BY_VALUE[place.category].label} 맛집`;
+};
+
+export const buildPlaceTitle = (place: Pick<TPlaceDetail, 'name' | 'category' | 'subCategory'>) =>
+  `${compact(place.name)} - 동국대생이 추천하는 충무로 ${getPlaceTitleKeyword(place)} | ${SITE_NAME}`;
 
 export const buildPlaceDescription = (place: TPlaceDetail) => {
   const parts = [`동국대 근처 ${getPlaceCategoryLabel(place)} ${place.name}.`];
@@ -65,7 +76,7 @@ export const buildPlaceJsonLd = (place: TPlaceDetail): TJsonLd => {
 };
 
 export const buildPlacePageMeta = (place: TPlaceDetail): TPageMetaOverride => ({
-  title: `${compact(place.name)} - 동국대생이 추천하는 충무로 맛집·추천 장소 | ${SITE_NAME}`,
+  title: buildPlaceTitle(place),
   description: buildPlaceDescription(place),
   jsonLd: [buildPlaceJsonLd(place)],
 });

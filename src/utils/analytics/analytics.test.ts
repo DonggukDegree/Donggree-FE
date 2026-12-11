@@ -354,6 +354,51 @@ describe('GA 발송 경계', () => {
   });
 });
 
+describe('운영자 기기 제외', () => {
+  const fakeStorage = () => {
+    const values = new Map<string, string>();
+    return {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+      removeItem: (key: string) => void values.delete(key),
+    };
+  };
+  const reload = async (search: string) => {
+    vi.resetModules();
+    location.search = search;
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+  };
+
+  it('관리자로 로그인한 기기는 로그아웃 후 일반 방문도 보내지 않음', () => {
+    Object.assign(browser, { localStorage: fakeStorage() });
+    analytics.markOperatorDevice();
+    const before = events().length;
+    analytics.syncAnalyticsIdentity('allowed', null, { member_type: 'guest' });
+    analytics.trackEvent('start_click');
+    expect(events()).toHaveLength(before);
+    expect(analytics.isOperatorDevice()).toBe(true);
+  });
+
+  it('주소 표시로 운영자 기기를 지정하고 해제함', async () => {
+    Object.assign(browser, { localStorage: fakeStorage() });
+    await reload('?donggree_analytics=operator');
+    analytics.syncAnalyticsIdentity('allowed', null);
+    analytics.trackEvent('start_click');
+    expect(events().filter((event) => event[1] === 'start_click')).toHaveLength(0);
+
+    await reload('?donggree_analytics=reset');
+    analytics.syncAnalyticsIdentity('allowed', null);
+    analytics.trackEvent('start_click');
+    expect(analytics.isOperatorDevice()).toBe(false);
+    expect(events().filter((event) => event[1] === 'start_click')).toHaveLength(1);
+  });
+
+  it('저장소를 쓸 수 없으면 일반 방문으로 둠', () => {
+    expect(analytics.isOperatorDevice()).toBe(false);
+  });
+});
+
 describe('동아리 주소 화면 이름', () => {
   it('동아리별 주소는 동아리 상세 한 화면으로 묶음', async () => {
     const { getPageKey } = await import('@/utils/analytics/analytics');

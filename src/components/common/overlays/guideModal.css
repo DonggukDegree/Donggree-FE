@@ -1,0 +1,165 @@
+/*
+ * [공용] 사용 설명 모달 그림 애니메이션 (동아리 쇼핑·동글맵)
+ * 단계에 들어올 때마다 그림이 새로 그려지며 한 번 재생되고(--delay로 순서), 강조 요소만 계속 움직인다.
+ * 기본 스타일이 재생 후 모습이라, 움직임 줄이기 설정에서는 애니메이션 없이 완성된 그림만 보인다.
+ * Tailwind의 rotate·translate·scale은 개별 속성이라 여기 keyframes의 transform과 겹치지 않는다.
+ */
+.guide-pop {
+  animation: guide-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--delay, 0s) both;
+}
+@keyframes guide-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.guide-rise {
+  animation: guide-rise 0.5s ease-out var(--delay, 0s) both;
+}
+@keyframes guide-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* 걸러진 카드: 흐려지며 살짝 가라앉는다. */
+.guide-reject {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transform: translateY(6px) scale(0.94);
+  animation: guide-reject 0.6s ease-out var(--delay, 0s) both;
+}
+@keyframes guide-reject {
+  from {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* 사라지는 요소: 바뀌기 전 배지·핀처럼 다음 모습에 자리를 내준다. */
+.guide-fade-out {
+  opacity: 0;
+  animation: guide-fade-out 0.3s ease-in var(--delay, 0s) both;
+}
+@keyframes guide-fade-out {
+  from {
+    opacity: 1;
+  }
+}
+
+/* 단계 원: 회색에서 주황 테두리로 켜진다. */
+.guide-light {
+  animation: guide-light 0.4s ease-out var(--delay, 0s) both;
+}
+@keyframes guide-light {
+  from {
+    background-color: #fff;
+    border-color: var(--color-coolgray-20);
+    transform: scale(0.88);
+  }
+}
+
+/* 막대가 왼쪽부터 채워진다. 길이는 --duration. */
+.guide-fill {
+  transform-origin: left;
+  animation: guide-fill var(--duration, 1.6s) ease-in-out var(--delay, 0s) both;
+}
+@keyframes guide-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* 버튼을 누르는 모습: 잠깐 작아졌다 돌아온다. */
+.guide-press {
+  animation: guide-press 0.5s ease-in-out var(--delay, 0s) both;
+}
+@keyframes guide-press {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.84);
+  }
+}
+
+/* 누른 자리에서 퍼지는 물결. 누르기 전(지연 동안)과 끝난 뒤에는 보이지 않도록 시작 모습을 미리 채우지 않는다. */
+.guide-ripple {
+  opacity: 0;
+  animation: guide-ripple 0.7s ease-out var(--delay, 0s) forwards;
+}
+@keyframes guide-ripple {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* 핀이 위에서 떨어져 꽂힌다. */
+.guide-drop {
+  animation: guide-drop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) var(--delay, 0s) both;
+}
+@keyframes guide-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
+}
+
+/* 적립 포인트처럼 아래에서 떠올라 자리 잡는다. */
+.guide-float {
+  animation: guide-float 0.7s ease-out var(--delay, 0s) both;
+}
+@keyframes guide-float {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.8);
+  }
+}
+
+.guide-pulse {
+  animation: guide-pulse 1.6s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes guide-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.guide-spin {
+  animation: guide-spin 2.4s linear infinite;
+}
+@keyframes guide-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-pop,
+  .guide-rise,
+  .guide-reject,
+  .guide-fade-out,
+  .guide-light,
+  .guide-fill,
+  .guide-press,
+  .guide-ripple,
+  .guide-drop,
+  .guide-float,
+  .guide-pulse,
+  .guide-spin {
+    animation: none;
+  }
+}

@@ -11,6 +11,8 @@ export type TReportAreaItem = {
   credit: number; // 이수 학점 (미이수 필수과목은 0)
   status: TReportItemStatus;
   detail: string[] | null; // 부가 설명 (없으면 null)
+  grade: string | null; // 단일 과목 성적 (A+, A0, ... F, P, NP). 소분류 묶음·미이수 필수는 null
+  detailGrades: (string | null)[] | null; // detail과 같은 순서의 과목별 성적 (detail이 없으면 null)
 };
 
 // 영역(areaType)별 상세
@@ -33,6 +35,7 @@ export type TGetReportDetailResult = {
   areaDetails: TReportAreaDetail[];
   unsatisfiedReasons: string[]; // 해당 courseType 미충족 졸업 규칙 사유
   creditStatus: TReportCreditStatus;
+  gpa: number | null; // 해당 courseType 평점 평균 (P·NP 제외, F 포함). 계산할 학점이 없으면 null
 };
 
 export type TGetReportDetailResponse = TCommonResponse<TGetReportDetailResult>;

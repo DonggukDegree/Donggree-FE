@@ -21,7 +21,6 @@ const NAV_ITEMS = [
   { name: '동글맵', type: 'link', path: '/map' },
   { name: '동아리 쇼핑', type: 'link', path: '/clubs' },
   { name: '미니 게임', type: 'link', path: '/games' },
-  { name: '커리큘럼', type: 'toast' },
   { name: '고객지원', type: 'external', href: KAKAO_CHAT_URL },
   { name: '동그리 소개', type: 'toast' },
   { name: '만족도 조사', type: SATISFACTION_SURVEY_URL ? 'external' : 'toast', href: SATISFACTION_SURVEY_URL },

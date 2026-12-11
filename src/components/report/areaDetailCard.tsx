@@ -2,14 +2,19 @@
  * [졸업 판정] 영역 상세 카드
  * 탭뷰(CourseTabView) 안에서 이수 영역 하나를 담당한다.
  * 영역의 충족 여부·목표/이수 학점과, 그 영역에 속한 과목 목록을 칩과 함께 보여 준다.
+ * 성적 보기를 켜면 과목 학점 옆(소분류 묶음은 과목명 옆)에 성적 칩을 붙인다.
  */
 import Chip, { type TChipVariant } from '@/components/common/feedback/chip';
+import GradeChip from '@/components/report/gradeChip';
 
 interface ISubject {
   name: string;
   credits: number;
   chipVariant: TChipVariant;
   details?: string[];
+  grade?: string;
+  // details와 같은 순서의 과목별 성적
+  detailGrades?: (string | null)[];
 }
 
 interface IAreaDetailCardProps {
@@ -18,6 +23,7 @@ interface IAreaDetailCardProps {
   requiredCredits: number;
   completedCredits: number;
   subjects: ISubject[];
+  showGrades?: boolean;
 }
 
 export default function AreaDetailCard({
@@ -26,6 +32,7 @@ export default function AreaDetailCard({
   requiredCredits,
   completedCredits,
   subjects,
+  showGrades = false,
 }: IAreaDetailCardProps) {
   return (
     <div className="w-40 lg:w-50 flex flex-col shrink-0">
@@ -56,17 +63,24 @@ export default function AreaDetailCard({
                   <span className="text-button-s max-lg:leading-5 lg:text-heading-6 text-coolgray-90 max-w-[6em] break-words">
                     {subject.name}
                   </span>
-                  <span className="text-body-xs text-coolgray-60">{subject.credits}학점</span>
+                  <span className="flex items-center gap-1 text-body-xs text-coolgray-60">
+                    {subject.credits}학점
+                    {showGrades && subject.grade && <GradeChip grade={subject.grade} />}
+                  </span>
                 </div>
                 <Chip variant={subject.chipVariant} compactOnMobile />
               </div>
               {subject.details && subject.details.length > 0 && (
                 <div className="flex flex-col gap-0.5">
-                  {subject.details.map((detail) => (
-                    <span key={detail} className="text-body-xs text-primary-90 max-w-[8em] break-words">
-                      {detail}
-                    </span>
-                  ))}
+                  {subject.details.map((detail, index) => {
+                    const detailGrade = showGrades ? subject.detailGrades?.[index] : null;
+                    return (
+                      <span key={detail} className="flex items-center gap-1">
+                        <span className="text-body-xs text-primary-90 max-w-[8em] break-words">{detail}</span>
+                        {detailGrade && <GradeChip grade={detailGrade} />}
+                      </span>
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -63,15 +63,18 @@ describe('동글맵 지도', () => {
     expect(state.mapProps).not.toHaveProperty('maxLevel');
   });
 
-  it('확대·축소·학교 이동 버튼을 표시', async () => {
+  it('확대·축소·내 위치·학교 이동 버튼과 사용 설명 버튼을 표시', async () => {
     const html = await render();
     expect(html).toContain('aria-label="지도 확대"');
     expect(html).toContain('aria-label="지도 축소"');
+    expect(html).toContain('aria-label="내 위치로 이동"');
     expect(html).toContain('aria-label="학교로 이동"');
+    expect(html).toContain('aria-label="동글맵 사용 설명"');
     expect(html).toContain('aria-label="장소 추가"');
     expect(html).toContain('아직 등록된 장소가 없어요.');
-    // 쌓이는 순서: 확대·축소 → 학교 이동 → 장소 추가(맨 아래)
-    expect(html.indexOf('지도 축소')).toBeLessThan(html.indexOf('학교로 이동'));
+    // 쌓이는 순서: 확대·축소 → 내 위치 → 학교 이동 → 장소 추가(맨 아래)
+    expect(html.indexOf('지도 축소')).toBeLessThan(html.indexOf('내 위치로 이동'));
+    expect(html.indexOf('내 위치로 이동')).toBeLessThan(html.indexOf('학교로 이동'));
     expect(html.indexOf('학교로 이동')).toBeLessThan(html.indexOf('장소 추가'));
     // 장소 추가 버튼 왼쪽에 등록 적립 말풍선
     expect(html).toContain('aria-describedby="place-add-tooltip"');

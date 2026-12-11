@@ -1,5 +1,5 @@
 import { MAP_LABEL_MAX_LEVEL } from '@/constants/place';
-import type { TPlaceCategory, TPlaceMenu, TPlaceSubCategory, TPlaceSummary, TPlaceTag } from '@/types/place/TPlace';
+import type { TPlaceCategory, TPlaceSubCategory, TPlaceSummary, TPlaceTag } from '@/types/place/TPlace';
 import { distanceMeters } from '@/utils/place/placeForm';
 
 // [동글맵] 화면 표시용 순수 함수 모음.
@@ -18,14 +18,8 @@ export const parsePlaceIdParam = (value: string | null): number | null => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
-export const formatMenuPrice = (price: TPlaceMenu['price']) =>
-  price === null ? '가격 변동' : `${price.toLocaleString('ko-KR')}원`;
-
-// 상세 화면 메뉴 순서. 추천 메뉴를 앞으로 모으고, 추천끼리·나머지끼리는 입력 순서를 지킨다.
-export const sortMenusForDisplay = (menus: readonly TPlaceMenu[]) => [
-  ...menus.filter((menu) => menu.recommended),
-  ...menus.filter((menu) => !menu.recommended),
-];
+// 메뉴 표시는 첫 HTML Worker도 쓰도록 의존성 없는 placeMenu에 둔다.
+export { formatMenuPrice, sortMenusForDisplay } from '@/utils/place/placeMenu';
 
 // 서버 시각(KST, 오프셋 없는 ISO)을 날짜만 표시한다.
 export const formatPlaceDate = (value: string) => {

@@ -208,11 +208,50 @@ const cohortName = (value: string | null | undefined) =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= 100 && !/[@<>\r\n]|https?:|\d{6,}/.test(value)
     ? value.trim()
     : null;
+// 운영자 기기: 관리자로 한 번 로그인한 기기는 로그아웃·일반 계정 상태에서도 통계에서 뺀다(운영자 테스트 접속이 지표를 부풀리지 않게).
+// 관리자 로그인 없이 표시하려면 주소 뒤에 ?donggree_analytics=operator, 해제는 ?donggree_analytics=reset 으로 한 번 연다.
+const OPERATOR_DEVICE_KEY = 'donggree.analytics.operatorDevice';
+const OPERATOR_PARAM = 'donggree_analytics';
+let operatorParamChecked = false;
+const storage = () => {
+  try {
+    return window.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+export const markOperatorDevice = () => {
+  try {
+    storage()?.setItem(OPERATOR_DEVICE_KEY, '1');
+  } catch {
+    /* 저장소를 못 쓰면 이번 방문만 관리자 제외로 처리된다. */
+  }
+};
+const applyOperatorParam = () => {
+  if (operatorParamChecked) return;
+  operatorParamChecked = true;
+  try {
+    const value = new URLSearchParams(window.location.search).get(OPERATOR_PARAM);
+    if (value === 'operator') markOperatorDevice();
+    if (value === 'reset') storage()?.removeItem(OPERATOR_DEVICE_KEY);
+  } catch {
+    /* 주소·저장소 접근 실패는 일반 방문으로 둔다. */
+  }
+};
+export const isOperatorDevice = () => {
+  applyOperatorParam();
+  try {
+    return storage()?.getItem(OPERATOR_DEVICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 export const syncAnalyticsIdentity = (
   state: 'pending' | 'allowed' | 'excluded',
   memberId: number | null,
   values: Partial<TProperties> = {},
 ) => {
+  if (isOperatorDevice()) state = 'excluded';
   identity = state;
   userId = state === 'allowed' ? memberId : null;
   properties = {
@@ -294,6 +333,8 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'course_type' && typeof value === 'string' && COURSE_TYPES.includes(value as TCourseType))
       result[key] = value;
+    // 성적 보기는 켬·끔 여부만 보내고 실제 성적·평점은 보내지 않는다.
+    if (key === 'grades_on' && typeof value === 'boolean') result[key] = value;
     if (key === 'duplicate_type' && ['exact', 'similar'].includes(String(value))) result[key] = value;
     if (key === 'verification_method' && ['school_email', 'transcript'].includes(String(value))) result[key] = value;
     if (key === 'verification_context' && ['place', 'club'].includes(String(value))) result[key] = value;

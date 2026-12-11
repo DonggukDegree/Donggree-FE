@@ -3,12 +3,14 @@
  * 쇼핑몰 메인 배너처럼 4초마다 옆으로 넘어가고, 마우스를 올리거나 포커스가 있으면 멈춘다.
  * 오른쪽 아래 '현재/전체' 표시, PC는 좌우 화살표, 모바일은 밀어서 넘긴다. 줄어든 움직임 설정이면 자동으로 넘기지 않는다.
  * 배너에 이미지가 있으면 이미지만(PC·모바일 따로 가능), 없으면 색 배경 위에 글자를 그린다. FE 수정 없이 데이터로 고른다.
+ * 배너 한 장의 모양은 관리자 미리보기와 함께 쓰는 ClubBannerFace(responsive)가 그린다.
  */
 import { useRef, useState } from 'react';
 
+import ClubBannerFace from '@/components/club/clubBannerFace';
 import useAutoRotate from '@/hooks/club/useAutoRotate';
 import type { TClubBanner } from '@/types/club/TClub';
-import { toAssetUrl } from '@/utils/club/clubImage';
+import { bannerFrameClass, bannerFrameStyle } from '@/utils/club/clubBannerFrame';
 
 const BANNER_INTERVAL_MS = 4000;
 const SWIPE_THRESHOLD = 40;
@@ -64,31 +66,10 @@ export default function ClubBannerCarousel({ banners, onSelect }: IClubBannerCar
               type="button"
               tabIndex={order === index ? 0 : -1}
               onClick={() => onSelect(banner)}
-              style={banner.imageUrl ? undefined : { background: banner.background ?? undefined }}
-              className="relative flex h-44 w-full cursor-pointer flex-col justify-center gap-2 overflow-hidden bg-coolgray-10 px-6 text-left text-white sm:h-52 lg:h-64 lg:px-14"
+              style={bannerFrameStyle(banner)}
+              className={`cursor-pointer ${bannerFrameClass('responsive')}`}
             >
-              {banner.imageUrl ? (
-                <picture className="absolute inset-0">
-                  {banner.mobileImageUrl && (
-                    <source media="(max-width: 639px)" srcSet={toAssetUrl(banner.mobileImageUrl)} />
-                  )}
-                  <img src={toAssetUrl(banner.imageUrl)} alt={banner.title} className="h-full w-full object-cover" />
-                </picture>
-              ) : (
-                <>
-                  {banner.eyebrow && (
-                    <span className="w-fit rounded-[3px] bg-white/20 px-2 py-0.5 text-body-xs font-semibold tracking-wide lg:text-body-s">
-                      {banner.eyebrow}
-                    </span>
-                  )}
-                  <span className="whitespace-pre-line text-heading-5 leading-snug lg:text-heading-2">
-                    {banner.title}
-                  </span>
-                  {banner.description && (
-                    <span className="break-keep text-body-xs text-white/85 lg:text-body-m">{banner.description}</span>
-                  )}
-                </>
-              )}
+              <ClubBannerFace banner={banner} layout="responsive" />
             </button>
           </li>
         ))}
