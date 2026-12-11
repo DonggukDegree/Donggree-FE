@@ -122,7 +122,8 @@ const rewrite = (response: Response, html: TInitialHtml) => {
 export default {
   async fetch(request: Request, env: TEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    const origin = env.ORIGIN_URL?.replace(/\/+$/, '') || url.origin;
+    // 정규식 없이 URL로 원본 주소(프로토콜·호스트)만 뽑는다.
+    const origin = env.ORIGIN_URL ? new URL(env.ORIGIN_URL).origin : url.origin;
     const target = request.method === 'GET' ? matchSeoTarget(url.pathname) : null;
     const htmlRequest = new Request(`${origin}${url.pathname}${url.search}`, request);
     if (!target) return fetch(htmlRequest);
