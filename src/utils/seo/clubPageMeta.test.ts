@@ -38,12 +38,12 @@ const club = {
 } as unknown as TClubDetail;
 
 describe('동아리 주소 검색 정보', () => {
-  it('제목은 "동아리명 - 안전한 동국대 동아리 쇼핑은 동그리에서 | 동그리"', () => {
-    expect(buildClubTitle(club)).toBe('동국 밴드부 - 안전한 동국대 동아리 쇼핑은 동그리에서 | 동그리');
+  it('제목은 "동아리명 - 소속 동국대 안전한 동아리 모집 | 동그리"', () => {
+    expect(buildClubTitle(club)).toBe('동국 밴드부 - 교내 중앙동아리 동국대 안전한 동아리 모집 | 동그리');
   });
 
-  it('설명은 소속·이름·소개를 한 줄로 줄이고 155자 이내', () => {
-    expect(buildClubDescription(club)).toBe('동국대 교내 중앙동아리 동국 밴드부. 교내 대표 밴드 동아리예요.');
+  it('설명은 고정 문장 뒤에 소개를 한 줄로 줄이고 155자 이내', () => {
+    expect(buildClubDescription(club)).toBe('동국대생이 검증한 안전한 동아리 쇼핑. 교내 대표 밴드 동아리예요.');
     expect(buildClubDescription({ ...club, description: '가'.repeat(300) }).length).toBeLessThanOrEqual(155);
   });
 

@@ -6,8 +6,9 @@ import {
   getCanonicalUrl,
   MAP_DESCRIPTION,
   PLACE_PAGE_PATH,
+  SEO_MANAGED_ATTRIBUTE as MANAGED,
   SEO_PAGES,
-  type TJsonLd,
+  type TPageMetaOverride,
 } from '@/constants/seo';
 
 export type TResolvedPageMeta = {
@@ -18,13 +19,8 @@ export type TResolvedPageMeta = {
   jsonLd: string[];
 };
 
-// 화면이 데이터를 받아 정하는 검색 정보(동글맵 장소명·동아리명 등). 주소가 같을 때만 기본값을 덮는다.
-export type TPageMetaOverride = {
-  title?: string;
-  description?: string;
-  indexable?: boolean; // false면 없는 장소처럼 검색 제외
-  jsonLd?: TJsonLd[];
-};
+// 화면이 데이터를 받아 정하는 검색 정보. 타입은 Worker도 쓰도록 constants/seo에 둔다.
+export type { TPageMetaOverride };
 let override: { pathname: string; meta: TPageMetaOverride } | null = null;
 
 /** 현재 주소의 검색 정보를 화면 데이터로 덮는다. 돌려준 함수로 해제한다(다른 화면 값은 지우지 않음). */
@@ -64,8 +60,6 @@ export const resolvePageMeta = (pathname: string): TResolvedPageMeta => {
     jsonLd: (extra?.jsonLd ?? page.jsonLd ?? []).map((data) => JSON.stringify(data)),
   };
 };
-
-const MANAGED = 'data-seo-managed';
 
 const setMeta = (name: string, content: string) => {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
