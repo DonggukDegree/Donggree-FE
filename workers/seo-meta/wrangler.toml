@@ -1,0 +1,22 @@
+# 공개 화면·장소·동아리 첫 HTML 메타(장소·동아리는 본문까지) 삽입 Worker (src/index.ts 머리 주석 참고)
+# 배포: Cloudflare donggree.site 계정 권한 필요. `pnpm install` 뒤 `pnpm run deploy`(pnpm deploy는 pnpm 자체 명령이라 run 필요)
+# 로컬 확인: pnpm dev --var ORIGIN_URL:https://donggree.site → http://localhost:8787/map/places/{id}
+name = "donggree-seo-meta"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+# FE 소스의 @/ 경로를 이 폴더 tsconfig의 paths로 푼다(루트 FE 파일에도 같은 설정 적용).
+tsconfig = "./tsconfig.json"
+
+# 공개 화면(src/constants/seo.ts의 SEO_PAGES)과 장소·동아리 주소에만 건다. API·정적 파일은 Worker를 거치지 않는다.
+# 끝의 *는 하위 주소와 ?쿼리 붙은 주소까지 잡는다. 대상이 아닌 주소(/clubs/register 등)는 그대로 통과한다.
+# SEO_PAGES에 화면을 추가하면 여기도 추가한다(initialHtml.test.ts가 대조).
+routes = [
+  { pattern = "donggree.site/", zone_name = "donggree.site" },
+  { pattern = "donggree.site/map*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/clubs*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/games*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/slitherlink*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/mystery*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/faq*", zone_name = "donggree.site" },
+]

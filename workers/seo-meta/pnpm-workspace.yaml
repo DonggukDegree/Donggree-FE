@@ -1,0 +1,4 @@
+# 이 Worker만의 설치 설정(루트 FE와 별개). wrangler가 쓰는 esbuild·workerd 설치 스크립트 허용
+allowBuilds:
+  esbuild: true
+  workerd: true

@@ -1,0 +1,5 @@
+.wrangler
+node_modules
+# 배포용 Cloudflare 토큰·계정 ID(로컬 전용)
+.env
+.dev.vars

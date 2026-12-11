@@ -15,14 +15,22 @@ export const DEFAULT_DESCRIPTION =
 // 동아리 쇼핑 목록과 정보가 아직 없는 동아리 주소의 기본 설명.
 export const CLUBS_DESCRIPTION =
   '동국대 중앙동아리·학과 소모임·연합 동아리를 한곳에 모았어요. 분야와 모집 상태로 찾아보고 모집 중인 동아리에 바로 지원해 보세요.';
-// 동아리 쇼핑·동아리 주소 검색 제목의 공통 뒷부분.
+// 동아리 쇼핑 목록 검색 제목의 뒷부분.
 export const CLUB_TITLE_TAGLINE = '안전한 동국대 동아리 쇼핑은 동그리에서';
 
 // 동글맵 화면과 정보가 아직 없는 장소 주소의 기본 설명.
 export const MAP_DESCRIPTION =
-  '동국대 학생들이 직접 등록하고 리뷰한 충무로·동국대 주변 맛집, 카페, 술집, 카공 장소를 지도에서 찾아보세요. 동그리 동글맵.';
+  '동국대 학생들이 직접 등록하고 리뷰한 충무로·동국대 주변 맛집, 카페, 술집, 카공 장소를 지도에서 찾아보세요. 내돈내산 로컬맛집 찾기.';
 
 export type TJsonLd = Record<string, unknown>;
+// 화면이 데이터를 받아 정하는 검색 정보(동글맵 장소명·동아리명 등). 주소가 같을 때만 기본값을 덮는다.
+export type TPageMetaOverride = {
+  title?: string;
+  description?: string;
+  indexable?: boolean; // false면 없는 장소처럼 검색 제외
+  jsonLd?: TJsonLd[];
+};
+
 export type TSeoPage = {
   title?: string; // 없으면 PAGE_NAMES 기반 기본 제목(`화면명 | 동그리`)
   description?: string; // 없으면 DEFAULT_DESCRIPTION
@@ -76,7 +84,7 @@ export const SEO_PAGES: Record<string, TSeoPage> = {
   '/slitherlink': {
     title: '울타리치기 게임·슬리더링크 - 무료 퍼즐 게임 | 동그리',
     description:
-      '점을 이어 하나의 울타리를 완성하는 울타리치기 게임(슬리더링크). 데블스플랜 유배지 게임 규칙을 무한 랜덤 판으로 무료로 즐겨 보세요.',
+      '데블스플랜에 나온 유배지 게임(슬리더링크). 무한 랜덤 판을 동그리에서 무료로 즐겨 보세요. 점을 이어 숫자만큼 선을 둘러 울타리를 완성해요.',
     jsonLd: [FENCE_JSON_LD],
   },
   '/mystery': {
@@ -85,8 +93,9 @@ export const SEO_PAGES: Record<string, TSeoPage> = {
       '매일 한 문제, 연등을 가져간 범인을 찾는 일일 추리 게임 정각원의 비밀. 단서를 모아 열 번 안에 범인을 맞히고 결과를 공유해 보세요.',
   },
   '/faq': {
+    title: '자주 묻는 질문 - 동국대 졸업판정 서비스 | 동그리',
     description:
-      '동그리 자주 묻는 질문. 동국대 졸업 요건 확인, 취득교과목 영역별 분류표 PDF 업로드, 졸업 판정 결과 보는 법 등 이용 방법을 모았어요.',
+      '동그리 FAQ. 동국대 졸업 요건 확인, MSC, 학문기초, 학업이수가이드, 외국어패스, 졸업 판정 리포트 보는 법을 모았어요.',
   },
   // 동글맵은 비로그인에게도 공개한다. 장소별 주소는 PLACE_PAGE_PATH로 따로 다룬다.
   '/map': {
@@ -99,6 +108,9 @@ export const SEO_PAGES: Record<string, TSeoPage> = {
     description: CLUBS_DESCRIPTION,
   },
 };
+
+// 화면 전환 때 지우고 다시 넣는 head 요소 표시. 첫 HTML(workers/seo-meta)이 넣은 canonical·robots·JSON-LD에도 붙여 중복을 막는다.
+export const SEO_MANAGED_ATTRIBUTE = 'data-seo-managed';
 
 export const getCanonicalUrl = (path: string) => `${SITE_URL}${path}`;
 
