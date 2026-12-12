@@ -24,8 +24,8 @@ describe('MapOnboardingModal', () => {
     expect(html).not.toContain('시작하기');
   });
 
-  it('첫 방문 튜토리얼에는 닫기 버튼이 없다', () => {
-    expect(renderToStaticMarkup(<MapOnboardingModal />)).not.toContain('사용 설명 닫기');
+  it('첫 방문 튜토리얼에도 동아리 쇼핑처럼 닫기 버튼이 있다', () => {
+    expect(renderToStaticMarkup(<MapOnboardingModal />)).toContain('사용 설명 닫기');
   });
 
   it('? 버튼으로 다시 열면 다른 모달이 있어도 다시 보기로 열리고, 닫으면 초기화된다', () => {
