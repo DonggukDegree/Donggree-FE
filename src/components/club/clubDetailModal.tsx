@@ -2,17 +2,20 @@
  * [동아리] 상세 모달
  * 카드를 누르면 열린다. 동아리 주소(/clubs/{id})로 바로 열 수 있고, 그 주소의 검색 제목·설명·구조화 데이터를 채운다.
  * 비회원도 보지만 운영진 이름·학과는 서버가 주지 않아 로그인 안내로 대신한다.
- * 사진 아래 모집 상태 배지와 오른쪽 원형 버튼(수정 펜·모집 등록 +), 이름·소속·분야·찜 수(1명 이상일 때), 그 아래 '동아리 정보'·'모집 정보' 탭.
+ * 사진 아래 모집 상태 배지와 오른쪽 원형 버튼(수정 펜·모집 등록 +·공유), 이름·소속·분야·찜 수(1명 이상일 때), 그 아래 '동아리 정보'·'모집 정보' 탭.
  * 창립일·동아리방이 비어 있으면 등록 상태와 무관하게 '모름'·'없음'으로 보여준다(폼은 둘 중 하나를 고르게 한다).
  * 동아리 정보는 기본 정보 목록(동아리 관련 링크 포함) → 소개 → 운영진, 모집 정보는 상태 안내 박스 → 모집 기수·기간·관련 링크 → 모집 안내.
  * 승인 이력이 있는 회원은 바로 반영, 그 외 회원은 관리자 승인 요청이라 버튼 이름(정보 수정/수정 요청)이 달라진다.
  * 수정·모집 버튼은 교직원에게 숨기고, 비회원은 로그인 유도, 외부인은 읽기 전용 안내, 미인증 학생은 학생 인증 안내를 띄운다.
+ * 공유 버튼은 누구에게나 보이며, 휴대폰이면 기기 공유 화면으로, PC면 동아리 링크 복사로 보낸다(게임 결과 공유와 같은 방식).
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import Pencil from '@/assets/icons/pencil.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
+import Share from '@/assets/icons/share.svg?react';
 import { ClubShield, ClubTagChips, RecruitmentBadge } from '@/components/club/clubBadges';
 import { ClubImageFallback } from '@/components/club/clubCard';
 import ClubFavoriteButton, { HEART_PATH } from '@/components/club/clubFavoriteButton';
@@ -35,8 +38,10 @@ import {
   type TRecruitmentTone,
 } from '@/utils/club/club';
 import { toAssetUrl } from '@/utils/club/clubImage';
+import { clubShareText, clubShareUrl } from '@/utils/club/clubShare';
 import { formatDateTime } from '@/utils/date';
 import { getErrorStatus } from '@/utils/error';
+import { shareText } from '@/utils/share/shareText';
 
 interface IClubDetailModalProps {
   clubId: number;
@@ -358,6 +363,12 @@ function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
       trackEvent('club_recruitment_start', { club_id: club.id, club_applied: applied });
       navigate(`/clubs/recruitment?club=${club.id}`);
     });
+  const share = async () => {
+    const outcome = await shareText(clubShareText(club.name, clubShareUrl(club.id, window.location.origin)));
+    if (outcome === 'copied') toast.success('동아리 링크를 복사했어요.');
+    if (outcome === 'failed') toast.error('공유하지 못했어요. 잠시 후 다시 시도해주세요.');
+    if (outcome === 'shared' || outcome === 'copied') trackEvent('club_shared', { club_id: club.id });
+  };
 
   return (
     <>
@@ -366,16 +377,21 @@ function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <RecruitmentBadge recruitment={club.recruitment} now={now} size="lg" />
-            {showsClubWriteActions(user) && (
-              <div className="flex gap-2">
-                <TooltipIconButton label={editLabel} onClick={startEdit}>
-                  <Pencil className="h-4 w-4 lg:h-5 lg:w-5" />
-                </TooltipIconButton>
-                <TooltipIconButton label={recruitmentLabel} onClick={startRecruitment}>
-                  <Plus className="h-4 w-4 lg:h-5 lg:w-5" />
-                </TooltipIconButton>
-              </div>
-            )}
+            <div className="flex gap-2">
+              {showsClubWriteActions(user) && (
+                <>
+                  <TooltipIconButton label={editLabel} onClick={startEdit}>
+                    <Pencil className="h-4 w-4 lg:h-5 lg:w-5" />
+                  </TooltipIconButton>
+                  <TooltipIconButton label={recruitmentLabel} onClick={startRecruitment}>
+                    <Plus className="h-4 w-4 lg:h-5 lg:w-5" />
+                  </TooltipIconButton>
+                </>
+              )}
+              <TooltipIconButton label="공유하기" onClick={() => void share()}>
+                <Share className="h-4 w-4 lg:h-5 lg:w-5" />
+              </TooltipIconButton>
+            </div>
           </div>
           <div className="flex items-center gap-1.5">
             <h2 id="club-detail-title" className="text-heading-4 lg:text-heading-3 text-coolgray-90">

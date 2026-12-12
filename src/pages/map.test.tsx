@@ -1,4 +1,4 @@
-/** [동글맵] 지도 레벨 범위와 확대·축소·학교 이동·장소 추가 버튼, 장소 주소·검색용 장소 링크 표시 검사 */
+/** [동글맵] 지도 레벨 범위와 확대·축소·북마크 목록·학교 이동·장소 추가 버튼, 장소 주소·검색용 장소 링크 표시 검사 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,6 +20,10 @@ vi.mock('react-kakao-maps-sdk', () => ({
 }));
 vi.mock('@/hooks/place/usePlaces', () => ({
   default: () => ({ data: state.places, isError: false, error: null, refetch: vi.fn() }),
+}));
+vi.mock('@/hooks/place/usePlaceBookmarks', () => ({
+  useBookmarkedPlaceIds: () => [],
+  useTogglePlaceBookmark: () => vi.fn(),
 }));
 vi.mock('@/hooks/place/usePlaceDetail', () => ({
   default: () => ({ data: undefined, isPending: true, isError: false, error: null }),
@@ -72,8 +76,10 @@ describe('동글맵 지도', () => {
     expect(html).toContain('aria-label="동글맵 사용 설명"');
     expect(html).toContain('aria-label="장소 추가"');
     expect(html).toContain('아직 등록된 장소가 없어요.');
-    // 쌓이는 순서: 확대·축소 → 내 위치 → 학교 이동 → 장소 추가(맨 아래)
-    expect(html.indexOf('지도 축소')).toBeLessThan(html.indexOf('내 위치로 이동'));
+    expect(html).toContain('aria-label="북마크 목록"');
+    // 쌓이는 순서: 확대·축소 → 북마크 목록 → 내 위치 → 학교 이동 → 장소 추가(맨 아래)
+    expect(html.indexOf('지도 축소')).toBeLessThan(html.indexOf('북마크 목록'));
+    expect(html.indexOf('북마크 목록')).toBeLessThan(html.indexOf('내 위치로 이동'));
     expect(html.indexOf('내 위치로 이동')).toBeLessThan(html.indexOf('학교로 이동'));
     expect(html.indexOf('학교로 이동')).toBeLessThan(html.indexOf('장소 추가'));
     // 장소 추가 버튼 왼쪽에 등록 적립 말풍선

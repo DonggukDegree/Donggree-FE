@@ -6,6 +6,12 @@ import PlaceDetailContent from '@/components/map/placeDetailContent';
 import type { TPlaceDetail } from '@/types/place/TPlace';
 
 vi.mock('@/components/map/placeReviewSection', () => ({ default: () => <section>리뷰 영역</section> }));
+const bookmarkState = vi.hoisted(() => ({ ids: [] as number[] }));
+vi.mock('@/hooks/place/usePlaceBookmarks', () => ({
+  useBookmarkedPlaceIds: () => bookmarkState.ids,
+  useTogglePlaceBookmark: () => vi.fn(),
+}));
+vi.mock('@/hooks/auth/usePublicViewer', () => ({ default: () => ({ user: undefined, isGuest: false }) }));
 vi.mock('@/hooks/place/usePlaceAddress', () => ({
   default: () => ({ address: '서울 중구 필동로1길 30', isLoading: false }),
 }));
@@ -139,8 +145,26 @@ describe('장소 정보', () => {
       />,
     );
     expect(html).toMatch(
-      /^<div[^>]*><div[^>]*><p aria-label="숨은 맛집" class="[^"]*bg-primary-30[^"]*text-primary-60">🎊 동글인 선정 동국대 <span class="whitespace-nowrap">밥약 맛집,<\/span> <span class="whitespace-nowrap">혼밥 맛집<\/span> 👑<\/p><p[^>]*>/,
+      /^<div[^>]*><div[^>]*><p aria-label="숨은 맛집" class="[^"]*bg-primary-30[^"]*text-primary-60">🎊 동글인 선정 동국대 <span class="whitespace-nowrap">밥약 맛집,<\/span> <span class="whitespace-nowrap">혼밥 맛집<\/span> 👑<\/p><div[^>]*><div[^>]*><p[^>]*>/,
     );
     expect(html).not.toContain('#밥약맛집');
+  });
+
+  it('카테고리·가게명 오른쪽에 흐린 회색 북마크·공유 원형 버튼, 북마크하면 아이콘과 테두리를 노랗게', () => {
+    bookmarkState.ids = [];
+    const idle = renderToStaticMarkup(<PlaceDetailContent place={place} onEdit={vi.fn()} onReport={vi.fn()} />);
+    expect(idle).toContain('aria-label="북마크"');
+    expect(idle).toContain('aria-pressed="false"');
+    expect(idle).toContain('aria-label="공유하기"');
+    expect(idle).toContain('text-[#a2a9b0]');
+    expect(idle.indexOf('aria-label="북마크"')).toBeLessThan(idle.indexOf('aria-label="공유하기"'));
+
+    bookmarkState.ids = [place.id];
+    const saved = renderToStaticMarkup(<PlaceDetailContent place={place} onEdit={vi.fn()} onReport={vi.fn()} />);
+    expect(saved).toContain('aria-label="북마크 해제"');
+    expect(saved).toContain('aria-pressed="true"');
+    expect(saved).toContain('border-[#f2c200] text-[#f2c200]');
+    expect(saved).toContain('fill-current');
+    bookmarkState.ids = [];
   });
 });

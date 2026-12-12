@@ -10,9 +10,10 @@
  * 장소 정보 시트의 정보 수정·신고도 인증 학생만 진행한다. 수정 폼을 닫으면 같은 장소 시트로 돌아오고,
  * 신고 모달은 시트 위에 띄운다.
  * 레이아웃은 /map에서만 폭 제한·푸터를 풀고 헤더 아래 화면 전체를 지도로 쓴다.
- * 이 브라우저에서 튜토리얼을 끝까지 본 적이 없으면 처음 들어올 때 4단계 튜토리얼 모달을 띄운다.
+ * 이 브라우저에서 튜토리얼을 닫거나 끝까지 본 적이 없으면 처음 들어올 때 6단계 튜토리얼 모달을 띄운다.
  * 칩 줄 오른쪽 끝 ? 버튼(칩 영역과 나뉨)으로 사용 설명을 언제든 다시 볼 수 있다(닫기 가능).
- * 오른쪽 아래 버튼: 확대·축소, 내 위치로 이동(브라우저 위치 권한, 위치는 화면에만 쓰고 저장·전송하지 않음), 학교로 이동, 장소 추가.
+ * 오른쪽 아래 버튼: 확대·축소, 북마크 목록(작은 팝업, 본인 북마크만), 내 위치로 이동(브라우저 위치 권한, 위치는 화면에만 쓰고
+ * 저장·전송하지 않음), 학교로 이동, 장소 추가.
  */
 import { useEffect, useRef, useState } from 'react';
 import { CustomOverlayMap, Map as KakaoMap, useKakaoLoader } from 'react-kakao-maps-sdk';
@@ -24,6 +25,7 @@ import Locate from '@/assets/icons/locate.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
 import School from '@/assets/icons/school.svg?react';
 import Loading from '@/components/common/feedback/loading';
+import PlaceBookmarkPopover from '@/components/map/placeBookmarkPopover';
 import PlaceCategoryChips from '@/components/map/placeCategoryChips';
 import PlaceInfoEditForm from '@/components/map/placeInfoEditForm';
 import PlaceMarkers from '@/components/map/placeMarkers';
@@ -409,6 +411,7 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
               <span aria-hidden="true">−</span>
             </button>
           </div>
+          {isBrowsing && <PlaceBookmarkPopover places={places ?? []} onSelect={openPlace} />}
           <button
             type="button"
             aria-label="내 위치로 이동"

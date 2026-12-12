@@ -15,6 +15,7 @@ import ErrorBoundary from '@/components/common/feedback/errorBoundary';
 import { QUERY_CLIENT_DEFAULT_OPTIONS } from '@/constants/queryOptions';
 import { observeAnalyticsIdentity } from '@/hooks/useAnalyticsIdentity';
 import { initGA } from '@/utils/analytics/analytics';
+import { initWebVitals } from '@/utils/analytics/webVitals';
 
 import App from './App.tsx';
 
@@ -23,6 +24,8 @@ const queryClient = new QueryClient({ defaultOptions: QUERY_CLIENT_DEFAULT_OPTIO
 // 수집 차단과 방문 문맥을 렌더 전에 준비하고, 권한 확인 후 태그를 로드한다.
 initGA();
 observeAnalyticsIdentity(queryClient);
+// 실사용자 웹 성능은 처음 연 화면 기준으로 잰다. 라우터가 주소를 바꾸기 전에 기록해 둔다.
+void initWebVitals(window.location.pathname);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

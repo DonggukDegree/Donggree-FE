@@ -92,6 +92,9 @@ export const EVENT_NAMES = {
   place_category_select: '동글맵 카테고리 칩 선택',
   place_sub_filter_select: '동글맵 세부 칩 선택',
   place_select: '동글맵 장소 선택',
+  place_shared: '동글맵 장소 공유',
+  place_bookmark_toggle: '동글맵 장소 북마크 누르기',
+  place_bookmarks_open: '동글맵 북마크 목록 열기',
   place_register_start: '동글맵 장소 등록 시작',
   place_register_complete: '동글맵 장소 등록 완료',
   place_duplicate_shown: '동글맵 중복 장소 안내 표시',
@@ -119,6 +122,7 @@ export const EVENT_NAMES = {
   club_filter_select: '동아리 필터 선택',
   club_sort_select: '동아리 정렬 변경',
   club_apply_link_click: '동아리 관련 링크 클릭',
+  club_shared: '동아리 상세 공유',
   club_requests_open: '동아리 내 요청 내역 열기',
   club_guide_shown: '동아리 쇼핑 사용 설명 첫 방문 자동 표시',
   club_guide_open: '동아리 쇼핑 사용 설명 열기',
@@ -133,6 +137,12 @@ export const EVENT_NAMES = {
   club_request_resubmit_complete: '동아리 요청 다시 보내기 완료',
   login_prompt_shown: '비회원 로그인 유도 표시(동글맵·동아리)',
   login_prompt_clicked: '비회원 로그인 유도 클릭(동글맵·동아리)',
+  // 실사용자 웹 성능. 처음 연 화면(vital_page) 기준, 값(metric_value)은 반올림한 ms(CLS는 1000배).
+  web_vital_lcp: '웹 성능 LCP(가장 큰 요소 표시)',
+  web_vital_inp: '웹 성능 INP(입력 반응)',
+  web_vital_cls: '웹 성능 CLS(화면 밀림)',
+  web_vital_fcp: '웹 성능 FCP(첫 내용 표시)',
+  web_vital_ttfb: '웹 성능 TTFB(첫 응답)',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {
