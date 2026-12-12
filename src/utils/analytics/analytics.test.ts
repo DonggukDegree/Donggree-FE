@@ -315,6 +315,30 @@ describe('GA 발송 경계', () => {
     });
   });
 
+  it('웹 성능은 등록된 화면 키와 0~60000 정수만 보내고 그 밖의 값은 버림', () => {
+    analytics.trackEvent('web_vital_lcp', {
+      vital_page: '/map/places/:placeId',
+      metric_value: 2500,
+      lcp_ttfb: 310,
+      lcp_render_delay: 550,
+      lcp_target: 'h1#home-title',
+    });
+    analytics.trackEvent('web_vital_cls', { vital_page: '/map/places/12', metric_value: 0.59 });
+    analytics.trackEvent('web_vital_inp', { vital_page: '/', metric_value: 60001 });
+    const sent = events();
+    expect(sent.find((event) => event[1] === 'web_vital_lcp')?.[2]).toMatchObject({
+      vital_page: '/map/places/:placeId',
+      metric_value: 2500,
+      lcp_ttfb: 310,
+      lcp_render_delay: 550,
+      event_label_ko: '웹 성능 LCP(가장 큰 요소 표시)',
+    });
+    expect(sent.find((event) => event[1] === 'web_vital_lcp')?.[2]).not.toHaveProperty('lcp_target');
+    expect(sent.find((event) => event[1] === 'web_vital_cls')?.[2]).not.toHaveProperty('vital_page');
+    expect(sent.find((event) => event[1] === 'web_vital_cls')?.[2]).not.toHaveProperty('metric_value');
+    expect(sent.find((event) => event[1] === 'web_vital_inp')?.[2]).not.toHaveProperty('metric_value');
+  });
+
   it('F 확인 개수와 시작 위치·안내 사유를 보존하고 잘못된 값은 버림', () => {
     analytics.trackEvent('transcript_notice_shown', { grade_review_count: 2, notice_reason: 'both', credit_gap: 3 });
     analytics.trackEvent('start_click', { placement: 'hero' });

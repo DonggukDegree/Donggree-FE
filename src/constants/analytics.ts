@@ -137,6 +137,12 @@ export const EVENT_NAMES = {
   club_request_resubmit_complete: '동아리 요청 다시 보내기 완료',
   login_prompt_shown: '비회원 로그인 유도 표시(동글맵·동아리)',
   login_prompt_clicked: '비회원 로그인 유도 클릭(동글맵·동아리)',
+  // 실사용자 웹 성능. 처음 연 화면(vital_page) 기준, 값(metric_value)은 반올림한 ms(CLS는 1000배).
+  web_vital_lcp: '웹 성능 LCP(가장 큰 요소 표시)',
+  web_vital_inp: '웹 성능 INP(입력 반응)',
+  web_vital_cls: '웹 성능 CLS(화면 밀림)',
+  web_vital_fcp: '웹 성능 FCP(첫 내용 표시)',
+  web_vital_ttfb: '웹 성능 TTFB(첫 응답)',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 export type TTranscriptNoticeParams = {
