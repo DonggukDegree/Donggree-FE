@@ -4,7 +4,7 @@
  * 실제 렌더는 레이아웃의 ModalProvider가 type을 보고 결정한다.
  *  - alert: 안내 / onboarding: 온보딩 / confirm: 관리자 저장 확인 / survey: 만족도 조사
  *  - studentVerification: 동글맵·동아리 쓰기 전 학생 인증 안내(학교 이메일·성적표 두 경로, 화면별 문구·돌아갈 곳)
- *  - mapOnboarding: 동글맵 첫 방문 튜토리얼(? 버튼으로 다시 보면 닫기 가능) / clubGuide: 동아리 쇼핑 사용 설명
+ *  - mapOnboarding: 동글맵 첫 방문 튜토리얼·? 버튼 다시 보기(둘 다 닫기 가능) / clubGuide: 동아리 쇼핑 사용 설명
  *  - loginPrompt: 동글맵·동아리 쇼핑 비회원 로그인 유도(닫기 없음, 화면을 떠날 때만 닫힘)
  *  - fenceResult: 울타리치기 완성 결과·통계(결과 없이 열면 통계만) / fenceHelp: 울타리치기 게임 방법
  */

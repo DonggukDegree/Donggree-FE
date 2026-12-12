@@ -1,4 +1,5 @@
 import axiosInstance from '@/apis/axiosInstance';
+import type { TCommonResponse } from '@/types/common';
 import type {
   TEmptyResponse,
   TGetPlaceDetailResponse,
@@ -24,6 +25,21 @@ import type {
 export const getPlaces = async (): Promise<TPlaceSummary[]> => {
   const { data } = await axiosInstance.get<TGetPlacesResponse>('/api/places');
   return data.result;
+};
+
+// 내가 북마크한 장소 ID(최근 북마크한 순, 숨긴 장소 제외). 본인 것만 받는다.
+export const getPlaceBookmarkIds = async (): Promise<number[]> => {
+  const { data } = await axiosInstance.get<TCommonResponse<number[]>>('/api/places/bookmarks');
+  return data.result;
+};
+
+// 북마크·해제는 여러 번 보내도 결과가 같다. 없거나 숨긴 장소 북마크는 404(PLACE404_1).
+export const putPlaceBookmark = async (placeId: number): Promise<void> => {
+  await axiosInstance.put(`/api/places/${placeId}/bookmark`);
+};
+
+export const deletePlaceBookmark = async (placeId: number): Promise<void> => {
+  await axiosInstance.delete(`/api/places/${placeId}/bookmark`);
 };
 
 // 장소 상세 조회. 숨김·없는 장소는 404(PLACE404_1).

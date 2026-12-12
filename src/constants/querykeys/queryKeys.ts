@@ -23,6 +23,7 @@ export const QUERY_KEYS = {
   GET_PLACES: ['places', 'list'] as const,
   GET_PLACE_DETAIL: (placeId: number) => ['places', 'detail', placeId] as const,
   GET_PLACE_REVIEWS: (placeId: number) => ['places', 'reviews', placeId] as const,
+  GET_PLACE_BOOKMARKS: ['places', 'bookmarks'] as const,
   // 동아리. 등록·수정·모집 저장 후 이 접두사로 목록·상세·내 요청을 함께 무효화한다.
   CLUBS_ROOT: ['clubs'] as const,
   GET_CLUBS: (params: TClubListParams) => ['clubs', 'list', params] as const,
