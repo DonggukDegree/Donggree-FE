@@ -346,7 +346,10 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       value > 0
     )
       result[key] = value;
-    if (['club_favorite_on', 'club_favorites_only', 'club_filter_on'].includes(key) && typeof value === 'boolean')
+    if (
+      ['club_favorite_on', 'club_favorites_only', 'club_filter_on', 'place_bookmark_on'].includes(key) &&
+      typeof value === 'boolean'
+    )
       result[key] = value;
     if (key === 'club_entry' && ['card', 'banner'].includes(String(value))) result[key] = value;
     if (key === 'club_banner_target' && ['club', 'internal', 'external'].includes(String(value))) result[key] = value;
