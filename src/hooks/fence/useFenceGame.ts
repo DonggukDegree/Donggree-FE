@@ -175,7 +175,8 @@ export default function useFenceGame() {
     commit(done);
     sound('solve');
     setHintMark(null);
-    const seconds = Math.max(1, Math.round((done.solvedAt - done.startedAt) / 1000));
+    // 화면 스톱워치·서버 기록과 같게 초 미만은 버린다.
+    const seconds = Math.max(1, Math.floor((done.solvedAt - done.startedAt) / 1000));
     trackEvent('fence_completed', {
       fence_size: done.puzzle.size,
       fence_seconds: seconds,
