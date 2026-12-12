@@ -5,11 +5,13 @@
  * 영업시간·설명·메뉴는 인증 회원 누구나 고치고 신고할 수 있어 장소 수정·신고 칩을 두며, 미인증 회원도 칩은 보게 한다.
  * 이름 아래에 평균 별점·리뷰 수를 두고, 아래 리뷰 영역에서 목록·작성·신고를 한다.
  * 숨은 맛집 태그가 있으면 카테고리 줄보다 위에 선정 배너를 둔다.
+ * 카테고리·가게명 오른쪽 끝에 작은 원형 북마크·공유 버튼(PlaceHeaderActions)을 둔다.
  */
 import { Fragment, type ReactNode, useState } from 'react';
 
 import Pencil from '@/assets/icons/pencil.svg?react';
 import Siren from '@/assets/icons/siren.svg?react';
+import PlaceHeaderActions from '@/components/map/placeHeaderActions';
 import PlaceReviewSection from '@/components/map/placeReviewSection';
 import StaffBadge from '@/components/map/staffBadge';
 import {
@@ -62,11 +64,17 @@ export default function PlaceDetailContent({ place, onEdit, onReport }: IPlaceDe
             👑
           </p>
         )}
-        <p className="flex items-center gap-1.5 text-body-s text-coolgray-60">
-          <span aria-hidden="true">{category.emoji}</span>
-          {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
-        </p>
-        <h2 className="text-heading-5 text-coolgray-90 break-keep">{place.name}</h2>
+        {/* 카테고리·가게명 두 줄 오른쪽 끝에 북마크·공유 원형 버튼. 가게명이 길어도 버튼 자리를 침범하지 않는다. */}
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <p className="flex items-center gap-1.5 text-body-s text-coolgray-60">
+              <span aria-hidden="true">{category.emoji}</span>
+              {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
+            </p>
+            <h2 className="text-heading-5 text-coolgray-90 break-keep">{place.name}</h2>
+          </div>
+          <PlaceHeaderActions place={place} />
+        </div>
         <p className="flex items-center gap-1 text-body-s text-coolgray-60">
           {place.averageRating === null ? (
             '아직 리뷰가 없어요'
