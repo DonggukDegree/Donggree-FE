@@ -380,6 +380,17 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     )
       result[key] = value;
     // 세부 칩은 상세카테고리·숨은 맛집 태그 코드만 보낸다.
+    // 웹 성능은 화면 대표 키와 반올림한 정수(ms, CLS는 1000배)만 보낸다.
+    if (key === 'vital_page' && typeof value === 'string' && Object.hasOwn(PAGE_NAMES, value) && !isExcludedPath(value))
+      result[key] = value;
+    if (
+      ['metric_value', 'lcp_ttfb', 'lcp_load_delay', 'lcp_load_time', 'lcp_render_delay'].includes(key) &&
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 60000
+    )
+      result[key] = value;
     if (
       key === 'place_filter' &&
       typeof value === 'string' &&
