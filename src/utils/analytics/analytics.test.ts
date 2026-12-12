@@ -325,6 +325,7 @@ describe('GA 발송 경계', () => {
     });
     analytics.trackEvent('web_vital_cls', { vital_page: '/map/places/12', metric_value: 0.59 });
     analytics.trackEvent('web_vital_inp', { vital_page: '/', metric_value: 60001 });
+    analytics.trackEvent('web_vital_fcp', { vital_page: '/admin/clubs', metric_value: 900 });
     const sent = events();
     expect(sent.find((event) => event[1] === 'web_vital_lcp')?.[2]).toMatchObject({
       vital_page: '/map/places/:placeId',
@@ -337,6 +338,7 @@ describe('GA 발송 경계', () => {
     expect(sent.find((event) => event[1] === 'web_vital_cls')?.[2]).not.toHaveProperty('vital_page');
     expect(sent.find((event) => event[1] === 'web_vital_cls')?.[2]).not.toHaveProperty('metric_value');
     expect(sent.find((event) => event[1] === 'web_vital_inp')?.[2]).not.toHaveProperty('metric_value');
+    expect(sent.find((event) => event[1] === 'web_vital_fcp')?.[2]).not.toHaveProperty('vital_page');
   });
 
   it('F 확인 개수와 시작 위치·안내 사유를 보존하고 잘못된 값은 버림', () => {
