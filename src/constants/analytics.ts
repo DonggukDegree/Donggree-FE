@@ -119,6 +119,7 @@ export const EVENT_NAMES = {
   club_filter_select: '동아리 필터 선택',
   club_sort_select: '동아리 정렬 변경',
   club_apply_link_click: '동아리 관련 링크 클릭',
+  club_shared: '동아리 상세 공유',
   club_requests_open: '동아리 내 요청 내역 열기',
   club_guide_shown: '동아리 쇼핑 사용 설명 첫 방문 자동 표시',
   club_guide_open: '동아리 쇼핑 사용 설명 열기',
