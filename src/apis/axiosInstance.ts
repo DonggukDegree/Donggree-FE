@@ -91,11 +91,10 @@ axiosInstance.interceptors.response.use(
           handleSuspension(refreshSuspension);
           return Promise.reject(error);
         }
-        // 분석용 배경 확인은 공개 화면을 로그인으로 이동시키지 않는다.
+        // 로그인 화면 이동은 라우트 가드에 맡기고, 여기서는 인증 상태만 정리한다.
         // 응답 없는 실패를 로그아웃으로 간주하면 관리자 세션을 익명으로 오인할 수 있다.
         const status = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined;
         if (!originalRequest.passiveAuth || status === 400 || status === 401) useAuthStore.getState().clearAuth();
-        if (!originalRequest.passiveAuth) window.location.href = '/login';
         return Promise.reject(error);
       },
     );
