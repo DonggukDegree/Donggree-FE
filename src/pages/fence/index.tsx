@@ -18,7 +18,7 @@ export default function FencePage() {
   const fence = useFenceGame();
   const showHelp = useModalStore((s) => s.openFenceHelp);
   const { game, analysis } = fence;
-  const solved = !!game?.solvedAt;
+  const solved = game !== null && game.completedSeconds !== null;
   const sizeIndex = FENCE_SIZES.indexOf(fence.size);
 
   return (
@@ -101,7 +101,7 @@ export default function FencePage() {
       </div>
 
       <div className="fence-toolbar">
-        {game ? <FenceStopwatch startedAt={game.startedAt} stoppedAt={game.solvedAt} /> : <span />}
+        {game ? <FenceStopwatch startedAt={game.startedAt} completedSeconds={game.completedSeconds} /> : <span />}
         <div className="fence-toolbar-actions">
           <button
             type="button"

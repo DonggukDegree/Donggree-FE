@@ -16,7 +16,16 @@ import { useModalStore } from '@/stores/modalStore';
 import type { TFenceEdgeState, TFenceHintKind, TFencePuzzle, TFenceSize } from '@/types/fence/TFence';
 import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
-import { analyzeFence, CROSS, EMPTY, emptyState, FENCE, nextEdgeState, serializeState } from '@/utils/fence/fenceGrid';
+import {
+  analyzeFence,
+  CROSS,
+  EMPTY,
+  emptyState,
+  FENCE,
+  getFenceElapsedSeconds,
+  nextEdgeState,
+  serializeState,
+} from '@/utils/fence/fenceGrid';
 import { haptic } from '@/utils/fence/fenceHaptic';
 
 // 완성 연출(안쪽 그라데이션)이 끝난 뒤 결과 창을 띄운다.
@@ -29,7 +38,7 @@ type TFenceGame = {
   state: TFenceEdgeState[];
   history: TFenceEdgeState[][];
   startedAt: number;
-  solvedAt: number | null;
+  completedSeconds: number | null;
   hintsUsed: number;
 };
 
@@ -66,7 +75,7 @@ export default function useFenceGame() {
   const visibleGame = games[size] ?? null;
   const [hintMark, setHintMark] = useState<TFenceHintMark | null>(null);
   const { soundOn, toggleSound, play: sound } = useFenceSound();
-  const completion = useFenceCompletion(memberId);
+  const completion = useFenceCompletion();
   // 첫 판은 마운트 효과에서 요청하므로, StrictMode 재마운트에도 풀리도록 요청 중 상태를 직접 관리한다.
   const [issuing, setIssuing] = useState(true);
   const [issueFailed, setIssueFailed] = useState(false);
@@ -92,14 +101,15 @@ export default function useFenceGame() {
     },
     onSettled: () => setIssuing(false),
     onSuccess: (puzzle) => {
+      const startedAt = performance.now();
       window.clearTimeout(resultTimer.current);
       setHintMark(null);
       commit({
         puzzle,
         state: emptyState(puzzle.size),
         history: [],
-        startedAt: Date.now(),
-        solvedAt: null,
+        startedAt,
+        completedSeconds: null,
         hintsUsed: 0,
       });
       trackEvent('fence_started', { fence_size: puzzle.size });
@@ -114,11 +124,11 @@ export default function useFenceGame() {
   // 손을 댄 판을 다 풀지 않고 떠나면 이유·진행률·경과 시간을 남겨 이탈 지점을 본다.
   const trackAbandon = (reason: 'new_game' | 'exit') => {
     const game = current();
-    if (!game || game.solvedAt || game.history.length === 0) return;
+    if (!game || game.completedSeconds !== null || game.history.length === 0) return;
     const marked = game.state.filter((value) => value !== EMPTY).length;
     trackEvent('fence_abandoned', {
       fence_size: game.puzzle.size,
-      fence_seconds: Math.max(1, Math.round((Date.now() - game.startedAt) / 1000)),
+      fence_seconds: Math.max(1, Math.round((performance.now() - game.startedAt) / 1000)),
       fence_progress: Math.round((marked / game.state.length) * 100),
       fence_reason: reason,
     });
@@ -142,6 +152,7 @@ export default function useFenceGame() {
     if (issuing) return;
     trackAbandon('new_game');
     trackEvent('fence_new_game', { fence_size: sizeRef.current, fence_from: from });
+    window.clearTimeout(resultTimer.current);
     useModalStore.getState().closeFenceResult();
     setHintMark(null);
     issue.mutate(sizeRef.current);
@@ -171,30 +182,38 @@ export default function useFenceGame() {
   }, []);
 
   const finish = (solved: TFenceGame) => {
-    const done = { ...solved, solvedAt: Date.now() };
+    const seconds = getFenceElapsedSeconds(solved.startedAt, performance.now());
+    const done = { ...solved, completedSeconds: seconds };
+    const attemptId = Symbol();
     commit(done);
     sound('solve');
     setHintMark(null);
-    const seconds = Math.max(1, Math.round((done.solvedAt - done.startedAt) / 1000));
     trackEvent('fence_completed', {
       fence_size: done.puzzle.size,
       fence_seconds: seconds,
       fence_hints: done.hintsUsed,
       fence_member: isMember,
     });
-    if (isMember) completion.save(done.puzzle.token, serializeState(done.state));
-    else completion.reset();
+    if (memberId !== null) {
+      completion.save(attemptId, memberId, {
+        token: done.puzzle.token,
+        state: serializeState(done.state),
+        elapsedSeconds: seconds,
+      });
+    }
+    window.clearTimeout(resultTimer.current);
     resultTimer.current = window.setTimeout(
       () =>
         openResult(
           {
+            attemptId,
             size: done.puzzle.size,
             elapsedSeconds: seconds,
             hintsUsed: done.hintsUsed,
             newRecord: false,
             // 회원은 서버 확인 전까지 기록을 '확인 중'으로 둔다.
             confirmed: isMember ? null : false,
-            ...completion.confirmed(),
+            ...completion.confirmed(attemptId),
           },
           () => newGame('result'),
         ),
@@ -205,7 +224,7 @@ export default function useFenceGame() {
   /** 변 상태를 바꾸고, 완성되면 연출과 기록을 시작한다. */
   const apply = (updates: [number, TFenceEdgeState][], pushHistory: boolean, playSound = true) => {
     const game = current();
-    if (!game || game.solvedAt) return false;
+    if (!game || game.completedSeconds !== null) return false;
     const state = [...game.state];
     let changed = false;
     for (const [edge, value] of updates) {
@@ -238,7 +257,7 @@ export default function useFenceGame() {
     onSuccess: (result, request) => {
       // 힌트를 받는 사이 다른 크기로 옮겼으면 그 판에는 적용하지 않는다.
       const game = current();
-      if (!game || game.solvedAt || game.puzzle.token !== request.token) return;
+      if (!game || game.completedSeconds !== null || game.puzzle.token !== request.token) return;
       const value = result.kind === 'WRONG' ? EMPTY : result.kind === 'FENCE' ? FENCE : 2;
       commit({ ...game, hintsUsed: result.hintsUsed });
       hintSeq.current += 1;
@@ -256,7 +275,7 @@ export default function useFenceGame() {
   // 누른 변은 다음 상태로 바꾸고, 그대로 끌면 지나가는 변을 같은 상태로 칠한다.
   const beginStroke = (edge: number) => {
     const game = current();
-    if (!game || game.solvedAt || hint.isPending) return;
+    if (!game || game.completedSeconds !== null || hint.isPending) return;
     const value = nextEdgeState(game.state[edge] ?? EMPTY);
     stroke.current = value;
     if (apply([[edge, value]], true)) haptic();
@@ -272,7 +291,7 @@ export default function useFenceGame() {
   /** 전체 지우기. 표시한 울타리·X를 모두 비우고 판과 시간은 그대로 둔다. */
   const clearAll = () => {
     const game = current();
-    if (!game || game.solvedAt) return;
+    if (!game || game.completedSeconds !== null) return;
     const updates = game.state.flatMap((value, edge): [number, TFenceEdgeState][] =>
       value === EMPTY ? [] : [[edge, EMPTY]],
     );
@@ -286,7 +305,7 @@ export default function useFenceGame() {
 
   const requestHint = () => {
     const game = current();
-    if (!game || game.solvedAt || hint.isPending || game.hintsUsed >= game.puzzle.maxHints) return;
+    if (!game || game.completedSeconds !== null || hint.isPending || game.hintsUsed >= game.puzzle.maxHints) return;
     hint.mutate({ token: game.puzzle.token, state: serializeState(game.state) });
   };
 

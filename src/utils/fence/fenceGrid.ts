@@ -246,6 +246,9 @@ export const vertexPoint = (size: number, vertex: number) => ({
   y: Math.floor(vertex / (size + 1)),
 });
 
+export const getFenceElapsedSeconds = (startedAt: number, now: number) =>
+  Math.max(0, Math.floor((now - startedAt) / 1000));
+
 // 초를 m:ss(1시간 넘으면 h:mm:ss)로 보여준다.
 export const formatFenceTime = (seconds: number) => {
   const safe = Math.max(0, Math.floor(seconds));
