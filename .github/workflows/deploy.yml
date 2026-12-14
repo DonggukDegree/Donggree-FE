@@ -1,4 +1,5 @@
-name: Deploy to homeserver
+name: Deploy
+run-name: ${{ inputs.check_only && 'Verify' || 'Deploy' }} FE ${{ github.sha }}
 
 on:
   push:
@@ -10,82 +11,90 @@ on:
       - "vite.config.*"
       - "package.json"
       - "pnpm-lock.yaml"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
+    inputs:
+      check_only:
+        type: boolean
+        description: 변경 없이 배포 연결만 확인 (main 선택)
+        default: true
 
+permissions: {}
 concurrency:
-  group: deploy-donggree-frontend
+  group: deploy-FE
   cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: [self-hosted, homeserver, donggree-home]
-    timeout-minutes: 20
-
-    env:
-      REPO_DIR: /Users/parkparkjihyeon/homeserver/services/donggree/frontend
-      DIST_DIR: /Users/parkparkjihyeon/homeserver/services/donggree/dist
-
+    if: github.repository == 'DonggukDegree/Donggree-FE' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: runner-dispatch
     steps:
-      - name: Sync repo on host
+      # 소스 체크아웃 및 외부 액션 없이 고정된 워크플로에만 요청한다.
+      - name: Request deployment and wait for completion
+        id: request
+        env:
+          DISPATCH_TOKEN: ${{ secrets.RUNNER_DISPATCH_TOKEN }}
+          CHECK_ONLY: ${{ inputs.check_only && 'true' || 'false' }}
+        shell: python
         run: |
-          cd "$REPO_DIR"
-          git fetch --all --prune
-          git reset --hard origin/main
-          # 워크플로를 시작한 커밋(GITHUB_SHA)과 실제로 빌드할 서버 작업 트리의 HEAD가 다를 수 있어 둘 다 남긴다.
-          BUILD_SHA="$(git rev-parse HEAD)"
-          echo "Workflow GITHUB_SHA: $GITHUB_SHA"
-          echo "Build HEAD (origin/main): $BUILD_SHA"
-          echo "BUILD_SHA=$BUILD_SHA" >> "$GITHUB_ENV"
-      - name: Build frontend
-        run: |
-          cd "$REPO_DIR"
-          set -a
-          [ -f .env ] && source .env
-          set +a
-          docker run --rm -v "$PWD:/app" -w /app \
-            -e CI=true \
-            -e VITE_API_URL -e VITE_GA_ID -e VITE_KAKAO_MAP_KEY \
-            -e VITE_BUILD_SHA="$BUILD_SHA" \
-            node:22-alpine \
-            sh -c "npm install -g pnpm@11.5.0 && pnpm install --frozen-lockfile && pnpm build"
+          import json, os, sys, time, urllib.error, urllib.request
 
-      - name: Swap dist contents (inode 유지 — caddy bind mount 보존)
-        run: |
-          mkdir -p "$DIST_DIR"
-          find "$DIST_DIR" -mindepth 1 -delete
-          cp -a "$REPO_DIR/dist/." "$DIST_DIR/"
+          api = "https://api.github.com/repos/DonggukDegree/runner/actions/"
+          token = os.environ["DISPATCH_TOKEN"]
+          if not token:
+              sys.exit("배포 요청 권한을 확인하세요.")
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2026-03-10", "Content-Type": "application/json"}
+          def request(path, data=None):
+              req = urllib.request.Request(api + path, data=data, headers=headers)
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  return json.load(response)
 
-      - name: Reload Caddy
-        run: |
-          docker exec caddy caddy reload --config /etc/caddy/Caddyfile
-
-      - name: Smoke test
-        run: |
-          # 홈 응답과 함께, 공개된 build-info.json의 커밋이 방금 빌드한 HEAD와 같은지 확인한다.
-          for i in 1 2 3; do
-            if docker exec caddy wget -q -O- \
-                --header "Host: donggree.site" \
-                http://localhost/ > /dev/null 2>&1 \
-              && docker exec caddy wget -q -O- \
-                --header "Host: donggree.site" \
-                http://localhost/build-info.json 2>/dev/null | grep -q "\"sha\": \"$BUILD_SHA\""; then
-              echo "Frontend OK ($BUILD_SHA)"
-              exit 0
-            fi
-            echo "Retry $i..."
-            sleep 3
-          done
-          echo "Frontend healthcheck failed"
-          exit 1
-
-      # 배포 실패를 디스코드 운영 채널로 알린다. 웹훅 시크릿이 없으면 건너뛴다(GitHub 실패 메일은 그대로).
-      - name: Notify deploy failure
-        if: failure()
+          verify = os.environ["CHECK_ONLY"] == "true"
+          sha = os.environ["GITHUB_SHA"]
+          payload = {"ref": "dev", "inputs": {"sha": sha, "target": "FE",
+                     "source_run": os.environ["GITHUB_RUN_ID"], "check_only": verify}}
+          try:
+              result = request("workflows/deploy.yml/dispatches", json.dumps(payload).encode())
+              run_id = int(result["workflow_run_id"])
+          except urllib.error.HTTPError as error:
+              sys.exit(f"배포 요청 거부 (HTTP {error.code})")
+          except Exception:
+              sys.exit("배포 요청 접수 여부 확인 필요. 중복 요청 주의.")
+          expected = ("Verify" if verify else "Deploy") + " FE " + sha
+          limit = time.monotonic() + 45 * 60
+          errors = 0
+          while time.monotonic() < limit:
+              time.sleep(10)
+              try:
+                  run = request(f"runs/{run_id}")
+                  errors = 0
+              except Exception:
+                  errors += 1
+                  if errors >= 5:
+                      sys.exit("배포 상태 조회 실패")
+                  continue
+              if (run.get("display_title") != expected or run.get("head_branch") != "dev"
+                      or run.get("path") != ".github/workflows/deploy.yml"
+                      or run.get("event") != "workflow_dispatch"):
+                  sys.exit("응답이 요청과 일치하지 않습니다.")
+              if run["status"] == "completed":
+                  if run["conclusion"] != "success":
+                      if run["conclusion"] == "failure":
+                          with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+                              print("remote_failed=true", file=stream)
+                      sys.exit("비공개 작업이 성공하지 않았습니다.")
+                  print("연결 확인 완료" if verify else "배포 완료")
+                  break
+          else:
+              sys.exit("배포 확인 시간 초과")
+      - name: Notify OPS on request failure
+        if: failure() && !inputs.check_only && steps.request.outputs.remote_failed != 'true'
         env:
           WEBHOOK: ${{ secrets.DISCORD_OPS_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          [ -n "$WEBHOOK" ] || { echo "DISCORD_OPS_WEBHOOK_URL 미설정 — 알림 생략"; exit 0; }
-          msg="🚨 **동그리 FE 배포 실패** \`${GITHUB_SHA:0:7}\`\n운영 사이트는 이전 빌드일 수 있어요. 로그: $RUN_URL"
-          curl -fsS -H "Content-Type: application/json" -d "{\"content\": \"$msg\"}" "$WEBHOOK" > /dev/null
+          test -n "$WEBHOOK" || exit 0
+          payload=$(jq -nc --arg url "$RUN_URL" '{content: ("동그리 FE 배포 요청 확인 필요 " + $url),allowed_mentions:{parse:[]}}')
+          curl -fsS --max-time 15 -H 'Content-Type: application/json' --data "$payload" "$WEBHOOK" >/dev/null
