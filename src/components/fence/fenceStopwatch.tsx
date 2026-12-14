@@ -1,16 +1,22 @@
 /** [울타리치기] 풀이 스톱워치. 판과 따로 1초마다 다시 그려 게임판 전체가 매초 렌더되지 않게 한다. */
 import { useEffect, useState } from 'react';
 
-import { formatFenceTime } from '@/utils/fence/fenceGrid';
+import { formatFenceTime, getFenceElapsedSeconds } from '@/utils/fence/fenceGrid';
 
-export default function FenceStopwatch({ startedAt, stoppedAt }: { startedAt: number; stoppedAt: number | null }) {
-  const [now, setNow] = useState(() => Date.now());
+export default function FenceStopwatch({
+  startedAt,
+  completedSeconds,
+}: {
+  startedAt: number;
+  completedSeconds: number | null;
+}) {
+  const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
-    if (stoppedAt) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    if (completedSeconds !== null) return;
+    const timer = window.setInterval(() => setNow(performance.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [stoppedAt]);
-  const seconds = Math.floor(((stoppedAt ?? now) - startedAt) / 1000);
+  }, [completedSeconds]);
+  const seconds = completedSeconds ?? getFenceElapsedSeconds(startedAt, now);
   return (
     <span className="fence-stopwatch" aria-label={`풀이 시간 ${formatFenceTime(seconds)}`}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

@@ -2,6 +2,7 @@
 import axiosInstance from '@/apis/axiosInstance';
 import type {
   TFenceCompletion,
+  TFenceCompletionRequest,
   TFenceHint,
   TFencePuzzle,
   TFenceSize,
@@ -23,7 +24,7 @@ export const postFenceHint = async (body: TFenceStateRequest): Promise<TFenceHin
   return data.result;
 };
 
-export const postFenceCompletion = async (body: TFenceStateRequest): Promise<TFenceCompletion> => {
+export const postFenceCompletion = async (body: TFenceCompletionRequest): Promise<TFenceCompletion> => {
   const { data } = await axiosInstance.post<TPostFenceCompletionResponse>('/api/games/fence/completions', body);
   return data.result;
 };

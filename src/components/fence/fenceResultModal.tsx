@@ -115,13 +115,14 @@ export default function FenceResultModal() {
                 <strong>{stats ? `${stats.totalSolved}판` : '-'}</strong>
               </li>
               {FENCE_SIZES.map((size) => {
-                const best = record(size)?.bestSeconds ?? null;
+                const renewed = result?.size === size && result.newRecord;
+                const best = renewed ? result.elapsedSeconds : (record(size)?.bestSeconds ?? null);
                 const top = record(size)?.topPercent ?? null;
                 return (
                   <li key={size} className={result?.size === size ? 'is-current' : ''}>
                     <span>
                       <span aria-hidden="true">📍</span>
-                      {size}×{size} 최고 기록
+                      {size}×{size} {renewed ? '갱신한 기록' : '최고 기록'}
                     </span>
                     <span className="fence-stats-value">
                       {top !== null && <span className="fence-stats-rank">상위 {top}%</span>}

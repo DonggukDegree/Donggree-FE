@@ -35,7 +35,7 @@ export type TFenceStatistics = {
   solvedToday: boolean;
 };
 
-// POST /api/games/fence/completions. 풀이 시간은 서버가 판을 내준 시각부터 잰다.
+// POST /api/games/fence/completions. 서버가 기록에 사용한 풀이 시간을 반환한다.
 export type TFenceCompletion = {
   size: TFenceSize;
   elapsedSeconds: number;
@@ -46,6 +46,7 @@ export type TFenceCompletion = {
 };
 
 export type TFenceStateRequest = { token: string; state: string };
+export type TFenceCompletionRequest = TFenceStateRequest & { elapsedSeconds: number };
 
 export type TPostFencePuzzleResponse = TCommonResponse<TFencePuzzle>;
 export type TPostFenceHintResponse = TCommonResponse<TFenceHint>;
