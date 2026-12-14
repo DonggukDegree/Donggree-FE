@@ -60,12 +60,15 @@ interface IConfirmContent {
 
 // 방금 완성한 판의 표시값. 회원 통계는 서버 쿼리 캐시에서 읽고 여기에는 복사하지 않는다.
 export interface IFenceResultContent {
+  attemptId: symbol;
   size: TFenceSize;
   elapsedSeconds: number;
   hintsUsed: number;
   newRecord: boolean;
   confirmed: boolean | null; // 회원 기록 저장 여부. null이면 서버 확인 중, 비회원은 false
 }
+
+export type TFenceResultConfirmation = Pick<IFenceResultContent, 'newRecord' | 'confirmed'>;
 
 // 로그인 유도를 띄운 계기와 화면. 클릭 기록에 그대로 붙인다.
 export interface ILoginPromptContent {
@@ -101,7 +104,7 @@ interface IModalActions {
   closeMysteryResult: () => void;
   openFenceHelp: () => void;
   openFenceResult: (content: IFenceResultContent | null, onNewGame?: () => void) => void;
-  updateFenceResult: (patch: Partial<IFenceResultContent>) => void;
+  updateFenceResult: (attemptId: symbol, patch: TFenceResultConfirmation) => void;
   closeFenceResult: () => void;
 }
 
@@ -140,10 +143,12 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
   openFenceHelp: () => set({ ...initialState, type: 'fenceHelp' }),
   openFenceResult: (content, onNewGame) =>
     set({ ...initialState, type: 'fenceResult', fenceResult: content, fenceNewGame: onNewGame ?? null }),
-  // 결과 창이 열린 뒤 도착한 서버 확인(시간·최고 기록)만 덮어쓴다.
-  updateFenceResult: (patch) =>
+  // 늦게 도착한 확인은 같은 판의 저장 상태에만 반영한다.
+  updateFenceResult: (attemptId, patch) =>
     set((state) =>
-      state.type === 'fenceResult' && state.fenceResult ? { fenceResult: { ...state.fenceResult, ...patch } } : state,
+      state.type === 'fenceResult' && state.fenceResult?.attemptId === attemptId
+        ? { fenceResult: { ...state.fenceResult, ...patch } }
+        : state,
     ),
   closeFenceResult: () =>
     set((state) => (state.type === 'fenceResult' || state.type === 'fenceHelp' ? initialState : state)),
