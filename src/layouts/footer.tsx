@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import Logo from '@/assets/brand/logo.svg?react';
 import Github from '@/assets/github.svg?react';
+import Instagram from '@/assets/instagram.svg?react';
 import {
   KAKAO_CHAT_URL,
   PRIVACY_POLICY_URL,
@@ -39,9 +40,19 @@ export default function Footer() {
         <Link to="/">
           <Logo className="hover:cursor-pointer w-32 lg:w-40 h-auto" />
         </Link>
-        <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" className="hover:cursor-pointer">
-          <Github className="w-8 h-8" />
-        </a>
+        <div className="flex items-center gap-3">
+          <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <Github className="w-8 h-8" aria-hidden="true" />
+          </a>
+          <a
+            href="https://www.instagram.com/donggree_official?fqnt=MWh2NmFybW5kYXVveg%3D%3D&utm_source=qr"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="동그리 공식 인스타그램"
+          >
+            <Instagram className="w-8 h-8 text-coolgray-60" aria-hidden="true" />
+          </a>
+        </div>
       </div>
       {/*
         모바일에서는 메뉴 항목이 한 줄에 들어가지 않아 줄바꿈을 허용한다.
