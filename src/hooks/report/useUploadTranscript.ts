@@ -23,7 +23,7 @@ export default function useUploadTranscript() {
   const queryClient = useQueryClient();
   const openAlert = useModalStore((state) => state.openAlert);
   const submitting = useRef(false);
-  const mutation = useCoreMutation(({ file }: TSubmission) => putTranscript(file), {
+  const mutation = useCoreMutation(({ file, attemptId }: TSubmission) => putTranscript(file, attemptId), {
     retry: false,
     onSuccess: (data, { attemptId, generation }) => {
       // PDF 저장 성공은 졸업 리포트 표시 성공과 별개의 행동이다.
