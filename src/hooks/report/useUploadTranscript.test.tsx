@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   trackEvent: vi.fn(),
   navigate: vi.fn(),
   mutate: vi.fn(),
+  putTranscript: vi.fn(),
+  mutationFn: null as null | ((variables: { file: File; attemptId: string }) => unknown),
   toastError: vi.fn(),
   options: null as null | {
     onSuccess: (data: unknown, variables: { attemptId: string; generation: number }) => void;
@@ -29,10 +31,12 @@ vi.mock('@/utils/analytics/analytics', () => ({
   trackEvent: mocks.trackEvent,
   trackOncePerVisit: mocks.trackEvent,
   getAnalyticsIdentityGeneration: () => 0,
-  createAttemptId: () => `attempt-000000-${(mocks.attempt += 1)}`,
+  createAttemptId: () => `d5ee0030-30c8-44c4-9bff-${(++mocks.attempt).toString().padStart(12, '0')}`,
 }));
+vi.mock('@/apis/report/report', () => ({ putTranscript: mocks.putTranscript }));
 vi.mock('@/hooks/customQuery', () => ({
-  useCoreMutation: (_fn: unknown, options: typeof mocks.options) => {
+  useCoreMutation: (fn: typeof mocks.mutationFn, options: typeof mocks.options) => {
+    mocks.mutationFn = fn;
     mocks.options = options;
     return { mutate: mocks.mutate, isPending: false };
   },
@@ -55,8 +59,8 @@ const renderUpload = () => {
   if (!upload) throw new Error('훅이 렌더되지 않음');
   return upload;
 };
-const responseError = (status: number, code?: string) => {
-  const headers = new AxiosHeaders();
+const responseError = (status: number, code?: string, responseHeaders?: Record<string, string>) => {
+  const headers = new AxiosHeaders(responseHeaders);
   return new AxiosError('failed', String(status), { headers }, null, {
     status,
     statusText: '',
@@ -75,7 +79,16 @@ describe('성적표 제출 시도', () => {
     mocks.mutate.mockClear();
     mocks.toastError.mockClear();
     mocks.attempt = 0;
+    mocks.putTranscript.mockClear();
     useModalStore.getState().closeModal();
+  });
+
+  it('GA 제출 시작과 업로드 HTTP 요청에 같은 제출 ID를 전달한다', () => {
+    renderUpload().mutate(pdf);
+    const { attemptId } = lastSubmission();
+    mocks.mutationFn?.({ file: pdf, attemptId });
+    expect(mocks.putTranscript).toHaveBeenCalledWith(pdf, attemptId);
+    expect(calls('pdf_upload_start')).toEqual([{ attempt_id: attemptId }]);
   });
 
   it('실패 후 재시도해도 시도마다 start·실패·성공이 같은 시도 ID로 연결됨', () => {
@@ -151,6 +164,26 @@ describe('성적표 실패 코드별 안내', () => {
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(alert?.title).toBe(TRANSCRIPT_SERVER_ERROR_MODAL.title);
     expect(alert?.analyticsError).toMatchObject({ error_source: 'transcript_upload', code, status });
+  });
+
+  it('게이트웨이 오류의 Ray ID는 문의 안내에만 표시하며 서버 헤더 원문을 노출하지 않는다', () => {
+    const ray = 'ade34e4b1aef4296-ICN';
+    const alert = fail(responseError(502, undefined, { 'cf-ray': ray, 'x-request-id': 'INVALID_HEADER' }));
+    expect(alert?.description).toContain(`제출 ID ${lastSubmission().attemptId}`);
+    expect(alert?.description).toContain(`Cloudflare Ray ID ${ray}`);
+    expect(alert?.description).not.toContain('INVALID_HEADER');
+    expect(calls('pdf_upload_failure').at(-1)).toEqual({
+      attempt_id: lastSubmission().attemptId,
+      error_source: 'transcript_upload',
+      code: 'UNKNOWN_ERROR',
+      status: 502,
+    });
+  });
+
+  it('서버 500의 유효한 응답 요청 ID는 문의 안내에 표시한다', () => {
+    const requestId = '287d56da-349c-4cfc-bf46-097b7e31937e';
+    const alert = fail(responseError(500, 'COMMON500_1', { 'x-request-id': requestId }));
+    expect(alert?.description).toContain(`서버 요청 ID ${requestId}`);
   });
 
   it('404는 기존처럼 NotFound로 이동', () => {
