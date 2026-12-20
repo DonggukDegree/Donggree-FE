@@ -1,6 +1,5 @@
 /** [성적표 업로드] 제출 시도별 시작·저장 결과와 사용자 오류 안내 */
 import { useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -19,21 +18,6 @@ import { checkTranscriptFile, trackInvalidTranscriptFile } from '@/utils/report/
 import { buildTranscriptUploadNotice } from '@/utils/report/transcriptUploadNotice';
 
 type TSubmission = { file: File; attemptId: string; generation: number };
-const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u;
-const CLOUDFLARE_RAY = /^[a-f0-9]{16}-[A-Z]{3}$/u;
-
-const uploadFailureDescription = (description: string, attemptId: string, error: unknown) => {
-  const headers = isAxiosError(error) ? error.response?.headers : undefined;
-  const requestId = headers?.['x-request-id'];
-  const rayId = headers?.['cf-ray'];
-  const details = [
-    UUID.test(attemptId) && `제출 ID ${attemptId}`,
-    typeof requestId === 'string' && UUID.test(requestId) && `서버 요청 ID ${requestId}`,
-    typeof rayId === 'string' && CLOUDFLARE_RAY.test(rayId) && `Cloudflare Ray ID ${rayId}`,
-  ].filter(Boolean);
-  return [description, ...details].join('\n');
-};
-
 export default function useUploadTranscript() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -98,9 +82,7 @@ export default function useUploadTranscript() {
           icon: Warning,
           title: modal.title,
           subtitle: modal.subtitle,
-          description: serverFailure
-            ? uploadFailureDescription(modal.description, attemptId, error)
-            : modal.description,
+          description: modal.description,
           buttonText: '닫기',
           buttonVariant: 'primary',
           analyticsError: analyticsError('transcript_upload', error),

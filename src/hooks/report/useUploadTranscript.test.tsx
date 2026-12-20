@@ -166,24 +166,17 @@ describe('성적표 실패 코드별 안내', () => {
     expect(alert?.analyticsError).toMatchObject({ error_source: 'transcript_upload', code, status });
   });
 
-  it('게이트웨이 오류의 Ray ID는 문의 안내에만 표시하며 서버 헤더 원문을 노출하지 않는다', () => {
+  it('게이트웨이 오류의 운영 추적 참조는 사용자 화면과 GA에 표시하지 않는다', () => {
     const ray = 'ade34e4b1aef4296-ICN';
-    const alert = fail(responseError(502, undefined, { 'cf-ray': ray, 'x-request-id': 'INVALID_HEADER' }));
-    expect(alert?.description).toContain(`제출 ID ${lastSubmission().attemptId}`);
-    expect(alert?.description).toContain(`Cloudflare Ray ID ${ray}`);
-    expect(alert?.description).not.toContain('INVALID_HEADER');
+    const requestId = '287d56da-349c-4cfc-bf46-097b7e31937e';
+    const alert = fail(responseError(502, undefined, { 'cf-ray': ray, 'x-request-id': requestId }));
+    expect(alert?.description).toBe(TRANSCRIPT_SERVER_ERROR_MODAL.description);
     expect(calls('pdf_upload_failure').at(-1)).toEqual({
       attempt_id: lastSubmission().attemptId,
       error_source: 'transcript_upload',
       code: 'UNKNOWN_ERROR',
       status: 502,
     });
-  });
-
-  it('서버 500의 유효한 응답 요청 ID는 문의 안내에 표시한다', () => {
-    const requestId = '287d56da-349c-4cfc-bf46-097b7e31937e';
-    const alert = fail(responseError(500, 'COMMON500_1', { 'x-request-id': requestId }));
-    expect(alert?.description).toContain(`서버 요청 ID ${requestId}`);
   });
 
   it('404는 기존처럼 NotFound로 이동', () => {
