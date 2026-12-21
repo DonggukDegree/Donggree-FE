@@ -2,6 +2,26 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <!-- 로그인 직후에는 자바스크립트를 받는 동안 액세스 토큰 요청을 먼저 시작한다. 결과는 apis/auth/refreshAccessToken.ts가 한 번만 쓰고 지운다.
+         스타일시트 뒤에 두면 그 다운로드를 기다리므로 맨 앞에 둔다. -->
+    <script>
+      (function () {
+        var api = '%VITE_API_URL%';
+        // 카카오 로그인 성공 콜백에서만 시작한다. 주소가 채워지지 않은 빌드는 기존 경로로 요청한다.
+        if (api.charAt(0) === '%' || location.pathname !== '/login/callback') return;
+        if (new URLSearchParams(location.search).get('login') !== 'success') return;
+        window.__earlyAccessToken = fetch(api + '/auth/refresh', { method: 'POST', credentials: 'include' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('early refresh failed');
+            return response.json();
+          })
+          .then(function (body) {
+            return body.result.accessToken;
+          });
+        // 화면이 결과를 쓰기 전에 실패해도 처리되지 않은 오류로 남기지 않는다.
+        window.__earlyAccessToken.catch(function () {});
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/Icon.svg" />
     <!-- 화면에 쓰인 글자 조각만 받는 가변 글꼴. 굵기별 전체 글꼴(개당 약 770KB)로 되돌리지 않는다. 글꼴 이름은 src/index.css의 --font-pretendard와 맞춘다. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />

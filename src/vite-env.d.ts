@@ -26,4 +26,6 @@ interface Window {
   [key: `ga-disable-${string}`]: boolean;
   dataLayer: unknown[];
   gtag: (...args: unknown[]) => void;
+  // 로그인 콜백에서 index.html이 먼저 시작한 액세스 토큰 요청. refreshAccessToken.ts에서만 접근한다.
+  __earlyAccessToken?: Promise<string>;
 }
