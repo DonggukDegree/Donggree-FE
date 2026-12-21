@@ -5,6 +5,8 @@
  *
  * - 화면 전환(SPA) 뒤의 지표는 재지 않는다. 지표는 처음 연 화면(vital_page) 기준이고,
  *   CLS·INP는 그 방문 전체(화면을 떠날 때까지)의 값이다.
+ * - 그래서 CLS는 가장 크게 밀린 순간의 화면(shift_page)·요소(shift_target)와 밀린 횟수(shift_count)를 함께 보낸다.
+ *   요소는 태그와 스타일 이름만 쓰고, 화면 문구·id·입력값은 넣지 않는다.
  * - 값은 주간 리포트가 GA에서 분포를 받아 p75를 계산할 수 있게 반올림해 보낸다.
  * - 라이브러리는 첫 화면 이후 지연 로드한다. 지난 기록(buffered)으로 재기 때문에 늦게 불러도 값은 같다.
  */
@@ -27,6 +29,23 @@ export const VITAL_MAX = 60_000;
 
 const roundTo = (value: number, step: number) => Math.min(VITAL_MAX, Math.max(0, Math.round(value / step) * step));
 
+// 밀린 순간의 화면과 요소를 한 문자열로 넘겨받기 위한 구분자. 화면 키와 요소 이름에는 쓰이지 않는다.
+const SHIFT_SEPARATOR = '|';
+const SHIFT_TARGET_DEPTH = 3;
+const PLAIN_CLASS = /^[a-z][\w-]*$/i;
+
+/** 요소를 '부모>자식' 3단계의 태그.첫 스타일 이름으로 나타낸다. 예: div.mx-auto>footer.w-full */
+export const describeShiftTarget = (node: Node | null) => {
+  const parts: string[] = [];
+  let element = node && node.nodeType !== 1 ? node.parentElement : (node as Element | null);
+  while (element && parts.length < SHIFT_TARGET_DEPTH) {
+    const className = Array.from(element.classList).find((name) => PLAIN_CLASS.test(name));
+    parts.unshift(`${element.tagName.toLowerCase()}${className ? `.${className}` : ''}`);
+    element = element.parentElement;
+  }
+  return parts.join('>');
+};
+
 /** 지표 하나를 GA 이벤트 이름과 파라미터로 바꾼다. 보낼 수 없는 값이면 null. */
 export const toVitalEvent = (metric: MetricWithAttribution, landingPath: string, currentPath: string) => {
   // 뒤로가기 캐시 복원은 그 순간의 화면이 측정 대상이다.
@@ -45,6 +64,12 @@ export const toVitalEvent = (metric: MetricWithAttribution, landingPath: string,
     params.lcp_load_time = roundTo(resourceLoadDuration, 10);
     params.lcp_render_delay = roundTo(elementRenderDelay, 10);
   }
+  if (metric.name === 'CLS' && metric.attribution.largestShiftTarget) {
+    const [shiftPage = '', shiftTarget = ''] = metric.attribution.largestShiftTarget.split(SHIFT_SEPARATOR);
+    if (shiftPage) params.shift_page = shiftPage;
+    if (shiftTarget) params.shift_target = shiftTarget;
+    params.shift_count = metric.entries.length;
+  }
   return { name: VITAL_EVENTS[metric.name], params };
 };
 
@@ -58,7 +83,11 @@ export const initWebVitals = async (landingPath: string) => {
     };
     onLCP(report);
     onINP(report);
-    onCLS(report);
+    // 밀림이 일어난 순간에 불리므로 그때의 화면을 함께 남긴다. 보낼 때는 이미 다른 화면일 수 있다.
+    onCLS(report, {
+      generateTarget: (node) =>
+        `${getPageKey(window.location.pathname) ?? ''}${SHIFT_SEPARATOR}${describeShiftTarget(node)}`,
+    });
     onFCP(report);
     onTTFB(report);
   } catch {
