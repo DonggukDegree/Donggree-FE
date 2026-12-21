@@ -341,6 +341,26 @@ describe('GA 발송 경계', () => {
     expect(sent.find((event) => event[1] === 'web_vital_fcp')?.[2]).not.toHaveProperty('vital_page');
   });
 
+  it('화면 밀림은 등록된 화면 키와 태그·스타일 이름만 보내고 문구나 주소가 섞인 값은 버림', () => {
+    const cls = () => events().filter((event) => event[1] === 'web_vital_cls');
+    analytics.trackEvent('web_vital_cls', {
+      shift_page: '/graduation',
+      shift_target: 'div.mx-auto>footer.w-full',
+      shift_count: 2,
+    });
+    analytics.trackEvent('web_vital_cls', {
+      shift_page: '/admin/clubs',
+      shift_target: 'p#name>홍길동 2020111111',
+      shift_count: 1.5,
+    });
+    expect(cls()[0]?.[2]).toMatchObject({
+      shift_page: '/graduation',
+      shift_target: 'div.mx-auto>footer.w-full',
+      shift_count: 2,
+    });
+    for (const key of ['shift_page', 'shift_target', 'shift_count']) expect(cls()[1]?.[2]).not.toHaveProperty(key);
+  });
+
   it('F 확인 개수와 시작 위치·안내 사유를 보존하고 잘못된 값은 버림', () => {
     analytics.trackEvent('transcript_notice_shown', { grade_review_count: 2, notice_reason: 'both', credit_gap: 3 });
     analytics.trackEvent('start_click', { placement: 'hero' });
