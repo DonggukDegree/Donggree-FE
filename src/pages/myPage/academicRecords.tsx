@@ -7,7 +7,7 @@
  * 구성: 헤더(편집 토글) / 업로드·수정 일시 / 기본 정보 / 학기별 수강 내역 / 하단 버튼
  * 편집 상태와 저장 로직은 useAcademicRecordsEditor가 담당한다.
  */
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import Edit from '@/assets/icons/edit.svg?react';
 import BasicInfoSection from '@/components/academicRecords/basicInfoSection';
@@ -20,6 +20,7 @@ import useUserReports from '@/hooks/report/useUserReports';
 import useInView from '@/hooks/useInView';
 import NotFound from '@/pages/exception/notFound';
 import StudentOnly from '@/pages/exception/studentOnly';
+import Redirect from '@/routes/redirect';
 import type { TGetUserReportsResult } from '@/types/report/TGetUserReports';
 import { formatDateTime } from '@/utils/date';
 import { getErrorStatus } from '@/utils/error';
@@ -41,7 +42,7 @@ export default function AcademicRecords() {
       return <StudentOnly />;
     }
     if (getErrorStatus(error) === 404) {
-      return <Navigate to="/upload" replace />;
+      return <Redirect to="/upload" />;
     }
     return <NotFound error={error} source="academic_records" />;
   }

@@ -1,10 +1,11 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
 import Loading from '@/components/common/feedback/loading';
 import useUserReports from '@/hooks/report/useUserReports';
 import NotFound from '@/pages/exception/notFound';
 import ServerError from '@/pages/exception/serverError';
 import StudentOnly from '@/pages/exception/studentOnly';
+import Redirect from '@/routes/redirect';
 import { getErrorStatus } from '@/utils/error';
 import { isStudentOnlyError } from '@/utils/user/memberType';
 
@@ -31,7 +32,7 @@ export default function ReportGate() {
     }
     // 미업로드(404)는 정상 흐름이므로 업로드로 보낸다.
     if (status === 404) {
-      return <Navigate to="/upload" replace />;
+      return <Redirect to="/upload" />;
     }
     // 서버 다운(응답 없음)·서버 오류(5xx)는 에러 화면으로 안내한다.
     if (!status || status >= 500) {

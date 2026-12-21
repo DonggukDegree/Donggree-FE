@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/auth/usePublicViewer', () => ({ default: () => state.viewer }));
 vi.mock('@/pages/exception/serverError', () => ({ default: () => <p>서버 오류</p> }));
+// 서버 렌더링에서는 실제 이동이 일어나지 않으므로 이동할 주소를 표시해 확인한다.
+vi.mock('@/routes/redirect', () => ({ default: ({ to }: { to: string }) => <p>이동 {to}</p> }));
 
 const render = (path = '/map/places/3') =>
   renderToStaticMarkup(
@@ -58,7 +60,7 @@ describe('공개 화면 게이트(동글맵·동아리 쇼핑)', () => {
 
   it('온보딩 미완료 회원은 동아리 목록에서도 온보딩으로 이동', () => {
     state.viewer = { ...state.viewer, isGuest: false, user: { onboarded: false } };
-    expect(render('/clubs')).toBe('');
+    expect(render('/clubs')).toBe('<p>이동 /onboarding</p>');
   });
 
   it('온보딩을 마친 회원은 지도 표시', () => {
@@ -66,13 +68,13 @@ describe('공개 화면 게이트(동글맵·동아리 쇼핑)', () => {
     expect(render()).toContain('지도 화면');
   });
 
-  // 서버 렌더링에서 Navigate는 이동 effect만 남기고 아무것도 그리지 않으므로 빈 결과로 이동을 구분한다.
   it('온보딩 미완료 회원은 온보딩 화면으로 이동, 정보 갱신 중이면 로딩으로 기다림', () => {
     state.viewer = { ...state.viewer, isGuest: false, user: { onboarded: false } };
-    expect(render()).toBe('');
+    expect(render()).toBe('<p>이동 /onboarding</p>');
     state.viewer.isFetching = true;
     const html = render();
-    expect(html).not.toBe('');
+    expect(html).toContain('불러오는 중');
+    expect(html).not.toContain('이동');
     expect(html).not.toContain('지도 화면');
   });
 

@@ -1,7 +1,8 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import Loading from '@/components/common/feedback/loading';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
+import Redirect from '@/routes/redirect';
 import { canOpenAdminPath } from '@/utils/auth/adminAccess';
 
 // 관리자 라우트 게이트. 인증/온보딩은 ProtectedRoute가 먼저 처리하고, 여기서는 관리자 화면 접근 범위만 확인한다.
@@ -11,8 +12,8 @@ export default function AdminRoute() {
   const { access, isChecking } = useAdminAccess();
 
   if (isChecking) return <Loading />;
-  if (access === null) return <Navigate to="/" replace />;
-  if (!canOpenAdminPath(access, pathname)) return <Navigate to="/admin/course-classifications" replace />;
+  if (access === null) return <Redirect to="/" />;
+  if (!canOpenAdminPath(access, pathname)) return <Redirect to="/admin/course-classifications" />;
 
   return <Outlet />;
 }

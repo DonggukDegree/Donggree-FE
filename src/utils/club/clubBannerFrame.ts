@@ -8,8 +8,11 @@ import type { TClubBanner } from '@/types/club/TClub';
 
 export type TBannerLayout = 'responsive' | 'desktop' | 'mobile';
 
+// 배너를 받는 동안 같은 높이로 자리를 잡아 두는 뼈대도 이 값을 쓴다.
+export const BANNER_HEIGHT_CLASS = 'h-44 sm:h-52 lg:h-64';
+
 const FRAME_CLASS: Record<TBannerLayout, string> = {
-  responsive: 'h-44 px-6 sm:h-52 lg:h-64 lg:px-14',
+  responsive: `${BANNER_HEIGHT_CLASS} px-6 lg:px-14`,
   desktop: 'h-64 px-14',
   mobile: 'h-44 px-6',
 };

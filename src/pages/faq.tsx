@@ -30,7 +30,12 @@ export default function Faq() {
 
       <FaqTagChips selected={selectedTag} onSelect={setSelectedTag} />
 
-      {isLoading && <Loading variant="inline" />}
+      {/* 목록이 뜨며 푸터를 밀어내지 않도록, 불러오는 동안 한 화면 높이를 잡아 둔다. */}
+      {isLoading && (
+        <div className="min-h-dvh">
+          <Loading variant="inline" />
+        </div>
+      )}
 
       {isError && (
         <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">

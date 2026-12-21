@@ -1,7 +1,7 @@
 /** [홈 > 랜딩] 소개와 리포트 체험 */
 import '@/components/home/home.css';
 
-import { useRef } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import Logo from '@/assets/brand/logo.svg?react';
@@ -12,6 +12,7 @@ import HomeSteps from '@/components/home/homeSteps';
 import useHomeMotion from '@/hooks/home/useHomeMotion';
 import useSurveyPrompt from '@/hooks/survey/useSurveyPrompt';
 import { trackEvent } from '@/utils/analytics/analytics';
+import { finishHomeShell, readHomeShellElapsed } from '@/utils/home/homeShell';
 
 export default function Home() {
   useSurveyPrompt();
@@ -22,9 +23,17 @@ export default function Home() {
   };
   const container = useRef<HTMLElement>(null);
   useHomeMotion(container);
+  // 첫 HTML의 홈 화면이 먼저 떠 있었으면 등장 효과를 그 시점부터 잇는다.
+  const [shellElapsed] = useState(readHomeShellElapsed);
+  const enterStyle = shellElapsed ? ({ '--home-shell-elapsed': `${shellElapsed}ms` } as CSSProperties) : undefined;
+  useEffect(() => {
+    if (!finishHomeShell()) return;
+    trackEvent('start_click', { placement: 'hero' });
+    navigate('/graduation');
+  }, [navigate]);
 
   return (
-    <main ref={container} className="home-page text-coolgray-90">
+    <main ref={container} className="home-page text-coolgray-90" style={enterStyle}>
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-container home-hero-grid">
           <div className="home-hero-copy">

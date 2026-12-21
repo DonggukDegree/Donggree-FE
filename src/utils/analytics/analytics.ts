@@ -381,10 +381,25 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     // 세부 칩은 상세카테고리·숨은 맛집 태그 코드만 보낸다.
     // 웹 성능은 화면 대표 키와 반올림한 정수(ms, CLS는 1000배)만 보낸다.
-    if (key === 'vital_page' && typeof value === 'string' && Object.hasOwn(PAGE_NAMES, value) && !isExcludedPath(value))
+    if (
+      ['vital_page', 'shift_page'].includes(key) &&
+      typeof value === 'string' &&
+      Object.hasOwn(PAGE_NAMES, value) &&
+      !isExcludedPath(value)
+    )
+      result[key] = value;
+    // 밀린 요소는 태그와 스타일 이름(최대 3단계)만 허용한다. GA 값 길이 제한 100자를 넘으면 버린다.
+    if (
+      key === 'shift_target' &&
+      typeof value === 'string' &&
+      value.length <= 100 &&
+      /^[a-z][a-z0-9]*(\.[a-z][\w-]*)?(>[a-z][a-z0-9]*(\.[a-z][\w-]*)?){0,2}$/i.test(value)
+    )
       result[key] = value;
     if (
-      ['metric_value', 'lcp_ttfb', 'lcp_load_delay', 'lcp_load_time', 'lcp_render_delay'].includes(key) &&
+      ['metric_value', 'lcp_ttfb', 'lcp_load_delay', 'lcp_load_time', 'lcp_render_delay', 'shift_count'].includes(
+        key,
+      ) &&
       typeof value === 'number' &&
       Number.isInteger(value) &&
       value >= 0 &&
