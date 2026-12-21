@@ -22,7 +22,7 @@ import ClubDetailModal from '@/components/club/clubDetailModal';
 import { HEART_PATH } from '@/components/club/clubFavoriteButton';
 import ClubFilterBar from '@/components/club/clubFilterBar';
 import ClubRequestsModal from '@/components/club/clubRequestsModal';
-import { LoadMoreStatus } from '@/components/common/feedback/skeleton';
+import Skeleton, { LoadMoreStatus } from '@/components/common/feedback/skeleton';
 import ScrollToTopButton, {
   FLOATING_BUTTON_CLASS,
   FLOATING_BUTTON_IDLE_CLASS,
@@ -43,6 +43,7 @@ import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
 import { promptLogin } from '@/utils/auth/loginPrompt';
 import { countActiveFilters, EMPTY_CLUB_FILTERS, parseClubIdParam, showsClubWriteActions } from '@/utils/club/club';
+import { BANNER_HEIGHT_CLASS } from '@/utils/club/clubBannerFrame';
 import { hasSeenClubGuide } from '@/utils/club/clubGuide';
 import { isStudentMember } from '@/utils/user/memberType';
 
@@ -89,7 +90,7 @@ export default function Clubs() {
     onLoadMore: () => void fetchNextPage(),
     itemCount: clubs.length,
   });
-  const { data: banners } = useClubBanners();
+  const { data: banners, isPending: isBannersPending } = useClubBanners();
   const guardWrite = useClubWriteGuard();
 
   useEffect(() => {
@@ -235,6 +236,12 @@ export default function Clubs() {
         </div>
       </div>
 
+      {/* 배너가 늦게 끼어들어 목록을 밀지 않도록 같은 높이로 자리를 잡아 둔다. */}
+      {isBannersPending && (
+        <div className="overflow-hidden rounded-2xl">
+          <Skeleton className={BANNER_HEIGHT_CLASS} />
+        </div>
+      )}
       {banners && <ClubBannerCarousel banners={banners} onSelect={openBanner} />}
 
       <div ref={listTopRef} className="flex scroll-mt-24 flex-col gap-3">
@@ -263,7 +270,7 @@ export default function Clubs() {
 
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-body-s text-coolgray-60">
-          {isPending ? '' : `${favoritesOnly ? '찜한' : '등록된'} 동아리 ${totalCount}개`}
+          {isPending ? '\u00a0' : `${favoritesOnly ? '찜한' : '등록된'} 동아리 ${totalCount}개`}
         </p>
         {favoritesOnly && (
           <button type="button" onClick={toggleFavoritesOnly} className={TEXT_LINK_CLASS}>

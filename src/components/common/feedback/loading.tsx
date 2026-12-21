@@ -2,6 +2,7 @@
  * [공용] 로딩 표시
  * - variant 'page'(기본): 화면 전체를 채우는 로딩. 라우트 게이트·페이지 진입 대기에 쓴다.
  * - variant 'inline'    : 화면 일부(탭 패널·카드 안)만 갱신될 때 쓰는 작은 로딩.
+ * 'page'는 data-page-loading 표시를 달아, 공통 레이아웃이 로딩 중 푸터를 숨길 때 쓴다.
  * 두 경우 모두 같은 스피너를 써서 로딩 표현이 화면마다 달라지지 않게 한다.
  */
 import { useLayoutEffect, useRef } from 'react';
@@ -26,6 +27,7 @@ export default function Loading({ variant = 'page' }: ILoadingProps) {
       className={`w-full flex flex-col items-center justify-center ${isPage ? 'flex-1 gap-20' : 'gap-4 py-10'}`}
       role="status"
       aria-label="불러오는 중"
+      data-page-loading={isPage || undefined}
     >
       <svg
         ref={spinnerRef}
