@@ -4,6 +4,8 @@ import {
   ERROR_SOURCES,
   EVENT_NAMES,
   FRONTEND_ERROR_CODES,
+  NAV_AREAS,
+  NAV_TARGETS,
   PAGE_NAMES,
   PDF_CHECK_STAGES,
   PDF_INVALID_REASONS,
@@ -302,6 +304,8 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'grade_review_count' && typeof value === 'number' && Number.isInteger(value) && value >= 0)
       result[key] = value;
+    if (key === 'nav_target' && NAV_TARGETS.some((target) => target === value)) result[key] = value;
+    if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;

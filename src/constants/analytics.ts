@@ -62,6 +62,8 @@ export const EVENT_NAMES = {
   fence_shared: '울타리치기 기록 공유',
   page_view: '화면 조회',
   start_click: '홈 시작 버튼 클릭',
+  nav_menu_open: '모바일 메뉴 열기',
+  nav_click: '메뉴 선택',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
   login_click: '로그인 버튼 클릭',
@@ -145,6 +147,12 @@ export const EVENT_NAMES = {
   web_vital_ttfb: '웹 성능 TTFB(첫 응답)',
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
+// 메뉴 선택(nav_click)의 메뉴 이름과 위치. 화면 이동 방식을 바꿔도 같은 이벤트로 비교하도록 위치만 늘린다.
+// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴.
+export const NAV_TARGETS = ['home', 'graduation', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'] as const;
+export type TNavTarget = (typeof NAV_TARGETS)[number];
+export const NAV_AREAS = ['top', 'drawer'] as const;
+export type TNavArea = (typeof NAV_AREAS)[number];
 export type TTranscriptNoticeParams = {
   attempt_id: string;
   notice_reason: 'credit_gap' | 'grade_review' | 'both';
