@@ -1,24 +1,17 @@
-/** [홈 > 모션] 페이지 스크롤 연출 */
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { RefObject } from 'react';
+/** [홈 > 모션] 페이지 스크롤 연출. 첫 화면 등장 효과는 home.css에 있다. */
+import { type RefObject, useLayoutEffect } from 'react';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+import { startHomeMotion } from '@/utils/home/homeMotion';
 
 export default function useHomeMotion(container: RefObject<HTMLElement | null>) {
-  useGSAP(
-    () => {
-      const root = container.current;
-      if (!root) return;
+  useLayoutEffect(() => {
+    const root = container.current;
+    if (!root) return;
+    return startHomeMotion(root, ({ gsap, ScrollTrigger }) => {
       const media = gsap.matchMedia();
       media.add(
         '(prefers-reduced-motion: no-preference)',
         () => {
-          gsap
-            .timeline({ defaults: { duration: 0.8, ease: 'power3.out' } })
-            .from('[data-hero-enter]', { autoAlpha: 0, y: 24, stagger: 0.1 })
-            .from('.home-orbit-visual', { autoAlpha: 0, scale: 0.9, duration: 1 }, 0.2);
           gsap.utils.toArray<HTMLElement>('[data-home-reveal]', root).forEach((element) => {
             gsap.from(element, {
               y: 35,
@@ -54,7 +47,6 @@ export default function useHomeMotion(container: RefObject<HTMLElement | null>) 
         cancelAnimationFrame(refreshFrame);
         media.revert();
       };
-    },
-    { scope: container },
-  );
+    });
+  }, [container]);
 }

@@ -1,13 +1,10 @@
 /** [홈 > 이용 방법] 세 단계 안내 */
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import Chart from '@/assets/icons/chart.svg?react';
 import Edit from '@/assets/icons/edit.svg?react';
 import Inbox from '@/assets/icons/inbox.svg?react';
-
-gsap.registerPlugin(useGSAP);
+import { startHomeMotion } from '@/utils/home/homeMotion';
 
 const STEPS = [
   {
@@ -42,8 +39,10 @@ export default function HomeSteps() {
   const panel = useRef<HTMLDivElement>(null);
   const current = STEPS[activeStep] ?? STEPS[0];
   const StepIcon = current.icon;
-  useGSAP(
-    () => {
+  useLayoutEffect(() => {
+    const root = panel.current;
+    if (!root) return;
+    return startHomeMotion(root, ({ gsap }) => {
       const media = gsap.matchMedia();
       media.add(
         '(prefers-reduced-motion: no-preference)',
@@ -54,12 +53,12 @@ export default function HomeSteps() {
             .from('[data-step-enter]', { y: 14, autoAlpha: 0, stagger: 0.08 }, 0.15)
             .from('.home-step-check', { scale: 0, ease: 'back.out(1.7)' }, 0.5);
         },
-        panel,
+        root,
       );
       return () => media.revert();
-    },
-    { scope: panel, dependencies: [activeStep], revertOnUpdate: true },
-  );
+    });
+    // 단계를 바꿀 때마다 등장 효과를 다시 보여준다.
+  }, [activeStep]);
 
   return (
     <section className="home-container home-how" aria-labelledby="home-how-title">

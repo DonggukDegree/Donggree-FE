@@ -1,14 +1,11 @@
 /** [홈 > 브랜드 비주얼] 동그리 궤도 애니메이션 */
-import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import Icon from '@/assets/brand/icon.svg?react';
 import Chart from '@/assets/icons/chart.svg?react';
 import Inbox from '@/assets/icons/inbox.svg?react';
 import Rocket from '@/assets/icons/rocket.svg?react';
-
-gsap.registerPlugin(useGSAP);
+import { startHomeMotion } from '@/utils/home/homeMotion';
 
 // 렌더마다 별 위치가 유지되도록 고정 수열을 사용한다.
 const STARS = Array.from({ length: 36 }, (_, index) => ({
@@ -21,10 +18,10 @@ const STARS = Array.from({ length: 36 }, (_, index) => ({
 export default function HomeOrbitVisual() {
   const scene = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  useGSAP(
-    () => {
-      const root = scene.current;
-      if (!root || paused) return;
+  useLayoutEffect(() => {
+    const root = scene.current;
+    if (!root || paused) return;
+    return startHomeMotion(root, ({ gsap }) => {
       const media = gsap.matchMedia();
       media.add(
         '(prefers-reduced-motion: no-preference)',
@@ -101,9 +98,8 @@ export default function HomeOrbitVisual() {
         root,
       );
       return () => media.revert();
-    },
-    { scope: scene, dependencies: [paused], revertOnUpdate: true },
-  );
+    });
+  }, [paused]);
 
   return (
     <div ref={scene} className="home-orbit-visual">
