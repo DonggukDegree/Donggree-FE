@@ -5,6 +5,8 @@
  */
 import './fence.css';
 
+import { useEffect } from 'react';
+
 import FenceMark from '@/assets/games/fenceMark.svg?react';
 import FenceBoard from '@/components/fence/fenceBoard';
 import FenceLoading from '@/components/fence/fenceLoading';
@@ -16,6 +18,12 @@ import { FENCE_SIZES } from '@/utils/fence/fenceGrid';
 
 export default function FencePage() {
   const fence = useFenceGame();
+  // 결과 창은 첫 화면 번들에 없으므로, 끝냈을 때 바로 뜨도록 게임을 하는 동안 받아 둔다.
+  useEffect(() => {
+    import('@/components/fence/fenceResultModal').catch(() => {
+      /* 미리 받지 못하면 결과 창을 열 때 다시 받는다. */
+    });
+  }, []);
   const showHelp = useModalStore((s) => s.openFenceHelp);
   const { game, analysis } = fence;
   const solved = game !== null && game.completedSeconds !== null;

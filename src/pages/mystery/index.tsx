@@ -1,6 +1,8 @@
 /** [정각원의 비밀] 세 덱에서 조합을 고르고 두루마리 단서를 수집하는 일일 추리 게임. */
 import './mystery.css';
 
+import { useEffect } from 'react';
+
 import Loading from '@/components/common/feedback/loading';
 import MysteryClueScrolls from '@/components/mystery/mysteryClueScrolls';
 import MysteryDeck from '@/components/mystery/mysteryDeck';
@@ -23,6 +25,12 @@ const categories: {
 ];
 export default function MysteryPage() {
   const game = useMysteryGame();
+  // 결과 창은 첫 화면 번들에 없으므로, 끝냈을 때 바로 뜨도록 게임을 하는 동안 받아 둔다.
+  useEffect(() => {
+    import('@/components/mystery/mysteryResultModal').catch(() => {
+      /* 미리 받지 못하면 결과 창을 열 때 다시 받는다. */
+    });
+  }, []);
   const showHelp = useModalStore((state) => state.openMysteryHelp);
   const data = game.data;
   if (!data && game.isPending) return <Loading />;
