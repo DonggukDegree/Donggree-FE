@@ -7,11 +7,12 @@
  *  - 온보딩 미완료 회원 → 온보딩 화면 (온보딩 직후 캐시 갱신 중이면 갱신을 기다린다)
  * 온보딩 판단 기준(onboarded)은 ProtectedRoute와 같게 유지한다. 교직원·외부인은 온보딩을 마쳐도 학번이 없다.
  */
-import { Navigate, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
 import Loading from '@/components/common/feedback/loading';
 import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import ServerError from '@/pages/exception/serverError';
+import Redirect from '@/routes/redirect';
 
 export default function PublicViewerRoute() {
   const { user, isGuest, isChecking, isError, isFetching, error, refetch } = usePublicViewer();
@@ -20,6 +21,6 @@ export default function PublicViewerRoute() {
   if (isGuest) return <Outlet />;
   if (!user) return <ServerError error={error} source="authentication" onRetry={() => refetch()} />;
 
-  if (!user.onboarded) return isFetching ? <Loading /> : <Navigate to="/onboarding" replace />;
+  if (!user.onboarded) return isFetching ? <Loading /> : <Redirect to="/onboarding" />;
   return <Outlet />;
 }
