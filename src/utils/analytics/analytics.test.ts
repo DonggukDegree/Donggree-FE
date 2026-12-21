@@ -132,6 +132,18 @@ describe('GA 발송 경계', () => {
     expect(onboarding[1]?.[2]).not.toHaveProperty('member_type');
   });
 
+  it('메뉴 선택은 정해진 메뉴 이름과 위치만 보냄', () => {
+    analytics.trackEvent('nav_menu_open');
+    analytics.trackEvent('nav_click', { nav_target: 'map', nav_area: 'drawer', nav_label: '동글맵' });
+    analytics.trackEvent('nav_click', { nav_target: '/map/places/12', nav_area: 'unknown' });
+    expect(events().filter((event) => event[1] === 'nav_menu_open')).toHaveLength(1);
+    const [selected, rejected] = events().filter((event) => event[1] === 'nav_click');
+    expect(selected?.[2]).toMatchObject({ nav_target: 'map', nav_area: 'drawer', page_path: '/' });
+    expect(selected?.[2]).not.toHaveProperty('nav_label');
+    expect(rejected?.[2]).not.toHaveProperty('nav_target');
+    expect(rejected?.[2]).not.toHaveProperty('nav_area');
+  });
+
   it('정각원의 비밀 소리 켜기·끄기는 참·거짓만 보냄', () => {
     analytics.trackEvent('mystery_sound_toggled', { mystery_sound_on: false });
     analytics.trackEvent('mystery_sound_toggled', { mystery_sound_on: 'off' });

@@ -11,17 +11,22 @@ import { Link, useLocation } from 'react-router-dom';
 import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
+import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { KAKAO_CHAT_URL } from '@/constants/links';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
+import { trackEvent } from '@/utils/analytics/analytics';
 import { canOpenAdminPath } from '@/utils/auth/adminAccess';
 
 const NAV_ITEMS = [
-  { name: '졸업 판정', path: '/graduation' },
-  { name: '동글맵', path: '/map' },
-  { name: '동아리 쇼핑', path: '/clubs' },
-  { name: '미니 게임', path: '/games' },
-  { name: '자주 묻는 질문', path: '/faq' },
+  { name: '졸업 판정', path: '/graduation', target: 'graduation' },
+  { name: '동글맵', path: '/map', target: 'map' },
+  { name: '동아리 쇼핑', path: '/clubs', target: 'clubs' },
+  { name: '미니 게임', path: '/games', target: 'games' },
+  { name: '자주 묻는 질문', path: '/faq', target: 'faq' },
 ] as const;
+
+const trackNav = (target: TNavTarget, area: TNavArea) =>
+  trackEvent('nav_click', { nav_target: target, nav_area: area });
 
 // 미니 게임 메뉴는 선택 화면과 각 게임 화면에서, 동글맵 메뉴는 장소 주소에서도 선택된 것으로 보여준다.
 const GAME_PATHS = ['/games', '/mystery', '/slitherlink'];
@@ -49,6 +54,15 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdminPage = pathname.startsWith('/admin');
   const navBaseClass = 'whitespace-nowrap rounded-full px-3 xl:px-5 py-3 hover:cursor-pointer hover:text-primary-60';
+
+  const openMenu = () => {
+    trackEvent('nav_menu_open');
+    setIsMenuOpen(true);
+  };
+  const selectDrawerItem = (target: TNavTarget) => {
+    trackNav(target, 'drawer');
+    setIsMenuOpen(false);
+  };
 
   // 드로어가 열려 있는 동안 뒤 화면이 같이 스크롤되지 않도록 막는다.
   useEffect(() => {
@@ -87,7 +101,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full bg-white text-coolgray-90">
       <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16">
         <div className="flex items-center gap-4 xl:gap-12">
-          <Link to="/" className="shrink-0">
+          <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">
             <Logo className="hover:cursor-pointer w-32 lg:w-40 h-auto" />
           </Link>
           {/* 가로 메뉴는 PC 전용. 모바일에서는 아래 드로어가 대신한다. */}
@@ -96,6 +110,7 @@ export default function Header() {
               <Link
                 key={item.name}
                 to={item.path}
+                onClick={() => trackNav(item.target, 'top')}
                 className={`${navBaseClass} ${
                   isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
                 }`}
@@ -111,12 +126,17 @@ export default function Header() {
             href={KAKAO_CHAT_URL}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackNav('support', 'top')}
             className="flex items-center gap-2 whitespace-nowrap py-3 hover:cursor-pointer"
           >
             <Headset className="w-5 h-5" />
             <span>고객지원</span>
           </a>
-          <Link to="/my-page" className="flex items-center gap-2 whitespace-nowrap hover:cursor-pointer">
+          <Link
+            to="/my-page"
+            onClick={() => trackNav('my_page', 'top')}
+            className="flex items-center gap-2 whitespace-nowrap hover:cursor-pointer"
+          >
             <UserThumb className="w-8 h-8" />
             <span>마이페이지</span>
           </Link>
@@ -127,7 +147,7 @@ export default function Header() {
           type="button"
           aria-label="메뉴 열기"
           aria-expanded={isMenuOpen}
-          onClick={() => setIsMenuOpen(true)}
+          onClick={openMenu}
           className="lg:hidden p-2 cursor-pointer text-coolgray-90"
         >
           <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -171,7 +191,7 @@ export default function Header() {
               <Link
                 key={item.name}
                 to={item.path}
-                onClick={() => setIsMenuOpen(false)}
+                onClick={() => selectDrawerItem(item.target)}
                 className={`${DRAWER_ITEM_CLASS} ${
                   pathname === item.path ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
                 }`}
@@ -184,7 +204,7 @@ export default function Header() {
               href={KAKAO_CHAT_URL}
               target="_blank"
               rel="noreferrer"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => selectDrawerItem('support')}
               className={`${DRAWER_ITEM_CLASS} flex items-center gap-2 text-coolgray-90`}
             >
               <Headset className="w-5 h-5" />
@@ -192,7 +212,7 @@ export default function Header() {
             </a>
             <Link
               to="/my-page"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => selectDrawerItem('my_page')}
               className={`${DRAWER_ITEM_CLASS} flex items-center gap-2 text-coolgray-90`}
             >
               <UserThumb className="w-5 h-5" />
