@@ -1,0 +1,64 @@
+/** [공용] 상단 헤더의 메뉴 열기·선택 GA 기록 검사 */
+import { Children, isValidElement, type ReactNode } from 'react';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import Header from '@/layouts/header';
+
+const mocks = vi.hoisted(() => ({ trackEvent: vi.fn(), setIsMenuOpen: vi.fn(), isMenuOpen: false, pathname: '/' }));
+
+vi.mock('@/utils/analytics/analytics', () => ({ trackEvent: mocks.trackEvent }));
+vi.mock('react-router-dom', () => ({ Link: 'a', useLocation: () => ({ pathname: mocks.pathname }) }));
+// 화면을 띄우지 않고 헤더가 돌려준 요소에서 클릭 처리만 꺼내 확인한다.
+vi.mock('react', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useState: () => [mocks.isMenuOpen, mocks.setIsMenuOpen],
+  useEffect: () => {},
+}));
+
+type TClickable = { 'onClick'?: () => void; 'children'?: ReactNode; 'aria-label'?: string };
+const collect = (node: ReactNode, found: TClickable[] = []) => {
+  Children.forEach(node, (child) => {
+    if (!isValidElement<TClickable>(child)) return;
+    if (child.props.onClick) found.push(child.props);
+    collect(child.props.children, found);
+  });
+  return found;
+};
+const clickAll = () =>
+  collect(Header()).forEach((props) => {
+    if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
+  });
+const selected = (area: string) =>
+  mocks.trackEvent.mock.calls
+    .filter(([name, params]) => name === 'nav_click' && params.nav_area === area)
+    .map(([, params]) => params.nav_target);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.isMenuOpen = false;
+  mocks.pathname = '/';
+});
+
+it('햄버거 버튼을 누르면 메뉴를 열고 한 번만 기록함', () => {
+  collect(Header())
+    .find((props) => props['aria-label'] === '메뉴 열기')
+    ?.onClick?.();
+  expect(mocks.trackEvent.mock.calls).toEqual([['nav_menu_open']]);
+  expect(mocks.setIsMenuOpen).toHaveBeenCalledWith(true);
+});
+
+it('메뉴 선택은 위치별로 모든 메뉴를 기록함', () => {
+  mocks.isMenuOpen = true;
+  clickAll();
+  const items = ['graduation', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'];
+  expect(selected('top')).toEqual(['home', ...items]);
+  expect(selected('drawer')).toEqual(items);
+  // 닫기 두 곳(배경·X)과 메뉴 7개 모두 드로어를 닫고, 닫기만 누른 것은 메뉴 선택으로 세지 않는다.
+  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: 9 }, () => [false]));
+  expect(mocks.trackEvent).toHaveBeenCalledTimes(15);
+});
+
+it('관리자 화면 헤더는 메뉴 선택을 기록하지 않음', () => {
+  mocks.pathname = '/admin/faqs';
+  expect(collect(Header())).toHaveLength(0);
+});
