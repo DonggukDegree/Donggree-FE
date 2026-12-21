@@ -36,6 +36,37 @@
   </head>
   <body class="font-pretendard">
     <div id="root"></div>
+    <!-- 홈을 열면 자바스크립트를 받는 동안 흰 화면 대신 홈 첫 화면을 보여준다. 내용은 빌드 때 src/components/home/homeShell.html로 채운다.
+         다른 화면의 검색 결과에 홈 문구가 섞이지 않도록 template에 두고 홈 주소에서만 꺼낸다. -->
+    <template id="home-shell"><!--home-shell--></template>
+    <script>
+      (function () {
+        if (location.pathname !== '/') return;
+        // 아래쪽을 보다가 새로고침·뒤로 가기로 온 경우에는 첫 화면이 잠깐 보였다가 튀므로 넣지 않는다(라우터가 저장한 스크롤 위치).
+        try {
+          var positions = JSON.parse(sessionStorage.getItem('react-router-scroll-positions') || '{}');
+          if (positions[(history.state && history.state.key) || 'default'] > 0) return;
+        } catch (error) {
+          /* 저장된 위치를 읽을 수 없으면 맨 위로 본다. */
+        }
+        var root = document.getElementById('root');
+        var shell = (window.__homeShell = { startClicked: false });
+        // 글꼴을 처음 받는 방문이면 기본 글꼴로 먼저 보여준다. 글꼴이 자바스크립트와 통신을 나눠 쓰면 버튼이 눌리는 시점이 늦어진다.
+        var fontCached = false;
+        try {
+          fontCached = localStorage.getItem('donggree.fontCached') === '1';
+        } catch (error) {
+          /* 저장소를 쓸 수 없으면 처음 받는 방문으로 본다. */
+        }
+        if (!fontCached)
+          root.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif";
+        root.appendChild(document.getElementById('home-shell').content.cloneNode(true));
+        // 실제 화면이 뜨기 전에 누른 시작 버튼은 기억했다가 화면이 이어받아 처리한다.
+        root.addEventListener('click', function (event) {
+          if (event.target.closest('.home-start-button')) shell.startClicked = true;
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

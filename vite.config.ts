@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -36,8 +37,17 @@ const buildInfo = (): Plugin => {
   };
 };
 
+// 홈 첫 화면 조각을 첫 HTML에 넣는다. 실제 화면과 같은지는 homeShell.test.tsx가 확인한다.
+const homeShell = (): Plugin => ({
+  name: 'donggree-home-shell',
+  transformIndexHtml: (html) => {
+    const shell = readFileSync(new URL('./src/components/home/homeShell.html', import.meta.url), 'utf8').trim();
+    return html.replace('<!--home-shell-->', () => shell);
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), svgr({ include: '**/*.svg?react' }), buildInfo()],
+  plugins: [react(), tailwindcss(), svgr({ include: '**/*.svg?react' }), buildInfo(), homeShell()],
   resolve: {
     alias: {
       '@': '/src',
