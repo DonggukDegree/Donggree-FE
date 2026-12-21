@@ -1,8 +1,9 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import Loading from '@/components/common/feedback/loading';
 import useUserInfo from '@/hooks/user/useUserInfo';
 import ServerError from '@/pages/exception/serverError';
+import Redirect from '@/routes/redirect';
 import { getErrorStatus } from '@/utils/error';
 
 // 2단 라우팅 게이트.
@@ -30,7 +31,7 @@ export default function ProtectedRoute() {
       return <ServerError error={error} source="authentication" onRetry={() => refetch()} />;
     }
     // 그 외(4xx, 미인증 등)는 로그인 화면으로.
-    return <Navigate to="/login" replace />;
+    return <Redirect to="/login" />;
   }
 
   const needsOnboarding = !data.onboarded;
@@ -38,11 +39,11 @@ export default function ProtectedRoute() {
 
   // 온보딩 미완료자는 온보딩 화면에서만 머무를 수 있다. (스킵 불가)
   if (needsOnboarding && !onOnboardingPage) {
-    return <Navigate to="/onboarding" replace />;
+    return <Redirect to="/onboarding" />;
   }
   // 이미 온보딩을 마친 사용자는 온보딩 화면에 들어올 수 없다.
   if (!needsOnboarding && onOnboardingPage) {
-    return <Navigate to="/" replace />;
+    return <Redirect to="/" />;
   }
 
   return <Outlet />;

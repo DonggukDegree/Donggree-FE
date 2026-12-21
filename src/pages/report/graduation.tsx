@@ -1,6 +1,6 @@
 /** [졸업 판정] 저장된 내 성적표 조회와 진입 오류 처리 */
 import { useEffect, useRef } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import Warning from '@/assets/icons/warning.svg?react';
 import Loading from '@/components/common/feedback/loading';
@@ -8,6 +8,7 @@ import GraduationReport from '@/components/report/graduationReport';
 import { ERROR_CODE } from '@/constants/errorCodes';
 import useReportSummary from '@/hooks/report/useReportSummary';
 import NotFound from '@/pages/exception/notFound';
+import Redirect from '@/routes/redirect';
 import { useModalStore } from '@/stores/modalStore';
 import { getErrorCode } from '@/utils/error';
 import { buildReportUnavailableNotice } from '@/utils/report/reportUnavailable';
@@ -49,7 +50,7 @@ export default function Graduation() {
   if (isError) {
     // 리포트 없음(404_1)은 업로드로 유도(게이트 우회 등 방어).
     if (errorCode === ERROR_CODE.NO_GRADUATION_REPORT) {
-      return <Navigate to="/upload" replace />;
+      return <Redirect to="/upload" />;
     }
     // 판정 불가(404_2)는 위 모달을 띄우는 동안 로딩을 보여준다.
     if (isUnsupportedDept) {
