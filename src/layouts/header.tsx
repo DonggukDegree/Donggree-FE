@@ -3,7 +3,7 @@
  * 모든 화면 위에 고정으로 놓이는 내비게이션. 로그인 상태와 관리자 권한에 따라 메뉴가 달라진다.
  *
  * 반응형: lg 미만(모바일 웹앱 뷰)에서는 가로 메뉴가 들어가지 않아 로고 + 햄버거만 남기고,
- * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 둔다.
+ * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 두고, 오른쪽에 학생 화면으로 돌아가는 버튼을 둔다.
  */
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -89,14 +89,22 @@ export default function Header() {
   if (isAdminPage) {
     return (
       <header className="sticky top-0 z-50 w-full border-b border-coolgray-10 bg-white text-coolgray-90">
-        <div className="flex items-center justify-between overflow-x-auto px-8 py-2 xl:px-16">
-          <div className="flex shrink-0 items-center gap-4 xl:gap-12">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 lg:px-8 xl:px-16">
+          <div className="flex min-w-0 items-center gap-3 overflow-x-auto lg:gap-4 xl:gap-12">
             {/* 일반 헤더와 동일하게 로고 클릭 시 관리자 메인(/admin)으로 이동하도록 Link로 감싼다. */}
-            <Link to="/admin">
-              <Logo className="hover:cursor-pointer w-40 h-auto" />
+            <Link to="/admin" className="shrink-0">
+              {/* 좁은 화면에서는 메뉴가 가려지지 않도록 로고를 줄인다. */}
+              <Logo className="hover:cursor-pointer w-24 lg:w-40 h-auto" />
             </Link>
             <AdminNav pathname={pathname} navBaseClass={navBaseClass} />
           </div>
+          {/* 관리자 화면에서 나가는 유일한 버튼이라, 좁은 화면에서 가로로 스크롤되는 메뉴 밖에 두어 항상 보이게 한다. */}
+          <Link
+            to="/"
+            className="shrink-0 whitespace-nowrap rounded-full border border-primary-60 bg-white px-4 py-2 text-button-s text-primary-60 hover:cursor-pointer hover:bg-primary-30"
+          >
+            학생 화면 전환
+          </Link>
         </div>
       </header>
     );

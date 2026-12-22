@@ -24,6 +24,12 @@ const collect = (node: ReactNode, found: TClickable[] = []) => {
   });
   return found;
 };
+type TLinkProps = { to?: string; children?: ReactNode };
+const findLinks = (node: ReactNode, to: string): TLinkProps[] =>
+  Children.toArray(node).flatMap((child) => {
+    if (!isValidElement<TLinkProps>(child)) return [];
+    return [...(child.props.to === to ? [child.props] : []), ...findLinks(child.props.children, to)];
+  });
 const clickAll = () =>
   collect(Header()).forEach((props) => {
     if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
@@ -61,6 +67,13 @@ it('메뉴 선택은 위치별로 모든 메뉴를 기록함', () => {
 it('관리자 화면 헤더는 메뉴 선택을 기록하지 않음', () => {
   mocks.pathname = '/admin/faqs';
   expect(collect(Header())).toHaveLength(0);
+});
+
+it('학생 화면으로 돌아가는 버튼은 관리자 화면 헤더에만 보임', () => {
+  const homeLinkTexts = () => findLinks(Header(), '/').map(({ children }) => children);
+  expect(homeLinkTexts()).not.toContain('학생 화면 전환');
+  mocks.pathname = '/admin/faqs';
+  expect(homeLinkTexts()).toEqual(['학생 화면 전환']);
 });
 
 it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async () => {
