@@ -334,7 +334,7 @@ export function MemberListSection({
         isEmpty={!data || data.items.length === 0}
         emptyText="조건에 맞는 회원이 없어요."
       >
-        {data?.items.map(({ member, receivedReportCount, memberType, staffApproved }) => {
+        {data?.items.map(({ member, receivedReportCount, memberType, staffApproved, staffDepartment }) => {
           const typeRow = { memberType, staffApproved };
           const suspendedNow = isSuspendedNow(member);
           const label = suspendedNow ? '정지 중' : '정상';
@@ -354,6 +354,9 @@ export function MemberListSection({
                   <span className={STAFF_PENDING_BADGE_CLASS}>{formatAdminMemberType(typeRow)}</span>
                 ) : (
                   formatAdminMemberType(typeRow)
+                )}
+                {staffDepartment && (
+                  <span className="mt-1 block break-all text-body-xs text-coolgray-60">{staffDepartment}</span>
                 )}
               </td>
               <td className={BODY_CELL_CLASS}>

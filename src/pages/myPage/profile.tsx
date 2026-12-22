@@ -3,7 +3,7 @@
  * 회원 유형·학번·이름·닉네임을 수정하고 회원 탈퇴를 진행하는 화면.
  * 본인 인증(성적표 PDF의 학번·이름 일치)이 끝난 회원은 학번과 이름이 잠겨 닉네임만 바꿀 수 있다.
  * 회원 유형은 외부인만 학생(학번 필수)·교직원(관리자 승인 대기)으로 바꿀 수 있고, 학생·교직원은 잠겨 있다.
- * 학번은 학생(SUPER_ADMIN 포함)만 입력한다.
+ * 학번은 학생(SUPER_ADMIN 포함)만 입력한다. 외부인이 교직원을 고르면 담당 학과를 함께 입력한다.
  *
  * 폼 상태 메모:
  * 조회가 끝난 뒤에만 ProfileUserForm을 마운트하므로 서버 값을 useState 초기값으로 바로 쓸 수 있고,
@@ -21,6 +21,7 @@ import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
 import ProfileVerification from '@/components/myPage/profileVerification';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
+import StaffDepartmentField from '@/components/onboarding/staffDepartmentField';
 import { READY_MESSAGE } from '@/constants/links';
 import useInView from '@/hooks/useInView';
 import useDeleteAccount from '@/hooks/user/useDeleteAccount';
@@ -33,8 +34,10 @@ import {
   canChangeMemberType,
   isStudentMember,
   requiresStudentId,
+  staffDepartmentFor,
   studentIdFor,
   toSelectableMemberType,
+  validateStaffDepartmentFor,
   validateStudentIdFor,
 } from '@/utils/user/memberType';
 import { validateName, validateNickname } from '@/utils/validators';
@@ -110,12 +113,16 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   // 학번 필요 여부는 외부인이 고른 유형, 그 밖에는 현재 유형 기준이다.
   const effectiveType = memberTypeChangeable ? selectedType : user.memberType;
   const studentIdRequired = requiresStudentId(effectiveType);
+  // 담당 학과는 외부인이 교직원으로 바꾸는 순간에만 받는다. 그 밖에는 null로 두어 검증과 전송을 건너뛴다.
+  const changedType = memberTypeChangeable && selectedType !== user.memberType ? selectedType : null;
+  const [staffDepartment, setStaffDepartment] = useState('');
 
   const [nameError, setNameError] = useState('');
   const [nicknameError, setNicknameError] = useState('');
   const [studentIdError, setStudentIdError] = useState('');
+  const [staffDepartmentError, setStaffDepartmentError] = useState('');
   // 한 번도 건드리지 않은 칸에까지 에러를 띄우지 않기 위해, blur를 겪은 칸만 실시간 검증한다.
-  const [touched, setTouched] = useState({ name: false, nickname: false, studentId: false });
+  const [touched, setTouched] = useState({ name: false, nickname: false, studentId: false, staffDepartment: false });
 
   // 본인 인증 완료 시 이름·학번은 잠금(수정 불가).
   const identityVerified = user.identityVerified ?? false;
@@ -131,6 +138,14 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   const handleStudentIdChange = (value: string) => {
     setStudentId(value);
     if (touched.studentId) setStudentIdError(validateStudentIdFor(effectiveType, value));
+  };
+  const handleStaffDepartmentChange = (value: string) => {
+    setStaffDepartment(value);
+    if (touched.staffDepartment) setStaffDepartmentError(validateStaffDepartmentFor(changedType, value));
+  };
+  const handleStaffDepartmentBlur = (value: string) => {
+    setTouched((prev) => ({ ...prev, staffDepartment: true }));
+    setStaffDepartmentError(validateStaffDepartmentFor(changedType, value));
   };
   // 외부인의 유형 선택: 학생이 아니면 학번 칸을 비우고 검증 상태를 초기화한다.
   const handleMemberTypeChange = (next: TSelectableMemberType) => {
@@ -163,18 +178,21 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
     const nextNameError = identityVerified ? '' : validateName(trimmedName);
     const nextStudentIdError = identityVerified ? '' : validateStudentIdFor(effectiveType, studentId);
     const nextNicknameError = validateNickname(trimmedNickname);
+    const nextStaffDepartmentError = validateStaffDepartmentFor(changedType, staffDepartment);
     setNameError(nextNameError);
     setStudentIdError(nextStudentIdError);
     setNicknameError(nextNicknameError);
-    setTouched({ name: true, nickname: true, studentId: true });
-    if (nextNameError || nextStudentIdError || nextNicknameError) return;
+    setStaffDepartmentError(nextStaffDepartmentError);
+    setTouched({ name: true, nickname: true, studentId: true, staffDepartment: true });
+    if (nextNameError || nextStudentIdError || nextNicknameError || nextStaffDepartmentError) return;
 
     updateProfile({
       studentId: studentIdFor(effectiveType, studentId),
       name: trimmedName,
       nickname: trimmedNickname,
       // 유형은 외부인이 다른 유형을 골랐을 때만 보낸다. null이면 서버가 현재 유형을 유지한다.
-      memberType: memberTypeChangeable && selectedType !== user.memberType ? selectedType : null,
+      memberType: changedType,
+      staffDepartment: staffDepartmentFor(changedType, staffDepartment),
     });
   };
 
@@ -234,6 +252,17 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
               error={studentIdError}
             />
           </div>
+
+          {changedType === 'STAFF' && (
+            <div className="w-full max-w-80 lg:w-auto">
+              <StaffDepartmentField
+                value={staffDepartment}
+                onChange={handleStaffDepartmentChange}
+                onBlur={handleStaffDepartmentBlur}
+                error={staffDepartmentError}
+              />
+            </div>
+          )}
 
           <div className="w-full max-w-80 lg:w-auto flex flex-col items-start gap-1">
             <p className="text-body-m text-coolgray-90">이름</p>

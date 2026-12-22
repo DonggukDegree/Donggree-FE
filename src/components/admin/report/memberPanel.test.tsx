@@ -18,6 +18,7 @@ const member: TAdminMember = {
 const state = vi.hoisted(() => ({
   memberType: 'STUDENT',
   staffApproved: false,
+  staffDepartment: null as string | null,
   // 회원 상세 확장 필드. legacy=true면 이전 서버 응답처럼 빠진다.
   legacy: false,
   pointsError: false,
@@ -33,6 +34,7 @@ vi.mock('@/hooks/admin/queries/useAdminReports', () => ({
       role: state.memberType,
       memberType: state.memberType,
       staffApproved: state.staffApproved,
+      staffDepartment: state.staffDepartment,
       joinedAt: '2026-03-02T09:00:00',
       receivedReviewReportCount: 4,
       placeReportSuspensionCount: 1,
@@ -164,6 +166,15 @@ describe('신고 관리 회원 탭', () => {
     html = renderToStaticMarkup(<MemberPanel selectedId={7} />);
     expect(html).toMatch(/bg-primary-30 text-primary-90">교직원<\/span>/);
     expect(html).not.toContain('교직원 승인');
+  });
+
+  it('담당 학과는 교직원에게만 보이고 적지 않았으면 -로 표시', () => {
+    expect(renderToStaticMarkup(<MemberPanel selectedId={7} />)).not.toContain('담당 학과');
+    state.memberType = 'STAFF';
+    expect(renderToStaticMarkup(<MemberPanel selectedId={7} />)).toMatch(/담당 학과<\/dt><dd[^>]*>-<\/dd>/);
+    state.staffDepartment = '법학과';
+    expect(renderToStaticMarkup(<MemberPanel selectedId={7} />)).toMatch(/담당 학과<\/dt><dd[^>]*>법학과<\/dd>/);
+    state.staffDepartment = null;
   });
 
   it('승인 대기 교직원은 승인 대기 배지와 교직원 승인 버튼을 보여줌', () => {

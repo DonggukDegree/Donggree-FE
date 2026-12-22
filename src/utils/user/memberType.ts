@@ -3,7 +3,7 @@ import { STUDENT_ONLY_ERROR_CODE, STUDENT_ONLY_MESSAGE } from '@/constants/membe
 import type { TMemberType, TSelectableMemberType, TUserInfo } from '@/types/user/TGetUserInfo';
 import type { TAnalyticsMemberType } from '@/utils/analytics/analytics';
 import { getErrorCode, getErrorMessage, getErrorStatus } from '@/utils/error';
-import { validateStudentId } from '@/utils/validators';
+import { validateStaffDepartment, validateStudentId } from '@/utils/validators';
 
 type TMemberTypeUser = Pick<TUserInfo, 'memberType' | 'staffApproved'>;
 
@@ -18,6 +18,14 @@ export const validateStudentIdFor = (memberType: TMemberType | null, value: stri
 // 서버로 보낼 학번. 학생이 아니면 입력값과 관계없이 null로 보낸다.
 export const studentIdFor = (memberType: TMemberType | null, value: string) =>
   requiresStudentId(memberType) ? value.trim() : null;
+
+// 담당 학과 검증. 교직원이 아니면 입력칸이 없어 검증하지 않는다.
+export const validateStaffDepartmentFor = (memberType: TMemberType | null, value: string) =>
+  memberType === 'STAFF' ? validateStaffDepartment(value) : '';
+
+// 서버로 보낼 담당 학과. 교직원이 아니면 입력하다 만 값이 있어도 null로 보낸다.
+export const staffDepartmentFor = (memberType: TMemberType | null, value: string) =>
+  memberType === 'STAFF' ? value.trim() : null;
 
 // 졸업 판정·성적표 업로드·학업정보관리·학교 이메일 인증을 쓸 수 있는 회원.
 export const isStudentMember = (user: Pick<TUserInfo, 'memberType'> | null | undefined) =>
