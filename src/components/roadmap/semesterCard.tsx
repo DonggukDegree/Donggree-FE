@@ -229,10 +229,9 @@ function GoalInput({ label, goal, max, onCommit }: IGoalInputProps) {
       autoComplete="off"
       enterKeyHint="done"
       value={draft ?? goal}
-      onFocus={(event) => {
+      onFocus={() => {
         canceled.current = false;
         setDraft(String(goal));
-        event.target.select();
       }}
       onChange={(event) => {
         const { value } = event.target;
@@ -247,7 +246,7 @@ function GoalInput({ label, goal, max, onCommit }: IGoalInputProps) {
         setDraft(null);
         if (draft && !canceled.current) onCommit(Number(draft));
       }}
-      className="h-8 w-10 rounded-md border border-coolgray-20 bg-white text-center text-base font-semibold text-coolgray-90 outline-none hover:border-primary-60 focus:border-primary-60"
+      className="h-8 w-10 cursor-text bg-transparent text-center text-base font-semibold text-coolgray-90 caret-primary-90 outline-none"
     />
   );
 }
