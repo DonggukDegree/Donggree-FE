@@ -20,6 +20,9 @@ export const MEMBER_TYPE_LABELS: Record<TMemberType, string> = {
 export const STAFF_SIGNUP_MESSAGE =
   '관리자 승인 후 교직원 자격으로 서비스를 이용하실 수 있습니다. 고객지원에 문의해주세요.';
 
+// 승인 대기 교직원이 마이페이지의 관리자 화면 전환 버튼을 눌렀을 때 안내.
+export const STAFF_PENDING_MESSAGE = '승인 대기중입니다. 관리자에게 문의하세요.';
+
 // 과목 관리와 졸업 요건 관리 콜아웃 첫 줄. 전체 관리자에게도 교직원의 이용 범위를 알리려고 함께 보여준다.
 export const STAFF_READ_ONLY_NOTICE =
   '* 교직원 계정은 목록 조회만 할 수 있습니다. 수정이 필요하다고 보이면 관리자에게 문의해주세요.';

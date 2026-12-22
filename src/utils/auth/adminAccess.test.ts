@@ -1,7 +1,7 @@
 /** [관리자] 관리자 화면 접근 범위: 전체 관리자·승인된 교직원·그 외 */
 import { describe, expect, it } from 'vitest';
 
-import { canOpenAdminPath, getAdminAccess } from '@/utils/auth/adminAccess';
+import { ADMIN_HOME_PATH, canOpenAdminPath, getAdminAccess } from '@/utils/auth/adminAccess';
 
 const staff = (staffApproved: boolean) => ({ memberType: 'STAFF' as const, staffApproved });
 
@@ -34,6 +34,11 @@ describe('관리자 화면 접근 범위', () => {
     ['/admin/reports', '/admin/clubs', '/admin/clubs/register', '/admin/clubs/edit', '/admin/faqs-old'].forEach(
       (path) => expect(canOpenAdminPath('staff', path)).toBe(false),
     );
+  });
+
+  it('관리자 첫 화면은 PDF 리포트 테스트이고 승인된 교직원도 열 수 있음', () => {
+    expect(ADMIN_HOME_PATH).toBe('/admin/report-preview');
+    expect(canOpenAdminPath('staff', ADMIN_HOME_PATH)).toBe(true);
   });
 
   it('전체 관리자는 모든 화면, 접근 불가는 어떤 화면도 못 엶', () => {

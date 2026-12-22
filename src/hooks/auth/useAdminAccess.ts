@@ -11,8 +11,11 @@ export default function useAdminAccess() {
   const role = useCurrentRole();
   const isStaffToken = role === 'STAFF';
   const { data: user, isPending } = useUserInfo(isStaffToken);
+  const access = getAdminAccess(role, isStaffToken ? user : undefined);
   return {
-    access: getAdminAccess(role, isStaffToken ? user : undefined),
+    access,
+    // 내 정보를 받은 뒤에도 접근 범위가 없는 교직원은 승인 대기 중이다. 화면은 열어 주지 않고 안내에만 쓴다.
+    isStaffPending: isStaffToken && user !== undefined && access === null,
     // 교직원 토큰이면 승인 여부를 받기 전까지 판단을 미룬다.
     isChecking: isStaffToken && isPending,
   };

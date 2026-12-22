@@ -1,15 +1,17 @@
 /**
  * [마이페이지] 페이지 (/my-page)
  * 프로필 관리 · 내 학업 정보 관리로 가는 갈림길 화면이자 로그아웃 자리.
- * 전체 관리자와 승인된 교직원에게는 로그아웃 옆에 관리자 화면으로 가는 버튼을 함께 보여준다.
+ * 전체 관리자와 교직원에게는 로그아웃 옆에 관리자 화면으로 가는 버튼을 함께 보여준다. 승인 대기 교직원이 누르면 이동 대신 안내만 띄운다.
  * 제목 아래 내 포인트 카드를 눌러 포인트 적립 내역(/my-page/points)으로 간다.
  */
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import Edit from '@/assets/icons/edit.svg?react';
 import Setting from '@/assets/icons/setting.svg?react';
 import User from '@/assets/icons/user.svg?react';
 import Button from '@/components/common/inputs/button';
+import { STAFF_PENDING_MESSAGE } from '@/constants/memberType';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
 import useLogout from '@/hooks/auth/useLogout';
 import usePointSummary from '@/hooks/point/usePointSummary';
@@ -20,7 +22,7 @@ export default function MyPage() {
   const [ref, isInView] = useInView();
   const { mutate: logout, isPending } = useLogout();
   const { data: pointSummary } = usePointSummary();
-  const { access } = useAdminAccess();
+  const { access, isStaffPending } = useAdminAccess();
   const navigate = useNavigate();
 
   return (
@@ -71,8 +73,12 @@ export default function MyPage() {
         <Button variant="alert" className="w-40 max-w-full" onClick={() => logout()} disabled={isPending}>
           로그아웃
         </Button>
-        {access !== null && (
-          <Button variant="outlined" className="w-40 max-w-full" onClick={() => navigate('/admin')}>
+        {(access !== null || isStaffPending) && (
+          <Button
+            variant="outlined"
+            className="w-40 max-w-full"
+            onClick={() => (isStaffPending ? toast.info(STAFF_PENDING_MESSAGE) : navigate('/admin'))}
+          >
             관리자 화면 전환
           </Button>
         )}
