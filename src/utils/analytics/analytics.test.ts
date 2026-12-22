@@ -288,13 +288,24 @@ describe('GA 발송 경계', () => {
   it('성적표 제출 이전 단계 이벤트는 한국어 라벨과 함께 보내고 파일 정보는 버림', () => {
     location.pathname = '/upload';
     analytics.trackPageView('/upload', 'upload');
+    analytics.trackEvent('pdf_upload_ndrims_click');
+    analytics.trackEvent('pdf_upload_guide_click');
     analytics.trackEvent('pdf_upload_picker_open', { file_name: '성적표_홍길동.pdf' });
     analytics.trackEvent('pdf_upload_picker_cancel');
     analytics.trackEvent('pdf_upload_file_selected', { file_name: '성적표_홍길동.pdf', file_size: 1024 });
+    analytics.trackEvent('pdf_upload_file_remove', { file_name: '성적표_홍길동.pdf' });
     const payload = (name: string) => events().find((event) => event[1] === name)?.[2] as Record<string, unknown>;
+    expect(payload('pdf_upload_ndrims_click')).toMatchObject({
+      event_label_ko: '성적표 업로드 화면 nDRIMS 바로가기 클릭',
+    });
+    expect(payload('pdf_upload_guide_click')).toMatchObject({
+      event_label_ko: '성적표 업로드 화면 다운로드 방법 보기 클릭',
+    });
     expect(payload('pdf_upload_picker_open')).toMatchObject({ event_label_ko: '성적표 파일 선택창 열기' });
     expect(payload('pdf_upload_picker_cancel')).toMatchObject({ event_label_ko: '성적표 파일 선택 취소' });
     expect(payload('pdf_upload_file_selected')).toMatchObject({ event_label_ko: '성적표 PDF 파일 선택 완료' });
+    expect(payload('pdf_upload_file_remove')).toMatchObject({ event_label_ko: '성적표 선택한 파일 삭제' });
+    expect(payload('pdf_upload_file_remove')).not.toHaveProperty('file_name');
     expect(payload('pdf_upload_picker_open')).not.toHaveProperty('file_name');
     expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_name');
     expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_size');
