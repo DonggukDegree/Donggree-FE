@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
+import { FEATURES } from '@/constants/features';
 import Layout from '@/layouts';
 import AuthCallback from '@/pages/auth/authCallback';
 import Login from '@/pages/auth/login';
@@ -45,6 +46,7 @@ import {
   OnBoarding,
   Points,
   Profile,
+  Roadmap,
   SchoolEmailVerification,
   UploadPage,
 } from '@/routes/lazyPages';
@@ -165,7 +167,7 @@ export const router = createBrowserRouter([
           {
             element: <StudentRoute />,
             children: [
-              // 졸업 판정은 성적표가 있어야 의미가 있으므로 리포트 게이트를 한 번 더 통과시킨다.
+              // 졸업 판정과 수강 로드맵은 성적표가 있어야 의미가 있으므로 리포트 게이트를 한 번 더 통과시킨다.
               {
                 element: <ReportGate />,
                 children: [
@@ -173,6 +175,7 @@ export const router = createBrowserRouter([
                     path: 'graduation',
                     element: tracked(<Graduation />),
                   },
+                  ...(FEATURES.ROADMAP ? [{ path: 'roadmap', element: tracked(<Roadmap />) }] : []),
                 ],
               },
               {

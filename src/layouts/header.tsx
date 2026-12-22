@@ -12,13 +12,16 @@ import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
 import type { TNavArea, TNavTarget } from '@/constants/analytics';
+import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { canOpenAdminPath } from '@/utils/auth/adminAccess';
 
 const NAV_ITEMS = [
-  { name: '졸업 판정', path: '/graduation', target: 'graduation' },
+  // 학업 리포트라는 이름은 수강 로드맵과 함께 공개한다.
+  { name: FEATURES.ROADMAP ? '학업 리포트' : '졸업 판정', path: '/graduation', target: 'graduation' },
+  ...(FEATURES.ROADMAP ? ([{ name: '수강 로드맵', path: '/roadmap', target: 'roadmap' }] as const) : []),
   { name: '동글맵', path: '/map', target: 'map' },
   { name: '동아리 쇼핑', path: '/clubs', target: 'clubs' },
   { name: '미니 게임', path: '/games', target: 'games' },
@@ -53,7 +56,9 @@ export default function Header() {
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdminPage = pathname.startsWith('/admin');
-  const navBaseClass = 'whitespace-nowrap rounded-full px-3 xl:px-5 py-3 hover:cursor-pointer hover:text-primary-60';
+  // 메뉴가 하나 늘면 1024px 화면에서 넘치지 않도록 간격을 줄인다.
+  const navPadding = FEATURES.ROADMAP ? 'px-2' : 'px-3';
+  const navBaseClass = `whitespace-nowrap rounded-full ${navPadding} xl:px-5 py-3 hover:cursor-pointer hover:text-primary-60`;
 
   const openMenu = () => {
     trackEvent('nav_menu_open');

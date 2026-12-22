@@ -28,6 +28,7 @@ export const AcademicRecords = lazy(() => import('@/pages/myPage/academicRecords
 export const Points = lazy(() => import('@/pages/myPage/points'));
 
 export const Graduation = lazy(() => import('@/pages/report/graduation'));
+export const Roadmap = lazy(() => import('@/pages/roadmap'));
 export const UploadPage = lazy(() => import('@/pages/report/uploadPage'));
 
 // 관리자 화면은 일반 사용자가 평생 열지 않으므로 초기 번들에서 반드시 빼 둔다.
