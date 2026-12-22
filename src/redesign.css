@@ -178,6 +178,17 @@
   justify-content: start;
 }
 
+/* 동아리 분야 칩은 색이 아홉 가지라 색마다 적지 않고 밝기만 뒤집어 색감을 유지한다. */
+[data-theme='dark'] .field-chip {
+  background: transparent;
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* 카카오 지도는 다크 지도를 제공하지 않아 지도 그림만 어둡게 뒤집는다. 핀과 버튼은 그대로 둔다. */
+[data-theme='dark'] img[src*='mts.kakaocdn.net'] {
+  filter: invert(0.9) hue-rotate(180deg) saturate(0.7) brightness(1.05);
+}
+
 /* 유리 느낌 메뉴의 다크 모드 */
 [data-theme='dark'] .liquid-glass {
   background: linear-gradient(160deg, #3c4370b8, #2a305680 45%, #353c66a8);

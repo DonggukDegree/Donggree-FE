@@ -95,7 +95,7 @@ const FIELD_CHIP_SIZES: Record<TBadgeSize, string> = {
 export function FieldChip({ field, size = 'sm' }: { field: TClubField; size?: TBadgeSize }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border bg-white font-medium ${FIELD_CHIP_SIZES[size]} ${CLUB_FIELD_CHIP_COLORS[field]}`}
+      className={`field-chip inline-flex shrink-0 items-center whitespace-nowrap rounded-full border bg-white font-medium ${FIELD_CHIP_SIZES[size]} ${CLUB_FIELD_CHIP_COLORS[field]}`}
     >
       {CLUB_FIELD_LABELS[field]}
     </span>

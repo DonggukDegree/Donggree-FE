@@ -220,12 +220,12 @@ export default function Clubs() {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-8 lg:gap-8 lg:px-10 lg:py-16"
+      className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 py-8 redesign:max-lg:gap-5 redesign:max-lg:pt-5 lg:gap-8 lg:px-10 lg:py-16"
       inert={isLoginPromptOpen}
     >
       <div
         ref={headerRef}
-        className={`flex flex-col items-center gap-4 text-center lg:gap-6 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+        className={`page-heading flex flex-col items-center gap-4 text-center lg:gap-6 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
       >
         <Users className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <div className="flex flex-col gap-2">

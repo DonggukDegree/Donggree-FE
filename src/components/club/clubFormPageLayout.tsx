@@ -14,8 +14,8 @@ export default function ClubFormPageLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-180 flex-col gap-6 px-4 py-8 lg:gap-10 lg:py-16">
-      <div className="flex flex-col gap-1">
+    <div className="mx-auto flex w-full max-w-180 flex-col gap-6 px-4 py-8 redesign:max-lg:pt-5 lg:gap-10 lg:py-16">
+      <div className="page-heading flex flex-col gap-1">
         <h1 className="text-heading-4 lg:text-heading-3 text-coolgray-90">{title}</h1>
         {subtitle && <p className="break-keep text-body-s lg:text-body-m text-coolgray-60">{subtitle}</p>}
       </div>

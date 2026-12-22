@@ -101,7 +101,7 @@ export function RequesterConsentFields({
   onConsentChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col gap-5 rounded-xl border border-coolgray-20 bg-coolgray-10/40 p-4 lg:p-5">
+    <div className="surface-inner flex flex-col gap-5 rounded-xl border border-coolgray-20 bg-coolgray-10/40 p-4 lg:p-5">
       <FormSection
         title="요청자 정보"
         required

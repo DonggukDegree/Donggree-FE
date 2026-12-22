@@ -70,7 +70,7 @@ export default function ClubCard({ club, now, onSelect }: IClubCardProps) {
           event.preventDefault();
           onSelect(club.id);
         }}
-        className="flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white text-left shadow-[0_2px_10px_rgba(17,24,39,0.06)] transition-shadow duration-300 group-hover:shadow-[0_14px_28px_rgba(17,24,39,0.14)] focus-visible:outline-2 focus-visible:outline-primary-60"
+        className="surface flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white text-left shadow-[0_2px_10px_rgba(17,24,39,0.06)] transition-shadow duration-300 group-hover:shadow-[0_14px_28px_rgba(17,24,39,0.14)] focus-visible:outline-2 focus-visible:outline-primary-60"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-coolgray-10">
           <CardPhotos urls={club.imageUrls} />
@@ -96,7 +96,7 @@ export default function ClubCard({ club, now, onSelect }: IClubCardProps) {
 // 목록을 불러오는 동안 카드 자리에 보여주는 깜빡이는 뼈대
 export function ClubCardSkeleton() {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white">
+    <div className="surface flex h-full flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white">
       <Skeleton className="aspect-[4/3] w-full rounded-none" />
       <div className="flex flex-col gap-2 p-3">
         <Skeleton className="h-5 w-2/3" />
