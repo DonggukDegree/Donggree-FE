@@ -3,7 +3,6 @@
  * 위는 밝고 아래는 어두운 층을 덮어 둥근 막대처럼 보이게 한다.
  */
 .credit-meter-planned {
-  position: relative;
   overflow: hidden;
 }
 

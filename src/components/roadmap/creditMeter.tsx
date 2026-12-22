@@ -29,15 +29,16 @@ export default function CreditMeter({ earned, planned, left, target }: ICreditMe
       <div
         role="img"
         aria-label={`이수 ${earned}학점, 계획 ${planned}학점, 남음 ${left}학점`}
-        className="flex h-3 overflow-hidden rounded-full bg-coolgray-10 lg:h-5"
+        className="relative h-6 overflow-hidden rounded-full bg-coolgray-10 lg:h-5"
       >
+        {/* 계획 막대를 이수 막대 밑까지 깔고 이수 막대 끝을 둥글게 겹쳐, 두 막대가 끊기지 않고 이어져 보이게 한다. */}
         <div
-          className="transition-[width] duration-1000 ease-out motion-reduce:transition-none"
-          style={{ width: isFilled ? `${earnedWidth}%` : '0%', background: PROGRESS_GRADIENT }}
+          className="credit-meter-planned absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none"
+          style={{ width: isFilled && plannedWidth > 0 ? `${earnedWidth + plannedWidth}%` : '0%' }}
         />
         <div
-          className="credit-meter-planned transition-[width] duration-1000 ease-out motion-reduce:transition-none"
-          style={{ width: isFilled ? `${plannedWidth}%` : '0%' }}
+          className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none"
+          style={{ width: isFilled ? `${earnedWidth}%` : '0%', background: PROGRESS_GRADIENT }}
         />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] leading-5 text-coolgray-60 tabular-nums max-[359px]:gap-x-2 max-[359px]:text-xs lg:mt-2.5 lg:gap-x-5 lg:text-sm">
