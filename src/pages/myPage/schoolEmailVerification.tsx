@@ -18,7 +18,7 @@ export default function SchoolEmailVerification() {
   if (isError || !data) return <NotFound />;
 
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-8 p-6 text-coolgray-90 lg:gap-12 lg:p-20">
+    <div className="flex w-full flex-col items-center justify-center gap-8 redesign:mx-auto redesign:max-w-160 redesign:px-4 redesign:max-lg:pt-5 p-6 text-coolgray-90 lg:gap-12 lg:p-20">
       {/* PDF 본인 인증 회원도 학교 이메일을 별도로 인증할 수 있다. */}
       {data.schoolEmailVerified ? <VerificationComplete /> : <SchoolEmailForm />}
     </div>
@@ -64,14 +64,14 @@ function SchoolEmailForm() {
 
   return (
     <>
-      <div className="flex flex-col items-center gap-8 lg:gap-12">
+      <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <Inbox aria-hidden="true" className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <h1 className="text-heading-4 text-center lg:text-heading-2">학교 이메일 인증</h1>
       </div>
       {form.requestedLocalPart ? (
         <SchoolEmailCodeForm form={form} />
       ) : (
-        <div className="flex w-full max-w-80 flex-col gap-8">
+        <div className="surface flex w-full max-w-80 redesign:max-w-none redesign:px-5 redesign:py-8 flex-col gap-8">
           <p className="text-body-m text-center text-coolgray-90">
             학교 이메일의 아이디만 입력해주세요.
             <br />

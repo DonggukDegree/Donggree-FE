@@ -71,11 +71,11 @@ export default function Profile() {
   return (
     <div
       ref={ref}
-      className={`flex flex-col items-center justify-center gap-8 lg:gap-12 p-6 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+      className={`page-body flex flex-col items-center justify-center gap-8 lg:gap-12 p-6 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
     >
-      <div className="flex flex-col items-center gap-8 lg:gap-12">
+      <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <User className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <p className="text-heading-4 lg:text-heading-2 text-coolgray-90">프로필 관리</p>
+        <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">프로필 관리</p>
       </div>
 
       {/*
@@ -199,7 +199,7 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   return (
     <>
       {/* 프로필 이미지와 입력 폼은 모바일에서 좌우로 나눌 폭이 없어 세로로 쌓는다. */}
-      <div className="flex flex-col lg:flex-row w-full items-center justify-center gap-8 lg:gap-15">
+      <div className="surface flex flex-col lg:flex-row w-full items-center justify-center gap-8 redesign:max-lg:gap-0 redesign:py-4 lg:gap-15">
         <div className="flex flex-1 max-lg:justify-center lg:justify-end p-4">
           <div className="flex flex-col items-center gap-6">
             <ProfileImage className="h-15 w-15 lg:h-30 lg:w-30 shrink-0" />

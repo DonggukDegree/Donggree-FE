@@ -19,10 +19,10 @@ export default function Faq() {
   const [headerRef, headerInView] = useInView();
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] flex flex-col gap-8 lg:gap-12 px-6 lg:px-10 py-10 lg:py-20">
+    <div className="mx-auto w-full max-w-[1120px] flex flex-col gap-8 lg:gap-12 px-6 lg:px-10 py-10 lg:py-20 page-body">
       <div
         ref={headerRef}
-        className={`flex flex-col items-center gap-8 lg:gap-12 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+        className={`page-heading flex flex-col items-center gap-8 lg:gap-12 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
       >
         <Messages className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <h1 className="text-heading-4 lg:text-heading-2">자주 묻는 질문</h1>
@@ -48,7 +48,7 @@ export default function Faq() {
       )}
 
       {!isLoading && !isError && faqs && faqs.length > 0 && (
-        <div className="w-full border-t border-coolgray-30">
+        <div className="surface faq-list w-full border-t border-coolgray-30">
           {faqs.map((faq) => (
             <FaqAccordionItem key={faq.id} faq={faq} />
           ))}

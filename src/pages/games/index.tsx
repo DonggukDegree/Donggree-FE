@@ -35,26 +35,26 @@ export default function Games() {
   return (
     <div
       ref={ref}
-      className={`flex flex-col items-center justify-center gap-10 lg:gap-15 p-6 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+      className={`page-body flex flex-col items-center justify-center gap-10 lg:gap-15 p-6 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
     >
       {/* 제목은 마이페이지 등 다른 갈림길 화면과 같은 주황 아이콘·글씨 토큰을 쓴다. */}
-      <div className="flex flex-col items-center gap-4 lg:gap-6 text-center">
+      <div className="page-heading flex flex-col items-center gap-4 lg:gap-6 text-center">
         <Dice className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <div className="flex flex-col items-center gap-2">
           <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">미니 게임</h1>
           <p className="text-body-s lg:text-body-m text-coolgray-60">잠깐 쉬어 가며 한 판 즐겨 보세요</p>
         </div>
       </div>
-      <div className="w-full flex flex-col lg:flex-row items-center justify-center">
+      <div className="game-list w-full flex flex-col lg:flex-row items-center justify-center">
         {GAMES.map((game, index) => (
           <div key={game.name} className="contents">
             {index > 0 && (
-              <div className="w-full border-b lg:w-auto lg:h-60 lg:border-b-0 lg:border-r border-coolgray-20" />
+              <div className="redesign:hidden w-full border-b lg:w-auto lg:h-60 lg:border-b-0 lg:border-r border-coolgray-20" />
             )}
             <Link
               to={game.path}
               onClick={() => trackEvent('game_select', { game_name: game.name })}
-              className="group w-full lg:w-auto flex-1 flex flex-col items-center gap-4 lg:gap-6 px-6 lg:px-16 py-6 cursor-pointer"
+              className="surface group w-full lg:w-auto flex-1 flex flex-col items-center gap-4 lg:gap-6 px-6 lg:px-16 py-6 cursor-pointer"
             >
               <game.Icon className="w-24 h-24 lg:w-36 lg:h-36 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105" />
               <div className="flex flex-col items-center gap-2 text-center">

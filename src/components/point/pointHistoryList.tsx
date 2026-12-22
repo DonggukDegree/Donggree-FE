@@ -15,7 +15,7 @@ export default function PointHistoryList({ histories }: { histories: TPointHisto
     );
   }
   return (
-    <ul className="flex w-full flex-col divide-y divide-coolgray-10 border-y border-coolgray-10">
+    <ul className="surface flex w-full flex-col redesign:px-5 divide-y divide-coolgray-10 border-y border-coolgray-10">
       {histories.map((history) => (
         <li key={history.historyId} className="flex items-center justify-between gap-4 py-4">
           <div className="flex min-w-0 flex-col gap-1">

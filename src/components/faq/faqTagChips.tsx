@@ -14,7 +14,7 @@ interface IFaqTagChipsProps {
 export default function FaqTagChips({ selected, onSelect }: IFaqTagChipsProps) {
   return (
     // 제목이 가운데 정렬이라 칩 줄도 가운데로 맞춘다.
-    <div className="flex flex-wrap items-center justify-center gap-2 lg:gap-3">
+    <div className="flex flex-wrap items-center justify-center redesign:justify-start gap-2 lg:gap-3">
       {FAQ_TAG_FILTERS.map(({ value, label }) => {
         const isSelected = selected === value;
         return (

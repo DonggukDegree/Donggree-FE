@@ -28,7 +28,7 @@ export default function MyPageMenu() {
     if (target) trackEvent('nav_click', { nav_target: target, nav_area: 'my_page' });
   };
   return (
-    <nav aria-label="더보기" className="w-full rounded-2xl border border-coolgray-10 bg-white px-5 lg:hidden">
+    <nav aria-label="더보기" className="surface w-full rounded-2xl border border-coolgray-10 bg-white px-5 lg:hidden">
       {ITEMS.map((item) => {
         const content = (
           <>
