@@ -57,16 +57,19 @@ export const nextRegularSemester = (semesters: TRoadmapSemester[], upcoming: str
   return id;
 };
 
-// 8학기 졸업까지 남은 정규학기 수.
-export const remainingSemesters = (completed: number) => Math.max(0, GRADUATION_SEMESTERS - completed);
+// 기본으로 보여 줄 정규학기 수. 8학기까지 남은 만큼이고, 8학기를 넘겨도 남은 학점이 있으면 한 학기는 보여 준다.
+// 요건을 모두 채운 학생은 초과학기를 직접 추가한다.
+export const remainingSemesters = (completed: number, leftCredits: number) =>
+  leftCredits > 0 ? Math.max(1, GRADUATION_SEMESTERS - completed) : 0;
 
 type TAlignOptions = { upcoming: string; earliest: string; remaining: number };
 
-// 저장한 계획을 오늘 기준으로 맞춘다. 지난 학기는 담은 과목이 있을 때만 남기고, 졸업까지 남은 학기 수만큼 정규학기를 채운다.
+// 저장한 계획을 오늘 기준으로 맞춘다. 지난 학기는 담은 과목이 있을 때만 남기고, 기본 학기 수만큼 정규학기를 채운다.
+// 기본 학기가 필요 없는 학생에게는 예전에 자동으로 만든 빈 학기도 보여 주지 않는다.
 export const alignSemesters = (plan: TRoadmapPlan, { upcoming, earliest, remaining }: TAlignOptions): TRoadmapPlan => {
   const semesters = plan.semesters.filter(
     (semester) =>
-      semesterRank(semester.id) >= semesterRank(earliest) ||
+      (semesterRank(semester.id) >= semesterRank(earliest) && (remaining > 0 || semester.added)) ||
       plan.courses.some((course) => course.semester === semester.id),
   );
   const ahead = semesters.filter(({ id }) => !isSeasonal(id) && semesterRank(id) >= semesterRank(upcoming));

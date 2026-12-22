@@ -89,12 +89,14 @@ describe('학기', () => {
   });
 
   it.each([
-    [6, ['2027-1', '2027-2']],
-    [1, ['2027-1', '2027-2', '2028-1', '2028-2', '2029-1', '2029-2', '2030-1']],
-    [8, []],
-    [9, []],
-  ])('%i학기를 마쳤으면 8학기까지 남은 학기를 기본으로 보여 준다', (completed, expected) => {
-    expect(align(EMPTY, UPCOMING, remainingSemesters(completed)).semesters.map(({ id }) => id)).toEqual(expected);
+    [6, 42, ['2027-1', '2027-2']],
+    [1, 115, ['2027-1', '2027-2', '2028-1', '2028-2', '2029-1', '2029-2', '2030-1']],
+    [8, 3, ['2027-1']],
+    [10, 3, ['2027-1']],
+    [8, 0, []],
+    [6, 0, []],
+  ])('%i학기를 마치고 %i학점이 남은 학생에게 기본 학기를 보여 준다', (completed, left, expected) => {
+    expect(align(EMPTY, UPCOMING, remainingSemesters(completed, left)).semesters.map(({ id }) => id)).toEqual(expected);
   });
 
   it('지난 학기는 담은 과목이 있을 때만 남긴다', () => {
@@ -271,6 +273,52 @@ describe('자동으로 나누기', () => {
     expect(result).toMatchObject({ added: 42, complete: true });
     expect(semesterRank(semesterOf(EAS1.key))).toBeLessThan(semesterRank(semesterOf(EAS2.key)));
     for (const { id } of result.plan.semesters) expect(semesterCredits(result.plan, id)).toBeLessThanOrEqual(18);
+  });
+
+  it('공통교양은 앞 학기에 몰고, 학문기초와 전공은 반씩, 남는 학점은 일반교양으로 채운다', () => {
+    const source = roadmap({
+      earnedCredits: 76,
+      groups: [
+        { courseType: 'COMMON_GENERAL', name: '공통교양', remainingCredits: 12, items: [item('free:COMMON_GENERAL')] },
+        {
+          courseType: 'ACADEMIC_FOUNDATION',
+          name: '학문기초',
+          remainingCredits: 12,
+          items: [item('free:ACADEMIC_FOUNDATION')],
+        },
+        { courseType: 'FIRST_MAJOR', name: '제1전공', remainingCredits: 24, items: [MAJOR] },
+        { courseType: 'LIBERAL_ARTS', name: '일반교양', remainingCredits: 0, items: [LIBERAL] },
+      ],
+    });
+    const result = autofillPlan(source, plan(), UPCOMING);
+    const creditsOf = (id: string) =>
+      ['COMMON_GENERAL', 'ACADEMIC_FOUNDATION', 'FIRST_MAJOR', 'LIBERAL_ARTS'].map((type) =>
+        result.plan.courses
+          .filter((course) => course.semester === id && course.requirementKey === `free:${type}`)
+          .reduce((total, course) => total + course.credits, 0),
+      );
+    expect(['2027-1', '2027-2', '2028-1'].map(creditsOf)).toEqual([
+      [12, 3, 3, 0],
+      [0, 9, 9, 0],
+      [0, 0, 12, 6],
+    ]);
+    expect(result.complete).toBe(true);
+  });
+
+  it('선이수 과목은 공통교양보다 먼저 담아 마지막 학기까지 다음 과목을 들을 수 있게 한다', () => {
+    const first = item('required:FIRST_MAJOR:CSC1');
+    const next = item('required:FIRST_MAJOR:CSC2', { prerequisiteKeys: [first.key] });
+    const source = roadmap({
+      earnedCredits: 100,
+      groups: [
+        { courseType: 'COMMON_GENERAL', name: '공통교양', remainingCredits: 18, items: [item('free:COMMON_GENERAL')] },
+        { courseType: 'FIRST_MAJOR', name: '제1전공', remainingCredits: 12, items: [first, next, MAJOR] },
+      ],
+    });
+    const result = autofillPlan(source, align(EMPTY, UPCOMING, 2), UPCOMING);
+    const semesterOf = (key: string) => result.plan.courses.find((course) => course.requirementKey === key)?.semester;
+    expect([semesterOf(first.key), semesterOf(next.key)]).toEqual(['2027-1', '2027-2']);
+    expect(result.complete).toBe(true);
   });
 
   it('이미 담은 필수 과목은 학점에서 빠져 있어도 다시 담지 않는다', () => {

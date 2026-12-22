@@ -42,7 +42,10 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     return {
       upcoming: upcomingSemester(today),
       earliest: earliestSemester(today),
-      remaining: remainingSemesters(initial.completedSemesters),
+      remaining: remainingSemesters(
+        initial.completedSemesters,
+        roadmapProgress(initial, { ...initial.plan, courses: [] }).left,
+      ),
     };
   });
   const { upcoming, earliest, remaining } = period;
