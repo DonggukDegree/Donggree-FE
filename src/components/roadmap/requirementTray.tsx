@@ -4,6 +4,7 @@
  */
 import type { DragEvent } from 'react';
 
+import Checkbox from '@/components/roadmap/checkbox';
 import CreditStepper from '@/components/roadmap/creditStepper';
 import DragGrip from '@/components/roadmap/dragGrip';
 import type { TRoadmapEditor } from '@/hooks/roadmap/useRoadmapEditor';
@@ -201,12 +202,11 @@ function CheckList({ editor }: { editor: TRoadmapEditor }) {
               <label
                 className={`flex min-h-11 items-start gap-2.5 py-2.5 text-[15px] leading-5.5 break-keep ${check.satisfied ? '' : 'cursor-pointer'}`}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={checked}
                   disabled={check.satisfied}
                   onChange={() => toggleCheck(check.key)}
-                  className="mt-px h-5 w-5 shrink-0 accent-primary-60"
+                  className="mt-px"
                 />
                 <span>
                   <span className={checked ? 'text-coolgray-60 line-through' : ''}>{check.name}</span>
