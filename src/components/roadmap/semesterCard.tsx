@@ -2,8 +2,11 @@
 import { type DragEvent, useRef, useState } from 'react';
 
 import DragGrip from '@/components/roadmap/dragGrip';
+import SemesterRecommendations from '@/components/roadmap/semesterRecommendations';
+import { PROGRESS_GRADIENT } from '@/constants/progress';
 import type { TRoadmapEditor } from '@/hooks/roadmap/useRoadmapEditor';
-import type { TRoadmapCourse } from '@/types/roadmap/TRoadmap';
+import type { TRoadmapCourse, TRoadmapRecommendations } from '@/types/roadmap/TRoadmap';
+import { recommendedCourses, semesterNumber } from '@/utils/roadmap/recommendation';
 import {
   courseResultOf,
   courseTypeName,
@@ -16,6 +19,7 @@ import { isSeasonal, maxCreditsOf, semesterLabel } from '@/utils/roadmap/semeste
 interface ISemesterCardProps {
   editor: TRoadmapEditor;
   semesterId: string;
+  recommendations?: TRoadmapRecommendations; // 받기 전이거나 받지 못했으면 추천을 보이지 않는다
   isWide: boolean;
   onOpenCourse: (courseId: string) => void;
   onDragStart: (event: DragEvent, courseId: string) => void;
@@ -26,6 +30,7 @@ interface ISemesterCardProps {
 export default function SemesterCard({
   editor,
   semesterId,
+  recommendations,
   isWide,
   onOpenCourse,
   onDragStart,
@@ -40,6 +45,9 @@ export default function SemesterCard({
   const goal = goals[semesterId] ?? 0;
   const isPast = editor.isPast(semesterId);
   const removable = editor.canRemoveSemester(semesterId);
+  const number = recommendations
+    ? semesterNumber(plan, goals, semesterId, upcoming, recommendations.nextSemesterNumber)
+    : null;
   const goalText =
     goal === 0 ? '쉬어가는 학기' : credits === goal ? '목표를 채웠어요!' : `목표까지 ${goal - credits}학점`;
 
@@ -79,8 +87,11 @@ export default function SemesterCard({
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-coolgray-10">
           <div
-            className="h-full rounded-full bg-primary-60 transition-[width] duration-300 motion-reduce:transition-none"
-            style={{ width: `${goal > 0 ? Math.min(100, (credits / goal) * 100) : 0}%` }}
+            className="h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
+            style={{
+              width: `${goal > 0 ? Math.min(100, (credits / goal) * 100) : 0}%`,
+              background: PROGRESS_GRADIENT,
+            }}
           />
         </div>
         {!isPast && (
@@ -140,6 +151,14 @@ export default function SemesterCard({
             </button>
           )}
         </p>
+      )}
+      {recommendations && number !== null && (
+        <SemesterRecommendations
+          recommendations={recommendations}
+          number={number}
+          courses={recommendedCourses(recommendations, plan, number)}
+          onAdd={(course) => editor.addRecommended(course, semesterId)}
+        />
       )}
     </section>
   );

@@ -1,10 +1,17 @@
 /** [수강 로드맵] 남은 학점, 목표 분배, 자동 나누기, 학기 정리, 학수번호 안내 검증 */
 import { describe, expect, it } from 'vitest';
 
-import type { TCourseResult, TRequirementItem, TRoadmap, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
+import type {
+  TCourseResult,
+  TRequirementItem,
+  TRoadmap,
+  TRoadmapPlan,
+  TRoadmapRecommendations,
+} from '@/types/roadmap/TRoadmap';
 import { autofillPlan } from '@/utils/roadmap/autofill';
 import { courseCodeHint, normalizeCourseCode } from '@/utils/roadmap/courseCode';
 import { distributeGoals, pinGoal } from '@/utils/roadmap/goal';
+import { placeRecommendedCourse, recommendedCourses, semesterNumber } from '@/utils/roadmap/recommendation';
 import { requirementLabel, roadmapProgress, semesterCredits } from '@/utils/roadmap/requirement';
 import {
   alignSemesters,
@@ -371,4 +378,99 @@ it('요건 키로 표시 이름을 만든다', () => {
   expect(requirementLabel('area:ACADEMIC_FOUNDATION:과학|수학')).toBe('과학, 수학 영역');
   expect(requirementLabel(MAJOR.key)).toBe('전공 선택');
   expect(requirementLabel(LIBERAL.key)).toBe('일반교양 과목');
+});
+
+describe('동글인들의 선택', () => {
+  const course = (courseCode: string, requirementKey: string, credits = 3) => ({
+    courseCode,
+    name: `과목 ${courseCode}`,
+    credits,
+    requirementKey,
+  });
+  const OS = course('CSC4001', MAJOR.key);
+  const EAS = course('RGC1080', EAS1.key, 2);
+  const recommendations: TRoadmapRecommendations = {
+    departmentName: '컴퓨터공학전공',
+    nextSemesterNumber: 6,
+    semesters: [
+      { number: 6, courses: [OS, EAS] },
+      { number: 7, courses: [] },
+    ],
+  };
+  const base = align(EMPTY);
+
+  it('쉬는 학기와 계절학기를 건너뛰고 몇 번째 학기인지 셈', () => {
+    const summer = { id: '2027-하', goal: 3, goalOrder: null, added: true };
+    const withSummer = { ...base, semesters: [...base.semesters, summer] };
+    const goals = { '2027-1': 18, '2027-하': 3, '2027-2': 0, '2028-1': 18 };
+    const numberOf = (id: string) => semesterNumber(withSummer, goals, id, UPCOMING, 6);
+    expect(['2027-1', '2027-하', '2027-2', '2028-1'].map(numberOf)).toEqual([6, null, null, 7]);
+  });
+
+  it('데이터가 모자란 학기는 null, 모두 들은 학기는 빈 목록', () => {
+    expect(recommendedCourses(recommendations, base, 6)).toEqual([OS, EAS]);
+    expect(recommendedCourses(recommendations, base, 7)).toEqual([]);
+    expect(recommendedCourses(recommendations, base, 8)).toBeNull();
+  });
+
+  const place = (source: TRoadmapPlan, semester: string, target: typeof OS, goal = 18) =>
+    placeRecommendedCourse(source, semester, target, { goal, isOpen: () => true, item: EAS1 });
+  const planned = (id: string, semester: string, requirementKey: string, credits = 3, name = '') => ({
+    id,
+    requirementKey,
+    semester,
+    name,
+    courseCode: '',
+    alternative: '',
+    credits,
+    english: false,
+  });
+
+  it('담은 과목은 다른 학기에 담았어도 추천에서 빠짐', () => {
+    const added = place(place(base, '2027-2', OS).plan, '2028-1', EAS).plan;
+    expect(recommendedCourses(recommendations, added, 6)).toEqual([]);
+    expect(added.courses).toMatchObject([
+      { semester: '2027-2', name: OS.name, courseCode: 'CSC4001', credits: 3 },
+      { semester: '2028-1', requirementKey: EAS1.key, name: EAS1.name, courseCode: '', credits: 2 },
+    ]);
+  });
+
+  it('같은 학기에 과목을 정하지 않은 같은 요건이 있으면 그 자리를 채움', () => {
+    const source = { ...base, courses: [planned('a', '2027-2', MAJOR.key), planned('b', '2027-1', MAJOR.key)] };
+    const { plan: added, moved } = place(source, '2027-1', OS, 3);
+    expect(moved).toBeUndefined();
+    expect(added.courses).toMatchObject([
+      { id: 'a', semester: '2027-2', name: '' },
+      { id: 'b', semester: '2027-1', name: OS.name, courseCode: 'CSC4001' },
+    ]);
+  });
+
+  it('자리가 다른 학기에 있으면 가져오고, 목표를 넘으면 정하지 않은 과목과 자리를 바꿈', () => {
+    const source = {
+      ...base,
+      courses: [
+        planned('decided', '2027-1', LIBERAL.key, 3, '사진의이해'),
+        planned('undecided', '2027-1', LIBERAL.key),
+        planned('slot', '2027-2', MAJOR.key),
+      ],
+    };
+    const full = place(source, '2027-1', OS, 6);
+    expect(full.moved).toMatchObject({ id: 'undecided', semester: '2027-2' });
+    expect(full.plan.courses.map(({ id, semester }) => [id, semester])).toEqual([
+      ['decided', '2027-1'],
+      ['undecided', '2027-2'],
+      ['slot', '2027-1'],
+    ]);
+    expect(semesterCredits(full.plan, '2027-1')).toBe(6);
+
+    const roomy = place(source, '2027-1', OS, 9);
+    expect(roomy.moved).toBeUndefined();
+    expect(roomy.plan.courses).toHaveLength(3);
+  });
+
+  it('지난 학기의 자리는 가져오지 않음', () => {
+    const source = { ...base, courses: [planned('old', '2026-2', MAJOR.key)] };
+    const options = { goal: 18, isOpen: (id: string) => id !== '2026-2' };
+    expect(placeRecommendedCourse(source, '2027-1', OS, options).plan.courses).toHaveLength(2);
+  });
 });

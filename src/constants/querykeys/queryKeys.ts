@@ -20,6 +20,7 @@ export const QUERY_KEYS = {
   GET_REPORT_BY_COURSE_TYPE: (courseType: string) => ['reports', { courseType }] as const,
   // 수강 로드맵. 성적표를 바꾸거나 계정을 바꾸면 리포트와 함께 버려지도록 같은 접두사 아래에 둔다.
   GET_ROADMAP: ['reports', 'roadmap'] as const,
+  GET_ROADMAP_RECOMMENDATIONS: ['reports', 'roadmap-recommendations'] as const,
   // 동글맵 장소. 등록·수정 후 이 접두사로 목록과 상세를 함께 무효화한다.
   PLACES_ROOT: ['places'] as const,
   GET_PLACES: ['places', 'list'] as const,

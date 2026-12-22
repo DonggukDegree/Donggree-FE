@@ -76,3 +76,19 @@ export type TRoadmap = {
 };
 
 export type TRoadmapResponse = TCommonResponse<TRoadmap>;
+
+// GET /api/roadmap/recommendations. 인원수는 받지 않고, 과목은 많이 들은 순서다.
+export type TRecommendedCourse = {
+  courseCode: string;
+  name: string;
+  credits: number;
+  requirementKey: string; // 이 과목을 담을 졸업 요건
+};
+
+export type TRoadmapRecommendations = {
+  departmentName: string | null;
+  nextSemesterNumber: number; // 다음에 등록할 정규학기가 몇 번째인지
+  semesters: { number: number; courses: TRecommendedCourse[] }[]; // 데이터가 모자란 학기는 없다
+};
+
+export type TRoadmapRecommendationsResponse = TCommonResponse<TRoadmapRecommendations>;

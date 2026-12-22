@@ -15,6 +15,7 @@ import SemesterCard from '@/components/roadmap/semesterCard';
 import SemesterSheet from '@/components/roadmap/semesterSheet';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
+import useRoadmapRecommendations from '@/hooks/roadmap/useRoadmapRecommendations';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
 import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
@@ -31,6 +32,7 @@ const highlight = (text: string) => <b className="font-semibold text-primary-90"
 export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
   const editor = useRoadmapEditor(roadmap);
   const { plan, progress, goals, shortage, upcoming, evaluated } = editor;
+  const { data: recommendations } = useRoadmapRecommendations();
   const isWide = useIsWideScreen();
   const [sheet, setSheet] = useState<TSheet | null>(null);
   const [active, setActive] = useState(upcoming);
@@ -222,6 +224,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
                 key={semester.id}
                 editor={editor}
                 semesterId={semester.id}
+                recommendations={recommendations}
                 isWide={isWide}
                 onOpenCourse={(courseId) => setSheet({ type: 'course', courseId })}
                 onDragStart={(event, courseId) => startDrag(event, { type: 'course', courseId })}
