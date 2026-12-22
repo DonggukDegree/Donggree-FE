@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 
 import Button from '@/components/common/inputs/button';
+import Checkbox from '@/components/roadmap/checkbox';
 import CreditStepper from '@/components/roadmap/creditStepper';
 import RoadmapSheet from '@/components/roadmap/roadmapSheet';
 import { INPUT_CLASS } from '@/constants/inputStyles';
@@ -111,12 +112,7 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
           />
         </Field>
         <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
-          <input
-            type="checkbox"
-            checked={course.english}
-            onChange={(event) => update({ english: event.target.checked })}
-            className="h-5 w-5 accent-primary-60"
-          />
+          <Checkbox checked={course.english} onChange={(event) => update({ english: event.target.checked })} />
           영어 강의예요
         </label>
         <Field label="못 잡으면 들을 과목" optional htmlFor="roadmap-alternative">

@@ -13,8 +13,10 @@ import CreditMeter from '@/components/roadmap/creditMeter';
 import RequirementTray from '@/components/roadmap/requirementTray';
 import SemesterCard from '@/components/roadmap/semesterCard';
 import SemesterSheet from '@/components/roadmap/semesterSheet';
+import useCarouselHeight from '@/hooks/roadmap/useCarouselHeight';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
+import useRoadmapRecommendations from '@/hooks/roadmap/useRoadmapRecommendations';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
 import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
@@ -31,6 +33,7 @@ const highlight = (text: string) => <b className="font-semibold text-primary-90"
 export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
   const editor = useRoadmapEditor(roadmap);
   const { plan, progress, goals, shortage, upcoming, evaluated } = editor;
+  const { data: recommendations } = useRoadmapRecommendations();
   const isWide = useIsWideScreen();
   const [sheet, setSheet] = useState<TSheet | null>(null);
   const [active, setActive] = useState(upcoming);
@@ -41,6 +44,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
 
   const open = plan.semesters.filter((semester) => !editor.isPast(semester.id));
   const activeSemester = plan.semesters.some((semester) => semester.id === active) ? active : (open[0]?.id ?? upcoming);
+  useCarouselHeight(carouselRef, activeSemester, isWide);
   const nextRegular = nextRegularSemester(plan.semesters, upcoming);
   const opened = sheet?.type === 'course' ? plan.courses.find((course) => course.id === sheet.courseId) : undefined;
 
@@ -118,7 +122,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-336 px-4 pt-6 pb-16 break-keep text-coolgray-90 lg:px-8 lg:pt-14 lg:pb-24">
+    <div className="mx-auto w-full max-w-336 px-4 pt-6 pb-16 break-keep max-lg:[overflow-anchor:none] text-coolgray-90 lg:px-8 lg:pt-14 lg:pb-24">
       <div className="mb-7 flex flex-col items-center gap-4 lg:mb-12 lg:gap-6">
         <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <h2 className="text-heading-4 lg:text-heading-2">나의 수강 로드맵</h2>
@@ -215,13 +219,14 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
             ref={carouselRef}
             onScroll={handleCarouselScroll}
             onDragOver={scrollAtEdge}
-            className="flex snap-x snap-mandatory scroll-pl-4 items-start gap-3 overflow-x-auto overscroll-x-contain pb-3 max-lg:-mx-4 max-lg:px-4 lg:snap-none lg:scroll-pl-0 lg:gap-4 lg:pb-4"
+            className="flex snap-x snap-mandatory scroll-pl-4 items-start gap-3 overflow-x-auto overscroll-x-contain pb-3 max-lg:-mx-4 max-lg:overflow-y-hidden max-lg:px-4 max-lg:transition-[height] max-lg:duration-200 max-lg:ease-out max-lg:motion-reduce:transition-none lg:snap-none lg:scroll-pl-0 lg:gap-4 lg:pb-4"
           >
             {plan.semesters.map((semester) => (
               <SemesterCard
                 key={semester.id}
                 editor={editor}
                 semesterId={semester.id}
+                recommendations={recommendations}
                 isWide={isWide}
                 onOpenCourse={(courseId) => setSheet({ type: 'course', courseId })}
                 onDragStart={(event, courseId) => startDrag(event, { type: 'course', courseId })}

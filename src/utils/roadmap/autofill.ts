@@ -16,7 +16,11 @@ import { createUuid } from '@/utils/uuid';
 export const MAX_COURSES = 150;
 const LIBERAL_ARTS_KEY = 'free:LIBERAL_ARTS';
 
-export const createCourse = (item: TRequirementItem, semester: string, credits: number): TRoadmapCourse => ({
+export const createCourse = (
+  item: Pick<TRequirementItem, 'key' | 'kind' | 'name'>,
+  semester: string,
+  credits: number,
+): TRoadmapCourse => ({
   id: createUuid(),
   requirementKey: item.key,
   semester,

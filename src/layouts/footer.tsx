@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import Logo from '@/assets/brand/logo.svg?react';
 import Github from '@/assets/github.svg?react';
 import Instagram from '@/assets/instagram.svg?react';
+import { FEATURES } from '@/constants/features';
 import {
   KAKAO_CHAT_URL,
   PRIVACY_POLICY_URL,
@@ -18,7 +19,9 @@ import {
 
 // 항목별 동작 구분: 실제 페이지(link), 외부 링크(external), 미개발 안내(toast).
 const NAV_ITEMS = [
-  { name: '졸업 판정', type: 'link', path: '/graduation' },
+  // 상단 메뉴와 같은 이름을 쓴다.
+  { name: FEATURES.ROADMAP ? '학업 리포트' : '졸업 판정', type: 'link', path: '/graduation' },
+  ...(FEATURES.ROADMAP ? ([{ name: '수강 로드맵', type: 'link', path: '/roadmap' }] as const) : []),
   { name: '동글맵', type: 'link', path: '/map' },
   { name: '동아리 쇼핑', type: 'link', path: '/clubs' },
   { name: '미니 게임', type: 'link', path: '/games' },

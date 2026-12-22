@@ -10,7 +10,7 @@ interface ICreditStepperProps {
 
 export default function CreditStepper({ label, credits, onChange, wide = false }: ICreditStepperProps) {
   const buttonClass = `h-11 shrink-0 cursor-pointer text-lg disabled:cursor-not-allowed disabled:text-coolgray-30 lg:h-10 ${
-    wide ? 'w-14' : 'w-10 max-[359px]:w-8 lg:w-8.5'
+    wide ? 'w-14' : 'w-7 lg:w-8.5'
   }`;
   return (
     <div
@@ -29,7 +29,9 @@ export default function CreditStepper({ label, credits, onChange, wide = false }
       >
         −
       </button>
-      <span className="min-w-10 text-center text-sm font-semibold">{credits}학점</span>
+      <span className={`text-center text-sm font-semibold ${wide ? 'min-w-10' : 'min-w-9 lg:min-w-10'}`}>
+        {credits}학점
+      </span>
       <button
         type="button"
         aria-label="학점 늘리기"
