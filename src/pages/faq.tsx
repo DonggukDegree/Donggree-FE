@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import Messages from '@/assets/icons/messages.svg?react';
 import Loading from '@/components/common/feedback/loading';
+import PageIcon from '@/components/common/pageIcon';
 import FaqAccordionItem from '@/components/faq/faqAccordionItem';
 import FaqTagChips from '@/components/faq/faqTagChips';
 import useFaqs from '@/hooks/faq/useFaqs';
@@ -25,7 +26,10 @@ export default function Faq() {
         className={`page-heading flex flex-col items-center gap-8 lg:gap-12 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
       >
         <Messages className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <h1 className="text-heading-4 lg:text-heading-2">자주 묻는 질문</h1>
+        <h1 className="text-heading-4 lg:text-heading-2">
+          <PageIcon name="faq" />
+          자주 묻는 질문
+        </h1>
       </div>
 
       <FaqTagChips selected={selectedTag} onSelect={setSelectedTag} />

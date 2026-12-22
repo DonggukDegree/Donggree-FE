@@ -21,7 +21,7 @@ export default function Button({ children, variant = 'primary', className = '', 
   // 변형이 호출부의 기본 유틸보다 뒤에 배치되어 PC에서 호출부 값을 덮어써 버린다.
   // max-lg:만 쓰면 lg 이상에서는 p-4만 남아 호출부 override가 예전 그대로 동작한다.
   const baseStyles =
-    'p-4 max-lg:px-3 max-lg:py-3.5 rounded-sm redesign:rounded-[18px] text-button-s flex items-center justify-center';
+    'p-4 max-lg:px-3 max-lg:py-3.5 rounded-sm redesign:rounded-xl text-button-s flex items-center justify-center';
   return (
     <button
       {...props}

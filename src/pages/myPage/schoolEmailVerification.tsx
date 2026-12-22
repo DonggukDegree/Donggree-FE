@@ -6,6 +6,7 @@ import Inbox from '@/assets/icons/inbox.svg?react';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
+import PageIcon from '@/components/common/pageIcon';
 import SchoolEmailCodeForm from '@/components/myPage/schoolEmailCodeForm';
 import useSchoolEmailVerification from '@/hooks/user/useSchoolEmailVerification';
 import useSchoolEmailVerificationForm from '@/hooks/user/useSchoolEmailVerificationForm';
@@ -66,7 +67,10 @@ function SchoolEmailForm() {
     <>
       <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <Inbox aria-hidden="true" className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
-        <h1 className="text-heading-4 text-center lg:text-heading-2">학교 이메일 인증</h1>
+        <h1 className="text-heading-4 text-center lg:text-heading-2">
+          <PageIcon name="school-email" />
+          학교 이메일 인증
+        </h1>
       </div>
       {form.requestedLocalPart ? (
         <SchoolEmailCodeForm form={form} />

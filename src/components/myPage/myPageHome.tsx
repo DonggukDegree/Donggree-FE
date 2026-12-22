@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import ProfileImage from '@/assets/profile/profileImage.svg?react';
+import PageIcon from '@/components/common/pageIcon';
 import MyPageMenu from '@/components/myPage/myPageMenu';
 import ThemeSetting from '@/components/myPage/themeSetting';
 import { MEMBER_TYPE_LABELS } from '@/constants/memberType';
@@ -44,7 +45,10 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
   return (
     <div className="page-body flex flex-col">
       <div className="page-heading flex flex-col">
-        <h1 className="text-coolgray-90">마이</h1>
+        <h1 className="text-coolgray-90">
+          <PageIcon name="my-page" />
+          마이
+        </h1>
       </div>
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-4">
         <div className="flex flex-col gap-3 lg:gap-4">

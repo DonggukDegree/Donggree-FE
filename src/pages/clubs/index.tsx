@@ -28,6 +28,7 @@ import ScrollToTopButton, {
   FLOATING_BUTTON_IDLE_CLASS,
 } from '@/components/common/inputs/scrollToTopButton';
 import FloatingActionStack from '@/components/common/overlays/floatingActionStack';
+import PageIcon from '@/components/common/pageIcon';
 import { CLUB_LIST_PAGE_SIZE } from '@/constants/club';
 import { CLUB_PAGE_PATH, getClubPagePath } from '@/constants/seo';
 import useLoginPrompt from '@/hooks/auth/useLoginPrompt';
@@ -48,7 +49,7 @@ import { hasSeenClubGuide } from '@/utils/club/clubGuide';
 import { isStudentMember } from '@/utils/user/memberType';
 
 const PILL_BUTTON_CLASS =
-  'shrink-0 cursor-pointer rounded-full border border-coolgray-30 bg-white px-4 py-2 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60';
+  'shrink-0 cursor-pointer rounded-full redesign:rounded-xl border border-coolgray-30 bg-white px-4 py-2 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60';
 const TEXT_LINK_CLASS =
   'cursor-pointer text-body-s text-coolgray-60 underline underline-offset-2 hover:text-primary-60';
 
@@ -229,7 +230,10 @@ export default function Clubs() {
       >
         <Users className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <div className="flex flex-col gap-2">
-          <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">동아리 쇼핑</h1>
+          <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">
+            <PageIcon name="clubs" />
+            동아리 쇼핑
+          </h1>
           <p className="break-keep text-body-s lg:text-body-m text-coolgray-60">
             동국대생이 참여하는 동아리를 둘러보고, 모집 중인 곳에 바로 지원해보세요.
           </p>
@@ -245,7 +249,7 @@ export default function Clubs() {
       {banners && <ClubBannerCarousel banners={banners} onSelect={openBanner} />}
 
       <div ref={listTopRef} className="flex scroll-mt-24 flex-col gap-3">
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end redesign:justify-start gap-2">
           {showsClubWriteActions(user) && (
             <>
               <button type="button" onClick={openRequests} className={PILL_BUTTON_CLASS}>
@@ -260,7 +264,7 @@ export default function Clubs() {
             type="button"
             aria-label="동아리 쇼핑 사용 설명"
             onClick={openGuide}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-coolgray-30 bg-white text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full redesign:ml-auto border border-coolgray-30 bg-white text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
           >
             <Help aria-hidden="true" className="h-5 w-5" />
           </button>

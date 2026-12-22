@@ -34,7 +34,7 @@ export default function Login() {
         <button
           type="button"
           onClick={handleKakaoLogin}
-          className="w-full lg:w-auto flex items-center justify-center gap-4 bg-[#FEE500] rounded-md redesign:rounded-[18px] px-6 lg:px-20 py-3 cursor-pointer hover:opacity-90"
+          className="w-full lg:w-auto flex items-center justify-center gap-4 bg-[#FEE500] rounded-md redesign:rounded-xl px-6 lg:px-20 py-3 cursor-pointer hover:opacity-90"
         >
           <Kakao className="w-7 h-7 shrink-0" />
           <span className="text-black text-body-m lg:text-body-l">카카오톡으로 로그인</span>

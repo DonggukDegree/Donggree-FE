@@ -54,7 +54,7 @@
   flex-direction: column;
   align-items: center;
   width: min(310px, 82vw);
-  margin: 0 auto 22px;
+  margin: 0 auto;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -67,7 +67,7 @@
   background: var(--bubble, #fff);
   color: var(--color-coolgray-90);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 550;
   line-height: 1.45;
   filter: drop-shadow(0 6px 10px #5a30101f);
   transform-origin: 50% calc(100% + 16px);
@@ -157,17 +157,17 @@
   margin-bottom: 8px;
   color: var(--color-coolgray-60);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .member-card-big {
-  font-size: 27px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.03em;
 }
 .member-card-main {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
 }
 .member-card-sub {
@@ -208,7 +208,9 @@
 }
 @media (width >= 1024px) {
   .member-home {
-    padding: 56px 40px 80px;
+    /* 반투명 헤더 밑으로 배경이 이어지게 한다. */
+    margin-top: -64px;
+    padding: 120px 40px 80px;
   }
   .member-home-content {
     display: grid;
@@ -290,6 +292,20 @@
   .member-home * {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* 라이트 모드의 밤 배경에서는 PC 헤더도 배경에 맞춰 어둡게 하고 글자를 밝게 한다. */
+@media (width >= 1024px) {
+  [data-theme='light'] body:has(.member-home[data-time='night']) header {
+    --color-coolgray-90: #fff;
+    background: #2f3a78b3;
+  }
+  [data-theme='light']
+    body:has(.member-home[data-time='night'])
+    header
+    svg
+    :is([fill='#1b2a4a' i], [fill='#21272a' i]) {
+    fill: #fff;
   }
 }
 /* 라이트 모드의 밤 배경에서는 알림 버튼을 더 밝게 해 종 모양이 보이게 한다. */

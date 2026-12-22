@@ -6,11 +6,58 @@
 @custom-variant redesign (&:where([data-redesign] *));
 
 [data-redesign] {
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --surface-border: #eceff4;
+  /* 카드는 24px, 버튼과 입력칸은 12px 안팎으로 나눈다. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --surface-border: #edf0f4;
+
+  --color-primary-30: #fff3e8;
+  --color-primary-60: #ff8b26;
+  --color-primary-90: #ec6608;
+  --color-coolgray-10: #f4f6f9;
+  --color-coolgray-20: #e5e8ed;
+  --color-coolgray-30: #c6ccd5;
+  --color-coolgray-60: #6b7482;
+  --color-coolgray-90: #20252d;
+  --color-alert: #e5503a;
+  --background-color-primary-30: #fff3e8;
+  --background-color-primary-60: #ff8b26;
+  --background-color-coolgray-10: #f4f6f9;
+  --background-color-coolgray-20: #e5e8ed;
+  --background-color-coolgray-30: #c6ccd5;
+  --background-color-coolgray-90: #20252d;
+  --progress-fill: linear-gradient(90deg, #ffa551, #ff8b26);
+
+  /* 글자: 큰 제목만 600, 나머지는 그보다 가볍게 */
+  --font-weight-bold: 600;
+  --font-weight-semibold: 550;
+  --heading-1-size: 34px;
+  --heading-1-weight: 600;
+  --heading-1-line: 44px;
+  --heading-2-size: 28px;
+  --heading-2-weight: 600;
+  --heading-2-line: 38px;
+  --heading-3-size: 22px;
+  --heading-3-weight: 600;
+  --heading-3-line: 30px;
+  --heading-4-size: 22px;
+  --heading-4-weight: 600;
+  --heading-4-line: 30px;
+  --heading-5-size: 18px;
+  --heading-5-weight: 600;
+  --heading-5-line: 26px;
+  --heading-6-size: 15px;
+  --heading-6-weight: 550;
+  --heading-6-line: 22px;
+  --button-m-size: 15px;
+  --button-m-weight: 500;
+  --button-l-weight: 500;
+  --body-l-size: 16px;
+  --body-l-line: 26px;
+  --body-xs-weight: 450;
   --surface-shadow: 0 2px 14px #1c26380d;
   color-scheme: light;
 }
@@ -32,6 +79,7 @@
   --color-alert: #ff7a62;
   --color-success: #9db0ff;
   --color-overlay: #080a16cc;
+  --progress-fill: linear-gradient(90deg, #f0862a, #ffa24a);
   --color-chip-green: #7fd39a;
   --color-chip-red: #ff9b9b;
   --color-chip-blue: #8fb2ff;
@@ -86,15 +134,31 @@
   text-align: left;
 }
 [data-redesign] .page-heading :is(h1, h2, .page-title) {
-  font-size: 26px;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 600;
   line-height: 36px;
   letter-spacing: -0.02em;
 }
 @media (width >= 1024px) {
   [data-redesign] .page-heading :is(h1, h2, .page-title) {
-    font-size: 32px;
-    line-height: 44px;
+    gap: 12px;
+    font-size: 28px;
+    line-height: 48px;
+  }
+}
+.page-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: -2px 0 -2px -4px;
+}
+@media (width >= 1024px) {
+  .page-icon {
+    width: 56px;
+    height: 56px;
   }
 }
 /* 바텀바가 있는 화면은 오른쪽 위 알림 버튼과 제목이 겹치지 않게 비운다. */
@@ -115,7 +179,7 @@
 /* 카드 안의 작은 카드 */
 [data-redesign] .surface-inner {
   border-color: var(--surface-border);
-  border-radius: 18px;
+  border-radius: 16px;
 }
 /* 파일을 올리는 자리처럼 채워 넣을 곳 */
 [data-redesign] .surface-dashed {
@@ -178,10 +242,26 @@
   justify-content: start;
 }
 
-/* 동아리 분야 칩은 색이 아홉 가지라 색마다 적지 않고 밝기만 뒤집어 색감을 유지한다. */
-[data-theme='dark'] .field-chip {
-  background: transparent;
-  filter: invert(1) hue-rotate(180deg);
+/* 동아리 카드는 사진이 주인공이라 테두리 대신 그림자로 띄우고, 분야 칩은 색을 빼 모집 상태만 눈에 띄게 한다. */
+[data-redesign] .club-card {
+  border-color: transparent;
+  box-shadow:
+    0 1px 3px #1c263814,
+    0 10px 26px #1c26381f;
+}
+[data-theme='dark'] .club-card {
+  border-color: var(--surface-border);
+  box-shadow: 0 10px 26px #0006;
+}
+[data-redesign] .field-chip {
+  border: 0;
+  border-radius: 6px;
+  background: var(--background-color-coolgray-10);
+  color: var(--color-coolgray-60);
+}
+[data-redesign] .recruitment-badge {
+  border-radius: 7px;
+  font-weight: 500;
 }
 
 /* 카카오 지도는 다크 지도를 제공하지 않아 지도 그림만 어둡게 뒤집는다. 핀과 버튼은 그대로 둔다. */

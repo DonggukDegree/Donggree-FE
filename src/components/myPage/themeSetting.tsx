@@ -15,11 +15,11 @@ export default function ThemeSetting() {
       <p aria-hidden="true" className="mb-3 text-heading-6 text-coolgray-90">
         화면 모드
       </p>
-      <div className="flex rounded-[22px] bg-coolgray-10 p-1">
+      <div className="flex rounded-[14px] bg-coolgray-10 p-1">
         {THEME_MODES.map((value) => (
           <label
             key={value}
-            className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[18px] text-[15px] font-semibold has-focus-visible:outline-3 has-focus-visible:outline-primary-60 ${
+            className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[11px] text-[15px] font-medium has-focus-visible:outline-3 has-focus-visible:outline-primary-60 ${
               mode === value ? 'bg-white text-primary-90 shadow-sm' : 'text-coolgray-60'
             }`}
           >

@@ -8,6 +8,7 @@ import { type DragEvent, useEffect, useRef, useState } from 'react';
 import RoadmapIcon from '@/assets/icons/roadmap.svg?react';
 import SparklesIcon from '@/assets/icons/sparkles.svg?react';
 import Button from '@/components/common/inputs/button';
+import PageIcon from '@/components/common/pageIcon';
 import CourseSheet from '@/components/roadmap/courseSheet';
 import CreditMeter from '@/components/roadmap/creditMeter';
 import RequirementTray from '@/components/roadmap/requirementTray';
@@ -125,7 +126,10 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
     <div className="mx-auto w-full max-w-336 px-4 pt-6 pb-16 break-keep max-lg:[overflow-anchor:none] text-coolgray-90 lg:px-8 lg:pt-14 lg:pb-24">
       <div className="page-heading page-heading-below mb-7 flex flex-col items-center gap-4 lg:mb-12 lg:gap-6">
         <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
-        <h2 className="text-heading-4 lg:text-heading-2">나의 수강 로드맵</h2>
+        <h2 className="text-heading-4 lg:text-heading-2">
+          <PageIcon name="report-reading" />
+          나의 수강 로드맵
+        </h2>
       </div>
 
       <div className="lg:mb-7 lg:flex lg:items-end lg:justify-between lg:gap-8">
@@ -146,7 +150,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
             <button
               type="button"
               onClick={editor.reset}
-              className="min-h-12 cursor-pointer rounded-sm redesign:rounded-[18px] border border-coolgray-20 px-5 text-button-s only:flex-1"
+              className="min-h-12 cursor-pointer rounded-sm redesign:rounded-xl border border-coolgray-20 px-5 text-button-s only:flex-1"
             >
               초기화
             </button>

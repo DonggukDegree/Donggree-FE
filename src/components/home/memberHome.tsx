@@ -75,7 +75,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
       <div className="member-sky" aria-hidden="true" />
       <h1 className="sr-only">홈</h1>
       <div className="member-home-content">
-        <div className="min-h-70 lg:contents">
+        <div className="mb-13 min-h-70 lg:contents">
           {isStageReady && (
             <HomeCharacter
               stage={getCharacterStage(isStudent, reports.data?.meta.completedSemesters)}

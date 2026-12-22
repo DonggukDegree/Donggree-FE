@@ -166,7 +166,7 @@ function LinkChips({ links, clubId, area }: { links: TClubLink[]; clubId: number
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent('club_apply_link_click', { club_id: clubId, club_link_area: area })}
-          className="inline-flex items-center gap-1 rounded-full border border-coolgray-30 px-3 py-1 text-body-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
+          className="inline-flex items-center gap-1 rounded-full redesign:rounded-xl border border-coolgray-30 px-3 py-1 text-body-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
         >
           {link.label} ↗
         </a>

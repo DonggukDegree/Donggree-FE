@@ -66,7 +66,7 @@ export function ChoiceChips<T extends string>({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onToggle(value)}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-button-s transition-colors ${
+            className={`cursor-pointer rounded-full redesign:rounded-xl border px-4 py-2 text-button-s transition-colors ${
               isSelected
                 ? 'border-primary-60 bg-white text-primary-60'
                 : 'border-coolgray-30 bg-white text-coolgray-60 hover:border-primary-60 hover:text-primary-60'
@@ -219,7 +219,7 @@ export function ClubLinkFields({
         <button
           type="button"
           onClick={onAdd}
-          className="w-fit cursor-pointer rounded-full border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
+          className="w-fit cursor-pointer rounded-full redesign:rounded-xl border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
         >
           + 링크 추가
         </button>

@@ -58,7 +58,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
   const isAdminPage = pathname.startsWith('/admin');
   // 메뉴가 하나 늘면 1024px 화면에서 넘치지 않도록 간격을 줄인다.
   const navPadding = FEATURES.ROADMAP ? 'px-2' : 'px-3';
-  const navBaseClass = `whitespace-nowrap rounded-full ${navPadding} xl:px-5 py-3 hover:cursor-pointer hover:text-primary-60`;
+  const navBaseClass = `whitespace-nowrap rounded-full redesign:rounded-xl ${navPadding} xl:px-5 redesign:xl:px-3.5 py-3 hover:cursor-pointer hover:text-primary-60`;
 
   const openMenu = () => {
     trackEvent('nav_menu_open');
@@ -111,11 +111,13 @@ export default function Header({ className = '' }: { className?: string } = {}) 
   }
 
   return (
-    <header className={`sticky top-0 z-50 w-full bg-page text-coolgray-90 ${className}`}>
-      <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16">
+    <header
+      className={`sticky top-0 z-50 w-full bg-page redesign:lg:bg-page/75 redesign:lg:backdrop-blur-xl text-coolgray-90 ${className}`}
+    >
+      <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16 redesign:lg:mx-auto redesign:lg:h-16 redesign:lg:max-w-336 redesign:xl:px-8">
         <div className="flex items-center gap-4 xl:gap-12">
           <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">
-            <Logo className="hover:cursor-pointer w-32 lg:w-40 h-auto" />
+            <Logo className="hover:cursor-pointer w-32 lg:w-40 redesign:lg:w-32 h-auto" />
           </Link>
           {/* 가로 메뉴는 PC 전용. 모바일에서는 아래 드로어가 대신한다. */}
           <div className="hidden lg:flex items-center gap-2 text-button-m">
@@ -125,7 +127,9 @@ export default function Header({ className = '' }: { className?: string } = {}) 
                 to={item.path}
                 onClick={() => trackNav(item.target, 'top')}
                 className={`${navBaseClass} ${
-                  isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
+                  isActiveNav(pathname, item.path)
+                    ? 'bg-primary-30 redesign:bg-transparent text-primary-90'
+                    : 'text-coolgray-90'
                 }`}
               >
                 {item.name}
@@ -133,7 +137,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             ))}
           </div>
         </div>
-        <div className="hidden lg:flex shrink-0 items-center gap-4 xl:gap-8 text-body-m">
+        <div className="hidden lg:flex shrink-0 items-center gap-4 xl:gap-8 redesign:xl:gap-5 text-body-m redesign:text-[15px]">
           {/* 고객지원: 카카오 채널 채팅으로 연결 */}
           <a
             href={KAKAO_CHAT_URL}

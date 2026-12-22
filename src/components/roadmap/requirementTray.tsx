@@ -151,7 +151,7 @@ export default function RequirementTray({
                     type="button"
                     aria-label={`${label} ${semesterLabel(activeSemester)}에 담기`}
                     onClick={() => editor.addCourse(row, activeSemester, 'button')}
-                    className="min-h-11 min-w-16 cursor-pointer rounded-sm redesign:rounded-[14px] border border-primary-60 px-3.5 text-sm font-semibold text-primary-90 max-[359px]:min-w-13 max-[359px]:px-2.5 lg:hidden"
+                    className="min-h-11 min-w-16 cursor-pointer rounded-sm redesign:rounded-xl border border-primary-60 px-3.5 text-sm font-semibold text-primary-90 max-[359px]:min-w-13 max-[359px]:px-2.5 lg:hidden"
                   >
                     담기
                   </button>

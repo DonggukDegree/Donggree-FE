@@ -19,6 +19,7 @@ import Chip from '@/components/common/feedback/chip';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
+import PageIcon from '@/components/common/pageIcon';
 import ProfileVerification from '@/components/myPage/profileVerification';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
 import StaffDepartmentField from '@/components/onboarding/staffDepartmentField';
@@ -75,7 +76,10 @@ export default function Profile() {
     >
       <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <User className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">프로필 관리</p>
+        <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">
+          <PageIcon name="profile" />
+          프로필 관리
+        </p>
       </div>
 
       {/*

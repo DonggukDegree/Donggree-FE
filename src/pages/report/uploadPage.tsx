@@ -13,6 +13,7 @@ import uploadInfo1 from '@/assets/upload/uploadInfo1.svg';
 import uploadInfo2 from '@/assets/upload/uploadInfo2.svg';
 import uploadInfo3 from '@/assets/upload/uploadInfo3.svg';
 import Button from '@/components/common/inputs/button';
+import PageIcon from '@/components/common/pageIcon';
 import TranscriptPreview from '@/components/report/transcriptPreview';
 import useUploadTranscript from '@/hooks/report/useUploadTranscript';
 import { trackEvent } from '@/utils/analytics/analytics';
@@ -56,7 +57,10 @@ export default function UploadPage() {
     <div className="page-body w-full flex flex-col items-center justify-center gap-10 lg:gap-20 p-6 lg:p-20 text-coolgray-90">
       <div className="page-heading flex flex-col items-center gap-6 lg:gap-8">
         <Inbox className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <p className="page-title text-heading-4 lg:text-heading-2">PDF 업로드</p>
+        <p className="page-title text-heading-4 lg:text-heading-2">
+          <PageIcon name="pdf-upload" />
+          PDF 업로드
+        </p>
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="text-heading-6 lg:text-heading-4">취득교과목 영역별 분류표 PDF를 업로드해주세요</p>
           <p className="text-body-s lg:text-heading-5 redesign:text-coolgray-60 redesign:lg:text-body-m">
@@ -75,7 +79,7 @@ export default function UploadPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent('pdf_upload_ndrims_click')}
-                className="px-2 lg:px-15 py-4 max-lg:py-3.5 rounded-sm redesign:rounded-[18px] text-button-s whitespace-nowrap flex items-center justify-center bg-white border border-primary-60 text-primary-60 hover:cursor-pointer hover:opacity-90"
+                className="px-2 lg:px-15 py-4 max-lg:py-3.5 rounded-sm redesign:rounded-xl text-button-s whitespace-nowrap flex items-center justify-center bg-white border border-primary-60 text-primary-60 hover:cursor-pointer hover:opacity-90"
               >
                 nDRIMS 바로가기 ↗
               </a>

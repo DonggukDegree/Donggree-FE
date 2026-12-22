@@ -23,7 +23,7 @@ export default function FaqTagChips({ selected, onSelect }: IFaqTagChipsProps) {
             type="button"
             aria-pressed={isSelected}
             onClick={() => onSelect(value)}
-            className={`rounded-full px-5 py-2 lg:px-7 lg:py-2.5 text-button-m lg:text-button-l transition-colors duration-200 cursor-pointer border ${
+            className={`rounded-full redesign:rounded-xl px-5 redesign:px-4 py-2 redesign:py-2.5 lg:px-7 lg:py-2.5 text-button-m lg:text-button-l transition-colors duration-200 cursor-pointer border ${
               isSelected
                 ? 'bg-primary-60 text-white border-primary-60'
                 : 'bg-white text-coolgray-60 border-coolgray-30 hover:border-primary-60 hover:text-primary-60'

@@ -46,7 +46,7 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
               editor.removeCourse(course.id);
               onClose();
             }}
-            className="min-h-12 shrink-0 cursor-pointer rounded-sm redesign:rounded-[18px] border border-coolgray-20 px-5 text-[15px] font-semibold text-alert"
+            className="min-h-12 shrink-0 cursor-pointer rounded-sm redesign:rounded-xl border border-coolgray-20 px-5 text-[15px] font-semibold text-alert"
           >
             계획에서 빼기
           </button>

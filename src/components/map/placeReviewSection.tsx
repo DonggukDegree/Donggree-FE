@@ -96,7 +96,7 @@ export default function PlaceReviewSection({ place }: { place: TPlaceDetail }) {
                 type="button"
                 aria-describedby="review-write-tooltip"
                 onClick={() => openIfVerified({ type: 'write' })}
-                className="flex cursor-pointer items-center gap-1 rounded-full bg-primary-60 px-3 py-1 text-body-xs text-white hover:opacity-90"
+                className="flex cursor-pointer items-center gap-1 rounded-full redesign:rounded-lg bg-primary-60 px-3 py-1 text-body-xs text-white hover:opacity-90"
               >
                 <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                 리뷰 쓰기

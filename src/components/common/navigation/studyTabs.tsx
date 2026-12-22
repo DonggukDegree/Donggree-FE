@@ -13,7 +13,7 @@ export default function StudyTabs() {
   const { pathname } = useLocation();
   if (!FEATURES.BOTTOM_BAR || !FEATURES.ROADMAP) return null;
   return (
-    <nav aria-label="학업 화면" className="mx-4 mt-4 flex rounded-[22px] bg-coolgray-10 p-1 max-lg:mr-20 lg:hidden">
+    <nav aria-label="학업 화면" className="mx-4 mt-4 flex rounded-[14px] bg-coolgray-10 p-1 max-lg:mr-20 lg:hidden">
       {TABS.map((tab) => {
         const isActive = pathname === tab.path;
         return (
@@ -22,7 +22,7 @@ export default function StudyTabs() {
             to={tab.path}
             aria-current={isActive ? 'page' : undefined}
             onClick={() => trackEvent('nav_click', { nav_target: tab.target, nav_area: 'study_tabs' })}
-            className={`flex min-h-10 flex-1 items-center justify-center rounded-[18px] text-[15px] font-semibold ${
+            className={`flex min-h-10 flex-1 items-center justify-center rounded-[11px] text-[15px] font-medium ${
               isActive ? 'bg-white text-primary-90 shadow-sm' : 'text-coolgray-60'
             }`}
           >

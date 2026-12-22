@@ -15,6 +15,7 @@ import SemesterSection from '@/components/academicRecords/semesterSection';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import Toggle from '@/components/common/inputs/toggle';
+import PageIcon from '@/components/common/pageIcon';
 import useAcademicRecordsEditor from '@/hooks/report/useAcademicRecordsEditor';
 import useUserReports from '@/hooks/report/useUserReports';
 import useInView from '@/hooks/useInView';
@@ -68,7 +69,9 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
       <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <Edit className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <div className="flex flex-col items-center gap-7">
-          <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">내 학업 정보 관리</p>
+          <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">
+            <PageIcon name="academic-records" />내 학업 정보 관리
+          </p>
           {/* 보기/편집 전환. 켜는 순간 현재 데이터가 편집용으로 복사되고, 끄면 수정 내용이 버려진다. */}
           <div className="flex items-center gap-2">
             <span className="text-body-m text-primary-60">편집 모드</span>

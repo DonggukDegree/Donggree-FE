@@ -111,88 +111,89 @@
  * 클래스는 그냥 통과되는 CSS라 lg:·hover: 같은 변형이 생성되지 않고, 생성된 코어 유틸보다
  * 뒤에 놓여 미디어쿼리와 무관하게 항상 이겨 버린다. @utility로 등록해야 반응형 크기를 줄 수 있다.
  * 선언값은 그대로이므로 기존 화면의 렌더 결과는 달라지지 않는다.
+ * 크기와 굵기 변수는 새 디자인(redesign.css)에서만 채우고, 비어 있으면 적힌 값을 쓴다.
  */
 
 /* Heading */
 @utility text-heading-1 {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 48px;
+  font-size: var(--heading-1-size, 40px);
+  font-weight: var(--heading-1-weight, 700);
+  line-height: var(--heading-1-line, 48px);
 }
 
 @utility text-heading-2 {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 40px;
+  font-size: var(--heading-2-size, 32px);
+  font-weight: var(--heading-2-weight, 700);
+  line-height: var(--heading-2-line, 40px);
 }
 
 @utility text-heading-3 {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 36px;
+  font-size: var(--heading-3-size, 28px);
+  font-weight: var(--heading-3-weight, 600);
+  line-height: var(--heading-3-line, 36px);
 }
 
 @utility text-heading-4 {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 32px;
+  font-size: var(--heading-4-size, 24px);
+  font-weight: var(--heading-4-weight, 700);
+  line-height: var(--heading-4-line, 32px);
 }
 
 @utility text-heading-5 {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 28px;
+  font-size: var(--heading-5-size, 20px);
+  font-weight: var(--heading-5-weight, 700);
+  line-height: var(--heading-5-line, 28px);
 }
 
 @utility text-heading-6 {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 24px;
+  font-size: var(--heading-6-size, 16px);
+  font-weight: var(--heading-6-weight, 600);
+  line-height: var(--heading-6-line, 24px);
 }
 
 /* Button */
 @utility text-button-s {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 14px;
+  font-size: var(--button-s-size, 14px);
+  font-weight: var(--button-s-weight, 500);
+  line-height: var(--button-s-line, 14px);
   letter-spacing: 0.2px;
 }
 
 @utility text-button-m {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 16px;
+  font-size: var(--button-m-size, 16px);
+  font-weight: var(--button-m-weight, 600);
+  line-height: var(--button-m-line, 16px);
   letter-spacing: 0.2px;
 }
 
 @utility text-button-l {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: var(--button-l-size, 18px);
+  font-weight: var(--button-l-weight, 600);
+  line-height: var(--button-l-line, 18px);
   letter-spacing: 0.2px;
 }
 
 /* Body */
 @utility text-body-xs {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: var(--body-xs-size, 12px);
+  font-weight: var(--body-xs-weight, 500);
+  line-height: var(--body-xs-line, 16px);
 }
 
 @utility text-body-s {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
+  font-size: var(--body-s-size, 14px);
+  font-weight: var(--body-s-weight, 400);
+  line-height: var(--body-s-line, 20px);
 }
 
 @utility text-body-m {
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 24px;
+  font-size: var(--body-m-size, 16px);
+  font-weight: var(--body-m-weight, 400);
+  line-height: var(--body-m-line, 24px);
 }
 
 @utility text-body-l {
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 28px;
+  font-size: var(--body-l-size, 18px);
+  font-weight: var(--body-l-weight, 400);
+  line-height: var(--body-l-line, 28px);
 }

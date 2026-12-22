@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import FenceGameIcon from '@/assets/games/fenceGame.svg?react';
 import MysteryGameIcon from '@/assets/games/mysteryGame.svg?react';
 import Dice from '@/assets/icons/dice.svg?react';
+import PageIcon from '@/components/common/pageIcon';
 import useInView from '@/hooks/useInView';
 import { trackEvent } from '@/utils/analytics/analytics';
 
@@ -41,7 +42,10 @@ export default function Games() {
       <div className="page-heading flex flex-col items-center gap-4 lg:gap-6 text-center">
         <Dice className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <div className="flex flex-col items-center gap-2">
-          <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">미니 게임</h1>
+          <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">
+            <PageIcon name="mini-games" />
+            미니 게임
+          </h1>
           <p className="text-body-s lg:text-body-m text-coolgray-60">잠깐 쉬어 가며 한 판 즐겨 보세요</p>
         </div>
       </div>

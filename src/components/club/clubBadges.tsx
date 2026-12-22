@@ -34,7 +34,7 @@ export function RecruitmentBadge({
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] font-semibold leading-none ${BADGE_SIZES[size]} ${
+      className={`recruitment-badge inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] font-semibold leading-none ${BADGE_SIZES[size]} ${
         RECRUITMENT_TONE_STYLES[getRecruitmentTone(recruitment, now)]
       }`}
     >
@@ -114,7 +114,9 @@ export function ClubTagChips({
 }) {
   return (
     <div className={`flex flex-col ${size === 'lg' ? 'gap-2.5' : 'gap-1.5'}`}>
-      <p className={`text-coolgray-90 ${size === 'lg' ? 'text-body-s lg:text-body-m' : 'text-body-xs'}`}>
+      <p
+        className={`text-coolgray-90 redesign:text-coolgray-60 ${size === 'lg' ? 'text-body-s lg:text-body-m' : 'text-body-xs'}`}
+      >
         {CLUB_AFFILIATION_LABELS[affiliation]}
       </p>
       <div className={`flex flex-wrap ${size === 'lg' ? 'gap-1.5' : 'gap-1'}`}>

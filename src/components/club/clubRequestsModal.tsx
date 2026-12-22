@@ -110,7 +110,7 @@ export default function ClubRequestsModal({ onClose }: { onClose: () => void }) 
                     <button
                       type="button"
                       onClick={() => startResubmit(request.id, request.type)}
-                      className="w-fit cursor-pointer rounded-full border border-coolgray-30 px-3 py-1.5 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
+                      className="w-fit cursor-pointer rounded-full redesign:rounded-xl border border-coolgray-30 px-3 py-1.5 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
                     >
                       수정해서 다시 요청
                     </button>

@@ -70,7 +70,7 @@ export default function ClubCard({ club, now, onSelect }: IClubCardProps) {
           event.preventDefault();
           onSelect(club.id);
         }}
-        className="surface flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white text-left shadow-[0_2px_10px_rgba(17,24,39,0.06)] transition-shadow duration-300 group-hover:shadow-[0_14px_28px_rgba(17,24,39,0.14)] focus-visible:outline-2 focus-visible:outline-primary-60"
+        className="surface club-card flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-coolgray-20 bg-white text-left shadow-[0_2px_10px_rgba(17,24,39,0.06)] transition-shadow duration-300 group-hover:shadow-[0_14px_28px_rgba(17,24,39,0.14)] focus-visible:outline-2 focus-visible:outline-primary-60"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-coolgray-10">
           <CardPhotos urls={club.imageUrls} />

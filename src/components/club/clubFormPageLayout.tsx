@@ -4,6 +4,8 @@
  */
 import type { ReactNode } from 'react';
 
+import PageIcon from '@/components/common/pageIcon';
+
 export default function ClubFormPageLayout({
   title,
   subtitle,
@@ -16,7 +18,10 @@ export default function ClubFormPageLayout({
   return (
     <div className="mx-auto flex w-full max-w-180 flex-col gap-6 px-4 py-8 redesign:max-lg:pt-5 lg:gap-10 lg:py-16">
       <div className="page-heading flex flex-col gap-1">
-        <h1 className="text-heading-4 lg:text-heading-3 text-coolgray-90">{title}</h1>
+        <h1 className="text-heading-4 lg:text-heading-3 text-coolgray-90">
+          <PageIcon name="clubs" />
+          {title}
+        </h1>
         {subtitle && <p className="break-keep text-body-s lg:text-body-m text-coolgray-60">{subtitle}</p>}
       </div>
       {children}
