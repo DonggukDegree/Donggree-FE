@@ -36,7 +36,7 @@ type TModalType =
   | 'install';
 
 // 홈 화면에 추가 안내를 연 곳. 클릭 기록에 붙인다.
-export type TInstallTrigger = 'home' | 'my_page';
+export type TInstallTrigger = 'home' | 'my_page' | 'notification';
 
 interface IAlertContent {
   analyticsDisplayId?: string;

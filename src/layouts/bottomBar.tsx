@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import NotificationLink from '@/components/common/navigation/notificationLink';
+import { FEATURES } from '@/constants/features';
 import useBarVisibility from '@/hooks/nav/useBarVisibility';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { BOTTOM_TABS, findBottomTab, type TBottomTab } from '@/utils/nav/bottomNav';
@@ -71,7 +72,8 @@ export default function BottomBar({ pathname }: { pathname: string }) {
   const lensRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const lens = useRef<ReturnType<typeof createLiquidLens> | null>(null);
-  const hasAlarm = !ALARM_HIDDEN_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`));
+  const hasAlarm =
+    FEATURES.PWA && !ALARM_HIDDEN_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`));
 
   const track = (tab: TBottomTab) => trackEvent('nav_click', { nav_target: tab.target, nav_area: 'bottom_bar' });
   const selectByDrag = useEffectEvent((index: number) => {

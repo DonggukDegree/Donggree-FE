@@ -146,10 +146,10 @@ export const router = createBrowserRouter([
                 element: tracked(<Points />),
               },
               // 알림 설정과 알림 목록은 새 디자인과 함께 공개한다.
-              ...(FEATURES.REDESIGN ? [{ path: 'notifications', element: tracked(<NotificationSettings />) }] : []),
+              ...(FEATURES.PWA ? [{ path: 'notifications', element: tracked(<NotificationSettings />) }] : []),
             ],
           },
-          ...(FEATURES.REDESIGN ? [{ path: 'notifications', element: tracked(<Notifications />) }] : []),
+          ...(FEATURES.PWA ? [{ path: 'notifications', element: tracked(<Notifications />) }] : []),
           {
             path: 'curriculum',
             element: tracked(<Curriculum />),

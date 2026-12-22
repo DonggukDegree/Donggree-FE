@@ -2,11 +2,12 @@
 import type { ComponentProps } from 'react';
 import { Link } from 'react-router-dom';
 
-import { useNotificationStore } from '@/stores/notificationStore';
+import { useNotifications } from '@/hooks/notification/useNotifications';
 import { trackEvent } from '@/utils/analytics/analytics';
 
 export default function NotificationLink(props: Omit<ComponentProps<typeof Link>, 'to' | 'children'>) {
-  const hasUnread = useNotificationStore((state) => state.notifications.some((item) => !item.isRead));
+  const { data: notifications } = useNotifications();
+  const hasUnread = notifications?.some((item) => !item.read) ?? false;
   return (
     <Link
       {...props}

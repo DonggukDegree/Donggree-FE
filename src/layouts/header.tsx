@@ -150,7 +150,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             <Headset className="w-5 h-5" />
             <span>고객지원</span>
           </a>
-          {FEATURES.REDESIGN && <NotificationLink className="p-2 hover:text-primary-90" />}
+          {FEATURES.PWA && <NotificationLink className="p-2 hover:text-primary-90" />}
           <Link
             to="/my-page"
             onClick={() => trackNav('my_page', 'top')}

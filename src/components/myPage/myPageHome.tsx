@@ -9,6 +9,7 @@ import ProfileImage from '@/assets/profile/profileImage.svg?react';
 import PageIcon from '@/components/common/pageIcon';
 import MyPageMenu from '@/components/myPage/myPageMenu';
 import ThemeSetting from '@/components/myPage/themeSetting';
+import { FEATURES } from '@/constants/features';
 import { MEMBER_TYPE_LABELS } from '@/constants/memberType';
 import usePointSummary from '@/hooks/point/usePointSummary';
 import useUserInfo from '@/hooks/user/useUserInfo';
@@ -79,7 +80,7 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
         <div className="flex flex-col gap-3 lg:gap-4">
           <nav aria-label="내 정보" className="surface px-5">
             <Row to="/my-page/profile">프로필 관리</Row>
-            <Row to="/my-page/notifications">알림 설정</Row>
+            {FEATURES.PWA && <Row to="/my-page/notifications">알림 설정</Row>}
             {isStudent && <Row to="/my-page/academic-records">내 학업 정보 관리</Row>}
             {isStudent && <Row to="/upload">성적표 새로 올리기</Row>}
             {canInstall && (

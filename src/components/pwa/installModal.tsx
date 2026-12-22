@@ -103,7 +103,9 @@ export default function InstallModal() {
           className="h-16 w-16 shrink-0 rounded-2xl border border-coolgray-10"
         />
         <p className="text-body-m break-keep text-coolgray-90">
-          앱처럼 한 번에 열고, 주소창 없이 넓은 화면으로 볼 수 있어요.
+          {installTrigger === 'notification'
+            ? '홈 화면에서 연 동그리에서 알림을 켤 수 있어요.'
+            : '앱처럼 한 번에 열고, 주소창 없이 넓은 화면으로 볼 수 있어요.'}
         </p>
       </div>
       {method !== 'prompt' && !externalUrl && (

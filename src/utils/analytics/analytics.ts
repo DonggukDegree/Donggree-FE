@@ -341,8 +341,9 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     // 알림은 종류 이름과 켜고 끈 값만 보내고 알림 문구는 보내지 않는다.
     if (key === 'notification_topic' && ['all', ...NOTIFICATION_TOPICS].includes(String(value))) result[key] = value;
     if (key === 'notification_on' && typeof value === 'boolean') result[key] = value;
+    if (key === 'notification_from' && ['push', 'list'].includes(String(value))) result[key] = value;
     // 홈 화면에 추가: 안내를 연 곳과 버튼으로 바로 추가할 수 있는 브라우저였는지만 보낸다.
-    if (key === 'install_trigger' && ['home', 'my_page'].includes(String(value))) result[key] = value;
+    if (key === 'install_trigger' && ['home', 'my_page', 'notification'].includes(String(value))) result[key] = value;
     if (key === 'install_ready' && typeof value === 'boolean') result[key] = value;
     if (key === 'theme_mode' && ['system', 'light', 'dark'].includes(String(value))) result[key] = value;
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
