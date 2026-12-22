@@ -68,6 +68,7 @@ export type TRoadmap = {
   plan: TRoadmapPlan;
   earnedCredits: number;
   targetCredits: number;
+  completedSemesters: number; // 성적표의 등록 정규학기 수. 계절학기는 빼고 센다
   groups: TRequirementGroup[];
   checks: TRequirementCheck[];
   courseResults: TCourseResult[];

@@ -6,6 +6,7 @@
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 
 import RoadmapIcon from '@/assets/icons/roadmap.svg?react';
+import SparklesIcon from '@/assets/icons/sparkles.svg?react';
 import Button from '@/components/common/inputs/button';
 import CourseSheet from '@/components/roadmap/courseSheet';
 import CreditMeter from '@/components/roadmap/creditMeter';
@@ -133,6 +134,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
         <div className="flex gap-2 max-lg:mt-3.5">
           {progress.left > 0 && (
             <Button className="min-h-12 px-5 max-lg:flex-1" onClick={editor.autofill}>
+              <SparklesIcon aria-hidden className="mr-1.5 h-5 w-5 shrink-0" />
               남은 요건 자동으로 나누기
             </Button>
           )}
@@ -204,7 +206,9 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
         <div className="min-w-0">
           {shortage > 0 && (
             <p role="status" className="mb-3 text-sm leading-5 font-medium text-alert tabular-nums">
-              목표 학점대로면 {shortage}학점이 모자라요. 목표를 늘리거나 학기를 추가해 주세요.
+              {editor.hasOpenSemester
+                ? `목표 학점대로면 ${shortage}학점이 모자라요. 목표를 늘리거나 학기를 추가해 주세요.`
+                : `아직 ${shortage}학점이 남았어요. 학기를 추가해 주세요.`}
             </p>
           )}
           <div
@@ -252,6 +256,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
         <SemesterSheet
           title={`${sheet.row.item.name}, 언제 들을까요?`}
           options={open.map(({ id }) => ({ id, detail: `${semesterCredits(plan, id)} / ${goals[id]}학점` }))}
+          emptyText="먼저 학기를 추가해 주세요."
           onSelect={(id) => {
             if (editor.addCourse(sheet.row, id, 'pick')) setSheet(null);
           }}

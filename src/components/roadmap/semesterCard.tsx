@@ -1,5 +1,5 @@
 /** [수강 로드맵] 학기 카드. 담은 학점과 목표를 보여 주고, 끌어온 과목을 받는다. */
-import { type DragEvent, useState } from 'react';
+import { type DragEvent, useRef, useState } from 'react';
 
 import DragGrip from '@/components/roadmap/dragGrip';
 import type { TRoadmapEditor } from '@/hooks/roadmap/useRoadmapEditor';
@@ -90,15 +90,20 @@ export default function SemesterCard({
               <GoalButton
                 label={`${label} 목표 학점 줄이기`}
                 disabled={goal <= credits && !removable}
-                onClick={() => editor.changeGoal(semesterId, -1)}
+                onClick={() => editor.changeGoal(semesterId, goal - 1)}
               >
                 −
               </GoalButton>
-              <b className="min-w-7 text-center font-semibold text-coolgray-90">{goal}</b>
+              <GoalInput
+                label={`${label} 목표 학점`}
+                goal={goal}
+                max={maxCreditsOf(semesterId)}
+                onCommit={(value) => editor.changeGoal(semesterId, value)}
+              />
               <GoalButton
                 label={`${label} 목표 학점 늘리기`}
                 disabled={goal >= maxCreditsOf(semesterId)}
-                onClick={() => editor.changeGoal(semesterId, 1)}
+                onClick={() => editor.changeGoal(semesterId, goal + 1)}
               >
                 +
               </GoalButton>
@@ -177,9 +182,14 @@ function CourseRow({ course, editor, draggable, onOpen, onDragStart, onDragEnd }
           <span className="block text-[15px] leading-5.5 font-semibold">
             {course.name || requirementLabel(course.requirementKey)}
           </span>
-          <span className="block text-[13px] leading-4.5 text-coolgray-60">
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-4.5 text-coolgray-60">
             {meta.join(', ')}
-            {!course.name && <span className="text-primary-90">, 과목 정하기</span>}
+            {/* 행 전체가 과목 상세를 여는 버튼이라 칩은 모양만 낸다. */}
+            {!course.name && (
+              <span className="rounded-full border border-primary-60 px-2 py-px text-xs leading-4.5 font-medium text-primary-90">
+                과목 정하기
+              </span>
+            )}
           </span>
           {course.alternative && (
             <span className="block text-[13px] leading-4.5 text-coolgray-60">못 잡으면 {course.alternative}</span>
@@ -198,6 +208,48 @@ function CourseRow({ course, editor, draggable, onOpen, onDragStart, onDragEnd }
 
 function Tag({ className, children }: { className: string; children: string }) {
   return <span className={`rounded-sm px-1.5 text-xs leading-4.5 font-semibold ${className}`}>{children}</span>;
+}
+
+interface IGoalInputProps {
+  label: string;
+  goal: number;
+  max: number;
+  onCommit: (goal: number) => void;
+}
+
+// 숫자를 눌러 목표를 바로 적는다. 다 적고 나가거나 Enter를 누르면 반영하고, Escape를 누르면 되돌린다.
+function GoalInput({ label, goal, max, onCommit }: IGoalInputProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const canceled = useRef(false);
+
+  return (
+    <input
+      aria-label={`${label}, 0에서 ${max}까지`}
+      inputMode="numeric"
+      autoComplete="off"
+      enterKeyHint="done"
+      value={draft ?? goal}
+      onFocus={(event) => {
+        canceled.current = false;
+        setDraft(String(goal));
+        event.target.select();
+      }}
+      onChange={(event) => {
+        const { value } = event.target;
+        if (/^\d{0,2}$/.test(value) && Number(value) <= max) setDraft(value);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== 'Escape') return;
+        canceled.current = event.key === 'Escape';
+        event.currentTarget.blur();
+      }}
+      onBlur={() => {
+        setDraft(null);
+        if (draft && !canceled.current) onCommit(Number(draft));
+      }}
+      className="h-8 w-10 rounded-md border border-coolgray-20 bg-white text-center text-base font-semibold text-coolgray-90 outline-none hover:border-primary-60 focus:border-primary-60"
+    />
+  );
 }
 
 interface IGoalButtonProps {

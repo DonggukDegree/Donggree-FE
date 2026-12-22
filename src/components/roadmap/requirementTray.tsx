@@ -61,9 +61,13 @@ export default function RequirementTray({
             ‹
           </StepButton>
           <p className="text-center">
-            <b className="block text-[17px] font-semibold">{semesterLabel(activeSemester)}에 담기</b>
+            <b className="block text-[17px] font-semibold">
+              {index < 0 ? '아직 학기가 없어요' : `${semesterLabel(activeSemester)}에 담기`}
+            </b>
             <span className="block text-[13px] leading-4.5 text-coolgray-60">
-              {semesterCredits(plan, activeSemester)} / {goals[activeSemester]}학점
+              {index < 0
+                ? '위에서 학기를 추가해 주세요.'
+                : `${semesterCredits(plan, activeSemester)} / ${goals[activeSemester]}학점`}
             </span>
           </p>
           <StepButton label="다음 학기" disabled={index >= plan.semesters.length - 1} onClick={() => onStepSemester(1)}>

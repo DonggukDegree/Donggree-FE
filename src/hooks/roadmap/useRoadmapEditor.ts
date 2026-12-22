@@ -27,6 +27,7 @@ import {
   isSeasonal,
   MAX_SEMESTERS,
   maxCreditsOf,
+  remainingSemesters,
   semesterLabel,
   semesterRank,
   sortSemesters,
@@ -36,14 +37,19 @@ import {
 const SEASONAL_DEFAULT_GOAL = 3;
 
 export default function useRoadmapEditor(initial: TRoadmap) {
-  const [{ upcoming, earliest }] = useState(() => {
+  const [period] = useState(() => {
     const today = new Date();
-    return { upcoming: upcomingSemester(today), earliest: earliestSemester(today) };
+    return {
+      upcoming: upcomingSemester(today),
+      earliest: earliestSemester(today),
+      remaining: remainingSemesters(initial.completedSemesters),
+    };
   });
+  const { upcoming, earliest, remaining } = period;
   const [owner] = useState(() => getMemberIdFromAccessToken(useAuthStore.getState().accessToken));
   const [unsaved] = useState(() => getUnsavedPlan(owner));
   const [evaluated, setEvaluated] = useState(initial);
-  const [plan, setPlan] = useState(() => alignSemesters(unsaved ?? initial.plan, upcoming, earliest));
+  const [plan, setPlan] = useState(() => alignSemesters(unsaved ?? initial.plan, period));
   const [amounts, setAmounts] = useState<Record<string, number>>({});
   const { save, retry, failed } = useRoadmapAutosave(owner, unsaved, setEvaluated);
   const undoToast = useRef<string | number | undefined>(undefined);
@@ -69,7 +75,12 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     undoToast.current = toast.info(message, { action: { label: '되돌리기', onClick: () => change(previous) } });
   };
   const isPast = (semester: string) => semesterRank(semester) < semesterRank(earliest);
+  const hasOpenSemester = plan.semesters.some((semester) => !isPast(semester.id));
   const hasRoom = (semester: string, credits: number) => {
+    if (!hasOpenSemester) {
+      toast.info('먼저 학기를 추가해 주세요.');
+      return false;
+    }
     if (isPast(semester)) {
       toast.info('지난 학기에는 담을 수 없어요.');
       return false;
@@ -123,7 +134,9 @@ export default function useRoadmapEditor(initial: TRoadmap) {
 
   const canRemoveSemester = (id: string) => {
     const semester = plan.semesters.find((candidate) => candidate.id === id);
-    return !!semester && id !== upcoming && (semester.added || isSeasonal(id)) && semesterCredits(plan, id) === 0;
+    // 졸업까지 남은 학기는 다시 채워지므로 지우지 않고, 쉬면 목표를 0으로 둔다.
+    const kept = id === upcoming && remaining > 0;
+    return !!semester && !kept && (semester.added || isSeasonal(id)) && semesterCredits(plan, id) === 0;
   };
   const removeSemester = (id: string) => {
     if (!canRemoveSemester(id)) return;
@@ -142,14 +155,21 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     const semester = { id, goal: seasonal ? SEASONAL_DEFAULT_GOAL : null, goalOrder: null, added: true };
     change({ ...plan, semesters: sortSemesters([...plan.semesters, semester]) });
   };
-  const changeGoal = (id: string, step: 1 | -1) => {
-    const goal = (goals[id] ?? 0) + step;
+  const changeGoal = (id: string, value: number) => {
+    const credits = semesterCredits(plan, id);
+    if (value < credits) toast.info(`이미 ${credits}학점을 담아서 그보다 낮출 수 없어요.`);
+    const goal = Math.max(value, credits);
+    if (goal === goals[id]) return;
     // 계절학기와 직접 추가한 학기는 목표가 0이 되면 필요 없는 학기로 보고 지운다.
     if (goal <= 0 && canRemoveSemester(id)) removeSemester(id);
     else change({ ...plan, semesters: pinGoal(plan.semesters, id, goal, earliest) });
   };
 
   const autofill = () => {
+    if (!hasOpenSemester) {
+      toast.info('먼저 학기를 추가해 주세요.');
+      return;
+    }
     const result = autofillPlan(evaluated, plan, earliest, amounts);
     changeWithUndo(
       result.plan,
@@ -160,7 +180,7 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     trackEvent('roadmap_autofill', { roadmap_credits: result.added });
   };
   const reset = () => {
-    changeWithUndo(alignSemesters({ ...plan, courses: [] }, upcoming, earliest), '계획을 초기화했어요.');
+    changeWithUndo(alignSemesters({ ...plan, courses: [] }, period), '계획을 초기화했어요.');
     trackEvent('roadmap_reset');
   };
   const toggleCheck = (key: string) =>
@@ -180,6 +200,7 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     upcoming,
     earliest,
     isPast,
+    hasOpenSemester,
     failed,
     retry,
     amountOf,

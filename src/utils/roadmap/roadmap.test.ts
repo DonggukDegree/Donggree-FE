@@ -10,6 +10,7 @@ import {
   alignSemesters,
   earliestSemester,
   nextRegularSemester,
+  remainingSemesters,
   seasonalOptions,
   semesterRank,
   upcomingSemester,
@@ -17,6 +18,8 @@ import {
 
 const UPCOMING = '2027-1';
 const EMPTY: TRoadmapPlan = { semesters: [], courses: [], checkedKeys: [] };
+const align = (source: TRoadmapPlan, upcoming = UPCOMING, remaining = 3, earliest = upcoming) =>
+  alignSemesters(source, { upcoming, earliest, remaining });
 
 const item = (key: string, patch: Partial<TRequirementItem> = {}): TRequirementItem => ({
   key,
@@ -38,6 +41,7 @@ const roadmap = (patch: Partial<TRoadmap> = {}): TRoadmap => ({
   plan: EMPTY,
   earnedCredits: 88,
   targetCredits: 130,
+  completedSemesters: 5,
   groups: [
     {
       courseType: 'COMMON_GENERAL',
@@ -55,7 +59,7 @@ const roadmap = (patch: Partial<TRoadmap> = {}): TRoadmap => ({
 });
 
 const plan = (...courses: [key: string, semester: string, credits: number][]): TRoadmapPlan => ({
-  ...alignSemesters(EMPTY, UPCOMING),
+  ...align(EMPTY),
   courses: courses.map(([requirementKey, semester, credits], index) => ({
     id: `c${index}`,
     requirementKey,
@@ -84,13 +88,20 @@ describe('학기', () => {
     expect([...ids].sort((a, b) => semesterRank(a) - semesterRank(b))).toEqual([...ids].reverse());
   });
 
-  it('처음에는 다음 학기부터 세 학기를 만들고, 지난 학기는 담은 과목이 있을 때만 남긴다', () => {
-    const first = alignSemesters(EMPTY, UPCOMING);
-    expect(first.semesters.map(({ id }) => id)).toEqual(['2027-1', '2027-2', '2028-1']);
+  it.each([
+    [6, ['2027-1', '2027-2']],
+    [1, ['2027-1', '2027-2', '2028-1', '2028-2', '2029-1', '2029-2', '2030-1']],
+    [8, []],
+    [9, []],
+  ])('%i학기를 마쳤으면 8학기까지 남은 학기를 기본으로 보여 준다', (completed, expected) => {
+    expect(align(EMPTY, UPCOMING, remainingSemesters(completed)).semesters.map(({ id }) => id)).toEqual(expected);
+  });
 
-    const later = alignSemesters({ ...plan([MAJOR.key, '2027-1', 3]), semesters: first.semesters }, '2028-1');
+  it('지난 학기는 담은 과목이 있을 때만 남긴다', () => {
+    const first = align(EMPTY);
+    const later = align({ ...plan([MAJOR.key, '2027-1', 3]), semesters: first.semesters }, '2028-1', 1);
     expect(later.semesters.map(({ id }) => id)).toEqual(['2027-1', '2028-1']);
-    expect(alignSemesters(first, '2029-1').semesters.map(({ id }) => id)).toEqual(['2029-1', '2029-2', '2030-1']);
+    expect(align(first, '2029-1', 0).semesters).toEqual([]);
   });
 
   it.each([
@@ -105,21 +116,20 @@ describe('학기', () => {
 
   it('다음 정규학기보다 앞이어도 아직 오지 않은 계절학기는 남기고 추가할 수 있다', () => {
     const summer = { id: '2027-하', goal: 3, goalOrder: null, added: true };
-    const source = alignSemesters({ ...EMPTY, semesters: [summer] }, '2027-2', '2027-하');
+    const source = align({ ...EMPTY, semesters: [summer] }, '2027-2', 3, '2027-하');
     expect(source.semesters.map(({ id }) => id)).toEqual(['2027-하', '2027-2', '2028-1', '2028-2']);
-    expect(seasonalOptions(alignSemesters(EMPTY, '2027-2').semesters, '2027-하')[0]).toBe('2027-하');
+    expect(seasonalOptions(align(EMPTY, '2027-2').semesters, '2027-하')[0]).toBe('2027-하');
   });
 
-  it('뒤 학기만 남아 있어도 다음 학기는 항상 있다', () => {
+  it('직접 추가한 학기는 남기고, 모자란 학기만 앞에서부터 채운다', () => {
     const later = { id: '2028-1', goal: null, goalOrder: null, added: true };
-    expect(alignSemesters({ ...EMPTY, semesters: [later] }, UPCOMING).semesters.map(({ id }) => id)).toEqual([
-      '2027-1',
-      '2028-1',
-    ]);
+    const source = { ...EMPTY, semesters: [later] };
+    expect(align(source, UPCOMING, 2).semesters.map(({ id }) => id)).toEqual(['2027-1', '2028-1']);
+    expect(align(source, UPCOMING, 0).semesters).toEqual([later]);
   });
 
   it('이어지는 정규학기와 아직 없는 계절학기만 추가할 수 있다', () => {
-    const { semesters } = alignSemesters(EMPTY, UPCOMING);
+    const { semesters } = align(EMPTY);
     expect(nextRegularSemester(semesters, UPCOMING)).toBe('2028-2');
     const withGap = semesters.filter(({ id }) => id !== '2027-2');
     expect(nextRegularSemester(withGap, UPCOMING)).toBe('2027-2');

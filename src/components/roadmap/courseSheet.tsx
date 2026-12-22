@@ -107,7 +107,6 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
             wide
             label={`${title} 학점`}
             credits={course.credits}
-            disabled={isRequired}
             onChange={(credits) => update({ credits })}
           />
         </Field>
