@@ -1,4 +1,10 @@
 /** [수강 로드맵] 이수, 계획, 남은 학점 막대 */
+import '@/components/roadmap/creditMeter.css';
+
+import { useEffect, useState } from 'react';
+
+import { PROGRESS_GRADIENT } from '@/constants/progress';
+
 interface ICreditMeterProps {
   earned: number;
   planned: number;
@@ -6,9 +12,16 @@ interface ICreditMeterProps {
   target: number;
 }
 
-const PLAN_PATTERN = 'repeating-linear-gradient(135deg, #ffc78a 0 5px, #ffe0bd 5px 10px)';
+const PLAN_PATTERN = 'repeating-linear-gradient(135deg, #ffb870 0 4px, #ffe3c4 4px 8px)';
 
 export default function CreditMeter({ earned, planned, left, target }: ICreditMeterProps) {
+  // 처음 열 때 학업 리포트의 달성률 막대처럼 0에서 차오른다.
+  const [isFilled, setIsFilled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsFilled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const earnedWidth = Math.min(100, (earned / target) * 100);
   const plannedWidth = Math.min(100 - earnedWidth, (planned / target) * 100);
   return (
@@ -19,12 +32,12 @@ export default function CreditMeter({ earned, planned, left, target }: ICreditMe
         className="flex h-3 overflow-hidden rounded-full bg-coolgray-10 lg:h-5"
       >
         <div
-          className="bg-primary-60 transition-[width] duration-300 motion-reduce:transition-none"
-          style={{ width: `${earnedWidth}%` }}
+          className="transition-[width] duration-1000 ease-out motion-reduce:transition-none"
+          style={{ width: isFilled ? `${earnedWidth}%` : '0%', background: PROGRESS_GRADIENT }}
         />
         <div
-          className="transition-[width] duration-300 motion-reduce:transition-none"
-          style={{ width: `${plannedWidth}%`, background: PLAN_PATTERN }}
+          className="credit-meter-planned transition-[width] duration-1000 ease-out motion-reduce:transition-none"
+          style={{ width: isFilled ? `${plannedWidth}%` : '0%' }}
         />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] leading-5 text-coolgray-60 tabular-nums max-[359px]:gap-x-2 max-[359px]:text-xs lg:mt-2.5 lg:gap-x-5 lg:text-sm">
