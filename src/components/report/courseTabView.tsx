@@ -3,7 +3,7 @@
  * 학업 리포트 화면 중단. 이 회원에게 적용되는 이수구분(공통교양·전공 등)을 탭으로 두고,
  * 활성 탭의 상세(영역 카드 · 미충족 사유 · 영역 이수 현황)만 조회해 그린다.
  * 탭마다 별도 캐시라 한 번 본 탭은 다시 눌러도 즉시 표시된다.
- * 탭바 오른쪽 위 '성적 보기' 토글을 켜면 과목별 성적 칩과 영역 평균 학점(탭 평점)을 함께 보여 준다. (탭을 바꿔도 유지)
+ * 제목 오른쪽 '성적 보기' 토글을 켜면 과목별 성적 칩과 영역 평균 학점(탭 평점)을 함께 보여 준다. (탭을 바꿔도 유지)
  */
 import { useState } from 'react';
 
@@ -50,13 +50,19 @@ export default function CourseTabView({ courseTypes, previewDetails }: ICourseTa
   };
 
   return (
-    <div className="flex flex-col gap-7 px-0 lg:px-8 py-4">
+    <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-3">
-        {/* 성적 보기 토글: 탭바 오른쪽 위. 글자를 눌러도 토글된다. */}
-        <label className="self-end flex items-center gap-2 cursor-pointer">
-          <span className="text-body-s text-coolgray-90">성적 보기</span>
-          <Toggle checked={showGrades} onChange={handleGradeToggle} />
-        </label>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1 break-keep">
+            <h3 className="text-heading-5 text-coolgray-90">영역별 이수 현황</h3>
+            <p className="text-body-s text-coolgray-60">아래에서 원하는 영역 탭을 클릭해 자세한 정보를 확인하세요.</p>
+          </div>
+          {/* 성적 보기 토글: 제목 오른쪽. 글자를 눌러도 토글된다. */}
+          <label className="shrink-0 flex items-center gap-2 cursor-pointer">
+            <span className="text-body-s text-coolgray-90">성적 보기</span>
+            <Toggle checked={showGrades} onChange={handleGradeToggle} />
+          </label>
+        </div>
         <div
           ref={horizontalScrollHintRef}
           className={`w-full border-b border-coolgray-20 overflow-x-auto ${HORIZONTAL_SCROLL_HINT_CLASS}`}
@@ -68,7 +74,7 @@ export default function CourseTabView({ courseTypes, previewDetails }: ICourseTa
                 key={course}
                 type="button"
                 onClick={() => handleTabClick(course)}
-                className={`text-heading-6 lg:text-heading-5 py-2 shrink-0 whitespace-nowrap cursor-pointer ${
+                className={`text-heading-6 lg:text-heading-5 lg:font-semibold py-2 shrink-0 whitespace-nowrap cursor-pointer ${
                   activeTab === course ? 'text-primary-90 border-b-2 border-primary-90' : 'text-coolgray-90'
                 }`}
               >
@@ -124,39 +130,41 @@ function CourseTabPanel({ data, showGrades }: { data?: TGetReportDetailResult; s
       </div>
 
       {/* 두 요약 박스는 모바일에서 나란히 두기엔 좁아 세로로 쌓는다. */}
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-10">
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-10 @5xl:gap-4">
         <div
           data-report-section="unsatisfied-reasons"
           className="flex-1 border border-coolgray-20 p-4 flex flex-col gap-2"
         >
-          <span className="text-heading-6 lg:text-heading-5 text-coolgray-90">미충족 사유</span>
+          <span className="text-body-l font-semibold text-coolgray-90">미충족 사유</span>
           {data.unsatisfiedReasons.length > 0 ? (
-            data.unsatisfiedReasons.map((reason) => (
-              <span key={reason} className="text-button-s max-lg:leading-5 lg:text-button-m text-alert">
-                {reason}
-              </span>
-            ))
+            <div className="flex flex-col gap-0.5">
+              {data.unsatisfiedReasons.map((reason) => (
+                <span key={reason} className="text-body-s font-medium text-alert break-keep">
+                  {reason}
+                </span>
+              ))}
+            </div>
           ) : (
-            <span className="text-button-s lg:text-button-m text-coolgray-90">해당사항 없음</span>
+            <span className="text-body-s font-medium text-coolgray-60">해당사항 없음</span>
           )}
         </div>
 
         <div className="flex-1 border border-coolgray-20 p-4 flex flex-col gap-2">
-          <span className="text-heading-6 lg:text-heading-5 text-coolgray-90">영역 이수 현황</span>
-          <div className="flex justify-between gap-2 text-button-s lg:text-heading-6 text-coolgray-90">
+          <span className="text-body-l font-semibold text-coolgray-90">영역 이수 현황</span>
+          <div className="flex justify-between gap-2 text-body-s font-medium text-coolgray-90">
             <span>이수 학점</span>
             <span>{data.creditStatus.earnedCredits}학점</span>
           </div>
-          <div className="flex justify-between gap-2 text-button-s lg:text-heading-6 text-coolgray-90">
+          <div className="flex justify-between gap-2 text-body-s font-medium text-coolgray-90">
             <span>목표 이수 학점</span>
             <span>{data.creditStatus.targetCredits}학점</span>
           </div>
-          <div className="flex justify-between gap-2 text-button-s lg:text-heading-6 text-coolgray-90">
+          <div className="flex justify-between gap-2 text-body-s font-medium text-coolgray-90">
             <span>잔여 학점</span>
             <span className="text-primary-60">{data.creditStatus.remainingCredits}학점</span>
           </div>
           {showGrades && (
-            <div className="flex justify-between gap-2 text-button-s lg:text-heading-6 text-coolgray-90">
+            <div className="flex justify-between gap-2 text-body-s font-medium text-coolgray-90">
               <span>영역 평균 학점</span>
               <span>{formatGpa(data.gpa)}</span>
             </div>

@@ -35,12 +35,12 @@ export default function AreaDetailCard({
   showGrades = false,
 }: IAreaDetailCardProps) {
   return (
-    <div className="w-40 lg:w-50 flex flex-col shrink-0">
+    <div className="group/area w-40 lg:w-50 flex flex-col shrink-0 @5xl:grow">
       <div className="border border-coolgray-20 p-2.5 lg:p-3 flex flex-col gap-2">
         <div className="flex flex-col">
           <span className="text-body-xs lg:text-body-s text-coolgray-60">이수 기준</span>
           <div className="flex items-center justify-between gap-1.5 lg:gap-2">
-            <span className="text-heading-6 lg:text-heading-5 text-coolgray-90 max-w-[5em] break-words">
+            <span className="text-heading-6 lg:text-heading-5 lg:font-semibold text-coolgray-90 max-w-[5em] break-words @5xl:max-w-none">
               {areaName}
             </span>
             <Chip variant={chipVariant} compactOnMobile />
@@ -55,12 +55,13 @@ export default function AreaDetailCard({
 
       <div className="w-full p-3 lg:p-4 flex flex-col gap-1">
         <span className="text-body-xs lg:text-body-s text-coolgray-60">소영역 분석</span>
-        <div className="w-full flex flex-col">
+        {/* 영역이 하나뿐인 탭은 넓은 화면에서 과목을 세 줄로 나눠 빈자리를 채운다. */}
+        <div className="w-full flex flex-col @5xl:group-only/area:grid @5xl:group-only/area:grid-cols-3 @5xl:group-only/area:gap-x-6">
           {subjects.map((subject) => (
             <div key={subject.name} className="w-full border-b border-coolgray-10 py-2 lg:py-3 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-1.5 lg:gap-2">
                 <div className="min-w-0 flex flex-col gap-1">
-                  <span className="text-button-s max-lg:leading-5 lg:text-heading-6 text-coolgray-90 max-w-[6em] break-words">
+                  <span className="text-button-s max-lg:leading-5 lg:text-heading-6 lg:font-medium text-coolgray-90 max-w-[6em] break-words @5xl:max-w-none">
                     {subject.name}
                   </span>
                   <span className="flex items-center gap-1 text-body-xs text-coolgray-60">
@@ -76,7 +77,9 @@ export default function AreaDetailCard({
                     const detailGrade = showGrades ? subject.detailGrades?.[index] : null;
                     return (
                       <span key={detail} className="flex items-center gap-1">
-                        <span className="text-body-xs text-primary-90 max-w-[8em] break-words">{detail}</span>
+                        <span className="text-body-xs text-primary-90 max-w-[8em] break-words @5xl:max-w-none">
+                          {detail}
+                        </span>
                         {detailGrade && <GradeChip grade={detailGrade} />}
                       </span>
                     );
