@@ -112,6 +112,72 @@
   box-shadow: var(--surface-shadow);
 }
 
+/* 카드 안의 작은 카드 */
+[data-redesign] .surface-inner {
+  border-color: var(--surface-border);
+  border-radius: 18px;
+}
+/* 파일을 올리는 자리처럼 채워 넣을 곳 */
+[data-redesign] .surface-dashed {
+  border: 1.5px dashed var(--color-coolgray-30);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--background-color-coolgray-10) 45%, transparent);
+}
+
+/* 화면 본문: 카드를 왼쪽 끝부터 같은 폭으로 쌓는다. */
+[data-redesign] .page-body {
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 1088px;
+  margin-inline: auto;
+  padding: 20px 16px 40px;
+  gap: 20px;
+}
+[data-redesign] .page-body .fill {
+  width: 100%;
+  align-items: stretch;
+}
+@media (width >= 1024px) {
+  [data-redesign] .page-body {
+    padding: 56px 32px 80px;
+    gap: 28px;
+  }
+}
+
+/* 업로드 방법 카드 */
+[data-redesign] .guide-card {
+  width: 100%;
+  align-items: flex-start;
+  padding: 16px;
+  gap: 16px;
+}
+[data-redesign] .guide-card > img {
+  border-radius: 16px;
+}
+@media (width >= 1024px) {
+  [data-redesign] .guide-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 24px;
+    gap: 40px;
+  }
+  [data-redesign] .guide-card > img {
+    width: 460px;
+    height: auto;
+  }
+}
+
+/* 학업 정보의 기본 정보와 학기별 수강 내역 */
+[data-redesign] .record-section {
+  max-width: none;
+  align-items: stretch;
+  padding: 20px;
+}
+[data-redesign] .record-section > .grid {
+  justify-content: start;
+}
+
 /* 유리 느낌 메뉴의 다크 모드 */
 [data-theme='dark'] .liquid-glass {
   background: linear-gradient(160deg, #3c4370b8, #2a305680 45%, #353c66a8);

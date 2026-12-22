@@ -21,7 +21,7 @@ import { acknowledgePointReward } from '@/utils/point/pointReward';
 import horizontalScrollHintRef, { HORIZONTAL_SCROLL_HINT_CLASS } from '@/utils/report/horizontalScrollHint';
 
 // 요약, 영역별 달성률, 상세 탭을 나누는 연한 테두리 상자.
-const SECTION_CLASS = 'min-w-0 rounded-lg border border-coolgray-20 bg-white p-4 lg:p-5';
+const SECTION_CLASS = 'min-w-0 rounded-lg border border-coolgray-20 bg-white p-4 lg:p-5 surface';
 
 interface IGraduationReportProps {
   data: TGetReportSummaryResult;
@@ -110,7 +110,7 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
           {/* 헤더 */}
           <div
             ref={headerRef}
-            className={`flex flex-col items-center mb-3 gap-4 lg:mb-5 lg:gap-6 @5xl:col-span-2 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+            className={`page-heading page-heading-below flex flex-col items-center mb-3 gap-4 lg:mb-5 lg:gap-6 @5xl:col-span-2 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
           >
             <Chart className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
             <h2 className="text-heading-4 lg:text-heading-2 text-coolgray-90">나의 학업 리포트</h2>
@@ -120,9 +120,9 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
           <div
             ref={summaryRef}
             data-report-section="summary"
-            className={`flex flex-col items-center gap-3.5 lg:gap-5 @5xl:col-span-2 @5xl:items-start ${summaryInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+            className={`flex flex-col items-center redesign:items-start gap-3.5 lg:gap-5 @5xl:col-span-2 @5xl:items-start ${summaryInView ? 'animate-fade-in-up' : 'opacity-0'}`}
           >
-            <p className="text-center text-[22px] leading-7.5 font-medium text-coolgray-90 tabular-nums lg:text-[26px] lg:leading-9">
+            <p className="text-center redesign:text-left text-[22px] leading-7.5 font-medium text-coolgray-90 tabular-nums lg:text-[26px] lg:leading-9">
               졸업까지 <b className="font-semibold text-primary-90">{summary.achievementRate}%</b> 달성했어요!
             </p>
             <ProgressBar progress={summary.achievementRate} animate={summaryInView} />

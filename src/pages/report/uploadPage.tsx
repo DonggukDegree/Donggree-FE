@@ -53,19 +53,21 @@ export default function UploadPage() {
   };
 
   return (
-    <div className="w-full flex flex-col items-center justify-center gap-10 lg:gap-20 p-6 lg:p-20 text-coolgray-90">
-      <div className="flex flex-col items-center gap-6 lg:gap-8">
+    <div className="page-body w-full flex flex-col items-center justify-center gap-10 lg:gap-20 p-6 lg:p-20 text-coolgray-90">
+      <div className="page-heading flex flex-col items-center gap-6 lg:gap-8">
         <Inbox className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <p className="text-heading-4 lg:text-heading-2">PDF 업로드</p>
+        <p className="page-title text-heading-4 lg:text-heading-2">PDF 업로드</p>
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="text-heading-6 lg:text-heading-4">취득교과목 영역별 분류표 PDF를 업로드해주세요</p>
-          <p className="text-body-s lg:text-heading-5">최초 1번만 업로드하면 재업로드 없이 졸업 판정이 가능합니다.</p>
+          <p className="text-body-s lg:text-heading-5 redesign:text-coolgray-60 redesign:lg:text-body-m">
+            최초 1번만 업로드하면 재업로드 없이 졸업 판정이 가능합니다.
+          </p>
         </div>
       </div>
       {/* 다운로드 안내를 다 내리지 않아도 바로 올릴 수 있도록 업로드 영역을 안내보다 먼저 둔다. */}
-      <div className="w-full lg:w-auto flex flex-col items-center gap-10 lg:gap-12.5">
-        <div className="w-full lg:w-auto flex flex-col items-center gap-6 lg:gap-8">
-          <div className="w-full lg:w-fit flex flex-col gap-6 lg:gap-8">
+      <div className="fill w-full lg:w-auto flex flex-col items-center gap-10 redesign:gap-5 lg:gap-12.5">
+        <div className="fill w-full lg:w-auto flex flex-col items-center gap-6 redesign:gap-4 lg:gap-8">
+          <div className="fill w-full lg:w-fit flex flex-col gap-6 lg:gap-8">
             <div className="grid grid-cols-2 gap-3 lg:gap-4">
               {/* 새 탭 링크라 공용 Button 대신 a를 쓰고, 모양은 Button의 outlined와 맞춘다. */}
               <a
@@ -73,7 +75,7 @@ export default function UploadPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent('pdf_upload_ndrims_click')}
-                className="px-2 lg:px-15 py-4 max-lg:py-3.5 rounded-sm text-button-s whitespace-nowrap flex items-center justify-center bg-white border border-primary-60 text-primary-60 hover:cursor-pointer hover:opacity-90"
+                className="px-2 lg:px-15 py-4 max-lg:py-3.5 rounded-sm redesign:rounded-[18px] text-button-s whitespace-nowrap flex items-center justify-center bg-white border border-primary-60 text-primary-60 hover:cursor-pointer hover:opacity-90"
               >
                 nDRIMS 바로가기 ↗
               </a>
@@ -82,7 +84,7 @@ export default function UploadPage() {
               </Button>
             </div>
             {/* 박스 폭은 위 두 버튼을 합친 폭에 맞춘다. w-0 min-w-full은 긴 파일명이 이 폭을 늘리지 못하게 해, 고르기 전후 크기가 같다. */}
-            <div className="w-0 min-w-full min-h-64 lg:min-h-89 rounded-md border border-coolgray-30 flex flex-col items-center justify-center">
+            <div className="w-0 min-w-full surface-dashed min-h-64 lg:min-h-89 rounded-md border border-coolgray-30 flex flex-col items-center justify-center">
               {file ? (
                 <div className="w-full flex flex-col items-center gap-3 p-3">
                   <TranscriptPreview file={file} />
@@ -143,7 +145,7 @@ export default function UploadPage() {
               )}
             </div>
           </div>
-          <p className="text-body-s lg:text-body-l text-coolgray-60 max-lg:text-center">
+          <p className="text-body-s lg:text-body-l text-coolgray-60 max-lg:text-center redesign:text-left redesign:text-body-s">
             동그리는 PDF에서 졸업 판정에 필요하지 않은 정보를 수집하지 않으며, 파일을 저장하지 않습니다.
           </p>
         </div>
@@ -164,7 +166,7 @@ export default function UploadPage() {
         안내 3블록. PC는 이미지와 설명이 좌우로 붙지만, 모바일에서는 600px짜리 안내 이미지가
         가로로 들어가지 않으므로 세로로 쌓고 이미지 폭을 컨테이너에 맞춘다.
       */}
-      <div className="w-full lg:w-auto flex flex-col lg:flex-row items-center gap-6 lg:gap-20">
+      <div className="surface guide-card w-full lg:w-auto flex flex-col lg:flex-row items-center gap-6 lg:gap-20">
         <img
           loading="lazy"
           decoding="async"
@@ -183,7 +185,7 @@ export default function UploadPage() {
         두 번째 블록만 PC에서 텍스트가 왼쪽에 온다. 모바일 세로 스택에서 다른 블록과 순서가 어긋나지 않도록
         DOM은 '이미지 → 텍스트'로 통일하고, PC에서만 flex-row-reverse로 되돌려 좌우 배치를 유지한다.
       */}
-      <div className="w-full lg:w-auto flex flex-col lg:flex-row-reverse items-center gap-6 lg:gap-20">
+      <div className="surface guide-card w-full lg:w-auto flex flex-col lg:flex-row-reverse items-center gap-6 lg:gap-20">
         <img
           loading="lazy"
           decoding="async"
@@ -202,7 +204,7 @@ export default function UploadPage() {
           </div>
         </div>
       </div>
-      <div className="w-full lg:w-auto flex flex-col lg:flex-row items-center gap-6 lg:gap-20">
+      <div className="surface guide-card w-full lg:w-auto flex flex-col lg:flex-row items-center gap-6 lg:gap-20">
         <img
           loading="lazy"
           decoding="async"

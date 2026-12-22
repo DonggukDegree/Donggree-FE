@@ -70,7 +70,7 @@ export default function SemesterCard({
           setIsOver(false);
           onDrop(semesterId);
         }}
-        className={`flex flex-col overflow-hidden rounded-lg border ${
+        className={`flex flex-col overflow-hidden rounded-lg redesign:rounded-3xl border ${
           isOver ? 'border-primary-90 bg-primary-30' : 'border-coolgray-20 bg-white'
         }`}
       >

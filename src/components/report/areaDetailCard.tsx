@@ -36,7 +36,7 @@ export default function AreaDetailCard({
 }: IAreaDetailCardProps) {
   return (
     <div className="group/area w-40 lg:w-50 flex flex-col shrink-0 @5xl:grow">
-      <div className="border border-coolgray-20 p-2.5 lg:p-3 flex flex-col gap-2">
+      <div className="surface-inner border border-coolgray-20 p-2.5 lg:p-3 flex flex-col gap-2">
         <div className="flex flex-col">
           <span className="text-body-xs lg:text-body-s text-coolgray-60">이수 기준</span>
           <div className="flex items-center justify-between gap-1.5 lg:gap-2">

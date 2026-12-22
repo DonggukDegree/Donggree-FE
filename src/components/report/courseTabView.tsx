@@ -133,7 +133,7 @@ function CourseTabPanel({ data, showGrades }: { data?: TGetReportDetailResult; s
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-10 @5xl:gap-4">
         <div
           data-report-section="unsatisfied-reasons"
-          className="flex-1 border border-coolgray-20 p-4 flex flex-col gap-2"
+          className="surface-inner flex-1 border border-coolgray-20 p-4 flex flex-col gap-2"
         >
           <span className="text-body-l font-semibold text-coolgray-90">미충족 사유</span>
           {data.unsatisfiedReasons.length > 0 ? (
@@ -149,7 +149,7 @@ function CourseTabPanel({ data, showGrades }: { data?: TGetReportDetailResult; s
           )}
         </div>
 
-        <div className="flex-1 border border-coolgray-20 p-4 flex flex-col gap-2">
+        <div className="surface-inner flex-1 border border-coolgray-20 p-4 flex flex-col gap-2">
           <span className="text-body-l font-semibold text-coolgray-90">영역 이수 현황</span>
           <div className="flex justify-between gap-2 text-body-s font-medium text-coolgray-90">
             <span>이수 학점</span>

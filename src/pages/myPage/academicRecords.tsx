@@ -27,7 +27,8 @@ import { getErrorStatus } from '@/utils/error';
 import { isStudentOnlyError } from '@/utils/user/memberType';
 
 // 기본 정보·학기 섹션이 공통으로 쓰는 가운데 정렬 + 구분선 레이아웃
-const SECTION_CLASS = 'flex w-full max-w-5xl flex-col items-center gap-5 border-b border-coolgray-20 py-4';
+const SECTION_CLASS =
+  'flex w-full max-w-5xl flex-col items-center gap-5 border-b border-coolgray-20 py-4 surface record-section';
 
 export default function AcademicRecords() {
   const { data, isPending, isError, error } = useUserReports();
@@ -62,12 +63,12 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
   return (
     <div
       ref={ref}
-      className={`flex flex-col items-center justify-center gap-8 lg:gap-12 p-4 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+      className={`page-body flex flex-col items-center justify-center gap-8 lg:gap-12 p-4 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
     >
-      <div className="flex flex-col items-center gap-8 lg:gap-12">
+      <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <Edit className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <div className="flex flex-col items-center gap-7">
-          <p className="text-heading-4 lg:text-heading-2 text-coolgray-90">내 학업 정보 관리</p>
+          <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">내 학업 정보 관리</p>
           {/* 보기/편집 전환. 켜는 순간 현재 데이터가 편집용으로 복사되고, 끄면 수정 내용이 버려진다. */}
           <div className="flex items-center gap-2">
             <span className="text-body-m text-primary-60">편집 모드</span>
@@ -77,7 +78,7 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
       </div>
 
       {/* 최초 업로드일 / 마지막 수정일 (오른쪽 정렬) */}
-      <div className="w-full max-w-5xl flex flex-col items-end">
+      <div className="w-full max-w-5xl flex flex-col items-end redesign:items-start">
         <p className="text-body-s lg:text-body-m text-coolgray-60">최초 업로드일: {formatDateTime(meta.createdAt)}</p>
         <p className="text-body-s lg:text-body-m text-coolgray-60">마지막 수정일: {formatDateTime(meta.updatedAt)}</p>
       </div>
@@ -102,7 +103,7 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
 
       {editor.editMode && (
         <>
-          <div className="w-full max-w-5xl flex justify-end">
+          <div className="w-full max-w-5xl redesign:max-w-none flex justify-end">
             <Button
               variant={editor.isSaving ? 'disabled' : 'primary'}
               className="w-40 max-w-full"
