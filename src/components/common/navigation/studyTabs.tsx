@@ -1,4 +1,4 @@
-/** [학업] 리포트와 수강 로드맵 전환 탭 (모바일). PC는 상단 메뉴에 두 화면이 모두 있어 두지 않는다. */
+/** [학업] 리포트, 수강 로드맵, 학업 정보 전환 탭 (모바일). PC는 상단 메뉴와 리포트, 마이페이지에서 들어간다. */
 import { Link, useLocation } from 'react-router-dom';
 
 import { FEATURES } from '@/constants/features';
@@ -6,12 +6,15 @@ import { trackEvent } from '@/utils/analytics/analytics';
 
 const TABS = [
   { name: '리포트', path: '/graduation', target: 'graduation' },
-  { name: '로드맵', path: '/roadmap', target: 'roadmap' },
+  ...(FEATURES.ROADMAP ? ([{ name: '로드맵', path: '/roadmap', target: 'roadmap' }] as const) : []),
+  ...(FEATURES.REDESIGN
+    ? ([{ name: '학업 정보', path: '/my-page/academic-records', target: 'academic_records' }] as const)
+    : []),
 ] as const;
 
 export default function StudyTabs() {
   const { pathname } = useLocation();
-  if (!FEATURES.BOTTOM_BAR || !FEATURES.ROADMAP) return null;
+  if (!FEATURES.BOTTOM_BAR || TABS.length < 2) return null;
   return (
     <nav aria-label="학업 화면" className="mx-4 mt-4 flex rounded-[14px] bg-coolgray-10 p-1 max-lg:mr-20 lg:hidden">
       {TABS.map((tab) => {

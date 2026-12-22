@@ -171,6 +171,7 @@ export const NAV_TARGETS = [
   'home',
   'graduation',
   'roadmap',
+  'academic_records',
   'map',
   'clubs',
   'games',
