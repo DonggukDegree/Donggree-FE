@@ -1,0 +1,252 @@
+/** [수강 로드맵] 남은 학점, 목표 분배, 자동 나누기, 학기 정리, 학수번호 안내 검증 */
+import { describe, expect, it } from 'vitest';
+
+import type { TCourseResult, TRequirementItem, TRoadmap, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
+import { autofillPlan } from '@/utils/roadmap/autofill';
+import { courseCodeHint, normalizeCourseCode } from '@/utils/roadmap/courseCode';
+import { distributeGoals, pinGoal } from '@/utils/roadmap/goal';
+import { requirementLabel, roadmapProgress, semesterCredits } from '@/utils/roadmap/requirement';
+import {
+  alignSemesters,
+  nextRegularSemester,
+  seasonalOptions,
+  semesterRank,
+  upcomingSemester,
+} from '@/utils/roadmap/semester';
+
+const UPCOMING = '2027-1';
+const EMPTY: TRoadmapPlan = { semesters: [], courses: [], checkedKeys: [] };
+
+const item = (key: string, patch: Partial<TRequirementItem> = {}): TRequirementItem => ({
+  key,
+  kind: key.startsWith('required') ? 'REQUIRED' : key.startsWith('area') ? 'AREA' : 'FREE',
+  name: key,
+  remainingCredits: 0,
+  areaNames: [],
+  prerequisiteKeys: [],
+  ...patch,
+});
+
+const EAS1 = item('required:COMMON_GENERAL:RGC1080', { areaNames: ['영어'] });
+const EAS2 = item('required:COMMON_GENERAL:RGC1081', { areaNames: ['영어'], prerequisiteKeys: [EAS1.key] });
+const LEADERSHIP = item('area:COMMON_GENERAL:리더십', { remainingCredits: 2, areaNames: ['리더십'] });
+const MAJOR = item('free:FIRST_MAJOR');
+const LIBERAL = item('free:LIBERAL_ARTS');
+
+const roadmap = (patch: Partial<TRoadmap> = {}): TRoadmap => ({
+  plan: EMPTY,
+  earnedCredits: 88,
+  targetCredits: 130,
+  groups: [
+    {
+      courseType: 'COMMON_GENERAL',
+      name: '공통교양',
+      remainingCredits: 8,
+      items: [EAS1, EAS2, LEADERSHIP, item('free:COMMON_GENERAL')],
+    },
+    { courseType: 'FIRST_MAJOR', name: '제1전공', remainingCredits: 30, items: [MAJOR] },
+    { courseType: 'LIBERAL_ARTS', name: '일반교양', remainingCredits: 0, items: [LIBERAL] },
+  ],
+  checks: [],
+  courseResults: [],
+  accuracyWarning: false,
+  ...patch,
+});
+
+const plan = (...courses: [key: string, semester: string, credits: number][]): TRoadmapPlan => ({
+  ...alignSemesters(EMPTY, UPCOMING),
+  courses: courses.map(([requirementKey, semester, credits], index) => ({
+    id: `c${index}`,
+    requirementKey,
+    semester,
+    name: '',
+    courseCode: '',
+    alternative: '',
+    credits,
+    english: false,
+  })),
+});
+
+describe('학기', () => {
+  it.each([
+    ['2026-12-22', '2027-1'],
+    ['2027-02-28', '2027-1'],
+    ['2027-03-01', '2027-2'],
+    ['2027-08-31', '2027-2'],
+    ['2027-09-01', '2028-1'],
+  ])('%s에 다음으로 신청할 학기는 %s', (today, expected) => {
+    expect(upcomingSemester(new Date(`${today}T12:00:00`))).toBe(expected);
+  });
+
+  it('여름은 1학기와 2학기 사이, 겨울은 2학기와 다음 해 1학기 사이다', () => {
+    const ids = ['2028-1', '2027-동', '2027-2', '2027-하', '2027-1'];
+    expect([...ids].sort((a, b) => semesterRank(a) - semesterRank(b))).toEqual([...ids].reverse());
+  });
+
+  it('처음에는 다음 학기부터 세 학기를 만들고, 지난 학기는 담은 과목이 있을 때만 남긴다', () => {
+    const first = alignSemesters(EMPTY, UPCOMING);
+    expect(first.semesters.map(({ id }) => id)).toEqual(['2027-1', '2027-2', '2028-1']);
+
+    const later = alignSemesters({ ...plan([MAJOR.key, '2027-1', 3]), semesters: first.semesters }, '2028-1');
+    expect(later.semesters.map(({ id }) => id)).toEqual(['2027-1', '2028-1']);
+    expect(alignSemesters(first, '2029-1').semesters.map(({ id }) => id)).toEqual(['2029-1', '2029-2', '2030-1']);
+  });
+
+  it('이어지는 정규학기와 아직 없는 계절학기만 추가할 수 있다', () => {
+    const { semesters } = alignSemesters(EMPTY, UPCOMING);
+    expect(nextRegularSemester(semesters)).toBe('2028-2');
+    expect(seasonalOptions(semesters, UPCOMING)).toEqual(['2027-하', '2027-동', '2028-하', '2028-동']);
+  });
+});
+
+describe('남은 학점', () => {
+  it('영역별로 남은 학점과 졸업 학점 중 더 많이 남은 쪽을 보여 준다', () => {
+    const progress = roadmapProgress(roadmap(), plan());
+    expect(progress.groups.map((group) => group.left)).toEqual([8, 30, 0]);
+    expect(progress.left).toBe(42);
+    expect(progress.requiredLeft).toBe(2);
+    expect(roadmapProgress(roadmap({ earnedCredits: 100 }), plan()).left).toBe(38);
+  });
+
+  it('담은 만큼 줄고, 필요한 것보다 더 담으면 초과로 센다', () => {
+    const progress = roadmapProgress(roadmap(), plan([LEADERSHIP.key, '2027-1', 3], [MAJOR.key, '2027-1', 4]));
+    expect(progress.planned).toBe(7);
+    expect(progress.groups[0]).toMatchObject({ left: 6, over: 0 });
+    expect(progress.groups[1]).toMatchObject({ left: 26, over: 0 });
+    const over = roadmapProgress(
+      roadmap(),
+      plan([LIBERAL.key, '2027-1', 3], [EAS1.key, '2027-1', 3], [EAS2.key, '2027-2', 3], [LEADERSHIP.key, '2027-1', 3]),
+    );
+    expect(over.groups[0]).toMatchObject({ left: 0, over: 1 });
+  });
+
+  it('이미 이수했거나 두 번 담은 과목의 학점은 세지 않는다', () => {
+    const results: TCourseResult[] = [
+      { id: 'c0', codeStatus: 'COMPLETED', classifiedAs: null, warnings: [] },
+      { id: 'c1', codeStatus: 'DUPLICATED', classifiedAs: null, warnings: [] },
+    ];
+    const courses = plan([MAJOR.key, '2027-1', 3], [MAJOR.key, '2027-1', 3], [MAJOR.key, '2027-1', 3]);
+    expect(roadmapProgress(roadmap({ courseResults: results }), courses).planned).toBe(3);
+  });
+
+  it('필수 과목이 들어가는 영역과 겹치는 영역은 한 번만 센다', () => {
+    const english = item('area:COMMON_GENERAL:영어', { remainingCredits: 6, areaNames: ['영어'] });
+    const science = item('area:COMMON_GENERAL:과학', { remainingCredits: 3, areaNames: ['과학'] });
+    const msc = item('area:COMMON_GENERAL:과학|수학', { remainingCredits: 9, areaNames: ['과학', '수학'] });
+    const source = roadmap({
+      groups: [
+        {
+          courseType: 'COMMON_GENERAL',
+          name: '공통교양',
+          remainingCredits: 0,
+          items: [EAS1, EAS2, english, science, msc],
+        },
+      ],
+    });
+    const [group] = roadmapProgress(source, plan()).groups;
+    // 영어 6학점은 EAS1, EAS2로 채워지므로 따로 담을 것이 없다.
+    expect(group?.items.map(({ item: { key }, left }) => [key, left])).toEqual([
+      [EAS1.key, 3],
+      [EAS2.key, 3],
+      [science.key, 3],
+      [msc.key, 6],
+    ]);
+    expect(group?.left).toBe(15);
+  });
+
+  it('학점을 다 채우고 필수 과목만 남은 상태를 구분한다', () => {
+    const source = roadmap({
+      earnedCredits: 130,
+      groups: [{ courseType: 'COMMON_GENERAL', name: '공통교양', remainingCredits: 0, items: [EAS1] }],
+    });
+    expect(roadmapProgress(source, plan()).onlyRequiredLeft).toBe(true);
+    expect(roadmapProgress(roadmap(), plan()).onlyRequiredLeft).toBe(false);
+    expect(roadmapProgress(source, plan([EAS1.key, '2027-1', 3]))).toMatchObject({ left: 0, onlyRequiredLeft: false });
+  });
+});
+
+describe('목표 학점', () => {
+  it('남은 학점을 학기에 고르게 나눈다', () => {
+    expect(distributeGoals(plan(), 42, UPCOMING)).toEqual({
+      goals: { '2027-1': 14, '2027-2': 14, '2028-1': 14 },
+      shortage: 0,
+    });
+  });
+
+  it('한 학기를 직접 바꾸면 나머지 학기에 다시 나눈다', () => {
+    const source = plan();
+    const pinned = { ...source, semesters: pinGoal(source.semesters, '2027-1', 18, UPCOMING) };
+    expect(distributeGoals(pinned, 42, UPCOMING).goals).toEqual({ '2027-1': 18, '2027-2': 12, '2028-1': 12 });
+  });
+
+  it('모든 학기를 직접 정하면 가장 먼저 정한 학기를 자동으로 되돌린다', () => {
+    let { semesters } = plan();
+    for (const id of ['2027-1', '2027-2', '2028-1']) semesters = pinGoal(semesters, id, 20, UPCOMING);
+    expect(semesters.map(({ goal }) => goal)).toEqual([null, 20, 20]);
+  });
+
+  it('상한 24학점까지만 나누고 모자란 학점을 알린다', () => {
+    expect(distributeGoals(plan(), 80, UPCOMING)).toEqual({
+      goals: { '2027-1': 24, '2027-2': 24, '2028-1': 24 },
+      shortage: 8,
+    });
+  });
+
+  it('담은 학점이 목표보다 많으면 목표를 올린다', () => {
+    const source = plan([MAJOR.key, '2027-1', 4], [MAJOR.key, '2027-1', 4], [MAJOR.key, '2027-1', 4]);
+    const pinned = { ...source, semesters: pinGoal(source.semesters, '2027-1', 6, UPCOMING) };
+    expect(distributeGoals(pinned, 30, UPCOMING).goals).toEqual({ '2027-1': 12, '2027-2': 15, '2028-1': 15 });
+  });
+});
+
+describe('자동으로 나누기', () => {
+  it('남은 요건을 모두 담고 선이수 순서와 학기 상한을 지킨다', () => {
+    const result = autofillPlan(roadmap(), plan(), UPCOMING);
+    const semesterOf = (key: string) =>
+      result.plan.courses.find((course) => course.requirementKey === key)?.semester ?? '';
+    expect(result).toMatchObject({ added: 42, complete: true });
+    expect(semesterRank(semesterOf(EAS1.key))).toBeLessThan(semesterRank(semesterOf(EAS2.key)));
+    for (const { id } of result.plan.semesters) expect(semesterCredits(result.plan, id)).toBeLessThanOrEqual(18);
+  });
+
+  it('쉬는 학기에는 담지 않는다', () => {
+    const source = plan();
+    const resting = { ...source, semesters: pinGoal(source.semesters, '2027-2', 0, UPCOMING) };
+    const result = autofillPlan(roadmap(), resting, UPCOMING);
+    expect(semesterCredits(result.plan, '2027-2')).toBe(0);
+    expect(result.complete).toBe(true);
+  });
+
+  it('담을 자리가 모자라면 상한까지만 담고 다 담지 못했다고 알린다', () => {
+    const result = autofillPlan(roadmap({ earnedCredits: 40 }), plan(), UPCOMING);
+    expect(result.complete).toBe(false);
+    for (const { id } of result.plan.semesters) expect(semesterCredits(result.plan, id)).toBeLessThanOrEqual(24);
+  });
+});
+
+describe('학수번호', () => {
+  it('소문자, 공백, 분반을 정리한다', () => {
+    expect(normalizeCourseCode(' cse 4007-01 ')).toBe('CSE4007');
+  });
+
+  it('확인 결과에 맞는 안내를 보여 준다', () => {
+    const result = (codeStatus: TCourseResult['codeStatus'], classifiedAs: string | null = null): TCourseResult => ({
+      id: 'a',
+      codeStatus,
+      classifiedAs,
+      warnings: [],
+    });
+    expect(courseCodeHint('', null).text).toBe('입력하면 실험, 선이수 요건도 확인해 드려요.');
+    expect(courseCodeHint('CSE', null).text).toContain('영문 3자와 숫자 4자');
+    expect(courseCodeHint('CSE4007', null).text).toBe('학수번호를 확인하고 있어요.');
+    expect(courseCodeHint('CSE4007', result('CONFIRMED')).tone).toBe('ok');
+    expect(courseCodeHint('CSE4007', result('UNREGISTERED')).text).toContain('요건은 직접 확인해 주세요');
+    expect(courseCodeHint('CSE4007', result('OTHER_TYPE', '학문기초')).text).toContain('학문기초 과목이에요');
+  });
+});
+
+it('요건 키로 표시 이름을 만든다', () => {
+  expect(requirementLabel('area:ACADEMIC_FOUNDATION:과학|수학')).toBe('과학, 수학 영역');
+  expect(requirementLabel(MAJOR.key)).toBe('전공 선택');
+  expect(requirementLabel(LIBERAL.key)).toBe('일반교양 과목');
+});

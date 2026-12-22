@@ -1,0 +1,17 @@
+import { getRoadmap } from '@/apis/roadmap/roadmap';
+import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
+import { useCoreQuery } from '@/hooks/customQuery';
+import { waitForRoadmapSave } from '@/utils/roadmap/saveQueue';
+
+// 수강 로드맵 조회 훅. 다른 기기에서 고친 계획을 예전 값으로 덮어쓰지 않도록 화면을 열 때마다 새로 받는다.
+// 방금 떠난 화면의 저장이 남아 있으면 끝난 뒤에 받는다.
+export default function useRoadmap() {
+  return useCoreQuery(
+    QUERY_KEYS.GET_ROADMAP,
+    async () => {
+      await waitForRoadmapSave();
+      return getRoadmap();
+    },
+    { staleTime: 0, gcTime: 0, refetchOnReconnect: false },
+  );
+}
