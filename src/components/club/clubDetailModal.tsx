@@ -7,6 +7,8 @@
  * 동아리 정보는 기본 정보 목록(동아리 관련 링크 포함) → 소개 → 운영진, 모집 정보는 상태 안내 박스 → 모집 기수·기간·관련 링크 → 모집 안내.
  * 승인 이력이 있는 회원은 바로 반영, 그 외 회원은 관리자 승인 요청이라 버튼 이름(정보 수정/수정 요청)이 달라진다.
  * 수정·모집 버튼은 교직원에게 숨기고, 비회원은 로그인 유도, 외부인은 읽기 전용 안내, 미인증 학생은 학생 인증 안내를 띄운다.
+ * 사진은 옆으로 밀어 넘기고, 좌우 화살표는 손을 대거나 마우스를 올렸을 때만 보인다.
+ * 휴대폰과 태블릿에서는 내용이 맨 위일 때 아래로 밀어서도 닫는다(useSheetDragClose).
  * 공유 버튼은 누구에게나 보이며, 휴대폰이면 기기 공유 화면으로, PC면 동아리 링크 복사로 보낸다(게임 결과 공유와 같은 방식).
  */
 import { useEffect, useState } from 'react';
@@ -19,11 +21,15 @@ import Share from '@/assets/icons/share.svg?react';
 import { ClubShield, ClubTagChips, RecruitmentBadge } from '@/components/club/clubBadges';
 import { ClubImageFallback } from '@/components/club/clubCard';
 import ClubFavoriteButton, { HEART_PATH } from '@/components/club/clubFavoriteButton';
+import ClubSlideArrow from '@/components/club/clubSlideArrow';
 import Loading from '@/components/common/feedback/loading';
 import { CLUB_POINTS } from '@/constants/club';
 import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import { useClubDetail } from '@/hooks/club/useClubQueries';
 import useClubWriteGuard from '@/hooks/club/useClubWriteGuard';
+import usePhotoSwipe from '@/hooks/club/usePhotoSwipe';
+import useSheetDragClose from '@/hooks/club/useSheetDragClose';
+import useTouchReveal from '@/hooks/club/useTouchReveal';
 import useClubPageMeta from '@/hooks/seo/useClubPageMeta';
 import { useModalStore } from '@/stores/modalStore';
 import type { TClubDetail, TClubLink } from '@/types/club/TClub';
@@ -55,6 +61,8 @@ function ImageGallery({ club }: { club: TClubDetail }) {
     (a, b) => Number(b.id === club.representativeImageId) - Number(a.id === club.representativeImageId),
   );
   const [index, setIndex] = useState(0);
+  const swipe = usePhotoSwipe(index, ordered.length, setIndex);
+  const arrows = useTouchReveal();
 
   if (ordered.length === 0)
     return (
@@ -69,11 +77,30 @@ function ImageGallery({ club }: { club: TClubDetail }) {
   // 사진을 가로로 이어 붙인 띠를 옮겨, 버튼을 눌러도 옆으로 미끄러지듯 넘어간다.
   // 사진은 모두 4:3으로 잘라 올리지만 픽셀 반올림(예: 1389×1042)으로 비율이 아주 조금 어긋날 수 있어,
   // contain이면 가장자리에 배경 줄이 비친다. 목록 카드처럼 cover로 칸을 꽉 채운다.
+  // 불러오는 동안 보이는 회색은 맨 위 2px를 비워, 사진 위로 밝은 줄이 비치지 않게 한다.
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-coolgray-10">
+    <div
+      className="group/slides relative aspect-[4/3] w-full touch-pan-y touch-pinch-zoom overflow-hidden bg-[linear-gradient(transparent_2px,var(--color-coolgray-10)_2px)]"
+      onTouchStart={(event) => {
+        arrows.handleStart();
+        swipe.handleStart(event);
+      }}
+      onTouchMove={swipe.handleMove}
+      onTouchEnd={(event) => {
+        arrows.handleEnd();
+        swipe.handleEnd(event);
+      }}
+      onTouchCancel={() => {
+        arrows.handleEnd();
+        swipe.cancel();
+      }}
+    >
       <div
         className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
-        style={{ transform: `translateX(-${index * 100}%)` }}
+        style={{
+          transform: `translateX(calc(${index * -100}% + ${swipe.offset ?? 0}px))`,
+          transition: swipe.offset === null ? undefined : 'none',
+        }}
       >
         {ordered.map((image, order) => (
           <img
@@ -87,22 +114,22 @@ function ImageGallery({ club }: { club: TClubDetail }) {
       </div>
       {ordered.length > 1 && (
         <>
-          <button
-            type="button"
-            aria-label="이전 사진"
+          <ClubSlideArrow
+            direction="prev"
+            label="이전 사진"
+            isShown={arrows.isShown}
+            isReady={arrows.isReady}
             onClick={() => move(-1)}
-            className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-coolgray-90 shadow"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            aria-label="다음 사진"
+            className="left-2"
+          />
+          <ClubSlideArrow
+            direction="next"
+            label="다음 사진"
+            isShown={arrows.isShown}
+            isReady={arrows.isReady}
             onClick={() => move(1)}
-            className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/80 text-coolgray-90 shadow"
-          >
-            ›
-          </button>
+            className="right-2"
+          />
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
             {ordered.map((image, dotIndex) => (
               <span
@@ -373,7 +400,7 @@ function DetailBody({ club, now }: { club: TClubDetail; now: Date }) {
   return (
     <>
       <ImageGallery club={club} />
-      <div className="flex flex-col gap-5 p-5 lg:p-8">
+      <div className="flex flex-col gap-5 bg-white p-5 lg:p-8">
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <RecruitmentBadge recruitment={club.recruitment} now={now} size="lg" />
@@ -420,6 +447,7 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
   // 비회원 로그인 유도(z-40)가 뜨면 상세를 그 아래(z-30)로 내려, 흐린 배경 뒤에 두고 유도 모달이 맨 위에 오게 한다.
   // 헤더(z-50)는 그대로 위에 남아 다른 메뉴로는 떠날 수 있다(동글맵과 같음).
   const isLoginPromptOpen = useModalStore((state) => state.type === 'loginPrompt');
+  const sheetRef = useSheetDragClose(onClose);
   // 없는 동아리 주소는 검색에서 뺀다.
   useClubPageMeta(clubId, club, getErrorStatus(error) === 404);
   useEffect(() => {
@@ -441,11 +469,13 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
         if (event.target === event.currentTarget) onClose();
       }}
     >
+      {/* 시트 위치가 소수점 픽셀에 걸리면 사진 위로 흰 배경이 한 줄 비친다(iOS). 맨 위 1rem은 배경을 비우고 내용이 직접 흰색을 깐다. */}
       <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="club-detail-title"
-        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto rounded-t-2xl bg-white lg:rounded-2xl"
+        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,white_1rem)] lg:rounded-2xl"
       >
         <button
           type="button"
@@ -456,11 +486,13 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
           ×
         </button>
         {isLoading && (
-          <div className="py-20">
+          <div className="bg-white py-20">
             <Loading variant="inline" />
           </div>
         )}
-        {isError && <p className="py-20 text-center text-body-s text-coolgray-60">동아리 정보를 불러오지 못했어요.</p>}
+        {isError && (
+          <p className="bg-white py-20 text-center text-body-s text-coolgray-60">동아리 정보를 불러오지 못했어요.</p>
+        )}
         {club && <DetailBody club={club} now={now} />}
       </div>
     </div>
