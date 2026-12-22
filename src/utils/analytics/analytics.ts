@@ -10,6 +10,7 @@ import {
   PDF_CHECK_STAGES,
   PDF_INVALID_REASONS,
   REPORT_BLOCK_REASONS,
+  ROADMAP_ADD_METHODS,
   type TAnalyticsEvent,
 } from '@/constants/analytics';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
@@ -326,6 +327,10 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'grade_review_count' && typeof value === 'number' && Number.isInteger(value) && value >= 0)
       result[key] = value;
     if (key === 'nav_target' && NAV_TARGETS.some((target) => target === value)) result[key] = value;
+    // 로드맵은 담은 방법과 학점 수만 보내고 과목명, 학수번호, 학기는 보내지 않는다.
+    if (key === 'roadmap_add_method' && ROADMAP_ADD_METHODS.some((method) => method === value)) result[key] = value;
+    if (key === 'roadmap_credits' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 300)
+      result[key] = value;
     if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;

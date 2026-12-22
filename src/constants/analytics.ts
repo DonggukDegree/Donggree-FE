@@ -6,6 +6,7 @@ export const PAGE_NAMES: Record<string, string> = {
   '/faq': '자주 묻는 질문',
   '/upload': '성적표 업로드',
   '/graduation': '나의 학업 리포트',
+  '/roadmap': '나의 수강 로드맵',
   '/onboarding': '회원 정보 입력',
   '/my-page': '마이페이지',
   '/my-page/profile': '프로필 관리',
@@ -90,6 +91,9 @@ export const EVENT_NAMES = {
   school_email_verification_failure: '학교 이메일 인증 실패',
   report_area_tab_click: '리포트 영역 탭 선택',
   report_grade_toggle: '리포트 성적 보기 전환',
+  roadmap_course_add: '수강 로드맵 과목 담기',
+  roadmap_autofill: '수강 로드맵 남은 요건 자동으로 나누기',
+  roadmap_reset: '수강 로드맵 초기화',
   unsupported_major_notice: '판정 정확도 유의사항 표시',
   place_category_select: '동글맵 카테고리 칩 선택',
   place_sub_filter_select: '동글맵 세부 칩 선택',
@@ -149,10 +153,23 @@ export const EVENT_NAMES = {
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 // 메뉴 선택(nav_click)의 메뉴 이름과 위치. 화면 이동 방식을 바꿔도 같은 이벤트로 비교하도록 위치만 늘린다.
 // top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴.
-export const NAV_TARGETS = ['home', 'graduation', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'] as const;
+export const NAV_TARGETS = [
+  'home',
+  'graduation',
+  'roadmap',
+  'map',
+  'clubs',
+  'games',
+  'faq',
+  'support',
+  'my_page',
+] as const;
 export type TNavTarget = (typeof NAV_TARGETS)[number];
 export const NAV_AREAS = ['top', 'drawer'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
+// 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기.
+export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag'] as const;
+export type TRoadmapAddMethod = (typeof ROADMAP_ADD_METHODS)[number];
 export type TTranscriptNoticeParams = {
   attempt_id: string;
   notice_reason: 'credit_gap' | 'grade_review' | 'both';
@@ -171,6 +188,7 @@ export const ERROR_SOURCES = [
   'login',
   'transcript_upload',
   'graduation',
+  'roadmap',
   'report_gate',
   'authentication',
   'profile',
@@ -190,7 +208,7 @@ export const ERROR_SOURCES = [
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
 // BE 응답 봉투의 오류 코드(접두어 + HTTP 상태 + 순번). 새 BE 오류 접두어가 생기면 여기에 함께 추가한다.
 export const BACKEND_ERROR_CODE_PATTERN =
-  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
+  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
 // FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
 export const FRONTEND_ERROR_CODES = [
   'NETWORK_ERROR',
