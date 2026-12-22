@@ -42,13 +42,15 @@ export default function Faq() {
       )}
 
       {isError && (
-        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">
+        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">
           질문 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
         </p>
       )}
 
       {!isLoading && !isError && faqs && faqs.length === 0 && (
-        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">아직 등록된 질문이 없어요.</p>
+        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">
+          아직 등록된 질문이 없어요.
+        </p>
       )}
 
       {!isLoading && !isError && faqs && faqs.length > 0 && (

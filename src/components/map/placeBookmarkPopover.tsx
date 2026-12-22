@@ -84,7 +84,7 @@ export default function PlaceBookmarkPopover({ places, onSelect }: IPlaceBookmar
             <span className="text-coolgray-60">{bookmarked.length}</span>
           </p>
           {bookmarked.length === 0 ? (
-            <p className="px-4 py-6 text-center text-body-s break-keep text-coolgray-60">
+            <p className="px-4 py-6 text-center text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90">
               장소 상세에서 북마크하면 여기에 모여요.
             </p>
           ) : (

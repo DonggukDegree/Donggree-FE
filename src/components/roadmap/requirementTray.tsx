@@ -55,7 +55,7 @@ export default function RequirementTray({
       <div className="sticky top-[calc(var(--mobile-header,3.5rem)+5.75rem)] z-2 rounded-t-lg redesign:rounded-t-3xl border-b border-coolgray-20 bg-white px-2 py-1.5 lg:top-0 lg:px-4 lg:pt-4 lg:pb-3">
         <div className="hidden lg:block">
           <h3 className="text-lg leading-6.5 font-bold">남은 요건</h3>
-          <p className="text-body-s text-coolgray-60">학기로 끌어다 놓으세요.</p>
+          <p className="text-body-s text-coolgray-60 redesign:hidden">학기로 끌어다 놓으세요.</p>
         </div>
         <div className="flex items-center justify-between tabular-nums lg:hidden">
           <StepButton label="이전 학기" disabled={index <= 0} onClick={() => onStepSemester(-1)}>
@@ -191,7 +191,7 @@ function CheckList({ editor }: { editor: TRoadmapEditor }) {
   return (
     <section className="px-4 pt-4 pb-3">
       <h4 className="text-heading-6 font-bold">직접 확인할 요건</h4>
-      <p className="mt-1 break-keep text-[13px] leading-4.5 text-coolgray-60">
+      <p className="mt-1 break-keep text-[13px] leading-4.5 text-coolgray-60 redesign:hidden">
         계획에 반영했다면 체크해 주세요. 학수번호나 영어 강의로 확인되면 자동으로 체크돼요.
       </p>
       <ul className="mt-1">

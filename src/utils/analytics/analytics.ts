@@ -18,6 +18,7 @@ import {
   type TAnalyticsEvent,
 } from '@/constants/analytics';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
+import { NOTIFICATION_TOPICS } from '@/constants/notification';
 import {
   PLACE_CATEGORIES,
   PLACE_REPORT_REASONS,
@@ -337,6 +338,9 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
     if (key === 'home_card' && HOME_CARDS.some((card) => card === value)) result[key] = value;
+    // 알림은 종류 이름과 켜고 끈 값만 보내고 알림 문구는 보내지 않는다.
+    if (key === 'notification_topic' && ['all', ...NOTIFICATION_TOPICS].includes(String(value))) result[key] = value;
+    if (key === 'notification_on' && typeof value === 'boolean') result[key] = value;
     if (key === 'theme_mode' && ['system', 'light', 'dark'].includes(String(value))) result[key] = value;
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;

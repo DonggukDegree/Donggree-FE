@@ -34,7 +34,11 @@ export function FormSection({
             <span className="text-body-xs text-coolgray-60"> 선택</span>
           )}
         </h3>
-        {description && <p className="break-keep text-body-xs lg:text-body-s text-coolgray-60">{description}</p>}
+        {description && (
+          <p className="break-keep text-body-xs lg:text-body-s text-coolgray-60 redesign:text-coolgray-90">
+            {description}
+          </p>
+        )}
       </div>
       {children}
       {error && (

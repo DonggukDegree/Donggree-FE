@@ -28,11 +28,7 @@ export function CampusExampleCards() {
     <>
       <ExampleCard title="오늘 날씨">
         <span className="member-card-big">4° / -3°</span>
-        <span className="member-card-sub mt-auto">
-          저녁엔 많이 추워요.
-          <br />
-          두꺼운 외투를 챙기세요
-        </span>
+        <span className="member-card-sub mt-auto">두꺼운 외투를 챙기세요</span>
       </ExampleCard>
       <ExampleCard title="열람실">
         <span className="member-card-big">132석 남음</span>

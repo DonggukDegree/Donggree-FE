@@ -62,8 +62,10 @@ export default function UploadPage() {
           PDF 업로드
         </p>
         <div className="flex flex-col items-center gap-3 text-center">
-          <p className="text-heading-6 lg:text-heading-4">취득교과목 영역별 분류표 PDF를 업로드해주세요</p>
-          <p className="text-body-s lg:text-heading-5 redesign:text-coolgray-60 redesign:lg:text-body-m">
+          <p className="text-heading-6 lg:text-heading-4 redesign:break-keep">
+            취득교과목 영역별 분류표 PDF를 업로드해주세요
+          </p>
+          <p className="text-body-s lg:text-heading-5 redesign:hidden">
             최초 1번만 업로드하면 재업로드 없이 졸업 판정이 가능합니다.
           </p>
         </div>
@@ -149,7 +151,7 @@ export default function UploadPage() {
               )}
             </div>
           </div>
-          <p className="text-body-s lg:text-body-l text-coolgray-60 max-lg:text-center redesign:text-left redesign:text-body-s">
+          <p className="text-body-s lg:text-body-l text-coolgray-60 redesign:text-coolgray-90 max-lg:text-center redesign:text-left redesign:text-body-s">
             동그리는 PDF에서 졸업 판정에 필요하지 않은 정보를 수집하지 않으며, 파일을 저장하지 않습니다.
           </p>
         </div>

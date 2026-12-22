@@ -177,7 +177,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
       </div>
 
       {evaluated.accuracyWarning && (
-        <p className="mb-4 text-body-s text-coolgray-60">
+        <p className="mb-4 text-body-s text-coolgray-60 redesign:text-coolgray-90">
           일부 복수전공, 부전공, 편입 요건은 아직 반영하지 못해요. 학과 기준도 함께 확인해 주세요.
         </p>
       )}

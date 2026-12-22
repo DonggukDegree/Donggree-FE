@@ -162,7 +162,7 @@ export default function RecordsBoard({ data }: { data: TGetUserReportsResult }) 
             </>
           }
         >
-          <p className="text-body-s text-coolgray-60">지금 나가면 고친 내용이 사라져요.</p>
+          <p className="text-body-m text-coolgray-90">지금 나가면 고친 내용이 사라져요.</p>
         </RoadmapSheet>
       )}
     </>

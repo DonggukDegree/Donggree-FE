@@ -43,7 +43,6 @@ export function GraduationCard({
     return (
       <HomeCard title="졸업까지" to="/upload" card="graduation" isWide>
         <span className="member-card-main">성적표를 올리고 남은 학점을 확인하세요</span>
-        <span className="member-card-sub">PDF 파일 하나면 돼요</span>
       </HomeCard>
     );
   }

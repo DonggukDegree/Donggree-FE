@@ -62,7 +62,9 @@ export default function CourseTabView({ courseTypes, previewDetails, selectedTab
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1 break-keep">
             <h3 className="text-heading-5 text-coolgray-90">영역별 이수 현황</h3>
-            <p className="text-body-s text-coolgray-60">아래에서 원하는 영역 탭을 클릭해 자세한 정보를 확인하세요.</p>
+            <p className="text-body-s text-coolgray-60 redesign:hidden">
+              아래에서 원하는 영역 탭을 클릭해 자세한 정보를 확인하세요.
+            </p>
           </div>
           {/* 성적 보기 토글: 제목 오른쪽. 글자를 눌러도 토글된다. */}
           <label className="shrink-0 flex items-center gap-2 cursor-pointer">

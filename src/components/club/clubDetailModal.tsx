@@ -262,7 +262,9 @@ function ClubInfoTab({ club }: { club: TClubDetail }) {
       {isGuest && (
         <section className="flex flex-col gap-2">
           <h3 className="text-heading-6 text-coolgray-90">운영진</h3>
-          <p className="text-body-s text-coolgray-60">운영진 정보는 로그인하면 볼 수 있어요.</p>
+          <p className="text-body-s text-coolgray-60 redesign:text-coolgray-90">
+            운영진 정보는 로그인하면 볼 수 있어요.
+          </p>
         </section>
       )}
       {!isGuest && club.officers.length > 0 && (

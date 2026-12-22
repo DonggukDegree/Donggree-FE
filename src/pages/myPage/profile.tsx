@@ -238,7 +238,7 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
               disabled={!memberTypeChangeable}
             />
             {memberTypeChangeable && (
-              <p className="break-keep text-body-xs text-coolgray-60">
+              <p className="break-keep text-body-xs text-coolgray-60 redesign:text-coolgray-90">
                 외부인은 동국대 학생 또는 교직원으로 바꿀 수 있어요. 바꾼 뒤에는 되돌릴 수 없어요.
               </p>
             )}
@@ -315,7 +315,7 @@ function MemberTypeStatus({ user }: { user: TUserInfo }) {
     ) : (
       <div className="flex max-w-80 flex-col items-center gap-2 lg:items-start">
         <Chip variant="unsatisfied" label="교직원 승인 대기" />
-        <p className="break-keep text-body-xs text-coolgray-60 max-lg:text-center">
+        <p className="break-keep text-body-xs text-coolgray-60 redesign:text-coolgray-90 max-lg:text-center">
           관리자 승인 후 교직원 자격으로 이용할 수 있어요. 고객지원에 문의해주세요.
         </p>
       </div>

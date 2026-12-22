@@ -11,6 +11,7 @@ import { Link, useLocation } from 'react-router-dom';
 import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
+import NotificationLink from '@/components/common/navigation/notificationLink';
 import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
@@ -149,6 +150,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             <Headset className="w-5 h-5" />
             <span>고객지원</span>
           </a>
+          {FEATURES.REDESIGN && <NotificationLink className="p-2 hover:text-primary-90" />}
           <Link
             to="/my-page"
             onClick={() => trackNav('my_page', 'top')}

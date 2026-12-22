@@ -22,7 +22,9 @@ export default function ClubFormPageLayout({
           <PageIcon name="clubs" />
           {title}
         </h1>
-        {subtitle && <p className="break-keep text-body-s lg:text-body-m text-coolgray-60">{subtitle}</p>}
+        {subtitle && (
+          <p className="break-keep text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">{subtitle}</p>
+        )}
       </div>
       {children}
     </div>

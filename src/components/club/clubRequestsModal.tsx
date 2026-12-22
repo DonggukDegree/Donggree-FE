@@ -77,7 +77,9 @@ export default function ClubRequestsModal({ onClose }: { onClose: () => void }) 
           {isLoading && <Loading variant="inline" />}
           {isError && <p className="py-10 text-center text-body-s text-coolgray-60">요청 내역을 불러오지 못했어요.</p>}
           {requests && requests.length === 0 && (
-            <p className="py-10 text-center text-body-s text-coolgray-60">아직 보낸 요청이 없어요.</p>
+            <p className="py-10 text-center text-body-s text-coolgray-60 redesign:text-coolgray-90">
+              아직 보낸 요청이 없어요.
+            </p>
           )}
           {requests && requests.length > 0 && (
             <ul className="flex flex-col divide-y divide-coolgray-20">

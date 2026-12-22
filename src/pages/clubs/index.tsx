@@ -234,7 +234,7 @@ export default function Clubs() {
             <PageIcon name="clubs" />
             동아리 쇼핑
           </h1>
-          <p className="break-keep text-body-s lg:text-body-m text-coolgray-60">
+          <p className="break-keep text-body-s lg:text-body-m text-coolgray-60 redesign:hidden">
             동국대생이 참여하는 동아리를 둘러보고, 모집 중인 곳에 바로 지원해보세요.
           </p>
         </div>
@@ -289,12 +289,12 @@ export default function Clubs() {
       </div>
 
       {isError && (
-        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">
+        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">
           동아리 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
         </p>
       )}
       {!isPending && !isError && clubs.length === 0 && (
-        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">
+        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">
           {favoritesOnly && favoriteIds.length === 0 ? (
             // 모바일·태블릿에서는 두 문장을 나눠 한 줄씩 보여준다.
             <>

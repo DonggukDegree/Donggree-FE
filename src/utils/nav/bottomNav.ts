@@ -20,7 +20,7 @@ export const BOTTOM_TABS: readonly TBottomTab[] = [
     name: '마이',
     path: '/my-page',
     target: 'my_page',
-    roots: ['/my-page', '/games', '/mystery', '/slitherlink', '/faq'],
+    roots: ['/my-page', '/games', '/mystery', '/slitherlink', '/faq', '/notifications'],
   },
 ];
 

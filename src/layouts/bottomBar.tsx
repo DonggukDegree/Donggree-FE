@@ -1,14 +1,14 @@
 /**
  * [공용] 모바일 바텀바와 상단 알림 버튼
  * lg 미만에서 상단 로고와 햄버거 메뉴를 대신한다. 누르면 물방울이 미끄러지고, 밀어서 놓으면 그 자리의 탭으로 간다.
- * 알림 버튼은 화면마다 오른쪽 위에 버튼이 있는 동글맵과 게임 화면에는 두지 않는다.
+ * 알림 버튼은 화면마다 오른쪽 위에 버튼이 있는 동글맵과 게임 화면, 알림 목록에는 두지 않는다.
  */
 import '@/layouts/bottomBar.css';
 
 import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 
+import NotificationLink from '@/components/common/navigation/notificationLink';
 import useBarVisibility from '@/hooks/nav/useBarVisibility';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { BOTTOM_TABS, findBottomTab, type TBottomTab } from '@/utils/nav/bottomNav';
@@ -38,7 +38,7 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
 };
-const ALARM_HIDDEN_ROOTS = ['/map', '/mystery', '/slitherlink'];
+const ALARM_HIDDEN_ROOTS = ['/map', '/mystery', '/slitherlink', '/notifications'];
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg
@@ -96,25 +96,13 @@ export default function BottomBar({ pathname }: { pathname: string }) {
 
   useEffect(() => lens.current?.aim(active), [active]);
 
-  const notify = () => {
-    trackEvent('notification_click');
-    toast('알림은 아직 지원하지 않는 기능이에요.', { id: 'notification-unavailable' });
-  };
-
   return (
     <>
       {hasAlarm && (
-        <button
-          type="button"
-          aria-label="알림"
-          onClick={notify}
+        <NotificationLink
           data-hidden={isHidden}
           className={`top-alarm liquid-glass top-3 right-4 z-45 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-coolgray-90 lg:hidden ${pathname === '/' ? 'fixed' : 'absolute'}`}
-        >
-          <Icon>
-            <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2.2 2.2 0 0 0 4 0" />
-          </Icon>
-        </button>
+        />
       )}
       <nav
         ref={barRef}

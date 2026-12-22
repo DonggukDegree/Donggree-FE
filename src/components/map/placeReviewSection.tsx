@@ -147,7 +147,7 @@ export default function PlaceReviewSection({ place }: { place: TPlaceDetail }) {
       ) : isError ? (
         <p className="py-4 text-center text-body-s text-coolgray-60">리뷰를 불러오지 못했어요.</p>
       ) : others.length === 0 && !myReview ? (
-        <p className="rounded-lg bg-coolgray-10 px-4 py-5 text-center text-body-s break-keep text-coolgray-60">
+        <p className="rounded-lg bg-coolgray-10 px-4 py-5 text-center text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90">
           아직 리뷰가 없어요. 첫 리뷰를 남겨주세요.
           <span className="mt-1 block font-semibold text-primary-60">{POINT_HINTS.firstReview(place.name)}</span>
         </p>
@@ -278,7 +278,7 @@ function DeleteReviewDialog({
           <h2 id="place-review-delete-title" className="text-heading-6 text-coolgray-90">
             리뷰를 삭제할까요?
           </h2>
-          <p className="break-keep text-body-s text-coolgray-60">
+          <p className="break-keep text-body-s text-coolgray-60 redesign:text-coolgray-90">
             삭제하면 되돌릴 수 없고, 이 장소에 리뷰를 다시 쓸 수 있어요.
           </p>
         </div>

@@ -46,7 +46,9 @@ export default function Games() {
             <PageIcon name="mini-games" />
             미니 게임
           </h1>
-          <p className="text-body-s lg:text-body-m text-coolgray-60">잠깐 쉬어 가며 한 판 즐겨 보세요</p>
+          <p className="text-body-s lg:text-body-m text-coolgray-60 redesign:hidden">
+            잠깐 쉬어 가며 한 판 즐겨 보세요
+          </p>
         </div>
       </div>
       <div className="game-list w-full flex flex-col lg:flex-row items-center justify-center">
@@ -63,7 +65,7 @@ export default function Games() {
               <game.Icon className="w-24 h-24 lg:w-36 lg:h-36 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105" />
               <div className="flex flex-col items-center gap-2 text-center">
                 <h2 className="text-heading-6 lg:text-heading-3 text-coolgray-90">{game.title}</h2>
-                <p className="text-body-s text-coolgray-60 break-keep">{game.description}</p>
+                <p className="text-body-s text-coolgray-60 redesign:text-coolgray-90 break-keep">{game.description}</p>
                 <span className="rounded-full bg-coolgray-10 px-3 py-1 text-body-xs text-coolgray-60">{game.tag}</span>
               </div>
             </Link>

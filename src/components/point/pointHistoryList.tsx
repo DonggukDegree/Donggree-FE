@@ -9,7 +9,7 @@ import { formatPointAmount, formatPointDate } from '@/utils/point/point';
 export default function PointHistoryList({ histories }: { histories: TPointHistory[] }) {
   if (histories.length === 0) {
     return (
-      <p className="w-full rounded-lg bg-coolgray-10 px-4 py-8 text-center text-body-s break-keep text-coolgray-60">
+      <p className="w-full rounded-lg bg-coolgray-10 px-4 py-8 text-center text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90">
         아직 적립된 포인트가 없어요. 동글맵에 장소를 등록하거나 리뷰를 남겨 보세요!
       </p>
     );

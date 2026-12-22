@@ -125,7 +125,10 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
             onChange={(event) => update({ alternative: event.target.value })}
             className={`${INPUT_CLASS} border-coolgray-20 focus:border-primary-60`}
           />
-          <p id="roadmap-alternative-hint" className="mt-1.5 break-keep text-[13px] leading-4.5 text-coolgray-60">
+          <p
+            id="roadmap-alternative-hint"
+            className="mt-1.5 break-keep text-[13px] leading-4.5 text-coolgray-60 redesign:hidden"
+          >
             수강신청 날 바로 볼 수 있게 과목 아래에 보여드려요.
           </p>
         </Field>

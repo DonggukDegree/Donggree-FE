@@ -43,6 +43,8 @@ import {
   Graduation,
   MyPage,
   Mystery,
+  Notifications,
+  NotificationSettings,
   OnBoarding,
   Points,
   Profile,
@@ -143,8 +145,11 @@ export const router = createBrowserRouter([
                 path: 'points',
                 element: tracked(<Points />),
               },
+              // 알림 설정과 알림 목록은 새 디자인과 함께 공개한다.
+              ...(FEATURES.REDESIGN ? [{ path: 'notifications', element: tracked(<NotificationSettings />) }] : []),
             ],
           },
+          ...(FEATURES.REDESIGN ? [{ path: 'notifications', element: tracked(<Notifications />) }] : []),
           {
             path: 'curriculum',
             element: tracked(<Curriculum />),

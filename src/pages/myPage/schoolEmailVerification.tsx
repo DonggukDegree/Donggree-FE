@@ -44,7 +44,7 @@ function VerificationComplete() {
       <div role="status" className="flex w-full flex-col items-center gap-3 text-center lg:gap-4">
         <h1 className="text-heading-4 lg:text-heading-2">인증 완료</h1>
         <p className="text-heading-6 lg:text-heading-4">학교 이메일 인증이 정상적으로 완료 되었어요.</p>
-        <p className="whitespace-pre-line text-body-s text-coolgray-60 lg:text-body-l">
+        <p className="whitespace-pre-line text-body-s text-coolgray-60 redesign:text-coolgray-90 lg:text-body-l">
           {'이제 동그리의 다양한 서비스를 사용할 수 있어요.\n사용하다가 미흡한 점이 있으면 고객지원에 문의해주세요.'}
         </p>
       </div>
