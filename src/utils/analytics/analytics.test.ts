@@ -10,6 +10,7 @@ let browser: {
   location: URL;
   history: { pushState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
   addEventListener: ReturnType<typeof vi.fn>;
+  sessionStorage: Pick<Storage, 'getItem' | 'setItem'>;
 };
 const events = () => browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'event');
 
@@ -18,12 +19,19 @@ beforeEach(async () => {
   vi.stubEnv('VITE_GA_ID', 'G-TEST');
   vi.stubEnv('PROD', true);
   vi.stubEnv('MODE', 'production');
+  const storage = new Map<string, string>();
   location = new URL('https://donggree.site/');
   browser = {
     dataLayer: [],
     location,
     history: { pushState: vi.fn(), replaceState: vi.fn() },
     addEventListener: vi.fn(),
+    sessionStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => {
+        storage.set(key, value);
+      },
+    },
   };
   vi.stubGlobal('window', browser);
   vi.stubGlobal('document', {
@@ -39,6 +47,28 @@ beforeEach(async () => {
 });
 
 describe('GA 발송 경계', () => {
+  it('운영 점검 탭은 학생으로 로그인해도 새로고침과 콜백에서 GA 이벤트를 보내지 않음', async () => {
+    const initialEvents = events().length;
+    vi.resetModules();
+    location.search = '?internal_test=1';
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+    analytics.syncAnalyticsIdentity('allowed', 31);
+    analytics.trackPageView('/', 'qa-home');
+    expect(browser.sessionStorage.getItem('internal_test')).toBe('1');
+    expect(events()).toHaveLength(initialEvents);
+
+    vi.resetModules();
+    location.pathname = '/graduation';
+    location.search = '';
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+    analytics.syncAnalyticsIdentity('allowed', 31);
+    analytics.trackPageView('/graduation', 'qa-report');
+    analytics.trackEvent('pdf_upload_failure', { status: 500 });
+    expect(events()).toHaveLength(initialEvents);
+  });
+
   it('동글맵 이벤트는 카테고리 코드만 보내고 장소명·PLACE 오류 코드 외 값은 버림', () => {
     location.pathname = '/map';
     analytics.trackEvent('place_select', { place_category: 'CAFE', place_name: '동국반점' });
