@@ -67,7 +67,7 @@ export default function SemesterRecommendations({
                   <span className="block text-base leading-5.5 font-semibold">{course.name}</span>
                   <span className="mt-0.5 block text-xs leading-4 text-coolgray-90 tabular-nums">
                     {courseTypeName(courseType)}
-                    {kind === 'REQUIRED' && ' 필수'}, {course.credits}학점
+                    {kind === 'REQUIRED' && ' 필수'} {course.credits}학점
                   </span>
                 </span>
                 <button

@@ -29,11 +29,11 @@ const describeRequired = (item: TRequirementItem, names: Map<string, string>) =>
 
 const isFilled = ({ item, left }: TItemProgress) => item.kind === 'AREA' && left === 0;
 
-const describe = ({ item, planned, left }: TItemProgress, names: Map<string, string>) => {
+const describe = ({ item, left }: TItemProgress, names: Map<string, string>) => {
   if (item.kind === 'REQUIRED') return describeRequired(item, names);
   if (left > 0) return `${left}학점 더 필요`;
   if (item.kind === 'AREA') return '다 채웠어요. 더 담아도 돼요';
-  return planned > 0 ? `선택, ${planned}학점 담음` : '선택';
+  return '선택';
 };
 
 export default function RequirementTray({
