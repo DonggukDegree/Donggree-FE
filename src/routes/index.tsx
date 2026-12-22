@@ -55,6 +55,7 @@ import PublicViewerRoute from '@/routes/publicViewerRoute';
 import ReportGate from '@/routes/reportGate';
 import StudentRoute from '@/routes/studentRoute';
 import TrackedPage from '@/routes/trackedPage';
+import { ADMIN_HOME_PATH } from '@/utils/auth/adminAccess';
 
 const tracked = (page: ReactNode) => <TrackedPage>{page}</TrackedPage>;
 
@@ -194,7 +195,7 @@ export const router = createBrowserRouter([
               {
                 path: 'admin',
                 children: [
-                  { index: true, element: <Navigate to="course-classifications" replace /> },
+                  { index: true, element: <Navigate to={ADMIN_HOME_PATH} replace /> },
                   {
                     path: 'course-classifications',
                     element: tracked(<AdminCourseClassifications />),

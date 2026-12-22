@@ -40,10 +40,10 @@ const isActiveNav = (pathname: string, path: string) => {
 };
 
 const ADMIN_NAV_ITEMS = [
+  { name: 'PDF 리포트 테스트', path: '/admin/report-preview' },
   { name: '과목 관리', path: '/admin/course-classifications' },
   { name: '졸업 요건 관리', path: '/admin/graduation-requirements' },
   { name: 'FAQ 관리', path: '/admin/faqs' },
-  { name: 'PDF 리포트 테스트', path: '/admin/report-preview' },
   { name: '신고 관리', path: '/admin/reports' },
   { name: '동아리 관리', path: '/admin/clubs' },
 ] as const;
