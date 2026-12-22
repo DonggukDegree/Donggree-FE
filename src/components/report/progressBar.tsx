@@ -11,11 +11,10 @@ interface IProgressBarProps {
 export default function ProgressBar({ progress, animate = true }: IProgressBarProps) {
   const clampedProgress = Math.round(Math.min(100, Math.max(0, progress)));
 
-  // max-w-full은 모바일 대응. 부모가 600px보다 넓은 PC에서는 그대로 w-150이다.
   return (
-    <div className="w-150 max-w-full bg-primary-30 rounded-full h-7 relative overflow-hidden">
+    <div className="w-full bg-primary-30 rounded-full h-6 lg:h-5 relative overflow-hidden">
       <div
-        className="h-7 rounded-full"
+        className="h-full rounded-full"
         style={{
           width: animate ? `${clampedProgress}%` : '0%',
           background: `linear-gradient(135deg, rgba(255,255,255,0.6) 0%, transparent 50%, rgba(255,113,36,0.3) 100%), var(--color-primary-60)`,

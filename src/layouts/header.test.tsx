@@ -62,3 +62,21 @@ it('관리자 화면 헤더는 메뉴 선택을 기록하지 않음', () => {
   mocks.pathname = '/admin/faqs';
   expect(collect(Header())).toHaveLength(0);
 });
+
+it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async () => {
+  const targets = () => {
+    clickAll();
+    return selected('top');
+  };
+  expect(targets()).not.toContain('roadmap');
+
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_ROADMAP', 'true');
+  const { default: FlaggedHeader } = await import('@/layouts/header');
+  vi.clearAllMocks();
+  collect(FlaggedHeader()).forEach((props) => {
+    if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
+  });
+  expect(selected('top').slice(0, 4)).toEqual(['home', 'graduation', 'roadmap', 'map']);
+  vi.unstubAllEnvs();
+});

@@ -10,6 +10,7 @@ let browser: {
   location: URL;
   history: { pushState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
   addEventListener: ReturnType<typeof vi.fn>;
+  sessionStorage: Pick<Storage, 'getItem' | 'setItem'>;
 };
 const events = () => browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'event');
 
@@ -18,12 +19,19 @@ beforeEach(async () => {
   vi.stubEnv('VITE_GA_ID', 'G-TEST');
   vi.stubEnv('PROD', true);
   vi.stubEnv('MODE', 'production');
+  const storage = new Map<string, string>();
   location = new URL('https://donggree.site/');
   browser = {
     dataLayer: [],
     location,
     history: { pushState: vi.fn(), replaceState: vi.fn() },
     addEventListener: vi.fn(),
+    sessionStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => {
+        storage.set(key, value);
+      },
+    },
   };
   vi.stubGlobal('window', browser);
   vi.stubGlobal('document', {
@@ -39,6 +47,28 @@ beforeEach(async () => {
 });
 
 describe('GA 발송 경계', () => {
+  it('운영 점검 탭은 학생으로 로그인해도 새로고침과 콜백에서 GA 이벤트를 보내지 않음', async () => {
+    const initialEvents = events().length;
+    vi.resetModules();
+    location.search = '?internal_test=1';
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+    analytics.syncAnalyticsIdentity('allowed', 31);
+    analytics.trackPageView('/', 'qa-home');
+    expect(browser.sessionStorage.getItem('internal_test')).toBe('1');
+    expect(events()).toHaveLength(initialEvents);
+
+    vi.resetModules();
+    location.pathname = '/graduation';
+    location.search = '';
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+    analytics.syncAnalyticsIdentity('allowed', 31);
+    analytics.trackPageView('/graduation', 'qa-report');
+    analytics.trackEvent('pdf_upload_failure', { status: 500 });
+    expect(events()).toHaveLength(initialEvents);
+  });
+
   it('동글맵 이벤트는 카테고리 코드만 보내고 장소명·PLACE 오류 코드 외 값은 버림', () => {
     location.pathname = '/map';
     analytics.trackEvent('place_select', { place_category: 'CAFE', place_name: '동국반점' });
@@ -258,13 +288,24 @@ describe('GA 발송 경계', () => {
   it('성적표 제출 이전 단계 이벤트는 한국어 라벨과 함께 보내고 파일 정보는 버림', () => {
     location.pathname = '/upload';
     analytics.trackPageView('/upload', 'upload');
+    analytics.trackEvent('pdf_upload_ndrims_click');
+    analytics.trackEvent('pdf_upload_guide_click');
     analytics.trackEvent('pdf_upload_picker_open', { file_name: '성적표_홍길동.pdf' });
     analytics.trackEvent('pdf_upload_picker_cancel');
     analytics.trackEvent('pdf_upload_file_selected', { file_name: '성적표_홍길동.pdf', file_size: 1024 });
+    analytics.trackEvent('pdf_upload_file_remove', { file_name: '성적표_홍길동.pdf' });
     const payload = (name: string) => events().find((event) => event[1] === name)?.[2] as Record<string, unknown>;
+    expect(payload('pdf_upload_ndrims_click')).toMatchObject({
+      event_label_ko: '성적표 업로드 화면 nDRIMS 바로가기 클릭',
+    });
+    expect(payload('pdf_upload_guide_click')).toMatchObject({
+      event_label_ko: '성적표 업로드 화면 다운로드 방법 보기 클릭',
+    });
     expect(payload('pdf_upload_picker_open')).toMatchObject({ event_label_ko: '성적표 파일 선택창 열기' });
     expect(payload('pdf_upload_picker_cancel')).toMatchObject({ event_label_ko: '성적표 파일 선택 취소' });
     expect(payload('pdf_upload_file_selected')).toMatchObject({ event_label_ko: '성적표 PDF 파일 선택 완료' });
+    expect(payload('pdf_upload_file_remove')).toMatchObject({ event_label_ko: '성적표 선택한 파일 삭제' });
+    expect(payload('pdf_upload_file_remove')).not.toHaveProperty('file_name');
     expect(payload('pdf_upload_picker_open')).not.toHaveProperty('file_name');
     expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_name');
     expect(payload('pdf_upload_file_selected')).not.toHaveProperty('file_size');

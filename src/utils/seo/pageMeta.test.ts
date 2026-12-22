@@ -76,6 +76,7 @@ describe('주소별 검색 정보', () => {
     [
       '/login',
       '/graduation',
+      '/roadmap',
       '/my-page',
       '/admin',
       '/no-such-page',

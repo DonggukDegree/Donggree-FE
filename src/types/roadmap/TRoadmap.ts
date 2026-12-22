@@ -1,0 +1,78 @@
+import type { TCommonResponse } from '@/types/common';
+
+// GET·PUT /api/roadmap. 계획은 통째로 저장하고, 판정 결과는 서버가 저장 성적표에 계획을 더해 계산한다.
+
+// 학기. 계절학기는 2027-하(여름), 2027-동(겨울)이다.
+export type TRoadmapSemester = {
+  id: string;
+  goal: number | null; // 직접 정한 목표 학점. 자동으로 나누면 null
+  goalOrder: number | null; // 목표를 직접 정한 순서
+  added: boolean; // 기본 학기가 아니라 직접 추가한 학기인지
+};
+
+export type TRoadmapCourse = {
+  id: string;
+  requirementKey: string; // required:FIRST_MAJOR:CSE4066 / area:COMMON_GENERAL:리더십 / free:FIRST_MAJOR
+  semester: string;
+  name: string;
+  courseCode: string;
+  alternative: string;
+  credits: number;
+  english: boolean;
+};
+
+export type TRoadmapPlan = {
+  semesters: TRoadmapSemester[];
+  courses: TRoadmapCourse[];
+  checkedKeys: string[];
+};
+
+export type TRequirementKind = 'REQUIRED' | 'AREA' | 'FREE';
+
+export type TRequirementItem = {
+  key: string;
+  kind: TRequirementKind;
+  name: string;
+  remainingCredits: number; // 영역 요건의 남은 학점. 그 밖에는 0
+  areaNames: string[];
+  prerequisiteKeys: string[]; // 먼저 들어야 하는 남은 필수 과목
+};
+
+export type TRequirementGroup = {
+  courseType: string;
+  name: string;
+  remainingCredits: number; // 성적표 기준. 계획은 반영하지 않는다.
+  items: TRequirementItem[];
+};
+
+export type TRequirementCheck = { key: string; name: string; satisfied: boolean };
+
+export type TCourseCodeStatus =
+  | 'NONE'
+  | 'CONFIRMED'
+  | 'UNREGISTERED'
+  | 'OTHER_TYPE'
+  | 'REQUIRED_COURSE'
+  | 'COMPLETED'
+  | 'SEMESTER_COMPLETED'
+  | 'DUPLICATED';
+
+export type TCourseResult = {
+  id: string;
+  codeStatus: TCourseCodeStatus;
+  classifiedAs: string | null;
+  warnings: string[];
+};
+
+export type TRoadmap = {
+  plan: TRoadmapPlan;
+  earnedCredits: number;
+  targetCredits: number;
+  completedSemesters: number; // 성적표의 등록 정규학기 수. 계절학기는 빼고 센다
+  groups: TRequirementGroup[];
+  checks: TRequirementCheck[];
+  courseResults: TCourseResult[];
+  accuracyWarning: boolean;
+};
+
+export type TRoadmapResponse = TCommonResponse<TRoadmap>;
