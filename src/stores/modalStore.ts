@@ -7,6 +7,7 @@
  *  - mapOnboarding: 동글맵 첫 방문 튜토리얼·? 버튼 다시 보기(둘 다 닫기 가능) / clubGuide: 동아리 쇼핑 사용 설명
  *  - loginPrompt: 동글맵·동아리 쇼핑 비회원 로그인 유도(닫기 없음, 화면을 떠날 때만 닫힘)
  *  - fenceResult: 울타리치기 완성 결과·통계(결과 없이 열면 통계만) / fenceHelp: 울타리치기 게임 방법
+ *  - install: 홈 화면에 추가 안내(홈에서 저절로 또는 마이에서)
  */
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { create } from 'zustand';
@@ -31,7 +32,11 @@ type TModalType =
   | 'mysteryHelp'
   | 'mysteryResult'
   | 'fenceHelp'
-  | 'fenceResult';
+  | 'fenceResult'
+  | 'install';
+
+// 홈 화면에 추가 안내를 연 곳. 클릭 기록에 붙인다.
+export type TInstallTrigger = 'home' | 'my_page';
 
 interface IAlertContent {
   analyticsDisplayId?: string;
@@ -86,6 +91,7 @@ interface IModalState {
   fenceNewGame: (() => void) | null; // 결과 없이 통계만 열어도 새 판을 시작할 수 있게 따로 둔다
   alertContent: IAlertContent | null;
   confirmContent: IConfirmContent | null;
+  installTrigger: TInstallTrigger;
 }
 
 interface IModalActions {
@@ -106,6 +112,7 @@ interface IModalActions {
   openFenceResult: (content: IFenceResultContent | null, onNewGame?: () => void) => void;
   updateFenceResult: (attemptId: symbol, patch: TFenceResultConfirmation) => void;
   closeFenceResult: () => void;
+  openInstall: (trigger: TInstallTrigger) => void;
 }
 
 const initialState: IModalState = {
@@ -118,6 +125,7 @@ const initialState: IModalState = {
   fenceNewGame: null,
   alertContent: null,
   confirmContent: null,
+  installTrigger: 'home',
 };
 
 export const useModalStore = create<IModalState & IModalActions>((set) => ({
@@ -152,5 +160,6 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
     ),
   closeFenceResult: () =>
     set((state) => (state.type === 'fenceResult' || state.type === 'fenceHelp' ? initialState : state)),
+  openInstall: (trigger) => set({ ...initialState, type: 'install', installTrigger: trigger }),
   closeModal: () => set(initialState),
 }));

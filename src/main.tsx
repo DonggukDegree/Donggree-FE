@@ -14,6 +14,7 @@ import AppToaster from '@/components/common/feedback/appToaster';
 import ErrorBoundary from '@/components/common/feedback/errorBoundary';
 import { QUERY_CLIENT_DEFAULT_OPTIONS } from '@/constants/queryOptions';
 import { observeAnalyticsIdentity } from '@/hooks/useAnalyticsIdentity';
+import { initInstall } from '@/stores/installStore';
 import { initGA } from '@/utils/analytics/analytics';
 import { initWebVitals } from '@/utils/analytics/webVitals';
 import { applyTheme, readThemeMode, resolveTheme } from '@/utils/theme';
@@ -27,6 +28,8 @@ initGA();
 observeAnalyticsIdentity(queryClient);
 // 실사용자 웹 성능은 처음 연 화면 기준으로 잰다. 라우터가 주소를 바꾸기 전에 기록해 둔다.
 void initWebVitals(window.location.pathname);
+
+initInstall();
 
 // 다크 모드에서 첫 화면이 하얗게 번쩍이지 않도록 렌더 전에 한 번 적용한다.
 applyTheme(

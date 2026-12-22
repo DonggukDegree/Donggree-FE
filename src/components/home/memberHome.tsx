@@ -13,6 +13,7 @@ import { useClubs } from '@/hooks/club/useClubQueries';
 import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
 import useDayTime from '@/hooks/home/useDayTime';
 import useMysteryToday from '@/hooks/mystery/useMysteryToday';
+import useInstallGuide from '@/hooks/pwa/useInstallGuide';
 import useReportSummary from '@/hooks/report/useReportSummary';
 import useUserReports from '@/hooks/report/useUserReports';
 import useSurveyPrompt from '@/hooks/survey/useSurveyPrompt';
@@ -39,6 +40,7 @@ const MYSTERY_TEXT: Record<TMysteryToday['status'], string> = {
 
 export default function MemberHome({ user }: { user: TUserInfo }) {
   useSurveyPrompt();
+  useInstallGuide();
   useEffect(() => {
     finishHomeShell();
   }, []);

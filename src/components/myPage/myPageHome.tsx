@@ -12,6 +12,8 @@ import ThemeSetting from '@/components/myPage/themeSetting';
 import { MEMBER_TYPE_LABELS } from '@/constants/memberType';
 import usePointSummary from '@/hooks/point/usePointSummary';
 import useUserInfo from '@/hooks/user/useUserInfo';
+import { useInstallMethod } from '@/stores/installStore';
+import { useModalStore } from '@/stores/modalStore';
 import { formatPoints } from '@/utils/point/point';
 
 interface IMyPageHomeProps {
@@ -40,6 +42,8 @@ const Row = ({ to, children }: { to: string; children: ReactNode }) => (
 export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageHomeProps) {
   const { data: user } = useUserInfo();
   const { data: pointSummary } = usePointSummary();
+  const canInstall = useInstallMethod() !== null;
+  const openInstall = useModalStore((state) => state.openInstall);
   const isStudent = user?.memberType === 'STUDENT' || user?.memberType === 'SUPER_ADMIN';
 
   return (
@@ -78,6 +82,12 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
             <Row to="/my-page/notifications">알림 설정</Row>
             {isStudent && <Row to="/my-page/academic-records">내 학업 정보 관리</Row>}
             {isStudent && <Row to="/upload">성적표 새로 올리기</Row>}
+            {canInstall && (
+              <button type="button" onClick={() => openInstall('my_page')} className={`${ROW_CLASS} lg:hidden`}>
+                홈 화면에 추가
+                <Arrow />
+              </button>
+            )}
             {onAdmin && (
               <button type="button" onClick={onAdmin} className={ROW_CLASS}>
                 관리자 화면 전환
