@@ -251,7 +251,7 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
           <div
             ref={tabRef}
             data-report-section="details"
-            className={`${SECTION_CLASS} @container scroll-mt-20 @5xl:col-start-2 ${tabInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+            className={`${SECTION_CLASS} ${FEATURES.REDESIGN ? '@container' : ''} @5xl:col-start-2 ${tabInView ? 'animate-fade-in-up' : 'opacity-0'}`}
           >
             <div ref={detailRef} className="scroll-mt-24" />
             <CourseTabView
