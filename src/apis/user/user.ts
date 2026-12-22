@@ -10,7 +10,7 @@ export const getUserInfo = async (options: { signal?: AbortSignal; passiveAuth?:
 };
 
 // 프로필 수정 (학번·이름·닉네임·외부인의 회원 유형 변경). 본인 인증 후 학번/이름 변경 시 409(USER409_3),
-// 학번 중복 시 409(USER409_2), 바꿀 수 없는 회원 유형 변경 시 409.
+// 바꿀 수 없는 회원 유형 변경 시 409.
 export const patchProfile = async (body: TPatchProfileRequest) => {
   const { data } = await axiosInstance.patch<TCommonResponse<TRawUserInfo>>('/api/users/me', body);
   return normalizeUserInfo(data.result);

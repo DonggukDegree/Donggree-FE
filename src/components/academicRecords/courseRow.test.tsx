@@ -38,3 +38,23 @@ describe('성적 표시', () => {
     expect(view).toContain(label);
   });
 });
+
+describe('기준 학과를 바꾼 과목의 원래 이수 구분', () => {
+  const view = (patch: Partial<TEditCourse>) =>
+    renderToStaticMarkup(
+      <CourseRow
+        course={{ ...course, ...patch }}
+        hasDualMajor1={false}
+        editMode={false}
+        isSaving={false}
+        onChange={() => {}}
+        onRemove={() => {}}
+      />,
+    );
+
+  it('달라진 과목에만 표시하고, 다시 전공으로 고르면 숨긴다', () => {
+    expect(view({ category: '일교', originalCategory: '전공' })).toContain('원래 전공');
+    expect(view({ category: '전공', originalCategory: '전공' })).not.toContain('원래');
+    expect(view({ category: '일교', originalCategory: null })).not.toContain('원래');
+  });
+});

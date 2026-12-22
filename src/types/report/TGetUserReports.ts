@@ -8,6 +8,9 @@ export type TReportMeta = {
   admissionYear: number; // 입학년도(교육과정 적용년도)
   collegeName: string | null; // 소속 단과대학명 (학과 연결 실패 시 PDF 원문, 원문도 없으면 null)
   department: string | null; // 전공 학과명 (학과 연결 실패 시 PDF 원문, 원문도 없으면 null)
+  reportDepartmentId: number | null; // 졸업 요건 기준으로 직접 고른 학과 (바꾸지 않았으면 아래 이름과 함께 null)
+  reportCollegeName: string | null;
+  reportDepartment: string | null;
   subMajor1: string | null; // 제1부전공 학과명 (없으면 null)
   subMajor2: string | null; // 제2부전공 학과명 (없으면 null)
   dualMajor1: string | null; // 제1복수전공 학과명 (없으면 null)
@@ -29,6 +32,7 @@ export type TTranscriptRecord = {
   courseName: string; // 교과목명
   credits: number; // 학점
   courseType: string; // 이수 구분 (PDF 원시 문자열: 전공/공교/일교 등)
+  originalCourseType: string | null; // 기준 학과를 바꾸기 전의 이수 구분 (달라진 적 없으면 null)
   areaName: string | null; // 이수 영역명 (없으면 null)
   grade: string; // 성적 (A+, A0, ... P, NP)
   retake: boolean; // 재수강 여부

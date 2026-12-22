@@ -1,4 +1,5 @@
 import type { TCommonResponse } from '@/types/common';
+import type { TDepartmentOption } from '@/types/department';
 
 // GET·PUT /api/roadmap. 계획은 통째로 저장하고, 판정 결과는 서버가 저장 성적표에 계획을 더해 계산한다.
 
@@ -64,6 +65,14 @@ export type TCourseResult = {
   warnings: string[];
 };
 
+// 성적표 없이 학과를 직접 골라 쓰는 신입생
+export type TFreshman = {
+  admissionYear: number;
+  departmentId: number;
+  collegeName: string;
+  departmentName: string;
+};
+
 export type TRoadmap = {
   plan: TRoadmapPlan;
   earnedCredits: number;
@@ -73,9 +82,14 @@ export type TRoadmap = {
   checks: TRequirementCheck[];
   courseResults: TCourseResult[];
   accuracyWarning: boolean;
+  freshman: TFreshman | null; // 성적표가 있는 학생은 null
 };
 
 export type TRoadmapResponse = TCommonResponse<TRoadmap>;
+
+// GET /api/roadmap/departments. 해당 학번의 졸업 요건이 아직 없으면 빈 목록이다.
+export type TRoadmapDepartments = { admissionYear: number; departments: TDepartmentOption[] };
+export type TRoadmapDepartmentsResponse = TCommonResponse<TRoadmapDepartments>;
 
 // GET /api/roadmap/recommendations. 인원수는 받지 않고, 과목은 많이 들은 순서다.
 export type TRecommendedCourse = {

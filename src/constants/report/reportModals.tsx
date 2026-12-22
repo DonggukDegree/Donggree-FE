@@ -63,6 +63,13 @@ export const OWNER_MISMATCH_MODAL: TReportModalContent = {
   description: `사용자 정보를 잘못 입력했다면 마이페이지에서 수정해주세요.\n다른 문제가 있다면 고객지원에 문의해주세요.`,
 };
 
+/** 다른 계정에서 이미 본인 인증한 학번 (USER409_2) */
+export const STUDENT_ID_VERIFIED_ELSEWHERE_MODAL: TReportModalContent = {
+  title: '이미 다른 계정에서 인증한 학번이에요',
+  subtitle: '한 학번은 한 계정에서만 본인 인증할 수 있어요.',
+  description: `전에 가입한 계정이 있다면 그 계정으로 로그인해주세요.\n본인이 인증한 적이 없다면 고객지원에 문의해주세요.`,
+};
+
 /**
  * 성적표는 저장됐지만 졸업 리포트를 판정할 수 없는 경우(GRADUATION404_2의 세부 사유).
  * 업로드 실패와 혼동하지 않도록 저장 사실을 먼저 알린다.
@@ -92,6 +99,7 @@ export const TRANSCRIPT_ERROR_MODAL: Record<string, TReportModalContent> = {
   TRANSCRIPT400_2: PDF_READ_FAILED_MODAL,
   TRANSCRIPT400_3: UNSUPPORTED_CURRICULUM_MODAL,
   USER403_1: OWNER_MISMATCH_MODAL,
+  USER409_2: STUDENT_ID_VERIFIED_ELSEWHERE_MODAL,
 };
 
 // ── 리포트는 만들었지만 부정확할 수 있는 경우 ──────────────────

@@ -25,6 +25,7 @@ const SECTION_CLASS = 'min-w-0 rounded-lg border border-coolgray-20 bg-white p-4
 
 interface IGraduationReportProps {
   data: TGetReportSummaryResult;
+  reportDepartment?: string | null; // 학생이 직접 고른 졸업 요건 기준 학과. 성적표의 학과 그대로면 없다.
   // 미리보기는 실제 화면의 버튼을 유지하고, 동작은 필요한 시연 콜백으로 바꿀 수 있다.
   preview?: {
     details: TReportPreviewDetails;
@@ -34,7 +35,7 @@ interface IGraduationReportProps {
   };
 }
 
-export default function GraduationReport({ data, preview }: IGraduationReportProps) {
+export default function GraduationReport({ data, reportDepartment, preview }: IGraduationReportProps) {
   const navigate = useNavigate();
   const openAlert = useModalStore((state) => state.openAlert);
   const isPreview = preview !== undefined;
@@ -114,6 +115,18 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
           >
             <Chart className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
             <h2 className="text-heading-4 lg:text-heading-2 text-coolgray-90">나의 학업 리포트</h2>
+            {reportDepartment && (
+              <p className="text-center text-body-s break-keep text-coolgray-60 lg:text-body-m">
+                <b className="font-semibold text-primary-90">{reportDepartment}</b> 졸업 요건으로 보고 있어요.
+                <button
+                  type="button"
+                  onClick={() => navigate('/my-page/academic-records')}
+                  className="min-h-10 cursor-pointer px-2 font-semibold underline underline-offset-3"
+                >
+                  학과 바꾸기
+                </button>
+              </p>
+            )}
           </div>
 
           {/* 달성률 */}

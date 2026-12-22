@@ -42,6 +42,12 @@ export const earliestSemester = (today: Date) => {
   return upcomingSemester(today);
 };
 
+// 계획을 시작할 학기. 신입생은 입학하는 1학기부터 세우고, 재학생은 오늘 날짜에 맞춘다.
+export const planningStart = (today: Date, freshmanYear?: number) =>
+  freshmanYear
+    ? { upcoming: `${freshmanYear}-1`, earliest: `${freshmanYear}-1` }
+    : { upcoming: upcomingSemester(today), earliest: earliestSemester(today) };
+
 export const followingRegularSemester = (id: string) => {
   const { year, term } = split(id);
   return term === '1' || term === '하' ? `${year}-2` : `${year + 1}-1`;

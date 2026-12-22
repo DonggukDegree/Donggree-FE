@@ -50,12 +50,6 @@ export default function useOnboarding() {
         return;
       }
 
-      // 학번 중복은 제출 시점에만 알 수 있으므로 토스트로 안내한다.
-      if (code === ERROR_CODE.DUPLICATE_STUDENT_ID) {
-        toast.error('이미 가입한 학번입니다.');
-        return;
-      }
-
       // 그 외(회원 없음 등 예기치 못한 경우)는 서버 메시지를 토스트로 안내한다.
       toast.error(getErrorMessage(error) ?? '온보딩 처리 중 오류가 발생했어요.');
     },
