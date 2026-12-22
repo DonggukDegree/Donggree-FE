@@ -1,7 +1,7 @@
 /**
  * [관리자 > 신고 관리 > 회원] 회원 상세
  * 아래 회원 목록(학번·이름·닉네임 검색, 정지 중 필터)에서 고른 회원을 보여준다.
- * 왼쪽은 프로필(닉네임·이름·학번·소속·회원 유형·가입일·학교 이메일 인증)·동작 버튼·정지 이력, 오른쪽은 포인트·등록 장소·
+ * 왼쪽은 프로필(닉네임·이름·학번·소속·담당 학과(교직원)·회원 유형·가입일·학교 이메일 인증)·동작 버튼·정지 이력, 오른쪽은 포인트·등록 장소·
  * 리뷰·받은 신고 숫자 카드와 최근 포인트 내역이다. 전체 폭에 버튼이 길게 늘어나지 않도록 버튼은 내용 폭으로 둔다.
  * 신고와 별개로 정지(일수 입력)하거나, 정지 중인 회원을 언제든 해제할 수 있다. 승인 대기 교직원은 확인 후 교직원으로 승인한다.
  * 등록 장소·리뷰 수·학교 이메일 인증은 이전 서버 응답에 없을 수 있어 없으면 "-"로 보여준다.
@@ -127,6 +127,10 @@ function MemberProfile({ memberId, detail }: { memberId: number; detail: TAdminM
         <AdminInfoRow label="닉네임">{member.nickname ?? '-'}</AdminInfoRow>
         <AdminInfoRow label="학번">{member.studentId ?? '-'}</AdminInfoRow>
         <AdminInfoRow label="소속">{affiliation}</AdminInfoRow>
+        {/* 교직원이 가입할 때 직접 적은 값. 소속은 성적표에서 오므로 교직원은 비어 있다. */}
+        {detail.memberType === 'STAFF' && (
+          <AdminInfoRow label="담당 학과">{detail.staffDepartment ?? '-'}</AdminInfoRow>
+        )}
         <AdminInfoRow label="가입일">{formatAdminDateTime(detail.joinedAt)}</AdminInfoRow>
         <AdminInfoRow label="학교 이메일">{schoolEmailText(detail.schoolEmailVerified)}</AdminInfoRow>
       </dl>

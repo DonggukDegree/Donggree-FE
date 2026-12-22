@@ -24,3 +24,14 @@ export const validateNickname = (value: string): string => {
   if (trimmed.length > 8) return '*닉네임은 8자 이하로 입력해주세요.';
   return '';
 };
+
+// 교직원 담당 학과: 필수, 100자 이하 자유 입력
+export const STAFF_DEPARTMENT_MAX_LENGTH = 100;
+export const validateStaffDepartment = (value: string): string => {
+  const trimmed = value.trim();
+  if (!trimmed) return '*담당 학과를 입력해주세요.';
+  if (trimmed.length > STAFF_DEPARTMENT_MAX_LENGTH) {
+    return `*담당 학과는 ${STAFF_DEPARTMENT_MAX_LENGTH}자 이하로 입력해주세요.`;
+  }
+  return '';
+};

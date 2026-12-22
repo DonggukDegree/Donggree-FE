@@ -6,4 +6,5 @@ export type TPostOnboardingRequest = {
   memberType: TSelectableMemberType;
   studentId: string | null;
   name: string;
+  staffDepartment: string | null; // 교직원이 적은 담당 학과(100자 이하). 교직원이 아니면 null
 };
