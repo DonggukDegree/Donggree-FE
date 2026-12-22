@@ -462,6 +462,13 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  // PC에서는 떠 있는 동안 뒤 페이지가 스크롤되지 않게 막는다. 함께 뜨는 로그인 유도 모달이 body의 overflow 스타일을
+  // 저장했다 되돌리므로, 닫히는 순서와 상관없이 잠금이 남지 않도록 스타일 대신 클래스로 건다.
+  useEffect(() => {
+    document.body.classList.add('lg:overflow-hidden');
+    return () => document.body.classList.remove('lg:overflow-hidden');
+  }, []);
+
   return (
     <div
       className={`fixed inset-0 ${isLoginPromptOpen ? 'z-30' : 'z-50'} flex items-end justify-center bg-overlay lg:items-center lg:p-6`}
@@ -469,13 +476,14 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      {/* 시트 위치가 소수점 픽셀에 걸리면 사진 위로 흰 배경이 한 줄 비친다(iOS). 맨 위 1rem은 배경을 비우고 내용이 직접 흰색을 깐다. */}
+      {/* 시트 위치가 소수점 픽셀에 걸리면 사진 위로 흰 배경이 한 줄 비친다(iOS). 맨 위 1rem은 배경을 비우고 내용이 직접 흰색을 깐다.
+          PC에서는 끝에서 튕기며 사진 위로 흰 배경이 드러나지 않도록 튕김을 끈다. */}
       <div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="club-detail-title"
-        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,white_1rem)] lg:rounded-2xl"
+        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,white_1rem)] lg:overscroll-none lg:rounded-2xl"
       >
         <button
           type="button"
