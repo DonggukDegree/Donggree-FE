@@ -70,9 +70,12 @@ export const EVENT_NAMES = {
   login_success: '로그인 성공',
   login_failure: '로그인 실패',
   // 제출 이전 단계: 선택창 열기 → 정상 PDF 선택(또는 취소) → 제출 시작. 검증 차단은 error_shown 파라미터로 구분한다.
+  pdf_upload_ndrims_click: '성적표 업로드 화면 nDRIMS 바로가기 클릭',
+  pdf_upload_guide_click: '성적표 업로드 화면 다운로드 방법 보기 클릭',
   pdf_upload_picker_open: '성적표 파일 선택창 열기',
   pdf_upload_picker_cancel: '성적표 파일 선택 취소',
   pdf_upload_file_selected: '성적표 PDF 파일 선택 완료',
+  pdf_upload_file_remove: '성적표 선택한 파일 삭제',
   pdf_upload_start: '성적표 제출 시작',
   pdf_upload: '성적표 처리·저장 성공',
   pdf_upload_failure: '성적표 제출·처리 실패',
