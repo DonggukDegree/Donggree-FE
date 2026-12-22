@@ -27,6 +27,9 @@ export default function AdminFaqs() {
 
         {/* 작성 가이드. 글의 품질이 화면 품질을 그대로 결정하므로 폼 위에 상주시킨다. */}
         <div className="flex flex-col gap-3 rounded-2xl border border-primary-60/20 bg-white p-8 shadow-sm">
+          <p className="text-body-m font-bold text-primary-90">
+            * 교직원 계정도 FAQ 작성이 가능합니다. 반복적으로 문의가 들어오는 질문이 있다면 업로드해주세요.
+          </p>
           <p className="text-body-l text-primary-90">작성 가이드</p>
 
           <div className="flex flex-col gap-2 text-body-m text-coolgray-90">

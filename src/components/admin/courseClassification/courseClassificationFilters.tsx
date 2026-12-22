@@ -1,6 +1,6 @@
 /**
  * [관리자 > 과목 관리] 과목 분류 필터 바
- * 페이지 하단 '과목 분류 목록' 바로 위에 가로로 길게 놓인다.
+ * '과목 분류 목록' 카드 안에서 제목과 표 사이에 제목 없이 놓인다.
  * 이수구분·이수 영역(다중 선택)과 입학년도로 조회 조건을 만들고,
  * '필터 적용'을 눌렀을 때만 useCourseClassificationEditor가 목록을 다시 조회한다.
  */
@@ -39,12 +39,7 @@ export default function CourseClassificationFilters({
   const areaTypeOptions = areaTypes.map((areaType) => ({ value: areaType.id, label: areaType.areaName }));
 
   return (
-    <AdminFilterBar
-      title="과목 분류 필터"
-      description="조회 조건을 선택한 뒤 필터를 적용합니다. (다중 선택 가능, 미선택 시 전체)"
-      onApply={onApply}
-      onReset={onReset}
-    >
+    <AdminFilterBar onApply={onApply} onReset={onReset}>
       <FilterField label="이수 구분" className="min-w-48 flex-1">
         <MultiSelectDropdown
           options={courseTypeOptions}
