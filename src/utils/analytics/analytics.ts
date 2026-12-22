@@ -48,6 +48,7 @@ let identity: 'pending' | 'allowed' | 'excluded' = 'pending';
 let consent = true; // 현재 동의 UI는 없다. 향후 철회 연동 시 false로 전환한다.
 let initialized = false;
 let guarded = false;
+let internalTestSession = false;
 let callbackSanitized = false;
 let pending: TPendingEvent[] = [];
 let visitKey = '';
@@ -60,6 +61,7 @@ const enabledEnvironment = () =>
   import.meta.env.PROD &&
   import.meta.env.MODE === 'production' &&
   typeof window !== 'undefined' &&
+  !internalTestSession &&
   window.location.protocol === 'https:' &&
   ['donggree.site', 'www.donggree.site'].includes(window.location.hostname);
 export const isExcludedPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
@@ -121,11 +123,30 @@ const pageParams = (path = window.location.pathname) => ({
   page_name_ko: pageName(path) ?? '페이지를 찾을 수 없음',
 });
 
+// 운영 점검을 시작한 탭만 제외한다. 새로고침과 카카오 로그인 왕복에서 상태를 유지한다.
+const prepareInternalTestSession = () => {
+  const url = new URL(window.location.href);
+  const key = 'internal_test';
+  const mode = url.searchParams.get(key);
+  if (mode === '1') internalTestSession = true;
+  try {
+    if (mode === '1') window.sessionStorage.setItem(key, '1');
+    else internalTestSession = window.sessionStorage.getItem(key) === '1';
+    if (mode === '1') {
+      url.searchParams.delete(key);
+      window.history.replaceState(window.history.state, '', url);
+    }
+  } catch {
+    // 저장소가 차단돼도 현재 문서에서 시작한 점검은 계속 제외한다.
+  }
+};
+
 /** 초기 준비만 수행한다. 권한 확인 전에는 외부 스크립트도 로드하지 않는다. */
 export const initGA = () => {
   disable(true);
   if (guarded || typeof window === 'undefined') return;
   guarded = true;
+  prepareInternalTestSession();
   document.title = pageParams().page_title;
   // 실제 주소 변경 전에 차단한다. 허용은 전역 동기화 이후에만 한다.
   for (const method of ['pushState', 'replaceState'] as const) {
