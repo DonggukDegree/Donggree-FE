@@ -46,7 +46,7 @@ export default function PlaceInfoEditForm({ place, onClose }: IPlaceInfoEditForm
       >
         <div className="flex flex-col gap-1 rounded-lg bg-coolgray-10 px-4 py-3">
           <p className="text-body-xs text-coolgray-60">
-            {category.emoji} {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
+            {category.emoji} {category.label} &gt; {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
           </p>
           <p className="break-keep text-button-m text-coolgray-90">{place.name}</p>
         </div>

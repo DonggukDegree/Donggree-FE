@@ -15,8 +15,8 @@ import { useBookmarkedPlaceIds } from '@/hooks/place/usePlaceBookmarks';
 import type { TPlaceSummary } from '@/types/place/TPlace';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { guardGuestAction, promptLogin } from '@/utils/auth/loginPrompt';
+import { formatPlaceCategoryPath } from '@/utils/place/place';
 import { pickBookmarkedPlaces } from '@/utils/place/placeShare';
-import { getPlaceCategoryLabel } from '@/utils/seo/placePageMeta';
 
 interface IPlaceBookmarkPopoverProps {
   places: TPlaceSummary[];
@@ -104,7 +104,7 @@ export default function PlaceBookmarkPopover({ places, onSelect }: IPlaceBookmar
                     </span>
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-body-s text-coolgray-90">{place.name}</span>
-                      <span className="truncate text-body-xs text-coolgray-60">{getPlaceCategoryLabel(place)}</span>
+                      <span className="truncate text-body-xs text-coolgray-60">{formatPlaceCategoryPath(place)}</span>
                     </span>
                   </button>
                 </li>

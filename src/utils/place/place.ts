@@ -1,4 +1,4 @@
-import { MAP_LABEL_MAX_LEVEL } from '@/constants/place';
+import { MAP_LABEL_MAX_LEVEL, PLACE_CATEGORY_BY_VALUE, PLACE_SUB_CATEGORY_LABELS } from '@/constants/place';
 import type { TPlaceCategory, TPlaceSubCategory, TPlaceSummary, TPlaceTag } from '@/types/place/TPlace';
 import { distanceMeters } from '@/utils/place/placeForm';
 
@@ -7,6 +7,21 @@ import { distanceMeters } from '@/utils/place/placeForm';
 // 칩 필터. null은 '전체'.
 export const filterPlacesByCategory = (places: TPlaceSummary[], category: TPlaceCategory | null) =>
   category === null ? places : places.filter((place) => place.category === category);
+
+// 목록은 평균 별점 높은 순, 같으면 리뷰 많은 순, 그다음 이름순. 리뷰가 없는 장소는 맨 뒤에 둔다.
+export const sortPlacesByRating = (places: TPlaceSummary[]) =>
+  [...places].sort(
+    (a, b) =>
+      (b.averageRating ?? 0) - (a.averageRating ?? 0) ||
+      b.reviewCount - a.reviewCount ||
+      a.name.localeCompare(b.name, 'ko'),
+  );
+
+// 목록의 분류 표기. "음식점 > 한식"처럼 보여주고, 기타 상세 분류는 대분류만 쓴다. 검색용 문구는 seo/placePageMeta에 따로 둔다.
+export const formatPlaceCategoryPath = ({ category, subCategory }: Pick<TPlaceSummary, 'category' | 'subCategory'>) => {
+  const { label } = PLACE_CATEGORY_BY_VALUE[category];
+  return subCategory.endsWith('ETC') ? label : `${label} > ${PLACE_SUB_CATEGORY_LABELS[subCategory]}`;
+};
 
 // 확대 레벨 3 이하에서만 이름 라벨을 띄우고, 그보다 넓게 보면 아이콘·클러스터로 바꾼다.
 export const shouldShowPlaceLabel = (level: number) => level <= MAP_LABEL_MAX_LEVEL;

@@ -129,7 +129,7 @@ export function PlaceListSection({
                 </button>
               </td>
               <td className={BODY_CELL_CLASS}>
-                {category.emoji} {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
+                {category.emoji} {category.label} &gt; {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
               </td>
               <td className={BODY_CELL_CLASS}>
                 <span className={stateBadge(PLACE_STATUS_LABELS[place.status])}>

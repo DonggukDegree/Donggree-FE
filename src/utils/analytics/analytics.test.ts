@@ -130,6 +130,30 @@ describe('GA 발송 경계', () => {
     });
   });
 
+  it('동글맵 목록과 장소 정보 시트는 연 곳·방법·높이 코드와 순번만 보냄', () => {
+    location.pathname = '/map';
+    analytics.trackEvent('place_list_select', { place_category: 'CAFE', place_open_from: 'list', place_list_rank: 3 });
+    analytics.trackEvent('place_detail_close', { place_sheet_method: 'close_button', place_sheet_stage: 'full' });
+    analytics.trackEvent('place_list_open', { place_sheet_method: '동국반점', place_sheet_stage: 'peek' });
+    analytics.trackEvent('place_select', { place_open_from: '/map/places/7', place_list_rank: 0, place_id: 7 });
+    const find = (name: string) => events().find((event) => event[1] === name)?.[2];
+    expect(find('place_list_select')).toMatchObject({
+      place_category: 'CAFE',
+      place_open_from: 'list',
+      place_list_rank: 3,
+    });
+    expect(find('place_detail_close')).toMatchObject({
+      place_sheet_method: 'close_button',
+      place_sheet_stage: 'full',
+    });
+    ['place_sheet_method', 'place_sheet_stage'].forEach((key) =>
+      expect(find('place_list_open')).not.toHaveProperty(key),
+    );
+    ['place_open_from', 'place_list_rank', 'place_id'].forEach((key) =>
+      expect(find('place_select')).not.toHaveProperty(key),
+    );
+  });
+
   it('페이지 주소에는 utm 값만 남기고 로그인 토큰 같은 다른 쿼리는 버림', () => {
     location.pathname = '/slitherlink';
     location.search = '?utm_source=instagram&utm_campaign=fence&accessToken=secret&utm_medium=<x>';

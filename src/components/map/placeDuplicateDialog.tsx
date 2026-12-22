@@ -81,7 +81,7 @@ function CandidateButton({
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-button-m text-coolgray-90">{candidate.name}</span>
         <span className="text-body-xs text-coolgray-60">
-          {category.emoji} {category.label} · {PLACE_SUB_CATEGORY_LABELS[candidate.subCategory]} ·{' '}
+          {category.emoji} {category.label} &gt; {PLACE_SUB_CATEGORY_LABELS[candidate.subCategory]} ·{' '}
           {candidate.distanceMeters}m
         </span>
       </span>

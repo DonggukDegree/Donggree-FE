@@ -1,11 +1,12 @@
 /**
  * [동글맵] 사용 설명 단계별 그림
  * 공용 GuideModal 위쪽 칸에 들어간다. 단계에 들어올 때 한 번 재생되고, 강조 요소만 계속 움직인다.
- * 핀·칩·버튼은 실제 지도와 같은 색·모양(카테고리 색, 숨은 맛집 남색, 주황 + 버튼, 원형 흰 버튼)으로 그린다.
+ * 핀·칩·버튼은 실제 지도와 같은 색·모양(카테고리 색, 숨은 맛집 남색, 주황 장소 등록 버튼, 원형 흰 버튼)으로 그린다.
  * 애니메이션 규칙은 guideModal.css.
  */
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
 
+import Bookmark from '@/assets/icons/bookmark.svg?react';
 import Help from '@/assets/icons/help.svg?react';
 import Locate from '@/assets/icons/locate.svg?react';
 import Pencil from '@/assets/icons/pencil.svg?react';
@@ -266,12 +267,34 @@ function HiddenGem() {
   );
 }
 
-// 4. 장소 등록: 오른쪽 아래 주황 + 버튼을 누르면 새 핀이 꽂히고 500P가 떠오른다.
+// 모바일 장소 목록 시트의 접힌 모습(손잡이와 버튼 줄). 지도 판 아래에 붙인다.
+function PeekSheet({ children }: { children: ReactNode }) {
+  return (
+    <span className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1.5 rounded-t-xl bg-white px-2.5 pt-1.5 pb-2.5 shadow-[0_-2px_8px_rgba(0,0,0,0.12)]">
+      <span className="h-1 w-7 rounded-full bg-coolgray-30" />
+      <span className="flex w-full items-center justify-center gap-1.5">{children}</span>
+    </span>
+  );
+}
+
+function SheetPill({ filled = false, children }: { filled?: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={`flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold whitespace-nowrap ${
+        filled ? 'border-primary-60 bg-primary-60 text-white' : 'border-coolgray-30 bg-white text-coolgray-90'
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
+// 4. 장소 등록: 아래 시트의 주황 장소 등록 버튼을 누르면 새 핀이 꽂히고 500P가 떠오른다.
 function Register() {
   const pressAt = 600;
   return (
     <MapBoard>
-      <At left="40%" top="58%">
+      <At left="50%" top="58%">
         <span className="flex flex-col items-center gap-1">
           {pointBadge(timing(pressAt + 1100), '+500P')}
           <span className="guide-drop block" style={timing(pressAt + 500)}>
@@ -279,13 +302,22 @@ function Register() {
           </span>
         </span>
       </At>
-      <span className="absolute right-3 bottom-3">
+      <PeekSheet>
+        <SheetPill>
+          <Bookmark className="h-3.5 w-3.5" />
+          북마크
+        </SheetPill>
         <Tap at={pressAt}>
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-60 text-white shadow-lg">
-            <Plus className="h-6 w-6" />
-          </span>
+          <SheetPill filled>
+            <Plus className="h-3.5 w-3.5" />
+            장소 등록
+          </SheetPill>
         </Tap>
-      </span>
+        <SheetPill>
+          <School className="h-3.5 w-3.5" />
+          학교
+        </SheetPill>
+      </PeekSheet>
     </MapBoard>
   );
 }
@@ -359,7 +391,7 @@ function Controls() {
           <span className="h-4 w-4 rounded-full border-[3px] border-white bg-[#3b82f6] shadow-md" />
         </span>
       </span>
-      <span className="absolute right-2.5 bottom-2.5 flex flex-col gap-2">
+      <span className="absolute right-2.5 bottom-14">
         <Tap at={locateAt}>
           <Swap
             at={locateAt + 300}
@@ -375,12 +407,23 @@ function Controls() {
             }
           />
         </Tap>
-        <Tap at={schoolAt}>
-          <RoundButton>
-            <School className="h-5 w-5" />
-          </RoundButton>
-        </Tap>
       </span>
+      <PeekSheet>
+        <SheetPill>
+          <Bookmark className="h-3.5 w-3.5" />
+          북마크
+        </SheetPill>
+        <SheetPill filled>
+          <Plus className="h-3.5 w-3.5" />
+          장소 등록
+        </SheetPill>
+        <Tap at={schoolAt}>
+          <SheetPill>
+            <School className="h-3.5 w-3.5" />
+            학교
+          </SheetPill>
+        </Tap>
+      </PeekSheet>
     </MapBoard>
   );
 }

@@ -9,6 +9,9 @@ import {
   PAGE_NAMES,
   PDF_CHECK_STAGES,
   PDF_INVALID_REASONS,
+  PLACE_OPEN_SOURCES,
+  PLACE_SHEET_METHODS,
+  PLACE_SHEET_STAGES,
   REPORT_BLOCK_REASONS,
   ROADMAP_ADD_METHODS,
   type TAnalyticsEvent,
@@ -407,6 +410,18 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (
       key === 'place_category' &&
       (value === 'ALL' || value === 'HIDDEN_GEM' || PLACE_CATEGORIES.some((category) => category.value === value))
+    )
+      result[key] = value;
+    // 장소를 연 곳과 시트를 움직인 방법·높이는 정해진 코드만, 목록 순번은 1~1000 정수만 보낸다.
+    if (key === 'place_open_from' && PLACE_OPEN_SOURCES.some((source) => source === value)) result[key] = value;
+    if (key === 'place_sheet_method' && PLACE_SHEET_METHODS.some((method) => method === value)) result[key] = value;
+    if (key === 'place_sheet_stage' && PLACE_SHEET_STAGES.some((stage) => stage === value)) result[key] = value;
+    if (
+      key === 'place_list_rank' &&
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value >= 1 &&
+      value <= 1000
     )
       result[key] = value;
     // 세부 칩은 상세카테고리·숨은 맛집 태그 코드만 보낸다.

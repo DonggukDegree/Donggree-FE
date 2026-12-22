@@ -66,7 +66,7 @@ describe('장소 정보 수정 폼', () => {
   it('이름·카테고리는 입력 칸 없이 보여주고 영업시간·메뉴는 기존 값으로 채움', () => {
     const html = render();
     expect(html).toContain('동국반점');
-    expect(html).toContain('🍚 음식점 · 중식');
+    expect(html).toContain('🍚 음식점 &gt; 중식');
     expect(html).not.toContain('바꿀 수 없어요');
     expect(html).not.toContain('id="place-name"');
     expect(html).toMatch(/id="place-hours"[^>]*value="평일 11:00-21:00"/);

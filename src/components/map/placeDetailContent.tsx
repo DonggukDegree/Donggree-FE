@@ -69,7 +69,7 @@ export default function PlaceDetailContent({ place, onEdit, onReport }: IPlaceDe
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="flex items-center gap-1.5 text-body-s text-coolgray-60">
               <span aria-hidden="true">{category.emoji}</span>
-              {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
+              {category.label} &gt; {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
             </p>
             <h2 className="text-heading-5 text-coolgray-90 break-keep">{place.name}</h2>
           </div>
