@@ -98,7 +98,7 @@ function PlaceDetailBody({
             </span>
           </h2>
           <p className="text-body-s text-coolgray-60">
-            {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]} · 장소 #{place.id}
+            {category.label} &gt; {PLACE_SUB_CATEGORY_LABELS[place.subCategory]} · 장소 #{place.id}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">

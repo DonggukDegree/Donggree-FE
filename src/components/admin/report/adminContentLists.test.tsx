@@ -90,7 +90,7 @@ describe('신고 관리 하단 목록', () => {
     );
     expect(html).toContain('장소 목록');
     expect(html).toContain('조회 결과 2건');
-    expect(html).toContain('🍚 음식점 · 중식');
+    expect(html).toContain('🍚 음식점 &gt; 중식');
     expect(html).toContain('3건');
     expect(html).toContain('탈퇴한 회원');
     expect(html).toContain('김아코(아코) · 2026000001 · AI융합대학 컴퓨터공학전공');

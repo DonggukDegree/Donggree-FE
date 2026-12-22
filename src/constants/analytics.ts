@@ -101,6 +101,12 @@ export const EVENT_NAMES = {
   place_category_select: '동글맵 카테고리 칩 선택',
   place_sub_filter_select: '동글맵 세부 칩 선택',
   place_select: '동글맵 장소 선택',
+  place_list_open: '동글맵 장소 목록 열기',
+  place_list_expand: '동글맵 장소 목록 끝까지 펼치기',
+  place_list_close: '동글맵 장소 목록 접기',
+  place_list_select: '동글맵 장소 목록에서 장소 선택',
+  place_detail_expand: '동글맵 장소 정보 끝까지 펼치기',
+  place_detail_close: '동글맵 장소 정보 닫기',
   place_shared: '동글맵 장소 공유',
   place_bookmark_toggle: '동글맵 장소 북마크 누르기',
   place_bookmarks_open: '동글맵 북마크 목록 열기',
@@ -121,6 +127,7 @@ export const EVENT_NAMES = {
   map_onboarding_shown: '동글맵 튜토리얼 표시',
   map_onboarding_complete: '동글맵 튜토리얼 시작하기 선택',
   map_help_opened: '동글맵 사용 설명 다시 보기',
+  map_campus_move: '동글맵 학교로 이동',
   map_my_location: '동글맵 내 위치로 이동',
   map_my_location_failed: '동글맵 내 위치 확인 실패',
   student_verification_select: '학생 인증 안내에서 인증 방법 선택',
@@ -168,6 +175,21 @@ export const NAV_TARGETS = [
   'my_page',
 ] as const;
 export type TNavTarget = (typeof NAV_TARGETS)[number];
+// 동글맵 장소를 연 곳(지도 핀, 장소 목록, 북마크 목록)
+export const PLACE_OPEN_SOURCES = ['pin', 'list', 'bookmarks'] as const;
+export type TPlaceOpenSource = (typeof PLACE_OPEN_SOURCES)[number];
+// 동글맵 시트를 움직인 방법. panel은 PC 왼쪽 패널의 숨기기 손잡이다.
+export const PLACE_SHEET_METHODS = [
+  'handle',
+  'drag',
+  'close_button',
+  'bookmark_button',
+  'campus_button',
+  'panel',
+] as const;
+export type TPlaceSheetMethod = (typeof PLACE_SHEET_METHODS)[number];
+// 동글맵 시트 높이(열기와 펼치기는 바뀐 뒤, 접기와 닫기는 바뀌기 전). panel은 PC 왼쪽 패널이다.
+export const PLACE_SHEET_STAGES = ['half', 'full', 'panel'] as const;
 export const NAV_AREAS = ['top', 'drawer'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.

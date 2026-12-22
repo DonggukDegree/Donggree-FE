@@ -8,6 +8,7 @@ import {
   filterPlaces,
   filterPlacesByCategory,
   formatMenuPrice,
+  formatPlaceCategoryPath,
   formatPlaceDate,
   groupNearbyPlaces,
   parsePlaceIdParam,
@@ -15,6 +16,7 @@ import {
   selectCategoryFilter,
   shouldShowPlaceLabel,
   sortMenusForDisplay,
+  sortPlacesByRating,
   toggleHiddenGemFilter,
   toggleSubCategoryFilter,
   toggleTagFilter,
@@ -33,6 +35,30 @@ const place = (id: number, category: TPlaceSummary['category']): TPlaceSummary =
 });
 
 describe('동글맵 표시 규칙', () => {
+  it('목록 분류는 대분류 > 상세로, 기타 상세 분류는 대분류만 표시', () => {
+    expect(formatPlaceCategoryPath({ category: 'RESTAURANT', subCategory: 'KOREAN' })).toBe('음식점 > 한식');
+    expect(formatPlaceCategoryPath({ category: 'CAFE', subCategory: 'CAFE_ETC' })).toBe('카페');
+  });
+
+  it('목록은 별점, 리뷰 수, 이름 순이고 리뷰 없는 장소는 맨 뒤', () => {
+    const rated = (id: number, name: string, averageRating: number | null, reviewCount: number) => ({
+      ...place(id, 'CAFE'),
+      name,
+      averageRating,
+      reviewCount,
+    });
+    const places = [
+      rated(1, '가', null, 0),
+      rated(2, '나', 4.5, 2),
+      rated(3, '다', 5, 1),
+      rated(4, '라', 4.5, 9),
+      rated(5, '하', 4, 3),
+      rated(6, '마', 4, 3),
+    ];
+    expect(sortPlacesByRating(places).map((p) => p.id)).toEqual([3, 4, 2, 6, 5, 1]);
+    expect(places[0]?.id).toBe(1); // 받은 목록은 바꾸지 않는다.
+  });
+
   it('전체 칩은 모든 장소, 카테고리 칩은 해당 장소만 남김', () => {
     const places = [place(1, 'CAFE'), place(2, 'BAR'), place(3, 'CAFE')];
     expect(filterPlacesByCategory(places, null)).toHaveLength(3);
