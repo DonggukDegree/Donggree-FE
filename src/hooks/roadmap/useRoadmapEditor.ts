@@ -1,28 +1,34 @@
 /** [수강 로드맵] 계획 편집 상태와 동작. 학점 계산은 바로 하고, 학수번호와 규칙 확인은 저장 응답으로 받는다. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { TRoadmapAddMethod } from '@/constants/analytics';
 import useRoadmapAutosave from '@/hooks/roadmap/useRoadmapAutosave';
+import { useAuthStore } from '@/stores/authStore';
 import type { TRoadmap, TRoadmapCourse, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
 import { trackEvent } from '@/utils/analytics/analytics';
+import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
 import { autofillPlan, createCourse, MAX_COURSES } from '@/utils/roadmap/autofill';
 import { distributeGoals, pinGoal } from '@/utils/roadmap/goal';
 import {
   defaultAmount,
   MAX_COURSE_CREDITS,
   MIN_COURSE_CREDITS,
+  placedCourse,
   requirementLabel,
   roadmapProgress,
   semesterCredits,
   type TItemProgress,
 } from '@/utils/roadmap/requirement';
+import { getUnsavedPlan } from '@/utils/roadmap/saveQueue';
 import {
   alignSemesters,
+  earliestSemester,
   isSeasonal,
   MAX_SEMESTERS,
   maxCreditsOf,
   semesterLabel,
+  semesterRank,
   sortSemesters,
   upcomingSemester,
 } from '@/utils/roadmap/semester';
@@ -30,25 +36,44 @@ import {
 const SEASONAL_DEFAULT_GOAL = 3;
 
 export default function useRoadmapEditor(initial: TRoadmap) {
-  const [upcoming] = useState(() => upcomingSemester(new Date()));
+  const [{ upcoming, earliest }] = useState(() => {
+    const today = new Date();
+    return { upcoming: upcomingSemester(today), earliest: earliestSemester(today) };
+  });
+  const [owner] = useState(() => getMemberIdFromAccessToken(useAuthStore.getState().accessToken));
+  const [unsaved] = useState(() => getUnsavedPlan(owner));
   const [evaluated, setEvaluated] = useState(initial);
-  const [plan, setPlan] = useState(() => alignSemesters(initial.plan, upcoming));
+  const [plan, setPlan] = useState(() => alignSemesters(unsaved ?? initial.plan, upcoming, earliest));
   const [amounts, setAmounts] = useState<Record<string, number>>({});
-  const { save, retry, failed } = useRoadmapAutosave(setEvaluated);
+  const { save, retry, failed } = useRoadmapAutosave(owner, unsaved, setEvaluated);
+  const undoToast = useRef<string | number | undefined>(undefined);
 
   const progress = roadmapProgress(evaluated, plan, amounts);
-  const { goals, shortage } = distributeGoals(plan, progress.left, upcoming);
+  const { goals, shortage } = distributeGoals(plan, progress.left, earliest);
+
+  // 되돌리기는 바로 앞의 동작만 되돌린다. 다른 수정을 하거나 화면을 나가면 그 수정까지 지우지 않게 안내를 닫는다.
+  const closeUndo = () => {
+    if (undoToast.current !== undefined) toast.dismiss(undoToast.current);
+    undoToast.current = undefined;
+  };
+  useEffect(() => closeUndo, []);
 
   const change = (next: TRoadmapPlan) => {
+    closeUndo();
     setPlan(next);
     save(next);
   };
   const changeWithUndo = (next: TRoadmapPlan, message: string) => {
     const previous = plan;
     change(next);
-    toast.info(message, { action: { label: '되돌리기', onClick: () => change(previous) } });
+    undoToast.current = toast.info(message, { action: { label: '되돌리기', onClick: () => change(previous) } });
   };
+  const isPast = (semester: string) => semesterRank(semester) < semesterRank(earliest);
   const hasRoom = (semester: string, credits: number) => {
+    if (isPast(semester)) {
+      toast.info('지난 학기에는 담을 수 없어요.');
+      return false;
+    }
     if (semesterCredits(plan, semester) + credits <= maxCreditsOf(semester)) return true;
     toast.info(`${semesterLabel(semester)}에는 최대 ${maxCreditsOf(semester)}학점까지 담을 수 있어요.`);
     return false;
@@ -63,7 +88,7 @@ export default function useRoadmapEditor(initial: TRoadmap) {
 
   const addCourse = (row: TItemProgress, semester: string, method: TRoadmapAddMethod) => {
     const { item } = row;
-    if (item.kind === 'REQUIRED' && plan.courses.some((course) => course.requirementKey === item.key)) return false;
+    if (item.kind === 'REQUIRED' && placedCourse(evaluated, plan, item.key)) return false;
     if (plan.courses.length >= MAX_COURSES) {
       toast.info(`과목은 ${MAX_COURSES}개까지 담을 수 있어요.`);
       return false;
@@ -82,7 +107,8 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     if (!course) return;
     const next = { ...course, ...patch };
     const moved = next.semester !== course.semester;
-    if (!hasRoom(next.semester, moved ? next.credits : next.credits - course.credits)) return;
+    const added = moved ? next.credits : next.credits - course.credits;
+    if (added > 0 && !hasRoom(next.semester, added)) return;
     change({ ...plan, courses: plan.courses.map((candidate) => (candidate === course ? next : candidate)) });
   };
 
@@ -97,7 +123,7 @@ export default function useRoadmapEditor(initial: TRoadmap) {
 
   const canRemoveSemester = (id: string) => {
     const semester = plan.semesters.find((candidate) => candidate.id === id);
-    return !!semester && (semester.added || isSeasonal(id)) && semesterCredits(plan, id) === 0;
+    return !!semester && id !== upcoming && (semester.added || isSeasonal(id)) && semesterCredits(plan, id) === 0;
   };
   const removeSemester = (id: string) => {
     if (!canRemoveSemester(id)) return;
@@ -120,11 +146,11 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     const goal = (goals[id] ?? 0) + step;
     // 계절학기와 직접 추가한 학기는 목표가 0이 되면 필요 없는 학기로 보고 지운다.
     if (goal <= 0 && canRemoveSemester(id)) removeSemester(id);
-    else change({ ...plan, semesters: pinGoal(plan.semesters, id, goal, upcoming) });
+    else change({ ...plan, semesters: pinGoal(plan.semesters, id, goal, earliest) });
   };
 
   const autofill = () => {
-    const result = autofillPlan(evaluated, plan, upcoming, amounts);
+    const result = autofillPlan(evaluated, plan, earliest, amounts);
     changeWithUndo(
       result.plan,
       result.complete
@@ -134,7 +160,7 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     trackEvent('roadmap_autofill', { roadmap_credits: result.added });
   };
   const reset = () => {
-    changeWithUndo({ ...plan, courses: [] }, '계획을 초기화했어요.');
+    changeWithUndo(alignSemesters({ ...plan, courses: [] }, upcoming, earliest), '계획을 초기화했어요.');
     trackEvent('roadmap_reset');
   };
   const toggleCheck = (key: string) =>
@@ -152,6 +178,8 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     goals,
     shortage,
     upcoming,
+    earliest,
+    isPast,
     failed,
     retry,
     amountOf,

@@ -3,7 +3,7 @@
  * 위에는 졸업까지 남은 학점, 아래에는 남은 요건(PC 왼쪽, 모바일 아래)과 가로로 넘기는 학기 카드를 둔다.
  * 계획은 바꿀 때마다 자동으로 저장되고, 학업 리포트와 학업 정보에는 반영하지 않는다.
  */
-import { type DragEvent, useRef, useState } from 'react';
+import { type DragEvent, useEffect, useRef, useState } from 'react';
 
 import RoadmapIcon from '@/assets/icons/roadmap.svg?react';
 import Button from '@/components/common/inputs/button';
@@ -16,7 +16,7 @@ import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
-import { nextRegularSemester, seasonalOptions, semesterLabel, semesterRank } from '@/utils/roadmap/semester';
+import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
 
 type TSheet = { type: 'course'; courseId: string } | { type: 'pick'; row: TItemProgress } | { type: 'seasonal' };
 type TDragged = { type: 'item'; row: TItemProgress } | { type: 'course'; courseId: string };
@@ -38,19 +38,23 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<number | undefined>(undefined);
 
-  const open = plan.semesters.filter((semester) => semesterRank(semester.id) >= semesterRank(upcoming));
+  const open = plan.semesters.filter((semester) => !editor.isPast(semester.id));
   const activeSemester = plan.semesters.some((semester) => semester.id === active) ? active : (open[0]?.id ?? upcoming);
-  const nextRegular = nextRegularSemester(plan.semesters);
+  const nextRegular = nextRegularSemester(plan.semesters, upcoming);
   const opened = sheet?.type === 'course' ? plan.courses.find((course) => course.id === sheet.courseId) : undefined;
 
-  const scrollToSemester = (id: string) => {
+  const scrollToSemester = (id: string, behavior: ScrollBehavior = 'smooth') => {
     const carousel = carouselRef.current;
     const card = carousel?.querySelector<HTMLElement>(`[data-semester="${id}"]`);
     if (!carousel || !card) return;
     const padding = Number.parseFloat(getComputedStyle(carousel).paddingLeft);
     const left = carousel.scrollLeft + card.getBoundingClientRect().left - carousel.getBoundingClientRect().left;
-    carousel.scrollTo({ left: left - padding, behavior: 'smooth' });
+    carousel.scrollTo({ left: left - padding, behavior });
   };
+  // 지난 학기나 계절학기가 앞에 있어도 처음에는 다음 학기를 보여 준다.
+  const showUpcoming = useRef(() => scrollToSemester(upcoming, 'instant'));
+  useEffect(() => showUpcoming.current(), []);
+
   const addSemester = (id: string) => {
     editor.addSemester(id);
     setSheet(null);
@@ -257,7 +261,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
       {sheet?.type === 'seasonal' && (
         <SemesterSheet
           title="어떤 계절학기를 추가할까요?"
-          options={seasonalOptions(plan.semesters, upcoming).map((id) => ({ id, detail: '계절학기' }))}
+          options={seasonalOptions(plan.semesters, editor.earliest).map((id) => ({ id, detail: '계절학기' }))}
           emptyText="추가할 수 있는 학기를 모두 넣었어요."
           onSelect={addSemester}
           onClose={() => setSheet(null)}

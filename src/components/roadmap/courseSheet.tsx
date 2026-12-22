@@ -8,7 +8,7 @@ import { INPUT_CLASS } from '@/constants/inputStyles';
 import type { TRoadmapEditor } from '@/hooks/roadmap/useRoadmapEditor';
 import type { TRoadmapCourse } from '@/types/roadmap/TRoadmap';
 import { courseCodeHint, normalizeCourseCode } from '@/utils/roadmap/courseCode';
-import { courseTypeName, parseRequirementKey, requirementLabel } from '@/utils/roadmap/requirement';
+import { courseResultOf, courseTypeName, parseRequirementKey, requirementLabel } from '@/utils/roadmap/requirement';
 
 interface ICourseSheetProps {
   course: TRoadmapCourse;
@@ -29,11 +29,8 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
       ? label
       : `${courseTypeName(courseType)}, ${label}`;
   // 저장 응답이 지금 입력한 학수번호의 결과일 때만 보여 준다.
-  const isEvaluated = editor.evaluated.plan.courses.some(
-    (candidate) => candidate.id === course.id && candidate.courseCode === course.courseCode,
-  );
-  const result = editor.evaluated.courseResults.find((candidate) => candidate.id === course.id) ?? null;
-  const hint = courseCodeHint(course.courseCode, isEvaluated ? result : null);
+  const result = courseResultOf(editor.evaluated, course);
+  const hint = courseCodeHint(course.courseCode, result);
   const update = (patch: Partial<TRoadmapCourse>) => editor.updateCourse(course.id, patch);
 
   return (

@@ -9,7 +9,7 @@ import DragGrip from '@/components/roadmap/dragGrip';
 import type { TRoadmapEditor } from '@/hooks/roadmap/useRoadmapEditor';
 import type { TRequirementItem } from '@/types/roadmap/TRoadmap';
 import type { TGroupProgress, TItemProgress } from '@/utils/roadmap/requirement';
-import { semesterCredits } from '@/utils/roadmap/requirement';
+import { placedCourse, semesterCredits } from '@/utils/roadmap/requirement';
 import { semesterLabel } from '@/utils/roadmap/semester';
 
 interface IRequirementTrayProps {
@@ -81,8 +81,7 @@ export default function RequirementTray({
           <ul>
             {group.items.map((row) => {
               const { item } = row;
-              const placed =
-                item.kind === 'REQUIRED' && plan.courses.find((course) => course.requirementKey === item.key);
+              const placed = item.kind === 'REQUIRED' && placedCourse(evaluated, plan, item.key);
               if (placed) {
                 return (
                   <li

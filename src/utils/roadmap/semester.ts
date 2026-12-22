@@ -34,6 +34,14 @@ export const upcomingSemester = (today: Date) => {
   return month <= 8 ? `${today.getFullYear()}-2` : `${today.getFullYear() + 1}-1`;
 };
 
+// 아직 들을 수 있는 가장 이른 학기. 이보다 앞은 지난 학기다. 여름은 6월까지, 겨울은 12월까지 계획할 수 있다.
+export const earliestSemester = (today: Date) => {
+  const month = today.getMonth() + 1;
+  if (month >= 3 && month <= 6) return `${today.getFullYear()}-하`;
+  if (month >= 9) return `${today.getFullYear()}-동`;
+  return upcomingSemester(today);
+};
+
 export const followingRegularSemester = (id: string) => {
   const { year, term } = split(id);
   return term === '1' || term === '하' ? `${year}-2` : `${year + 1}-1`;
@@ -45,10 +53,10 @@ export const sortSemesters = (semesters: TRoadmapSemester[]) =>
   [...semesters].sort((a, b) => semesterRank(a.id) - semesterRank(b.id));
 
 // 저장한 계획을 오늘 기준으로 맞춘다. 지난 학기는 담은 과목이 있을 때만 남기고, 앞으로 들을 정규학기가 없으면 새로 만든다.
-export const alignSemesters = (plan: TRoadmapPlan, upcoming: string): TRoadmapPlan => {
+export const alignSemesters = (plan: TRoadmapPlan, upcoming: string, earliest = upcoming): TRoadmapPlan => {
   const kept = plan.semesters.filter(
     (semester) =>
-      semesterRank(semester.id) >= semesterRank(upcoming) ||
+      semesterRank(semester.id) >= semesterRank(earliest) ||
       plan.courses.some((course) => course.semester === semester.id),
   );
   if (!kept.some((semester) => !isSeasonal(semester.id) && semesterRank(semester.id) >= semesterRank(upcoming))) {
@@ -57,17 +65,22 @@ export const alignSemesters = (plan: TRoadmapPlan, upcoming: string): TRoadmapPl
       kept.push(defaultSemester(id));
       id = followingRegularSemester(id);
     }
+  } else if (!kept.some((semester) => semester.id === upcoming)) {
+    kept.push(defaultSemester(upcoming));
   }
   return { ...plan, semesters: sortSemesters(kept) };
 };
 
-export const nextRegularSemester = (semesters: TRoadmapSemester[]) => {
-  const last = semesters.filter((semester) => !isSeasonal(semester.id)).at(-1);
-  return last ? followingRegularSemester(last.id) : null;
+// 추가할 정규학기. 가운데 학기를 지웠으면 빈 학기부터 채운다.
+export const nextRegularSemester = (semesters: TRoadmapSemester[], upcoming: string) => {
+  let id = upcoming;
+  while (semesters.some((semester) => semester.id === id)) id = followingRegularSemester(id);
+  return id;
 };
 
-// 추가할 수 있는 계절학기. 계획에 있는 해의 여름과 겨울 중 다음 학기보다 뒤이고 아직 없는 것.
-export const seasonalOptions = (semesters: TRoadmapSemester[], upcoming: string) =>
-  [...new Set(semesters.map((semester) => split(semester.id).year))]
+// 추가할 수 있는 계절학기. 계획에 있는 해의 여름과 겨울 중 지나지 않았고 아직 없는 것.
+export const seasonalOptions = (semesters: TRoadmapSemester[], earliest: string) =>
+  [...new Set([earliest, ...semesters.map((semester) => semester.id)].map((id) => split(id).year))]
+    .sort()
     .flatMap((year) => [`${year}-하`, `${year}-동`])
-    .filter((id) => semesterRank(id) > semesterRank(upcoming) && !semesters.some((semester) => semester.id === id));
+    .filter((id) => semesterRank(id) >= semesterRank(earliest) && !semesters.some((semester) => semester.id === id));

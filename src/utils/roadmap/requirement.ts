@@ -1,5 +1,6 @@
 /** [수강 로드맵] 담은 과목을 반영한 남은 학점 계산 */
 import type {
+  TCourseCodeStatus,
   TRequirementGroup,
   TRequirementItem,
   TRequirementKind,
@@ -61,12 +62,29 @@ export type TRoadmapProgress = {
   onlyRequiredLeft: boolean; // 필요한 학점은 다 채웠고 담지 않은 필수 과목만 남은 상태
 };
 
-// 이미 이수했거나 계획에 두 번 담은 과목은 학점을 다시 세지 않는다.
-export const excludedCourseIds = (roadmap: Pick<TRoadmap, 'courseResults'>) =>
-  new Set(
-    roadmap.courseResults
-      .filter((result) => result.codeStatus === 'COMPLETED' || result.codeStatus === 'DUPLICATED')
-      .map((result) => result.id),
+type TEvaluated = Pick<TRoadmap, 'plan' | 'courseResults'>;
+
+/** 서버가 확인한 결과. 확인한 뒤 학수번호나 학기를 바꿨으면 아직 모르는 것으로 보고 null을 준다. */
+export const courseResultOf = (roadmap: TEvaluated, course: TRoadmapCourse) => {
+  const evaluated = roadmap.plan.courses.some(
+    ({ id, courseCode, semester }) =>
+      id === course.id && courseCode === course.courseCode && semester === course.semester,
+  );
+  return (evaluated && roadmap.courseResults.find((result) => result.id === course.id)) || null;
+};
+
+// 이미 이수했거나, 성적표에 반영된 학기에 담았거나, 계획에 두 번 담은 과목은 학점을 다시 세지 않는다.
+const EXCLUDED_STATUSES: TCourseCodeStatus[] = ['COMPLETED', 'SEMESTER_COMPLETED', 'DUPLICATED'];
+
+export const isCounted = (roadmap: TEvaluated, course: TRoadmapCourse) => {
+  const result = courseResultOf(roadmap, course);
+  return !result || !EXCLUDED_STATUSES.includes(result.codeStatus);
+};
+
+/** 계획에 담은 필수 과목. 성적표에 반영된 학기에 담았는데 이수하지 못한 과목은 다시 담을 수 있게 빼고 찾는다. */
+export const placedCourse = (roadmap: TEvaluated, plan: TRoadmapPlan, key: string) =>
+  plan.courses.find(
+    (course) => course.requirementKey === key && courseResultOf(roadmap, course)?.codeStatus !== 'SEMESTER_COMPLETED',
   );
 
 const isInside = (inner: TRequirementItem, outer: TRequirementItem) =>
@@ -133,12 +151,13 @@ export const roadmapProgress = (
   plan: TRoadmapPlan,
   amounts: Record<string, number> = {},
 ): TRoadmapProgress => {
-  const excluded = excludedCourseIds(roadmap);
-  const counted = plan.courses.filter((course) => !excluded.has(course.id));
+  const counted = plan.courses.filter((course) => isCounted(roadmap, course));
+  // 다른 영역 과목으로 확인되면 졸업 학점에는 더하고, 담은 요건을 채운 것으로는 보지 않는다.
+  const matching = counted.filter((course) => courseResultOf(roadmap, course)?.codeStatus !== 'OTHER_TYPE');
   const groups = roadmap.groups.map((group) =>
     groupProgress(
       group,
-      counted.filter((course) => parseRequirementKey(course.requirementKey).courseType === group.courseType),
+      matching.filter((course) => parseRequirementKey(course.requirementKey).courseType === group.courseType),
       amounts,
     ),
   );

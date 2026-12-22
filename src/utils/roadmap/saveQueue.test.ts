@@ -2,16 +2,20 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import type { TRoadmap, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
-import { createSaveQueue, SAVE_DELAY } from '@/utils/roadmap/saveQueue';
+import { createSaveQueue, getUnsavedPlan, SAVE_DELAY } from '@/utils/roadmap/saveQueue';
 
 const plan = (key: string): TRoadmapPlan => ({ semesters: [], courses: [], checkedKeys: [key] });
 const saved = (source: TRoadmapPlan) => ({ plan: source }) as TRoadmap;
 
-const setUp = () => {
+const OWNER = 1;
+
+const setUp = (initial: TRoadmapPlan | null = null) => {
   const requests: { plan: TRoadmapPlan; resolve: () => void; reject: () => void }[] = [];
   const onSaved = vi.fn();
   const onStatus = vi.fn();
   const queue = createSaveQueue({
+    owner: OWNER,
+    initial,
     send: (source) =>
       new Promise<TRoadmap>((resolve, reject) => {
         requests.push({ plan: source, resolve: () => resolve(saved(source)), reject: () => reject(new Error()) });
@@ -70,4 +74,21 @@ it('바꾼 것이 없으면 보내지 않는다', () => {
   const { queue, sent } = setUp();
   queue.flush();
   expect(sent()).toEqual([]);
+});
+
+it('저장하지 못한 계획은 같은 회원이 다시 열 때까지 남기고, 저장하면 지운다', async () => {
+  const first = setUp();
+  first.queue.add(plan('a'));
+  first.queue.flush();
+  first.requests[0]?.reject();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(getUnsavedPlan(OWNER)).toEqual(plan('a'));
+  expect(getUnsavedPlan(2)).toBeNull();
+
+  const second = setUp(getUnsavedPlan(OWNER));
+  second.queue.flush();
+  expect(second.sent()).toEqual(['a']);
+  second.requests[0]?.resolve();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(getUnsavedPlan(OWNER)).toBeNull();
 });

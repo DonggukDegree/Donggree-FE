@@ -8,6 +8,7 @@ import { distributeGoals, pinGoal } from '@/utils/roadmap/goal';
 import { requirementLabel, roadmapProgress, semesterCredits } from '@/utils/roadmap/requirement';
 import {
   alignSemesters,
+  earliestSemester,
   nextRegularSemester,
   seasonalOptions,
   semesterRank,
@@ -92,9 +93,36 @@ describe('학기', () => {
     expect(alignSemesters(first, '2029-1').semesters.map(({ id }) => id)).toEqual(['2029-1', '2029-2', '2030-1']);
   });
 
+  it.each([
+    ['2027-02-28', '2027-1'],
+    ['2027-03-01', '2027-하'],
+    ['2027-07-01', '2027-2'],
+    ['2027-09-01', '2027-동'],
+    ['2028-01-01', '2028-1'],
+  ])('%s에 아직 들을 수 있는 가장 이른 학기는 %s', (today, expected) => {
+    expect(earliestSemester(new Date(`${today}T12:00:00`))).toBe(expected);
+  });
+
+  it('다음 정규학기보다 앞이어도 아직 오지 않은 계절학기는 남기고 추가할 수 있다', () => {
+    const summer = { id: '2027-하', goal: 3, goalOrder: null, added: true };
+    const source = alignSemesters({ ...EMPTY, semesters: [summer] }, '2027-2', '2027-하');
+    expect(source.semesters.map(({ id }) => id)).toEqual(['2027-하', '2027-2', '2028-1', '2028-2']);
+    expect(seasonalOptions(alignSemesters(EMPTY, '2027-2').semesters, '2027-하')[0]).toBe('2027-하');
+  });
+
+  it('뒤 학기만 남아 있어도 다음 학기는 항상 있다', () => {
+    const later = { id: '2028-1', goal: null, goalOrder: null, added: true };
+    expect(alignSemesters({ ...EMPTY, semesters: [later] }, UPCOMING).semesters.map(({ id }) => id)).toEqual([
+      '2027-1',
+      '2028-1',
+    ]);
+  });
+
   it('이어지는 정규학기와 아직 없는 계절학기만 추가할 수 있다', () => {
     const { semesters } = alignSemesters(EMPTY, UPCOMING);
-    expect(nextRegularSemester(semesters)).toBe('2028-2');
+    expect(nextRegularSemester(semesters, UPCOMING)).toBe('2028-2');
+    const withGap = semesters.filter(({ id }) => id !== '2027-2');
+    expect(nextRegularSemester(withGap, UPCOMING)).toBe('2027-2');
     expect(seasonalOptions(semesters, UPCOMING)).toEqual(['2027-하', '2027-동', '2028-하', '2028-동']);
   });
 });
@@ -120,13 +148,39 @@ describe('남은 학점', () => {
     expect(over.groups[0]).toMatchObject({ left: 0, over: 1 });
   });
 
-  it('이미 이수했거나 두 번 담은 과목의 학점은 세지 않는다', () => {
+  it('이미 이수했거나, 성적표에 반영된 학기거나, 두 번 담은 과목의 학점은 세지 않는다', () => {
     const results: TCourseResult[] = [
       { id: 'c0', codeStatus: 'COMPLETED', classifiedAs: null, warnings: [] },
       { id: 'c1', codeStatus: 'DUPLICATED', classifiedAs: null, warnings: [] },
+      { id: 'c2', codeStatus: 'SEMESTER_COMPLETED', classifiedAs: null, warnings: [] },
     ];
-    const courses = plan([MAJOR.key, '2027-1', 3], [MAJOR.key, '2027-1', 3], [MAJOR.key, '2027-1', 3]);
-    expect(roadmapProgress(roadmap({ courseResults: results }), courses).planned).toBe(3);
+    const courses = plan(
+      [MAJOR.key, '2027-1', 3],
+      [MAJOR.key, '2027-1', 3],
+      [MAJOR.key, '2027-1', 3],
+      [MAJOR.key, '2027-1', 3],
+    );
+    const evaluated = roadmap({ plan: courses, courseResults: results });
+    expect(roadmapProgress(evaluated, courses).planned).toBe(3);
+    // 확인한 뒤 학기를 옮긴 과목은 새 결과가 올 때까지 다시 센다.
+    const moved = {
+      ...courses,
+      courses: courses.courses.map((course) => (course.id === 'c2' ? { ...course, semester: '2027-2' } : course)),
+    };
+    expect(roadmapProgress(evaluated, moved).planned).toBe(6);
+  });
+
+  it('다른 영역으로 확인된 과목은 졸업 학점에만 더하고 담은 요건은 채우지 않는다', () => {
+    const courses = plan([LEADERSHIP.key, '2027-1', 3]);
+    const progress = roadmapProgress(
+      roadmap({
+        plan: courses,
+        courseResults: [{ id: 'c0', codeStatus: 'OTHER_TYPE', classifiedAs: '글쓰기', warnings: [] }],
+      }),
+      courses,
+    );
+    expect(progress.planned).toBe(3);
+    expect(progress.groups[0]).toMatchObject({ planned: 0, left: 8 });
   });
 
   it('필수 과목이 들어가는 영역과 겹치는 영역은 한 번만 센다', () => {
@@ -207,6 +261,16 @@ describe('자동으로 나누기', () => {
     expect(result).toMatchObject({ added: 42, complete: true });
     expect(semesterRank(semesterOf(EAS1.key))).toBeLessThan(semesterRank(semesterOf(EAS2.key)));
     for (const { id } of result.plan.semesters) expect(semesterCredits(result.plan, id)).toBeLessThanOrEqual(18);
+  });
+
+  it('이미 담은 필수 과목은 학점에서 빠져 있어도 다시 담지 않는다', () => {
+    const courses = plan([EAS1.key, '2027-1', 3]);
+    const evaluated = roadmap({
+      plan: courses,
+      courseResults: [{ id: 'c0', codeStatus: 'DUPLICATED', classifiedAs: null, warnings: [] }],
+    });
+    const result = autofillPlan(evaluated, courses, UPCOMING);
+    expect(result.plan.courses.filter((course) => course.requirementKey === EAS1.key)).toHaveLength(1);
   });
 
   it('쉬는 학기에는 담지 않는다', () => {

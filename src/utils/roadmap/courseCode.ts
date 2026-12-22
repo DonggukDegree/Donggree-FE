@@ -31,6 +31,8 @@ export const courseCodeHint = (code: string, result: TCourseResult | null): TCod
       return { tone: 'bad', text: '필수 과목이에요. 남은 요건에서 담아 주세요.' };
     case 'COMPLETED':
       return { tone: 'bad', text: '이미 이수한 과목이에요. 학점에 더하지 않았어요.' };
+    case 'SEMESTER_COMPLETED':
+      return { tone: 'bad', text: '성적표에 반영된 학기예요. 학점에 더하지 않았어요.' };
     case 'DUPLICATED':
       return { tone: 'bad', text: '계획에 이미 담은 과목이에요. 학점에 더하지 않았어요.' };
     default:

@@ -5,7 +5,9 @@ export const SAVE_DELAY = 500;
 
 export type TSaveStatus = 'saved' | 'saving' | 'failed';
 
-interface ISaveQueueHandlers {
+interface ISaveQueueOptions {
+  owner: number | null; // 저장하지 못한 계획을 다른 계정에 보내지 않기 위한 회원 번호
+  initial: TRoadmapPlan | null; // 지난 화면에서 저장하지 못한 계획
   send: (plan: TRoadmapPlan) => Promise<TRoadmap>;
   onSaved: (roadmap: TRoadmap) => void;
   onStatus: (status: TSaveStatus) => void;
@@ -15,8 +17,12 @@ let lastSave: Promise<void> = Promise.resolve();
 // 화면을 나가며 보낸 저장이 끝날 때까지 기다린다. 실패해도 멈추지 않는다.
 export const waitForRoadmapSave = () => lastSave;
 
-export const createSaveQueue = ({ send, onSaved, onStatus }: ISaveQueueHandlers) => {
-  let waiting: TRoadmapPlan | null = null;
+// 저장하지 못하고 화면을 나갔을 때 다시 열면 이어서 저장할 수 있게 남겨 두는 계획.
+let unsaved: { owner: number | null; plan: TRoadmapPlan } | null = null;
+export const getUnsavedPlan = (owner: number | null) => (unsaved?.owner === owner ? unsaved.plan : null);
+
+export const createSaveQueue = ({ owner, initial, send, onSaved, onStatus }: ISaveQueueOptions) => {
+  let waiting = initial;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let sending = false;
 
@@ -27,11 +33,13 @@ export const createSaveQueue = ({ send, onSaved, onStatus }: ISaveQueueHandlers)
       waiting = null;
       try {
         const saved = await send(plan);
+        if (!waiting) unsaved = null;
         onSaved(saved);
         if (!waiting) onStatus('saved');
       } catch {
         // 그사이 고친 계획이 없으면 실패한 계획을 다시 보낼 수 있게 남긴다.
         waiting ??= plan;
+        unsaved = { owner, plan: waiting };
         onStatus('failed');
         break;
       }
@@ -48,6 +56,7 @@ export const createSaveQueue = ({ send, onSaved, onStatus }: ISaveQueueHandlers)
 
   const add = (plan: TRoadmapPlan) => {
     waiting = plan;
+    unsaved = { owner, plan };
     onStatus('saving');
     clearTimeout(timer);
     timer = setTimeout(flush, SAVE_DELAY);

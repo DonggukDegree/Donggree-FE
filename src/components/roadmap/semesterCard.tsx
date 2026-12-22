@@ -4,8 +4,14 @@ import { type DragEvent, useState } from 'react';
 import DragGrip from '@/components/roadmap/dragGrip';
 import type { TRoadmapEditor } from '@/hooks/roadmap/useRoadmapEditor';
 import type { TRoadmapCourse } from '@/types/roadmap/TRoadmap';
-import { courseTypeName, parseRequirementKey, requirementLabel, semesterCredits } from '@/utils/roadmap/requirement';
-import { isSeasonal, maxCreditsOf, semesterLabel, semesterRank } from '@/utils/roadmap/semester';
+import {
+  courseResultOf,
+  courseTypeName,
+  parseRequirementKey,
+  requirementLabel,
+  semesterCredits,
+} from '@/utils/roadmap/requirement';
+import { isSeasonal, maxCreditsOf, semesterLabel } from '@/utils/roadmap/semester';
 
 interface ISemesterCardProps {
   editor: TRoadmapEditor;
@@ -32,7 +38,7 @@ export default function SemesterCard({
   const courses = plan.courses.filter((course) => course.semester === semesterId);
   const credits = semesterCredits(plan, semesterId);
   const goal = goals[semesterId] ?? 0;
-  const isPast = semesterRank(semesterId) < semesterRank(upcoming);
+  const isPast = editor.isPast(semesterId);
   const removable = editor.canRemoveSemester(semesterId);
   const goalText =
     goal === 0 ? '쉬어가는 학기' : credits === goal ? '목표를 채웠어요!' : `목표까지 ${goal - credits}학점`;
@@ -145,9 +151,12 @@ interface ICourseRowProps {
 
 function CourseRow({ course, editor, draggable, onOpen, onDragStart, onDragEnd }: ICourseRowProps) {
   const { kind, courseType } = parseRequirementKey(course.requirementKey);
-  const result = editor.evaluated.courseResults.find((candidate) => candidate.id === course.id);
+  const result = courseResultOf(editor.evaluated, course);
   const notices = [...(result?.warnings ?? [])];
   if (result?.codeStatus === 'COMPLETED') notices.push('이미 이수한 과목이라 학점에 더하지 않았어요.');
+  if (result?.codeStatus === 'SEMESTER_COMPLETED') notices.push('성적표에 반영된 학기라 학점에 더하지 않았어요.');
+  if (result?.codeStatus === 'OTHER_TYPE')
+    notices.push(`${result.classifiedAs ?? '다른 영역'} 과목이에요. 그 영역에서 담아 주세요.`);
   if (result?.codeStatus === 'DUPLICATED') notices.push('같은 과목을 이미 담아 학점에 더하지 않았어요.');
   const meta = [
     `${courseTypeName(courseType)}${kind === 'REQUIRED' ? ' 필수' : ''}`,

@@ -54,6 +54,7 @@ export type TCourseCodeStatus =
   | 'OTHER_TYPE'
   | 'REQUIRED_COURSE'
   | 'COMPLETED'
+  | 'SEMESTER_COMPLETED'
   | 'DUPLICATED';
 
 export type TCourseResult = {

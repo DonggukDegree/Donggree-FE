@@ -12,7 +12,7 @@ export type TGoals = { goals: Record<string, number>; shortage: number };
  * 직접 정한 학기는 그대로 두고 남은 학점을 나머지 학기에 고르게 나눈다.
  * 목표는 담은 학점보다 작아지지 않고, 지난 학기는 담은 만큼만 센다. 상한 때문에 나누지 못한 학점은 shortage로 알린다.
  */
-export const distributeGoals = (plan: TRoadmapPlan, leftCredits: number, upcoming: string): TGoals => {
+export const distributeGoals = (plan: TRoadmapPlan, leftCredits: number, earliest: string): TGoals => {
   const goals = new Map<string, number>();
   const goalOf = (id: string) => goals.get(id) ?? 0;
   const creditsOf = (id: string) => semesterCredits(plan, id);
@@ -20,7 +20,7 @@ export const distributeGoals = (plan: TRoadmapPlan, leftCredits: number, upcomin
   let open: TRoadmapSemester[] = [];
   for (const semester of plan.semesters) {
     const credits = creditsOf(semester.id);
-    const past = semesterRank(semester.id) < semesterRank(upcoming);
+    const past = semesterRank(semester.id) < semesterRank(earliest);
     if (past || semester.goal !== null) {
       const goal = past ? credits : Math.max(semester.goal ?? 0, credits);
       goals.set(semester.id, goal);
@@ -58,7 +58,7 @@ export const pinGoal = (
   semesters: TRoadmapSemester[],
   id: string,
   goal: number,
-  upcoming: string,
+  earliest: string,
 ): TRoadmapSemester[] => {
   const order = Math.max(0, ...semesters.map((semester) => semester.goalOrder ?? 0)) + 1;
   const pinned = semesters.map((semester) =>
@@ -67,7 +67,7 @@ export const pinGoal = (
       : semester,
   );
   const regular = pinned.filter(
-    (semester) => !isSeasonal(semester.id) && semesterRank(semester.id) >= semesterRank(upcoming),
+    (semester) => !isSeasonal(semester.id) && semesterRank(semester.id) >= semesterRank(earliest),
   );
   if (regular.length < 2 || regular.some((semester) => semester.goal === null)) return pinned;
   const oldest = regular
