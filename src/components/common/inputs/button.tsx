@@ -20,7 +20,8 @@ export default function Button({ children, variant = 'primary', className = '', 
   // 공용 버튼이라 호출부가 px-15 같은 여백을 덧붙이는데, 기본 클래스에 lg: 변형을 두면
   // 변형이 호출부의 기본 유틸보다 뒤에 배치되어 PC에서 호출부 값을 덮어써 버린다.
   // max-lg:만 쓰면 lg 이상에서는 p-4만 남아 호출부 override가 예전 그대로 동작한다.
-  const baseStyles = 'p-4 max-lg:px-3 max-lg:py-3.5 rounded-sm text-button-s flex items-center justify-center';
+  const baseStyles =
+    'p-4 max-lg:px-3 max-lg:py-3.5 rounded-sm redesign:rounded-[18px] text-button-s flex items-center justify-center';
   return (
     <button
       {...props}

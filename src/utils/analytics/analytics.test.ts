@@ -186,6 +186,14 @@ describe('GA 발송 경계', () => {
     expect(onboarding[1]?.[2]).not.toHaveProperty('member_type');
   });
 
+  it('화면 모드는 정해진 값만 보냄', () => {
+    analytics.trackEvent('theme_change', { theme_mode: 'dark' });
+    analytics.trackEvent('theme_change', { theme_mode: 'blue' });
+    const [selected, rejected] = events().filter((event) => event[1] === 'theme_change');
+    expect(selected?.[2]).toMatchObject({ theme_mode: 'dark' });
+    expect(rejected?.[2]).not.toHaveProperty('theme_mode');
+  });
+
   it('메뉴 선택은 정해진 메뉴 이름과 위치만 보냄', () => {
     analytics.trackEvent('nav_menu_open');
     analytics.trackEvent('nav_click', { nav_target: 'map', nav_area: 'drawer', nav_label: '동글맵' });

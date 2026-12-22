@@ -1,6 +1,6 @@
 /* [홈 > 스타일] 랜딩 전용 레이아웃과 반응형 스타일 */
 .home-page {
-  background: var(--color-white);
+  background: var(--background-color-page);
   overflow: clip;
 }
 .home-page :is(a, button, [tabindex]):focus-visible {
@@ -135,7 +135,7 @@
   padding: 16px 20px;
   border: 1px solid var(--color-coolgray-10);
   border-radius: 12px;
-  background: var(--color-white);
+  background: var(--background-color-white);
   box-shadow: 0 8px 28px color-mix(in srgb, var(--color-coolgray-90) 6%, transparent);
 }
 .home-orbit-card svg {
@@ -262,7 +262,7 @@
   margin-bottom: 36px;
   border: 1px solid var(--color-coolgray-10);
   border-radius: 16px;
-  background: var(--color-white);
+  background: var(--background-color-white);
   box-shadow: 12px 12px 0 color-mix(in srgb, var(--color-primary-60) 12%, transparent);
 }
 .home-step-illustration svg {
@@ -287,7 +287,7 @@
   margin-top: 20px;
   border: 1px solid var(--color-coolgray-20);
   border-radius: 8px;
-  background: var(--color-white);
+  background: var(--background-color-white);
   text-align: left;
 }
 .home-step-file svg {
@@ -547,7 +547,7 @@
   overflow: hidden;
   border: 1px solid var(--color-coolgray-20);
   border-radius: 14px;
-  background: var(--color-white);
+  background: var(--background-color-white);
   box-shadow: 0 18px 48px color-mix(in srgb, var(--color-coolgray-90) 9%, transparent);
 }
 .home-demo-toolbar {
@@ -556,7 +556,7 @@
   height: 48px;
   padding-inline: 16px;
   border-bottom: 1px solid var(--color-coolgray-10);
-  background: var(--color-white);
+  background: var(--background-color-white);
 }
 .home-demo-window-dots {
   display: flex;
@@ -576,7 +576,7 @@
   height: clamp(520px, 66svh, 700px);
   min-width: 0;
   overflow: hidden;
-  background: var(--color-white);
+  background: var(--background-color-white);
   isolation: isolate;
   pointer-events: none;
 }
@@ -606,7 +606,7 @@
   padding: 20px;
   border: 1px solid var(--color-coolgray-30);
   border-radius: 6px;
-  background: var(--color-white);
+  background: var(--background-color-white);
 }
 .home-demo-analyzing {
   padding: 0;
@@ -619,7 +619,7 @@
   inset: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--color-white);
+  background: var(--background-color-white);
   scrollbar-gutter: stable;
 }
 .home-demo-report-scroll > div {

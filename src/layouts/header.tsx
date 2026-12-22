@@ -111,7 +111,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
   }
 
   return (
-    <header className={`sticky top-0 z-50 w-full bg-white text-coolgray-90 ${className}`}>
+    <header className={`sticky top-0 z-50 w-full bg-page text-coolgray-90 ${className}`}>
       <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16">
         <div className="flex items-center gap-4 xl:gap-12">
           <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">

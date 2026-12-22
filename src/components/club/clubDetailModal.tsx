@@ -483,7 +483,7 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
         role="dialog"
         aria-modal="true"
         aria-labelledby="club-detail-title"
-        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,white_1rem)] lg:overscroll-none lg:rounded-2xl"
+        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,var(--background-color-white)_1rem)] lg:overscroll-none lg:rounded-2xl"
       >
         <button
           type="button"

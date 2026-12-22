@@ -143,7 +143,10 @@ export default function BottomBar({ pathname }: { pathname: string }) {
         >
           <div ref={copyRef} className="absolute top-0 left-0 flex">
             {BOTTOM_TABS.map((tab) => (
-              <span key={tab.key} className={`${TAB_CLASS} text-[#d04a08]`}>
+              <span
+                key={tab.key}
+                className={`${TAB_CLASS} text-[#d04a08] redesign:in-data-[theme=dark]:text-primary-90`}
+              >
                 <TabFace tab={tab} />
               </span>
             ))}

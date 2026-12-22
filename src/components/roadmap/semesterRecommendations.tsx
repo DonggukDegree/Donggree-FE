@@ -32,7 +32,7 @@ export default function SemesterRecommendations({
   return (
     <section
       aria-label={`${number}학기 동글인들의 선택`}
-      className="relative rounded-lg border border-primary-60/35 bg-linear-to-br from-[#ffeed9] via-primary-30 to-[#fff1e6] p-4"
+      className="relative rounded-lg border border-primary-60/35 bg-linear-to-br from-[#ffeed9] via-primary-30 to-[#fff1e6] redesign:in-data-[theme=dark]:from-primary-30 redesign:in-data-[theme=dark]:to-primary-30 p-4"
     >
       <h4 className="flex items-center gap-1.5 pr-7 text-lg leading-6.5 font-semibold text-primary-90">
         <SparklesIcon aria-hidden className="h-5.5 w-5.5 shrink-0" />

@@ -20,6 +20,7 @@ import Loading from '@/components/common/feedback/loading';
 import ModalProvider from '@/components/common/overlays/modalProvider';
 import MysteryBackdrop from '@/components/mystery/mysteryBackdrop';
 import { FEATURES } from '@/constants/features';
+import useTheme from '@/hooks/useTheme';
 import BottomBar from '@/layouts/bottomBar';
 import Footer from '@/layouts/footer';
 import Header from '@/layouts/header';
@@ -27,6 +28,7 @@ import { hasBottomBar } from '@/utils/nav/bottomNav';
 
 export default function Layout() {
   const { pathname } = useLocation();
+  useTheme(pathname);
   const isAdminPage = pathname.startsWith('/admin');
   // 장소 주소(/map/places/{id})도 같은 지도 화면이다.
   const isMapPage = pathname === '/map' || pathname.startsWith('/map/');
@@ -36,7 +38,7 @@ export default function Layout() {
 
   return (
     <div
-      className={`relative w-full flex flex-col bg-white ${isBarMode ? 'max-lg:[--mobile-header:0px]' : ''} ${isMysteryPage ? 'mystery-layout' : ''} ${isMapPage ? 'h-dvh overflow-hidden' : 'min-h-dvh'}`}
+      className={`relative w-full flex flex-col bg-page ${isBarMode ? 'max-lg:[--mobile-header:0px]' : ''} ${isMysteryPage ? 'mystery-layout' : ''} ${isMapPage ? 'h-dvh overflow-hidden' : 'min-h-dvh'}`}
     >
       {isMysteryPage && <MysteryBackdrop />}
       {/* 셸. flex-1 + flex-col을 이어받아야 화면이 짧은 페이지(404 등)의 flex-1이 그대로 동작한다. */}

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './redesign.css';
 
 @theme {
   /* Primary */
@@ -35,6 +36,16 @@
   --color-alert: #f14c2e;
   --color-success: #0c1d7c;
   --color-overlay: #121619bf;
+
+  /* 배경 전용 색. 글자색과 이름이 같아도 다크 모드에서 배경만 따로 바꾸기 위해 나눈다(값은 redesign.css). */
+  --background-color-page: #ffffff;
+  --background-color-white: #ffffff;
+  --background-color-primary-30: #fffaf2;
+  --background-color-primary-60: #ff952b;
+  --background-color-coolgray-10: #f2f4f8;
+  --background-color-coolgray-20: #d9d9d9;
+  --background-color-coolgray-30: #c1c7cd;
+  --background-color-coolgray-90: #21272a;
 
   /* Font Family */
   --font-pretendard:

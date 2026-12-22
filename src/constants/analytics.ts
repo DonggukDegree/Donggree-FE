@@ -66,6 +66,7 @@ export const EVENT_NAMES = {
   nav_menu_open: '모바일 메뉴 열기',
   nav_click: '메뉴 선택',
   notification_click: '알림 버튼 누르기(준비 중)',
+  theme_change: '화면 모드 바꾸기',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
   login_click: '로그인 버튼 클릭',
