@@ -8,6 +8,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 
 import type { TPlaceSheetMethod } from '@/constants/analytics';
+import { FEATURES } from '@/constants/features';
 import useMapSheetDrag from '@/hooks/place/useMapSheetDrag';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import { MAP_SHEET_HEIGHTS, nextSheetStage, type TMapSheetStage } from '@/utils/place/mapSheet';
@@ -82,7 +83,7 @@ export default function MapSheet({
           ref={listRef}
           data-sheet-scroll
           inert={stage === 'peek' && !isWide && !isDragging}
-          className={`${SCROLL_CLASS} pb-6`}
+          className={`${SCROLL_CLASS} ${FEATURES.BOTTOM_BAR ? 'pb-26 lg:pb-6' : 'pb-6'}`}
         >
           {list}
         </div>
@@ -114,7 +115,10 @@ export default function MapSheet({
               ×
             </button>
           </div>
-          <div data-sheet-scroll className={`${SCROLL_CLASS} px-5 pb-14 lg:px-6`}>
+          <div
+            data-sheet-scroll
+            className={`${SCROLL_CLASS} px-5 lg:px-6 ${FEATURES.BOTTOM_BAR ? 'pb-26 lg:pb-14' : 'pb-14'}`}
+          >
             {detail}
           </div>
         </section>

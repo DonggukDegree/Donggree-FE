@@ -52,7 +52,7 @@ export default function RequirementTray({
 
   return (
     <>
-      <div className="sticky top-37 z-2 rounded-t-lg border-b border-coolgray-20 bg-white px-2 py-1.5 lg:top-0 lg:px-4 lg:pt-4 lg:pb-3">
+      <div className="sticky top-[calc(var(--mobile-header,3.5rem)+5.75rem)] z-2 rounded-t-lg border-b border-coolgray-20 bg-white px-2 py-1.5 lg:top-0 lg:px-4 lg:pt-4 lg:pb-3">
         <div className="hidden lg:block">
           <h3 className="text-lg leading-6.5 font-bold">남은 요건</h3>
           <p className="text-body-s text-coolgray-60">학기로 끌어다 놓으세요.</p>

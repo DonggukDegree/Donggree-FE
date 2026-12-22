@@ -52,7 +52,7 @@ const ADMIN_NAV_ITEMS = [
 const DRAWER_ITEM_CLASS =
   'w-full rounded-lg px-4 py-3 text-left text-button-m hover:cursor-pointer hover:bg-primary-30 hover:text-primary-90';
 
-export default function Header() {
+export default function Header({ className = '' }: { className?: string } = {}) {
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdminPage = pathname.startsWith('/admin');
@@ -111,7 +111,7 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white text-coolgray-90">
+    <header className={`sticky top-0 z-50 w-full bg-white text-coolgray-90 ${className}`}>
       <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16">
         <div className="flex items-center gap-4 xl:gap-12">
           <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">

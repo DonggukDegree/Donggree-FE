@@ -1,5 +1,6 @@
 /** [수강 로드맵] 저장한 계획과 남은 졸업 요건 조회, 진입 오류 처리 */
 import Loading from '@/components/common/feedback/loading';
+import StudyTabs from '@/components/common/navigation/studyTabs';
 import RoadmapBoard from '@/components/roadmap/roadmapBoard';
 import { ERROR_CODE } from '@/constants/errorCodes';
 import useReportUnavailableNotice from '@/hooks/report/useReportUnavailableNotice';
@@ -25,5 +26,10 @@ export default function Roadmap() {
     }
     return <NotFound error={error} source="roadmap" />;
   }
-  return <RoadmapBoard roadmap={data} />;
+  return (
+    <>
+      <StudyTabs />
+      <RoadmapBoard roadmap={data} />
+    </>
+  );
 }

@@ -65,6 +65,7 @@ export const EVENT_NAMES = {
   start_click: '홈 시작 버튼 클릭',
   nav_menu_open: '모바일 메뉴 열기',
   nav_click: '메뉴 선택',
+  notification_click: '알림 버튼 누르기(준비 중)',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
   login_click: '로그인 버튼 클릭',
@@ -162,7 +163,7 @@ export const EVENT_NAMES = {
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 // 메뉴 선택(nav_click)의 메뉴 이름과 위치. 화면 이동 방식을 바꿔도 같은 이벤트로 비교하도록 위치만 늘린다.
-// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴.
+// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴, bottom_bar: 모바일 바텀바, study_tabs: 학업 화면 위 전환 탭, my_page: 마이페이지 안 메뉴.
 export const NAV_TARGETS = [
   'home',
   'graduation',
@@ -190,7 +191,7 @@ export const PLACE_SHEET_METHODS = [
 export type TPlaceSheetMethod = (typeof PLACE_SHEET_METHODS)[number];
 // 동글맵 시트 높이(열기와 펼치기는 바뀐 뒤, 접기와 닫기는 바뀌기 전). panel은 PC 왼쪽 패널이다.
 export const PLACE_SHEET_STAGES = ['half', 'full', 'panel'] as const;
-export const NAV_AREAS = ['top', 'drawer'] as const;
+export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'my_page'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
 export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;

@@ -168,7 +168,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
       )}
 
       {/* 모바일은 아래 요건을 담는 동안에도 남은 학점이 보이도록 헤더 밑에 고정한다. */}
-      <div className="sticky top-14 z-10 -mx-4 mb-4 border-b border-coolgray-20 bg-white px-4 pt-3.5 pb-3 lg:static lg:mx-0 lg:mb-7 lg:border-0 lg:p-0">
+      <div className="sticky top-(--mobile-header,3.5rem) z-10 -mx-4 mb-4 border-b border-coolgray-20 bg-white px-4 pt-3.5 pb-3 lg:static lg:mx-0 lg:mb-7 lg:border-0 lg:p-0">
         {meter}
       </div>
 

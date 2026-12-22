@@ -11,6 +11,7 @@ import Edit from '@/assets/icons/edit.svg?react';
 import Setting from '@/assets/icons/setting.svg?react';
 import User from '@/assets/icons/user.svg?react';
 import Button from '@/components/common/inputs/button';
+import MyPageMenu from '@/components/myPage/myPageMenu';
 import { STAFF_PENDING_MESSAGE } from '@/constants/memberType';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
 import useLogout from '@/hooks/auth/useLogout';
@@ -67,6 +68,7 @@ export default function MyPage() {
           <p className="text-heading-6 lg:text-heading-3 text-coolgray-90">내 학업 정보 관리</p>
         </Link>
       </div>
+      <MyPageMenu />
       {/* 마이페이지 하단 중앙 로그아웃 버튼 (탈퇴하기 버튼과 동일한 양식) */}
       {/* 좁은 화면에서 두 버튼이 한 줄에 안 들어가면 관리자 화면 버튼이 로그아웃 아래로 내려간다. */}
       <div className="flex flex-wrap items-center justify-center gap-4">

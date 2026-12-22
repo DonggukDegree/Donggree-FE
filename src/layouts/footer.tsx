@@ -36,9 +36,9 @@ const NAV_ITEMS = [
 // 모든 항목이 공유하는 스타일.
 const ITEM_CLASS = 'px-2 py-3 hover:text-primary-60 hover:cursor-pointer';
 
-export default function Footer() {
+export default function Footer({ className = '' }: { className?: string }) {
   return (
-    <footer className="w-full pt-6 pb-14 px-5 lg:px-16 flex flex-col items-center gap-6">
+    <footer className={`w-full pt-6 pb-14 px-5 lg:px-16 flex flex-col items-center gap-6 ${className}`}>
       <div className="w-full flex items-center justify-between">
         <Link to="/">
           <Logo className="hover:cursor-pointer w-32 lg:w-40 h-auto" />
