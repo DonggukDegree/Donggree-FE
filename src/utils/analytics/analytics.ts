@@ -4,6 +4,7 @@ import {
   ERROR_SOURCES,
   EVENT_NAMES,
   FRONTEND_ERROR_CODES,
+  HOME_CARDS,
   NAV_AREAS,
   NAV_TARGETS,
   PAGE_NAMES,
@@ -335,6 +336,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'roadmap_credits' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 300)
       result[key] = value;
     if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
+    if (key === 'home_card' && HOME_CARDS.some((card) => card === value)) result[key] = value;
     if (key === 'theme_mode' && ['system', 'light', 'dark'].includes(String(value))) result[key] = value;
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;

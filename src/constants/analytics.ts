@@ -67,6 +67,8 @@ export const EVENT_NAMES = {
   nav_click: '메뉴 선택',
   notification_click: '알림 버튼 누르기(준비 중)',
   theme_change: '화면 모드 바꾸기',
+  home_card_click: '새 홈 카드 선택',
+  home_character_touch: '새 홈 캐릭터 누르기',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
   login_click: '로그인 버튼 클릭',
@@ -194,6 +196,10 @@ export type TPlaceSheetMethod = (typeof PLACE_SHEET_METHODS)[number];
 export const PLACE_SHEET_STAGES = ['half', 'full', 'panel'] as const;
 export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'my_page'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
+
+// home_card_click의 home_card. 새 홈에서 누른 카드 이름만 보낸다.
+export const HOME_CARDS = ['graduation', 'mystery', 'fence', 'club'] as const;
+export type THomeCard = (typeof HOME_CARDS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
 export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;
 export type TRoadmapAddMethod = (typeof ROADMAP_ADD_METHODS)[number];

@@ -1,0 +1,298 @@
+/* [새 홈] 시간대별 배경, 캐릭터, 카드 배치. 배경은 화면에 고정하고 카드만 스크롤한다. */
+.member-home {
+  position: relative;
+  flex: 1;
+  isolation: isolate;
+  /* 고정된 배경이 푸터까지 덮지 않도록 이 영역 안에서만 보이게 자른다. */
+  clip-path: inset(0);
+  padding: 76px 16px 24px;
+  word-break: keep-all;
+}
+.member-sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  /* 모바일에서 주소창이 접힐 때 배경이 늘었다 줄지 않도록 가장 큰 화면 높이로 잡는다. */
+  height: 100lvh;
+  pointer-events: none;
+  --glow-a: #ffb27a;
+  --glow-b: #9fd2ff;
+  --sky: #bfe3ff, #ffeeda 48%, #ffd9b8;
+  background:
+    radial-gradient(75% 34% at 104% 60%, var(--glow-a), transparent),
+    radial-gradient(75% 32% at -6% 80%, var(--glow-b), transparent), linear-gradient(var(--sky));
+}
+.member-home[data-time='morning'] .member-sky {
+  --sky: #ffe3b8, #fff1df 45%, #cfeaff;
+}
+.member-home[data-time='evening'] .member-sky {
+  --sky: #d9c9f4, #ffd3bd 50%, #ffe2bd;
+}
+.member-home[data-time='night'] .member-sky {
+  --glow-a: #e0a0b4;
+  --glow-b: #4d62b8;
+  --sky: #2f3a78, #6660a6 52%, #c79bb8;
+}
+[data-theme='dark'] .member-home .member-sky {
+  --glow-a: #8a5340;
+  --glow-b: #2f6aa8;
+  --sky: #1d3a5c, #2c3d5e 50%, #4a3b48;
+}
+[data-theme='dark'] .member-home[data-time='morning'] .member-sky {
+  --sky: #4b3a3a, #3c3a50 50%, #27496a;
+}
+[data-theme='dark'] .member-home[data-time='evening'] .member-sky {
+  --sky: #33305f, #5a3b56 55%, #5d4238;
+}
+[data-theme='dark'] .member-home[data-time='night'] .member-sky {
+  --glow-a: #7a62c4;
+  --sky: #141c44, #2d3570 55%, #51497f;
+}
+
+.member-character {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(310px, 82vw);
+  margin: 0 auto 22px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.member-bubble {
+  position: relative;
+  max-width: 290px;
+  margin-bottom: 20px;
+  padding: 14px 20px;
+  border-radius: 26px;
+  background: var(--bubble, #fff);
+  color: var(--color-coolgray-90);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  filter: drop-shadow(0 6px 10px #5a30101f);
+  transform-origin: 50% calc(100% + 16px);
+  animation: member-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+[data-theme='dark'] .member-bubble {
+  --bubble: #363d63;
+}
+.member-bubble i {
+  font-style: normal;
+  white-space: pre-wrap;
+  animation: member-letter 0.01s both;
+}
+.member-bubble svg {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 50%;
+  width: 34px;
+  height: 19px;
+  margin-left: -17px;
+  fill: var(--bubble, #fff);
+}
+.member-character-frame {
+  --image-width: calc(min(310px, 82vw) * 1.12);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc((var(--image-bottom) - var(--image-top)) * var(--image-width));
+}
+.member-character-frame img {
+  position: absolute;
+  top: calc(var(--image-top) * var(--image-width) * -1);
+  left: -6%;
+  width: var(--image-width);
+  max-width: none;
+  aspect-ratio: 1;
+  user-select: none;
+  transform-origin: 50% 80%;
+  filter: drop-shadow(0 14px 16px #7a3b1030);
+  animation: member-breathe 3.6s ease-in-out infinite;
+}
+.member-character-frame > span {
+  position: absolute;
+  top: -8px;
+  right: 2px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  animation: member-sleep 3s infinite;
+}
+[data-motion='hop'] img {
+  animation: member-hop 0.6s;
+}
+[data-motion='sway'] img {
+  animation: member-sway 0.8s;
+}
+[data-motion='squish'] img {
+  animation: member-squish 0.6s;
+}
+
+.member-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px;
+}
+[data-redesign] .member-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 158px;
+  padding: 17px;
+  border-color: transparent;
+  box-shadow: 0 2px 14px #1c263812;
+  color: var(--color-coolgray-90);
+  transition: transform 0.15s;
+}
+.member-card:is(a):active {
+  transform: scale(0.97);
+}
+.member-card.is-wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+.member-card h2 {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--color-coolgray-60);
+  font-size: 13px;
+  font-weight: 600;
+}
+.member-card-big {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.member-card-main {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.member-card-sub {
+  color: var(--color-coolgray-60);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.member-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.member-card-track {
+  height: 9px;
+  margin: 11px 0 8px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-primary-60) 18%, transparent);
+}
+.member-card-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #ff952b, #ff7124);
+}
+
+@media (width < 1024px) {
+  /* 배경이 화면 끝까지 차도록 셸 폭과 바텀바 자리 여백을 넘어선다. */
+  .member-home {
+    width: 100vw;
+    margin: 0 calc(50% - 50vw) -104px;
+    padding: 76px max(16px, calc(50vw - 304px)) 128px;
+  }
+  .member-home ~ footer {
+    display: none;
+  }
+}
+@media (width >= 1024px) {
+  .member-home {
+    padding: 56px 40px 80px;
+  }
+  .member-home-content {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 48px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  .member-character {
+    position: sticky;
+    top: 112px;
+    margin-top: 40px;
+  }
+  .member-cards {
+    gap: 16px;
+  }
+  [data-redesign] .member-card {
+    padding: 22px;
+  }
+  .member-card:is(a):hover {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes member-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes member-letter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes member-breathe {
+  50% {
+    transform: scale(1.018, 0.982);
+  }
+}
+@keyframes member-hop {
+  35% {
+    transform: translateY(-34px) scale(0.97, 1.04);
+  }
+  75% {
+    transform: scale(1.07, 0.92);
+  }
+}
+@keyframes member-sway {
+  25% {
+    transform: rotate(-7deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes member-squish {
+  40% {
+    transform: scale(1.12, 0.84);
+  }
+  70% {
+    transform: scale(0.96, 1.05);
+  }
+}
+@keyframes member-sleep {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -30px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .member-home * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* 라이트 모드의 밤 배경에서는 알림 버튼을 더 밝게 해 종 모양이 보이게 한다. */
+[data-theme='light'] body:has(.member-home[data-time='night']) .top-alarm {
+  background: linear-gradient(160deg, #ffffffe6, #ffffffbf 45%, #ffffffd9);
+}
