@@ -21,10 +21,15 @@ export const waitForRoadmapSave = () => lastSave;
 let unsaved: { owner: number | null; plan: TRoadmapPlan } | null = null;
 export const getUnsavedPlan = (owner: number | null) => (unsaved?.owner === owner ? unsaved.plan : null);
 
+export const clearUnsavedPlan = () => {
+  unsaved = null;
+};
+
 export const createSaveQueue = ({ owner, initial, send, onSaved, onStatus }: ISaveQueueOptions) => {
   let waiting = initial;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let sending = false;
+  let closed = false;
 
   // 늦게 끝난 이전 저장이 최신 계획을 덮어쓰지 않도록 한 번에 하나씩만 보낸다.
   const sendWaiting = async () => {
@@ -49,7 +54,7 @@ export const createSaveQueue = ({ owner, initial, send, onSaved, onStatus }: ISa
 
   const flush = () => {
     clearTimeout(timer);
-    if (sending || !waiting) return;
+    if (closed || sending || !waiting) return;
     sending = true;
     lastSave = sendWaiting();
   };
@@ -62,5 +67,11 @@ export const createSaveQueue = ({ owner, initial, send, onSaved, onStatus }: ISa
     timer = setTimeout(flush, SAVE_DELAY);
   };
 
-  return { add, flush };
+  // 학과를 바꾸면 계획이 비워진다. 지금까지 고친 것만 보내고, 그 뒤로는 예전 계획을 다시 보내지 않는다.
+  const close = () => {
+    flush();
+    closed = true;
+  };
+
+  return { add, flush, close };
 };

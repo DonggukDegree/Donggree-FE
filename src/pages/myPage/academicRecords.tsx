@@ -4,13 +4,14 @@
  * '편집 모드' 토글을 켜면 학기·수강 이력을 직접 고쳐 통째로 저장할 수 있다.
  * 저장한 내용이 곧 졸업 판정의 입력이 되므로 화면 하단에 주의 문구를 함께 둔다.
  *
- * 구성: 헤더(편집 토글) / 업로드·수정 일시 / 기본 정보 / 학기별 수강 내역 / 하단 버튼
+ * 구성: 헤더(편집 토글) / 업로드·수정 일시 / 졸업 요건 기준 학과 / 기본 정보 / 학기별 수강 내역 / 하단 버튼
  * 편집 상태와 저장 로직은 useAcademicRecordsEditor가 담당한다.
  */
 import { useNavigate } from 'react-router-dom';
 
 import Edit from '@/assets/icons/edit.svg?react';
 import BasicInfoSection from '@/components/academicRecords/basicInfoSection';
+import DepartmentSection from '@/components/academicRecords/departmentSection';
 import SemesterSection from '@/components/academicRecords/semesterSection';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
@@ -81,6 +82,8 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
         <p className="text-body-s lg:text-body-m text-coolgray-60">최초 업로드일: {formatDateTime(meta.createdAt)}</p>
         <p className="text-body-s lg:text-body-m text-coolgray-60">마지막 수정일: {formatDateTime(meta.updatedAt)}</p>
       </div>
+
+      <DepartmentSection meta={meta} editMode={editor.editMode} className={SECTION_CLASS} />
 
       <BasicInfoSection meta={meta} className={SECTION_CLASS} />
 

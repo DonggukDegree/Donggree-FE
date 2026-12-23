@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import type { TRoadmap, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
-import { createSaveQueue, getUnsavedPlan, SAVE_DELAY } from '@/utils/roadmap/saveQueue';
+import { clearUnsavedPlan, createSaveQueue, getUnsavedPlan, SAVE_DELAY } from '@/utils/roadmap/saveQueue';
 
 const plan = (key: string): TRoadmapPlan => ({ semesters: [], courses: [], checkedKeys: [key] });
 const saved = (source: TRoadmapPlan) => ({ plan: source }) as TRoadmap;
@@ -90,5 +90,20 @@ it('저장하지 못한 계획은 같은 회원이 다시 열 때까지 남기�
   expect(second.sent()).toEqual(['a']);
   second.requests[0]?.resolve();
   await vi.advanceTimersByTimeAsync(0);
+  expect(getUnsavedPlan(OWNER)).toBeNull();
+});
+
+it('학과를 바꾸려고 닫으면 지금까지 고친 계획만 보내고, 실패해도 다시 보내지 않는다', async () => {
+  const { queue, requests, sent } = setUp();
+  queue.add(plan('a'));
+  queue.close();
+  expect(sent()).toEqual(['a']);
+  requests[0]?.reject();
+  await vi.advanceTimersByTimeAsync(0);
+
+  queue.flush();
+  expect(sent()).toEqual(['a']);
+  expect(getUnsavedPlan(OWNER)).toEqual(plan('a'));
+  clearUnsavedPlan();
   expect(getUnsavedPlan(OWNER)).toBeNull();
 });

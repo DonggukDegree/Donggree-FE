@@ -10,6 +10,7 @@ import SparklesIcon from '@/assets/icons/sparkles.svg?react';
 import Button from '@/components/common/inputs/button';
 import CourseSheet from '@/components/roadmap/courseSheet';
 import CreditMeter from '@/components/roadmap/creditMeter';
+import { FreshmanDepartmentBar } from '@/components/roadmap/freshmanDepartment';
 import RequirementTray from '@/components/roadmap/requirementTray';
 import SemesterCard from '@/components/roadmap/semesterCard';
 import SemesterSheet from '@/components/roadmap/semesterSheet';
@@ -17,6 +18,7 @@ import useCarouselHeight from '@/hooks/roadmap/useCarouselHeight';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
 import useRoadmapRecommendations from '@/hooks/roadmap/useRoadmapRecommendations';
+import type { TDepartmentChoice } from '@/types/department';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
 import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
@@ -30,7 +32,12 @@ const EDGE_STEP = 14;
 
 const highlight = (text: string) => <b className="font-semibold text-primary-90">{text}</b>;
 
-export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
+interface IRoadmapBoardProps {
+  roadmap: TRoadmap;
+  onChangeDepartment: (choice: TDepartmentChoice) => void; // 신입생만 쓴다
+}
+
+export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBoardProps) {
   const editor = useRoadmapEditor(roadmap);
   const { plan, progress, goals, shortage, upcoming, evaluated } = editor;
   const { data: recommendations } = useRoadmapRecommendations();
@@ -127,6 +134,16 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
         <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <h2 className="text-heading-4 lg:text-heading-2">나의 수강 로드맵</h2>
       </div>
+
+      {roadmap.freshman && (
+        <FreshmanDepartmentBar
+          freshman={roadmap.freshman}
+          onChange={(choice) => {
+            editor.close();
+            onChangeDepartment(choice);
+          }}
+        />
+      )}
 
       <div className="lg:mb-7 lg:flex lg:items-end lg:justify-between lg:gap-8">
         <p

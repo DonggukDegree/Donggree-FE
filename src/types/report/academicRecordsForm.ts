@@ -3,6 +3,7 @@
 export type TEditCourse = {
   id: string; // React key 및 식별용 클라이언트 id (서버 id는 치환 시 재부여되므로 쓰지 않는다)
   category: string;
+  originalCategory?: string | null; // 기준 학과를 바꾸기 전의 이수 구분. 표시만 하고 저장하지 않는다.
   courseCode: string;
   courseName: string;
   credits: number;

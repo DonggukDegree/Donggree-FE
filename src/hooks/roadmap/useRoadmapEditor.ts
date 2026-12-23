@@ -24,38 +24,33 @@ import {
 import { getUnsavedPlan } from '@/utils/roadmap/saveQueue';
 import {
   alignSemesters,
-  earliestSemester,
   isSeasonal,
   MAX_SEMESTERS,
   maxCreditsOf,
+  planningStart,
   remainingSemesters,
   semesterLabel,
   semesterRank,
   sortSemesters,
-  upcomingSemester,
 } from '@/utils/roadmap/semester';
 
 const SEASONAL_DEFAULT_GOAL = 3;
 
 export default function useRoadmapEditor(initial: TRoadmap) {
-  const [period] = useState(() => {
-    const today = new Date();
-    return {
-      upcoming: upcomingSemester(today),
-      earliest: earliestSemester(today),
-      remaining: remainingSemesters(
-        initial.completedSemesters,
-        roadmapProgress(initial, { ...initial.plan, courses: [] }).left,
-      ),
-    };
-  });
+  const [period] = useState(() => ({
+    ...planningStart(new Date(), initial.freshman?.admissionYear),
+    remaining: remainingSemesters(
+      initial.completedSemesters,
+      roadmapProgress(initial, { ...initial.plan, courses: [] }).left,
+    ),
+  }));
   const { upcoming, earliest, remaining } = period;
   const [owner] = useState(() => getMemberIdFromAccessToken(useAuthStore.getState().accessToken));
   const [unsaved] = useState(() => getUnsavedPlan(owner));
   const [evaluated, setEvaluated] = useState(initial);
   const [plan, setPlan] = useState(() => alignSemesters(unsaved ?? initial.plan, period));
   const [amounts, setAmounts] = useState<Record<string, number>>({});
-  const { save, retry, failed } = useRoadmapAutosave(owner, unsaved, setEvaluated);
+  const { save, retry, close, failed } = useRoadmapAutosave(owner, unsaved, setEvaluated);
   const undoToast = useRef<string | number | undefined>(undefined);
 
   const progress = roadmapProgress(evaluated, plan, amounts);
@@ -229,6 +224,7 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     hasOpenSemester,
     failed,
     retry,
+    close,
     amountOf,
     setAmount,
     addCourse,
