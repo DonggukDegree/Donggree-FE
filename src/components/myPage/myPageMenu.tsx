@@ -72,7 +72,7 @@ export default function MyPageMenu() {
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className="-mr-1 h-4 w-4 text-coolgray-60"
+              className="-mr-1 h-4 w-4 text-coolgray-30"
             >
               <path d="M4.5 11.5l7-7M6 4.5h5.5V10" />
             </svg>
