@@ -1,52 +1,91 @@
 /**
  * [새 홈] 캐릭터와 말풍선
- * 누르면 다음 말을 하고 움직인다. 그림 주소(VITE_HOME_CHARACTER_URL)가 없으면 말풍선만 보인다.
+ * 시간대, 날씨, 학사일정에 맞는 장면을 이어서 보여주고 누르면 반응한다. 그림 주소(VITE_HOME_CHARACTER_URL)가 없으면 말풍선만 보인다.
  */
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import CharacterMotion from '@/components/home/characterMotion';
+import { MYSTERY_LINE, REACTION_LINES, SCENE_LINES, TRANSCRIPT_LINE } from '@/constants/characterLines';
+import useCharacterPlayer from '@/hooks/home/useCharacterPlayer';
 import { trackOncePerVisit } from '@/utils/analytics/analytics';
-import type { TCharacterStage, TDayTime } from '@/utils/home/homeCharacter';
+import type { ICharacterPlan, TPlanScene } from '@/utils/home/characterPlan';
 
-const IMAGE_BASE = import.meta.env.VITE_HOME_CHARACTER_URL;
-// 그림 위아래의 투명 여백(그림 폭 기준). 말풍선은 머리 바로 위, 카드는 발 바로 아래에 오게 한다.
-const IMAGE_TOP: Record<TCharacterStage, number> = { 1: 0.317, 2: 0.271, 3: 0.227, 4: 0.15 };
-const IMAGE_BOTTOM = 0.819;
-const MOTIONS = ['hop', 'sway', 'squish'] as const;
-const MOTION_MS = 1300;
+const HAS_IMAGE = Boolean(import.meta.env.VITE_HOME_CHARACTER_URL);
 
 interface IHomeCharacterProps {
-  stage: TCharacterStage;
-  time: TDayTime;
-  lines: string[];
+  plan: ICharacterPlan;
+  month: number;
+  isReady: boolean;
+  needsTranscript: boolean;
+  hasOpenMystery: boolean;
+  onMysterySeen: () => void;
 }
 
-export default function HomeCharacter({ stage, time, lines }: IHomeCharacterProps) {
-  const [touches, setTouches] = useState(0);
-  const [isMoving, setIsMoving] = useState(false);
-  const timer = useRef(0);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+const getSceneLine = (scene: TPlanScene | null) =>
+  !scene || scene === 'idle' ? REACTION_LINES.hello : scene === 'wake' ? REACTION_LINES.wake : SCENE_LINES[scene];
 
-  const line = lines[touches % lines.length] ?? '';
-  const isNight = time === 'night';
-  const face = isNight ? 'smile' : isMoving ? (touches % 3 === 1 ? 'smile' : 'spark') : 'front';
+export default function HomeCharacter({
+  plan,
+  month,
+  isReady,
+  needsTranscript,
+  hasOpenMystery,
+  onMysterySeen,
+}: IHomeCharacterProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isActive, setIsActive] = useState(true);
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+    let isOnScreen = true;
+    const update = () => setIsActive(isOnScreen && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      isOnScreen = entry?.isIntersecting ?? true;
+      update();
+    });
+    observer.observe(button);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
 
-  const touch = () => {
-    trackOncePerVisit('home_character_touch');
-    setTouches((count) => count + 1);
-    setIsMoving(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setIsMoving(false), MOTION_MS);
-  };
+  const { step, reaction, playId, motion, touch, onLoaded } = useCharacterPlayer({
+    plan,
+    month,
+    isReady,
+    isActive,
+    hasImage: HAS_IMAGE,
+  });
+
+  const isIdeaShown = step.scene === 'idea';
+  useEffect(() => {
+    if (isIdeaShown) onMysterySeen();
+  }, [isIdeaShown, onMysterySeen]);
+
+  // 숨 고르는 동안에는 할 일을 알려 주고, 알릴 것이 없으면 방금 하던 말을 그대로 둔다.
+  const notice = needsTranscript ? TRANSCRIPT_LINE : hasOpenMystery ? MYSTERY_LINE : null;
+  const line = reaction
+    ? REACTION_LINES[reaction]
+    : step.kind === 'hello'
+      ? REACTION_LINES.hello
+      : (step.kind === 'rest' && notice) || getSceneLine(step.scene);
 
   return (
     <button
+      ref={buttonRef}
       type="button"
-      onClick={touch}
+      onClick={() => {
+        trackOncePerVisit('home_character_touch');
+        touch();
+      }}
       className="member-character"
-      style={{ '--image-top': IMAGE_TOP[stage], '--image-bottom': IMAGE_BOTTOM } as CSSProperties}
+      data-motion={motion}
     >
       <span className="sr-only">캐릭터 쓰다듬기. </span>
-      <span key={`${touches}-${line}`} className="member-bubble" aria-live="polite">
+      {/* 저절로 바뀌는 말은 읽어 주지 않고, 눌렀을 때의 대답만 읽는다. */}
+      <span key={line} className="member-bubble" aria-live={reaction ? 'polite' : 'off'}>
         <span className="sr-only">{line}</span>
         <span aria-hidden="true">
           {Array.from(line, (letter, index) => (
@@ -59,10 +98,9 @@ export default function HomeCharacter({ stage, time, lines }: IHomeCharacterProp
           <path d="M2 0C11 1 13 8 16 17c.5 2 2.5 2 3 0C21 8 24 1 32 0z" />
         </svg>
       </span>
-      {IMAGE_BASE && (
-        <span className="member-character-frame" data-motion={isMoving ? MOTIONS[touches % MOTIONS.length] : undefined}>
-          <img src={`${IMAGE_BASE}/${stage}-${face}.webp`} alt="" draggable={false} />
-          {isNight && <span aria-hidden="true">z z</span>}
+      {HAS_IMAGE && (
+        <span className="member-character-frame">
+          <CharacterMotion motion={motion} playId={playId} onLoaded={onLoaded} />
         </span>
       )}
     </button>

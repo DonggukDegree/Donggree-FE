@@ -4,7 +4,7 @@
  */
 import '@/components/home/memberHome.css';
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { AcademicEventCard, ReadingRoomCards, WeatherCard } from '@/components/home/campusCards';
 import HomeCharacter from '@/components/home/homeCharacter';
@@ -22,6 +22,7 @@ import useCampusToday from '@/hooks/campus/useCampusToday';
 import { useClubs } from '@/hooks/club/useClubQueries';
 import { useEscalators } from '@/hooks/commute/useEscalators';
 import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
+import useClock from '@/hooks/home/useClock';
 import useDayTime from '@/hooks/home/useDayTime';
 import useSemesterDday from '@/hooks/home/useSemesterDday';
 import useMysteryToday from '@/hooks/mystery/useMysteryToday';
@@ -34,7 +35,9 @@ import type { TMysteryToday } from '@/types/mystery/TMystery';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
 import { EMPTY_CLUB_FILTERS, getRecruitmentBadge } from '@/utils/club/club';
 import { getErrorStatus } from '@/utils/error';
-import { getCharacterLines, getCharacterStage } from '@/utils/home/homeCharacter';
+import { hasSeenMystery, saveSeenMystery } from '@/utils/home/characterMemory';
+import { getCharacterPlan } from '@/utils/home/characterPlan';
+import { readHomeNow, splitHomeNow } from '@/utils/home/homeNow';
 import { finishHomeShell } from '@/utils/home/homeShell';
 import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
@@ -70,7 +73,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const needsTranscript = isStudent && reports.isError && getErrorStatus(reports.error) === 404;
   const escalators = useEscalators();
   const hasIssue = !escalators.isError && escalators.data?.length !== 0;
-  const { data: campus } = useCampusToday();
+  const { data: campus, isPending: isCampusPending } = useCampusToday();
   const today = toDateKey(now);
   const nextEventDate = campus?.events.find((event) => event.startsOn >= today)?.startsOn;
   const nextEvents = campus?.events.filter((event) => event.startsOn === nextEventDate) ?? [];
@@ -83,11 +86,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const closingClubs = dueClubs.filter((club) => getRecruitmentBadge(club.recruitment, now) === closingBadge);
 
   const status = mystery.data?.status;
-  const lines = getCharacterLines({
-    time,
-    needsTranscript,
-    hasOpenMystery: status === 'NOT_STARTED' || status === 'IN_PROGRESS',
-  });
+  const gameDate = mystery.data?.gameDate ?? '';
   const graduationState = needsTranscript
     ? 'needsTranscript'
     : summary.data
@@ -96,10 +95,27 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
         ? 'unavailable'
         : 'loading';
 
+  const { date, hour } = splitHomeNow(useClock(readHomeNow));
+  const [seenMystery, setSeenMystery] = useState<string | null>(null);
+  const plan = getCharacterPlan({
+    date,
+    hour,
+    weather: campus?.weather,
+    fineDust: campus?.fineDust,
+    events: campus?.events,
+    hasGraduated: summary.data?.summary.graduated,
+    // 이번 방문에 처음 보여주는 중이면 나갈 때까지 유지한다.
+    hasSolvedMystery: status === 'WON' && (seenMystery === gameDate || !hasSeenMystery(gameDate)),
+  });
+  const handleMysterySeen = useCallback(() => {
+    saveSeenMystery(gameDate);
+    setSeenMystery(gameDate);
+  }, [gameDate]);
+
   const ddayCards: ((size: TCardSize) => ReactNode)[] = [];
   if (semester) {
-    const { title, date, badge } = semester;
-    ddayCards.push((size) => <SemesterCard key="semester" title={title} badge={badge} names={[date]} size={size} />);
+    const { title, date: names, badge } = semester;
+    ddayCards.push((size) => <SemesterCard key="semester" title={title} badge={badge} names={[names]} size={size} />);
   }
   if (nextEventDate) {
     const badge = getDdayBadge(today, nextEventDate);
@@ -113,8 +129,6 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const besideGraduation = isStudent ? ddayCards.slice(0, 2) : [];
   const restCards = ddayCards.slice(besideGraduation.length);
   const isGameStacked = isStudent && restCards.length === 1;
-  // 성적표를 확인하기 전에 처음 단계가 잠깐 보였다가 바뀌지 않도록 기다린다.
-  const isStageReady = !isStudent || !reports.isPending;
 
   return (
     <main className="member-home" data-time={time}>
@@ -122,13 +136,15 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
       <h1 className="sr-only">홈</h1>
       <div className="member-home-content">
         <div className="member-character-slot max-lg:mb-13 max-lg:min-h-70">
-          {isStageReady && (
-            <HomeCharacter
-              stage={getCharacterStage(isStudent, reports.data?.meta.completedSemesters)}
-              time={time}
-              lines={lines}
-            />
-          )}
+          <HomeCharacter
+            key={plan.slot}
+            plan={plan}
+            month={Number(date.slice(5, 7))}
+            isReady={!isCampusPending && !mystery.isPending && (!isStudent || graduationState !== 'loading')}
+            needsTranscript={needsTranscript}
+            hasOpenMystery={status === 'NOT_STARTED' || status === 'IN_PROGRESS'}
+            onMysterySeen={handleMysterySeen}
+          />
         </div>
         {/* 줄과 묶음은 넓은 화면에서만 쓴다. 좁은 화면에서는 카드가 한 판에 이어진다. */}
         <div className="member-cards">
