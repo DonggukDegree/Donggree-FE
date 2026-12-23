@@ -68,7 +68,7 @@ export default function PlaceList({ places, bookmarkOnly, onShowAll, onSelect }:
                   ) : (
                     <span className="flex shrink-0 items-center gap-1 text-body-s">
                       <span className="font-semibold text-primary-60">★{formatAverageRating(place.averageRating)}</span>
-                      <span className="text-coolgray-60">
+                      <span className="text-coolgray-60 redesign:text-coolgray-90">
                         <span className="sr-only">리뷰 </span>({place.reviewCount})
                       </span>
                     </span>

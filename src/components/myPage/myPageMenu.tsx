@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 
 import type { TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
-import { KAKAO_CHAT_URL, PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
+import { INSTAGRAM_URL, KAKAO_CHAT_URL, PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
 import { trackEvent } from '@/utils/analytics/analytics';
 
 type TMenuItem = { name: string; target?: TNavTarget } & ({ path: string } | { href: string });
@@ -15,6 +15,7 @@ const ITEMS: TMenuItem[] = [
   { name: '미니 게임', path: '/games', target: 'games' },
   { name: '자주 묻는 질문', path: '/faq', target: 'faq' },
   { name: '고객지원', href: KAKAO_CHAT_URL, target: 'support' },
+  { name: '인스타그램', href: INSTAGRAM_URL, target: 'instagram' },
   { name: '개인정보처리방침', href: PRIVACY_POLICY_URL },
   { name: '서비스이용약관', href: TERMS_OF_SERVICE_URL },
 ];

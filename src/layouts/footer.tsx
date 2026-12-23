@@ -10,6 +10,7 @@ import Github from '@/assets/github.svg?react';
 import Instagram from '@/assets/instagram.svg?react';
 import { FEATURES } from '@/constants/features';
 import {
+  INSTAGRAM_URL,
   KAKAO_CHAT_URL,
   PRIVACY_POLICY_URL,
   READY_MESSAGE,
@@ -49,12 +50,7 @@ export default function Footer({ className = '' }: { className?: string }) {
           <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" aria-label="GitHub">
             <Github className="w-8 h-8 redesign:w-6 redesign:h-6" aria-hidden="true" />
           </a>
-          <a
-            href="https://www.instagram.com/donggree_official?fqnt=MWh2NmFybW5kYXVveg%3D%3D&utm_source=qr"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="동그리 공식 인스타그램"
-          >
+          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="동그리 공식 인스타그램">
             <Instagram className="w-8 h-8 redesign:w-6 redesign:h-6 text-coolgray-60" aria-hidden="true" />
           </a>
         </div>
