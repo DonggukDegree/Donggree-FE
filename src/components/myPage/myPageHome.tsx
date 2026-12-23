@@ -5,13 +5,14 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-import ProfileImage from '@/assets/profile/profileImage.svg?react';
+import MemberAvatar from '@/components/common/memberAvatar';
 import PageIcon from '@/components/common/pageIcon';
 import MyPageMenu from '@/components/myPage/myPageMenu';
 import ThemeSetting from '@/components/myPage/themeSetting';
 import { FEATURES } from '@/constants/features';
 import { MEMBER_TYPE_LABELS } from '@/constants/memberType';
 import usePointSummary from '@/hooks/point/usePointSummary';
+import useGrowthStage from '@/hooks/user/useGrowthStage';
 import useUserInfo from '@/hooks/user/useUserInfo';
 import { useInstallMethod } from '@/stores/installStore';
 import { useModalStore } from '@/stores/modalStore';
@@ -42,6 +43,7 @@ const Row = ({ to, children }: { to: string; children: ReactNode }) => (
 
 export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageHomeProps) {
   const { data: user } = useUserInfo();
+  const stage = useGrowthStage();
   const { data: pointSummary } = usePointSummary();
   const canInstall = useInstallMethod() !== null;
   const openInstall = useModalStore((state) => state.openInstall);
@@ -58,7 +60,7 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-4">
         <div className="flex flex-col gap-3 lg:gap-4">
           <Link to="/my-page/profile" className="surface flex items-center gap-4 p-5">
-            <ProfileImage aria-hidden="true" className="h-14 w-14 shrink-0" />
+            <MemberAvatar stage={stage} className="h-14 w-14" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-heading-5 text-coolgray-90">{user?.nickname ?? '-'}</span>
               <span className="text-body-s text-coolgray-60">{user ? MEMBER_TYPE_LABELS[user.memberType] : ''}</span>

@@ -19,13 +19,16 @@ import Chip from '@/components/common/feedback/chip';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
+import MemberAvatar from '@/components/common/memberAvatar';
 import PageIcon from '@/components/common/pageIcon';
 import ProfileVerification from '@/components/myPage/profileVerification';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
 import StaffDepartmentField from '@/components/onboarding/staffDepartmentField';
+import { FEATURES } from '@/constants/features';
 import { READY_MESSAGE } from '@/constants/links';
 import useInView from '@/hooks/useInView';
 import useDeleteAccount from '@/hooks/user/useDeleteAccount';
+import useGrowthStage from '@/hooks/user/useGrowthStage';
 import useUpdateProfile from '@/hooks/user/useUpdateProfile';
 import useUserInfo from '@/hooks/user/useUserInfo';
 import NotFound from '@/pages/exception/notFound';
@@ -206,18 +209,21 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
       <div className="surface flex flex-col lg:flex-row w-full items-center justify-center gap-8 redesign:max-lg:gap-0 redesign:py-4 lg:gap-15">
         <div className="flex flex-1 max-lg:justify-center lg:justify-end p-4">
           <div className="flex flex-col items-center gap-6">
-            <ProfileImage className="h-15 w-15 lg:h-30 lg:w-30 shrink-0" />
-            <div className="flex flex-col items-center gap-2">
-              {/* 프로필 사진 변경: 업로드 API 미구현이라 준비 중 안내만 한다. */}
-              {/* '이미지 업로드'가 두 줄로 접히지 않을 만큼은 남겨 둔다. */}
-              <Button
-                variant="outlined"
-                className="w-30 max-w-full whitespace-nowrap"
-                onClick={() => toast(READY_MESSAGE)}
-              >
-                이미지 업로드
-              </Button>
-            </div>
+            {FEATURES.REDESIGN ? (
+              <MyAvatar />
+            ) : (
+              <>
+                <ProfileImage className="h-15 w-15 lg:h-30 lg:w-30 shrink-0" />
+                {/* 프로필 사진 변경: 업로드 API 미구현이라 준비 중 안내만 한다. 새 디자인에서는 없앤다. */}
+                <Button
+                  variant="outlined"
+                  className="w-30 max-w-full whitespace-nowrap"
+                  onClick={() => toast(READY_MESSAGE)}
+                >
+                  이미지 업로드
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
@@ -305,6 +311,11 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
       </div>
     </>
   );
+}
+
+// 내 성장 단계 프로필 이미지. 사진을 올리지 않고 이수 학기에 따라 바뀐다.
+function MyAvatar() {
+  return <MemberAvatar stage={useGrowthStage()} className="h-20 w-20 lg:h-30 lg:w-30" />;
 }
 
 // 교직원·외부인의 회원 유형 상태. 교직원은 관리자 승인 여부를 함께 보여준다.

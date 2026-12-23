@@ -12,11 +12,14 @@ import { Link, useLocation } from 'react-router-dom';
 import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
+import MemberAvatar from '@/components/common/memberAvatar';
 import NotificationLink from '@/components/common/navigation/notificationLink';
 import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
+import useGrowthStage from '@/hooks/user/useGrowthStage';
+import { useAuthStore } from '@/stores/authStore';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { canOpenAdminPath } from '@/utils/auth/adminAccess';
 
@@ -248,6 +251,10 @@ const ACTION_CLASS =
 
 // 새 디자인의 PC 오른쪽 메뉴
 function HeaderActions() {
+  const isLoggedIn = useAuthStore((state) => state.accessToken !== null);
+  // 모바일에서는 이 메뉴가 숨겨져 있으므로 프로필 이미지를 고르려고 성적표를 조회하지 않는다.
+  const [isDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  const stage = useGrowthStage(isLoggedIn && isDesktop);
   return (
     <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
       <a
@@ -281,7 +288,7 @@ function HeaderActions() {
         onClick={() => trackNav('my_page', 'top')}
         className="ml-1.5 rounded-full ring-2 ring-transparent transition-shadow hover:ring-primary-60"
       >
-        <UserThumb aria-hidden="true" className="h-9 w-9" />
+        <MemberAvatar stage={stage} className="h-9 w-9" />
       </Link>
     </div>
   );

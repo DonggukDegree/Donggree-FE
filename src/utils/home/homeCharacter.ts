@@ -10,7 +10,7 @@ export const getDayTime = (hour: number): TDayTime => {
   return 'night';
 };
 
-/** 이수 학기로 정하는 성장 단계. 성적표가 없으면 처음 단계, 학생이 아니면 다 자란 단계로 본다. */
+/** 이수 학기로 정하는 성장 단계. 성적표가 없으면 처음 단계, 학생이 아니면 다 자란 단계로 본다. 리뷰 작성자의 단계를 정하는 서버(BE GrowthStage)와 같은 기준이어야 한다. */
 export const getCharacterStage = (isStudent: boolean, completedSemesters: number | undefined): TCharacterStage => {
   if (!isStudent) return 4;
   if (completedSemesters === undefined || completedSemesters < 2) return 1;
