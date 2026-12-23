@@ -7,11 +7,12 @@ import '@/components/home/memberHome.css';
 import { useEffect, useState } from 'react';
 
 import HomeCharacter from '@/components/home/homeCharacter';
-import { ClubCard, FenceCard, GraduationCard, MysteryCard } from '@/components/home/memberHomeCards';
+import { ClubCard, FenceCard, GraduationCard, MysteryCard, SemesterCard } from '@/components/home/memberHomeCards';
 import { CampusExampleCards, ScheduleExampleCard, SHOWS_HOME_EXAMPLES } from '@/components/home/memberHomeExamples';
 import { useClubs } from '@/hooks/club/useClubQueries';
 import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
 import useDayTime from '@/hooks/home/useDayTime';
+import useSemesterDday from '@/hooks/home/useSemesterDday';
 import useMysteryToday from '@/hooks/mystery/useMysteryToday';
 import useInstallGuide from '@/hooks/pwa/useInstallGuide';
 import useReportSummary from '@/hooks/report/useReportSummary';
@@ -45,6 +46,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
     finishHomeShell();
   }, []);
   const time = useDayTime();
+  const semester = useSemesterDday();
   const [now] = useState(() => new Date());
   const isStudent = user.memberType === 'STUDENT' || user.memberType === 'SUPER_ADMIN';
 
@@ -88,6 +90,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
         </div>
         <div className="member-cards">
           {isStudent && <GraduationCard report={summary.data} state={graduationState} />}
+          {semester && <SemesterCard {...semester} />}
           {SHOWS_HOME_EXAMPLES && <CampusExampleCards />}
           <MysteryCard text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'} />
           <FenceCard

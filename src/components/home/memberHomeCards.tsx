@@ -1,4 +1,4 @@
-/** [새 홈] 카드 모음. 졸업 현황, 미니 게임, 마감이 가까운 동아리는 실제 데이터를 쓴다. */
+/** [새 홈] 카드 모음. 졸업 현황, 개강과 종강 디데이, 미니 게임, 마감이 가까운 동아리는 실제 데이터를 쓴다. */
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -78,6 +78,19 @@ export function GraduationCard({
         </span>
       )}
     </HomeCard>
+  );
+}
+
+/** 종강 또는 개강까지 남은 날. 이동할 화면이 없어 누를 수 없는 카드다. */
+export function SemesterCard({ title, date, badge }: { title: string; date: string; badge: string }) {
+  return (
+    <section className="surface member-card is-wide">
+      <h2>{title}</h2>
+      <div className="member-card-row">
+        <span className="member-card-main">{date}</span>
+        <span className="member-card-big text-primary-90">{badge}</span>
+      </div>
+    </section>
   );
 }
 

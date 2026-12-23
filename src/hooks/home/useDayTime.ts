@@ -1,6 +1,5 @@
-/** [새 홈] 지금 시간대. 화면을 켜 둔 채 시간이 지나거나 다시 돌아오면 바뀐 시간대를 반영한다. */
-import { useEffect, useState } from 'react';
-
+/** [새 홈] 지금 시간대 */
+import useClock from '@/hooks/home/useClock';
 import { DAY_TIMES, getDayTime } from '@/utils/home/homeCharacter';
 
 const readDayTime = () => {
@@ -10,15 +9,5 @@ const readDayTime = () => {
 };
 
 export default function useDayTime() {
-  const [time, setTime] = useState(readDayTime);
-  useEffect(() => {
-    const update = () => setTime(readDayTime());
-    const timer = window.setInterval(update, 60_000);
-    document.addEventListener('visibilitychange', update);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', update);
-    };
-  }, []);
-  return time;
+  return useClock(readDayTime);
 }

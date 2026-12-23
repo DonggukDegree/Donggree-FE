@@ -610,6 +610,8 @@
 }
 .home-demo-analyzing {
   padding: 0;
+  /* 화면에 고정하는 로딩 캐릭터가 시연 화면 안의 중앙에 오게 한다. */
+  contain: layout;
 }
 .home-demo-analyzing > [role='status'] {
   min-height: 100%;
