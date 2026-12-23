@@ -56,12 +56,12 @@ it('햄버거 버튼을 누르면 메뉴를 열고 한 번만 기록함', () => 
 it('메뉴 선택은 위치별로 모든 메뉴를 기록함', () => {
   mocks.isMenuOpen = true;
   clickAll();
-  const items = ['graduation', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'];
+  const items = ['graduation', 'roadmap', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'];
   expect(selected('top')).toEqual(['home', ...items]);
   expect(selected('drawer')).toEqual(items);
-  // 닫기 두 곳(배경·X)과 메뉴 7개 모두 드로어를 닫고, 닫기만 누른 것은 메뉴 선택으로 세지 않는다.
-  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: 9 }, () => [false]));
-  expect(mocks.trackEvent).toHaveBeenCalledTimes(15);
+  // 닫기 두 곳(배경·X)과 메뉴 8개 모두 드로어를 닫고, 닫기만 누른 것은 메뉴 선택으로 세지 않는다.
+  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: 10 }, () => [false]));
+  expect(mocks.trackEvent).toHaveBeenCalledTimes(17);
 });
 
 it('관리자 화면 헤더는 메뉴 선택을 기록하지 않음', () => {
@@ -76,20 +76,20 @@ it('학생 화면으로 돌아가는 버튼은 관리자 화면 헤더에만 보
   expect(homeLinkTexts()).toEqual(['학생 화면 전환']);
 });
 
-it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async () => {
+it('수강 로드맵 메뉴는 기본으로 보이고 기능 플래그로 끌 수 있음', async () => {
   const targets = () => {
     clickAll();
     return selected('top');
   };
-  expect(targets()).not.toContain('roadmap');
+  expect(targets().slice(0, 4)).toEqual(['home', 'graduation', 'roadmap', 'map']);
 
   vi.resetModules();
-  vi.stubEnv('VITE_FEATURE_ROADMAP', 'true');
+  vi.stubEnv('VITE_FEATURE_ROADMAP', 'false');
   const { default: FlaggedHeader } = await import('@/layouts/header');
   vi.clearAllMocks();
   collect(FlaggedHeader()).forEach((props) => {
     if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
   });
-  expect(selected('top').slice(0, 4)).toEqual(['home', 'graduation', 'roadmap', 'map']);
+  expect(selected('top')).not.toContain('roadmap');
   vi.unstubAllEnvs();
 });

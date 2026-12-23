@@ -13,8 +13,8 @@ export const readFlag = (value: string | undefined, defaultValue: boolean): bool
   return defaultValue;
 };
 
-/** 현재 개발 중인 서비스 플래그 목록. 출시된 서비스는 두지 않는다. */
+/** 서비스 플래그 목록. 출시한 서비스는 안정화 뒤 지운다. */
 export const FEATURES = {
-  // 수강 로드맵: 메뉴와 /roadmap 화면
-  ROADMAP: readFlag(import.meta.env.VITE_FEATURE_ROADMAP, false),
+  // 수강 로드맵(출시): 메뉴와 /roadmap 화면. 안정화 뒤 제거한다.
+  ROADMAP: readFlag(import.meta.env.VITE_FEATURE_ROADMAP, true),
 } satisfies Record<string, boolean>;
