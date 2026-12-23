@@ -1,7 +1,7 @@
 /**
  * [내 학업 정보 관리] 졸업 요건 기준 학과 섹션
  * 전과를 생각하는 학생이 다른 학과의 졸업 요건으로 리포트를 볼 수 있게 한다.
- * 바꾸면 기존 전공이 모두 일반교양이 되므로, 저장하기 전에 무엇이 달라지는지와 직접 할 일을 알린다.
+ * 바꾸면 기존 전공이 모두 이수 구분 일교, 이수 영역 자선이 되므로, 저장하기 전에 무엇이 달라지는지와 직접 할 일을 알린다.
  */
 import DepartmentSelect from '@/components/common/inputs/departmentSelect';
 import { FEATURES } from '@/constants/features';
@@ -31,7 +31,7 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
       action: `성적표의 학과: ${meta.department ?? '미기재'}`,
       details: (
         <ul className={NOTICE_CLASS}>
-          <li>이수 구분이 학과를 바꾸기 전으로 돌아가요. 그 뒤에 직접 바꾼 이수 구분도 함께 되돌아가요.</li>
+          <li>이수 구분과 이수 영역이 학과를 바꾸기 전으로 돌아가요. 그 뒤에 직접 바꾼 이수 구분도 함께 되돌아가요.</li>
           {roadmapNotice}
         </ul>
       ),
@@ -47,11 +47,11 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
       details: (
         <ul className={NOTICE_CLASS}>
           <li>
-            지금 전공 과목이 <b className="font-semibold">모두 일반교양</b>으로 바뀌어요.
+            지금 전공 과목이 <b className="font-semibold">모두 일반교양(이수 영역은 자선)</b>으로 바뀌어요.
           </li>
           <li>
             새 학과에서도 전공으로 인정되는 과목은 편집 모드에서 이수 구분을{' '}
-            <b className="font-semibold">직접 전공으로</b> 바꿔 주세요.
+            <b className="font-semibold">직접 전공으로</b> 바꿔 주세요. 저장하면 이수 영역은 원래대로 돌아와요.
           </li>
           {roadmapNotice}
           <li>성적표의 원래 학과로 언제든 되돌릴 수 있고, PDF를 새로 올려도 원래 학과로 돌아가요.</li>
