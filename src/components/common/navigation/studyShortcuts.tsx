@@ -47,7 +47,7 @@ const SHORTCUTS: IShortcut[] = [
     icon: <path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />,
   },
   {
-    name: '공지사항',
+    name: '학교공지',
     href: SCHOOL_NOTICE_URL,
     target: 'school_notice',
     background: 'linear-gradient(160deg, #ffaaa0, #ee7468)',
