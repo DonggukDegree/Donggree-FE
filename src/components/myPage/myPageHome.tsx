@@ -61,6 +61,7 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
         <div className="flex flex-col gap-3 lg:gap-4">
           <Link to="/my-page/profile" className="surface flex items-center gap-4 p-5">
             <MemberAvatar stage={stage} className="h-16 w-16" />
+            <span className="sr-only">프로필 관리</span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-heading-5 text-coolgray-90">{user?.nickname ?? '-'}</span>
               <span className="text-body-s text-coolgray-60">{user ? MEMBER_TYPE_LABELS[user.memberType] : ''}</span>
@@ -80,8 +81,7 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
           <ThemeSetting />
         </div>
         <div className="flex flex-col gap-3 lg:gap-4">
-          <nav aria-label="내 정보" className="surface px-5">
-            <Row to="/my-page/profile">프로필 관리</Row>
+          <nav aria-label="내 정보" className="surface px-5 empty:hidden">
             {FEATURES.PWA && <Row to="/my-page/notifications">알림 설정</Row>}
             {isStudent && <Row to="/my-page/academic-records">내 학업 정보 관리</Row>}
             {isStudent && <Row to="/upload">성적표 새로 올리기</Row>}
