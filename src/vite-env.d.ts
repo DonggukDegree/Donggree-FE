@@ -13,7 +13,7 @@ interface ImportMetaEnv {
   readonly VITE_GA_ID?: string;
   // 카카오 지도 JavaScript 키. 카카오 콘솔의 JavaScript SDK 도메인에 등록된 도메인에서만 동작한다.
   readonly VITE_KAKAO_MAP_KEY?: string;
-  // 새 홈의 캐릭터 그림 폴더 주소. 없으면 말풍선만 보인다.
+  // 새 홈의 캐릭터 그림 폴더 주소(motion, still 폴더). 다른 도메인이면 CORS를 허용해야 움직인다. 없으면 말풍선만 보인다.
   readonly VITE_HOME_CHARACTER_URL?: string;
   // 화면 제목 왼쪽 그림과 프로필 캐릭터(profile-school.webp 등)가 있는 주소. 없으면 제목과 기본 아바타만 보인다.
   readonly VITE_PAGE_ICON_URL?: string;

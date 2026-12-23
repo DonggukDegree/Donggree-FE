@@ -20,6 +20,6 @@ export default function useProfileCharacter(enabled = true): IProfileCharacter {
   if (!isStudent) return { stage: null, character: user.memberType === 'STAFF' ? 'STAFF' : 'GUEST' };
   // 성적표가 없으면(404) 처음 단계로 보고, 다른 이유로 실패하면 단계를 정하지 않는다.
   if (!reports.data && getErrorStatus(reports.error) !== 404) return { stage: null, character: null };
-  const stage = getCharacterStage(true, reports.data?.meta.completedSemesters);
+  const stage = getCharacterStage(reports.data?.meta.completedSemesters);
   return { stage, character: resolveProfileCharacter(stage, user.profileCharacter) };
 }
