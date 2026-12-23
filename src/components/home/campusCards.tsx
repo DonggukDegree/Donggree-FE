@@ -130,7 +130,7 @@ function SeatBars({ rooms }: { rooms: { label: string; available: number; total:
           </span>
           <span
             aria-hidden="true"
-            className="relative my-1.5 block h-15 w-5.5 overflow-hidden rounded-full bg-chip-blue/10"
+            className="member-seat-bar relative my-1.5 block h-15 w-5.5 overflow-hidden rounded-full bg-chip-blue/10"
           >
             <span
               className={`absolute inset-x-0 bottom-0 min-h-2 rounded-full bg-linear-to-t ${SEAT_COLORS[getSeatLevel(available, total)]}`}

@@ -136,6 +136,12 @@
   align-content: start;
   gap: 10px;
 }
+/* 좁은 화면에서는 줄과 묶음 없이 카드가 바로 판에 놓인다. */
+.member-row,
+.member-ddays,
+.member-rooms {
+  display: contents;
+}
 [data-redesign] .member-card {
   position: relative;
   display: flex;
@@ -245,6 +251,111 @@
   }
   .member-card:is(a):hover {
     transform: translateY(-2px);
+  }
+}
+
+/* 넓은 화면: 캐릭터를 왼쪽에 작게 두고 카드를 네 칸 세 줄로 펴서 한 화면에 담는다. 카드가 빠지면 같은 줄의 카드가 넓어진다. */
+@media (width >= 1200px) {
+  .member-home {
+    display: flex;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 84px 32px 20px;
+  }
+  .member-home-content {
+    flex: 1;
+    grid-template-columns: minmax(230px, 1fr) minmax(0, 4fr);
+    align-items: center;
+    gap: 28px;
+    max-width: 1400px;
+  }
+  .member-character-slot {
+    position: static;
+    height: auto;
+    margin-top: 0;
+  }
+  .member-character,
+  .member-character-frame {
+    --character-width: clamp(230px, 18vw, 270px);
+  }
+  .member-character {
+    width: var(--character-width);
+  }
+  .member-character-frame {
+    --image-width: calc(var(--character-width) * 1.12);
+  }
+  .member-cards {
+    --card-gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    min-height: min(720px, 100dvh - 104px);
+  }
+  .member-row,
+  .member-rooms {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--card-gap);
+  }
+  .member-row {
+    flex: 2 0 auto;
+  }
+  .member-games {
+    flex-grow: 1;
+  }
+  .member-ddays {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: var(--card-gap);
+  }
+  .member-ddays.is-wide {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-redesign] :is(.member-row, .member-rooms, .member-ddays) > .member-card {
+    grid-area: auto;
+  }
+  [data-redesign] .member-rooms > .member-card.is-large {
+    grid-column: span 2;
+  }
+  [data-redesign] .member-ddays.is-wide > .member-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .member-games .member-card {
+    min-height: 112px;
+  }
+  .member-games .member-card-art {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    width: 64px;
+    height: 64px;
+  }
+  .member-seat-bar {
+    flex: 1;
+    max-height: 120px;
+  }
+}
+/* 창이 낮으면 여백을 줄이고, 넉넉하면 카드 글자와 그림을 키운다. */
+@media (width >= 1200px) and (height < 740px) {
+  .member-home {
+    padding-block: 74px 10px;
+  }
+  .member-cards {
+    --card-gap: 10px;
+    min-height: calc(100dvh - 84px);
+  }
+  [data-redesign] .member-card {
+    padding: 14px;
+  }
+  .member-games .member-card {
+    min-height: 92px;
+  }
+}
+@media (width >= 1400px) and (height >= 780px) {
+  .member-card > * {
+    zoom: 1.14;
   }
 }
 

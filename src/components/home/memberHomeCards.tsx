@@ -163,7 +163,10 @@ export function MysteryCard({ text, size }: { text: string; size: TCardSize }) {
     <HomeCard to="/mystery" card="mystery" size={size}>
       <h2>정각원의 비밀</h2>
       <span className="member-card-main">{text}</span>
-      <MysteryGameIcon aria-hidden="true" className={`mt-auto self-end ${size ? 'h-28 w-28' : 'h-16 w-16'}`} />
+      <MysteryGameIcon
+        aria-hidden="true"
+        className={`member-card-art mt-auto self-end ${size ? 'h-28 w-28' : 'h-16 w-16'}`}
+      />
     </HomeCard>
   );
 }
@@ -173,7 +176,7 @@ export function FenceCard({ text }: { text: string }) {
     <HomeCard to="/slitherlink" card="fence">
       <h2>울타리치기</h2>
       <span className="member-card-main">{text}</span>
-      <FenceGameIcon aria-hidden="true" className="mt-auto h-11 w-11 self-end" />
+      <FenceGameIcon aria-hidden="true" className="member-card-art mt-auto h-11 w-11 self-end" />
     </HomeCard>
   );
 }

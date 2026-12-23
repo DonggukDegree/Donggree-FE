@@ -130,34 +130,51 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
             />
           )}
         </div>
+        {/* 줄과 묶음은 넓은 화면에서만 쓴다. 좁은 화면에서는 카드가 한 판에 이어진다. */}
         <div className="member-cards">
-          {campus?.weather && (
-            <WeatherCard weather={campus.weather} fineDust={campus.fineDust} now={now} isWide={!hasIssue} />
+          <div className="member-row">
+            {campus?.weather && (
+              <WeatherCard weather={campus.weather} fineDust={campus.fineDust} now={now} isWide={!hasIssue} />
+            )}
+            {escalators.data && hasIssue && <IssueCard escalators={escalators.data} isWide={!campus?.weather} />}
+            {isStudent && (
+              <GraduationCard
+                report={summary.data}
+                state={graduationState}
+                size={besideGraduation.length > 0 ? 'is-main is-tall' : 'is-wide'}
+              />
+            )}
+            {ddayCards.length > 0 && (
+              <div className={`member-ddays ${isStudent ? '' : 'is-wide'}`}>
+                {besideGraduation.map((card) => card(besideGraduation.length === 1 ? 'is-side is-tall' : 'is-side'))}
+                {!isStudent && restCards.map((card) => card(REST_SIZES[restCards.length] ?? 'is-small'))}
+              </div>
+            )}
+          </div>
+          {campus && (campus.cafeterias.length > 0 || campus.readingRooms.length > 0) && (
+            <div className="member-row">
+              <MealCard cafeterias={campus.cafeterias} />
+              {campus.readingRooms.length > 0 && (
+                <div className="member-rooms">
+                  <ReadingRoomCards rooms={campus.readingRooms} />
+                </div>
+              )}
+            </div>
           )}
-          {escalators.data && hasIssue && <IssueCard escalators={escalators.data} isWide={!campus?.weather} />}
-          {isStudent && (
-            <GraduationCard
-              report={summary.data}
-              state={graduationState}
-              size={besideGraduation.length > 0 ? 'is-main is-tall' : 'is-wide'}
+          <div className="member-row member-games">
+            <MysteryCard
+              text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'}
+              size={isGameStacked ? 'is-tall' : ''}
             />
-          )}
-          {besideGraduation.map((card) => card(besideGraduation.length === 1 ? 'is-side is-tall' : 'is-side'))}
-          {!isStudent && restCards.map((card) => card(REST_SIZES[restCards.length] ?? 'is-small'))}
-          {campus && <MealCard cafeterias={campus.cafeterias} />}
-          {campus && <ReadingRoomCards rooms={campus.readingRooms} />}
-          <MysteryCard
-            text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'}
-            size={isGameStacked ? 'is-tall' : ''}
-          />
-          <FenceCard
-            text={
-              fence?.currentStreak
-                ? `${fence.currentStreak}일 연속 완성 ${fence.solvedToday ? '성공' : '중'}`
-                : '한 판 풀어 볼까요?'
-            }
-          />
-          {isGameStacked && restCards[0]?.('')}
+            <FenceCard
+              text={
+                fence?.currentStreak
+                  ? `${fence.currentStreak}일 연속 완성 ${fence.solvedToday ? '성공' : '중'}`
+                  : '한 판 풀어 볼까요?'
+              }
+            />
+            {isGameStacked && restCards[0]?.('')}
+          </div>
         </div>
       </div>
     </main>
