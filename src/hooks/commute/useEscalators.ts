@@ -1,4 +1,4 @@
-/** [오늘의 이슈] 등굣길 에스컬레이터 상태 조회와 제보 */
+/** [에스컬레이터 실시간] 등굣길 에스컬레이터 상태 조회와 제보 */
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 

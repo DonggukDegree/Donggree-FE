@@ -72,7 +72,9 @@ export function WeatherCard({
         </p>
         <SkyIcon sky={weather.sky} className="ml-auto h-10 w-10 shrink-0" />
       </div>
-      <p className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice ? 'font-bold text-chip-blue' : ''}`}>
+      <p
+        className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice ? 'font-bold text-primary-90' : ''}`}
+      >
         {rainNotice ?? getSkyText(weather)}
       </p>
       {dust && (
@@ -81,7 +83,7 @@ export function WeatherCard({
         </p>
       )}
       <p className="mt-auto pt-1.5">
-        <span className="block text-[12px] font-medium text-primary-90">추천 코디</span>
+        <span className="block text-[13px] leading-4.5 font-bold text-primary-90">추천 코디</span>
         <span className="member-card-main">{getOutfit(weather)}</span>
       </p>
       {/* Open-Meteo 이용 조건(CC BY 4.0)은 값 옆에 출처 링크를, 서울시 자료(공공누리 1유형)는 출처 표시를 두게 한다. */}

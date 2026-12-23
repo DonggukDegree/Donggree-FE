@@ -1,4 +1,4 @@
-/** [새 홈] 오늘의 이슈. 등굣길 에스컬레이터 상태를 보여 주고, 누르면 제보 창을 연다. */
+/** [새 홈] 에스컬레이터 실시간. 등굣길 에스컬레이터 상태를 보여 주고, 누르면 제보 창을 연다. */
 import { useModalStore } from '@/stores/modalStore';
 import type { TEscalator } from '@/types/commute/TEscalator';
 import { trackEvent } from '@/utils/analytics/analytics';
@@ -11,7 +11,7 @@ export default function IssueCard({ escalators, isWide }: { escalators: TEscalat
   const openEscalatorReport = useModalStore((state) => state.openEscalatorReport);
   return (
     <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
-      <h2>오늘의 이슈</h2>
+      <h2>에스컬레이터 실시간</h2>
       <ul className="-mx-2 -mb-2 flex flex-1 flex-col justify-around">
         {escalators.map((escalator) => {
           const { text, count } = getEscalatorStatus(escalator);
@@ -25,7 +25,7 @@ export default function IssueCard({ escalators, isWide }: { escalators: TEscalat
                 }}
                 className="flex min-h-13 w-full cursor-pointer flex-col justify-center rounded-xl px-2 text-left transition-colors hover:bg-coolgray-90/5 active:bg-coolgray-90/5"
               >
-                <span className="text-[14px] leading-5 font-medium">{getEscalatorName(escalator)} 에스컬레이터</span>
+                <span className="text-[14px] leading-5 font-medium">{getEscalatorName(escalator)}</span>
                 <span className="flex items-center justify-between gap-1 whitespace-nowrap">
                   <span className={`flex items-center gap-1.5 ${statusColor(escalator.stopped)}`}>
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />

@@ -1,4 +1,4 @@
-/** [오늘의 이슈] 에스컬레이터 상태를 화면 문구로 바꾼다. */
+/** [에스컬레이터 실시간] 에스컬레이터 상태를 화면 문구로 바꾼다. */
 import type { TEscalator } from '@/types/commute/TEscalator';
 import { describeNotificationTime } from '@/utils/notification/notification';
 

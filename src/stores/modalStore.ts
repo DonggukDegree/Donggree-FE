@@ -7,7 +7,7 @@
  *  - mapOnboarding: 동글맵 첫 방문 튜토리얼·? 버튼 다시 보기(둘 다 닫기 가능) / clubGuide: 동아리 쇼핑 사용 설명
  *  - loginPrompt: 동글맵·동아리 쇼핑 비회원 로그인 유도(닫기 없음, 화면을 떠날 때만 닫힘)
  *  - fenceResult: 울타리치기 완성 결과·통계(결과 없이 열면 통계만) / fenceHelp: 울타리치기 게임 방법
- *  - escalatorReport: 홈 오늘의 이슈의 에스컬레이터 제보
+ *  - escalatorReport: 홈 에스컬레이터 실시간 카드의 제보
  *  - install: 홈 화면에 추가 안내(홈에서 저절로 또는 마이에서)
  */
 import type { ComponentType, ReactNode, SVGProps } from 'react';

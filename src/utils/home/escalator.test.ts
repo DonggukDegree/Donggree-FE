@@ -1,4 +1,4 @@
-/** [오늘의 이슈] 에스컬레이터 상태 문구 검증 */
+/** [에스컬레이터 실시간] 에스컬레이터 상태 문구 검증 */
 import { expect, it } from 'vitest';
 
 import type { TEscalator } from '@/types/commute/TEscalator';
