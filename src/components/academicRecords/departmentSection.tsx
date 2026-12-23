@@ -4,7 +4,6 @@
  * 바꾸면 기존 전공이 모두 이수 구분 일교, 이수 영역 자선이 되므로, 저장하기 전에 무엇이 달라지는지와 직접 할 일을 알린다.
  */
 import DepartmentSelect from '@/components/common/inputs/departmentSelect';
-import { FEATURES } from '@/constants/features';
 import useChangeReportDepartment from '@/hooks/report/useChangeReportDepartment';
 import useReportDepartments from '@/hooks/report/useReportDepartments';
 import { useModalStore } from '@/stores/modalStore';
@@ -19,13 +18,13 @@ interface IDepartmentSectionProps {
 }
 
 const NOTICE_CLASS = 'flex list-disc flex-col gap-2 pl-5 text-body-s break-keep lg:text-body-m';
+const ROADMAP_NOTICE = <li>수강 로드맵에 담은 과목이 모두 빠져요.</li>;
 
 export default function DepartmentSection({ meta, editMode, className = '' }: IDepartmentSectionProps) {
   const { data: departments } = useReportDepartments();
   const { mutate: changeDepartment, isPending } = useChangeReportDepartment();
   const openConfirm = useModalStore((state) => state.openConfirm);
   const isChanged = meta.reportDepartmentId !== null;
-  const roadmapNotice = FEATURES.ROADMAP && <li>수강 로드맵에 담은 과목이 모두 빠져요.</li>;
 
   const confirmRestore = () =>
     openConfirm({
@@ -34,7 +33,7 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
       details: (
         <ul className={NOTICE_CLASS}>
           <li>이수 구분과 이수 영역이 학과를 바꾸기 전으로 돌아가요. 그 뒤에 직접 바꾼 이수 구분도 함께 되돌아가요.</li>
-          {roadmapNotice}
+          {ROADMAP_NOTICE}
         </ul>
       ),
       confirmText: '되돌리기',
@@ -53,7 +52,7 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
         details: (
           <ul className={NOTICE_CLASS}>
             <li>고른 과정의 졸업 요건으로 리포트를 다시 계산해요. 이수 구분은 그대로예요.</li>
-            {roadmapNotice}
+            {ROADMAP_NOTICE}
           </ul>
         ),
         confirmText: '바꾸기',
@@ -74,7 +73,7 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
             새 학과에서도 전공으로 인정되는 과목은 편집 모드에서 이수 구분을{' '}
             <b className="font-semibold">직접 전공으로</b> 바꿔 주세요. 저장하면 이수 영역은 원래대로 돌아와요.
           </li>
-          {roadmapNotice}
+          {ROADMAP_NOTICE}
           <li>성적표의 원래 학과로 언제든 되돌릴 수 있고, PDF를 새로 올려도 원래 학과로 돌아가요.</li>
         </ul>
       ),
