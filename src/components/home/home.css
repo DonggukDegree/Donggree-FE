@@ -31,7 +31,7 @@
   gap: 24px;
 }
 .home-hero-logo {
-  width: 150px;
+  width: 210px;
   max-width: 65%;
   height: auto;
   margin-bottom: 12px;
@@ -310,7 +310,7 @@
   background: var(--color-primary-30);
 }
 .home-closing-logo {
-  width: 130px;
+  width: 164px;
   height: auto;
   margin-bottom: 28px;
 }
@@ -346,7 +346,7 @@
     gap: 20px;
   }
   .home-hero-logo {
-    width: 126px;
+    width: 176px;
     margin-bottom: 4px;
   }
   .home-hero-copy h1 {

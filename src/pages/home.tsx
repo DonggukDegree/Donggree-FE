@@ -7,7 +7,7 @@ import '@/components/home/home.css';
 import { type CSSProperties, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import Logo from '@/assets/brand/logo.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
 import Button from '@/components/common/inputs/button';
 import HomeOrbitVisual from '@/components/home/homeOrbitVisual';
 import HomeReportPreview from '@/components/home/homeReportPreview';
@@ -42,7 +42,7 @@ function HomeLanding() {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-container home-hero-grid">
           <div className="home-hero-copy">
-            <Logo className="home-hero-logo" role="img" aria-label="동그리" data-hero-enter />
+            <BrandLogo className="home-hero-logo" role="img" aria-label="동그리" data-hero-enter />
             <h1 id="home-title" className="text-heading-2 lg:text-heading-1" data-hero-enter>
               졸업까지 남은 길,
               <br />
@@ -101,7 +101,7 @@ function HomeLanding() {
       <HomeSteps />
       <section className="home-container home-closing" aria-labelledby="home-closing-title">
         <div data-home-reveal>
-          <Logo className="home-closing-logo" role="img" aria-label="동그리" />
+          <BrandLogo className="home-closing-logo" role="img" aria-label="동그리" />
           <h2 id="home-closing-title" className="text-heading-4 lg:text-heading-2">
             가장 쉽고 빠른 나만의 학업 로드맵,
             <br />

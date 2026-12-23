@@ -5,9 +5,9 @@
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import Logo from '@/assets/brand/logo.svg?react';
 import Github from '@/assets/github.svg?react';
 import Instagram from '@/assets/instagram.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
 import { FEATURES } from '@/constants/features';
 import {
   INSTAGRAM_URL,
@@ -44,7 +44,7 @@ export default function Footer({ className = '' }: { className?: string }) {
     >
       <div className="w-full flex items-center justify-between">
         <Link to="/">
-          <Logo className="hover:cursor-pointer h-7.25 lg:h-9 redesign:h-7 w-auto" />
+          <BrandLogo className="hover:cursor-pointer w-32 lg:w-40 h-auto redesign:h-7 redesign:w-auto redesign:lg:w-auto" />
         </Link>
         <div className="flex items-center gap-3">
           <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" aria-label="GitHub">

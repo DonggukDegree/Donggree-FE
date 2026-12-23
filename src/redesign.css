@@ -122,6 +122,18 @@
 [data-theme='dark'] svg [fill='#7d6261' i] {
   fill: #f7e8d6;
 }
+/* 새 로고는 영문 부제가 없어 같은 높이로 보이도록 소개 화면의 폭을 줄인다. */
+[data-redesign] .home-hero-logo {
+  width: 150px;
+}
+[data-redesign] .home-closing-logo {
+  width: 130px;
+}
+@media (width < 1024px) {
+  [data-redesign] .home-hero-logo {
+    width: 126px;
+  }
+}
 
 /* 화면 제목: 가운데 큰 아이콘 대신 왼쪽 정렬 제목. PC와 모바일은 크기만 다르다. */
 [data-redesign] .page-heading {
