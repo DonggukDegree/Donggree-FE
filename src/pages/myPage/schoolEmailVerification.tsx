@@ -8,6 +8,7 @@ import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
 import PageIcon from '@/components/common/pageIcon';
 import SchoolEmailCodeForm from '@/components/myPage/schoolEmailCodeForm';
+import { HAS_PAGE_ICON } from '@/constants/pageIcon';
 import useSchoolEmailVerification from '@/hooks/user/useSchoolEmailVerification';
 import useSchoolEmailVerificationForm from '@/hooks/user/useSchoolEmailVerificationForm';
 import NotFound from '@/pages/exception/notFound';
@@ -41,7 +42,11 @@ function VerificationComplete() {
   const backLabel = returnTo ? RETURN_LABELS[returnTo] : undefined;
   return (
     <>
-      <Check aria-hidden="true" className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
+      {HAS_PAGE_ICON ? (
+        <PageIcon name="school-email-verified" className="h-32 w-32" />
+      ) : (
+        <Check aria-hidden="true" className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
+      )}
       <div role="status" className="flex w-full flex-col items-center gap-3 text-center lg:gap-4">
         <h1 className="text-heading-4 lg:text-heading-2">인증 완료</h1>
         <p className="text-heading-6 lg:text-heading-4">학교 이메일 인증이 정상적으로 완료 되었어요.</p>

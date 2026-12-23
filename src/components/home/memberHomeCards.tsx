@@ -122,7 +122,7 @@ export function DdayBody({ title, badge, names }: IDdayBodyProps) {
         {second && (
           <span className="flex gap-1">
             <span className="truncate">{second}</span>
-            {names.length > 2 && <span className="shrink-0">외 {names.length - 2}곳</span>}
+            {names.length > 2 && <span className="shrink-0">외 {names.length - 2}개</span>}
           </span>
         )}
       </span>

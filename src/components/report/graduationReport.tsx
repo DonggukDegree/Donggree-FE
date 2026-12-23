@@ -23,6 +23,7 @@ import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { formatPoints } from '@/utils/point/point';
 import { acknowledgePointReward } from '@/utils/point/pointReward';
 import horizontalScrollHintRef, { HORIZONTAL_SCROLL_HINT_CLASS } from '@/utils/report/horizontalScrollHint';
+import { toPercent } from '@/utils/report/percent';
 
 // 요약, 영역별 달성률, 상세 탭을 나누는 연한 테두리 상자.
 const SECTION_CLASS = 'min-w-0 rounded-lg border border-coolgray-20 bg-white p-4 lg:p-5 surface';
@@ -126,7 +127,8 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
           >
             <Chart className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
             <h2 className="text-heading-4 lg:text-heading-2 text-coolgray-90">
-              <PageIcon name="graduation" />
+              {/* 화면에 100%로 보일 때만 학사모를 쓴다. */}
+              <PageIcon name={toPercent(summary.achievementRate) === 100 ? 'graduation' : 'report-reading'} />
               나의 학업 리포트
             </h2>
           </div>

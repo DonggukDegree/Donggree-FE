@@ -7,7 +7,6 @@ import type { THomeCard } from '@/constants/analytics';
 import type { TAcademicEvent, TFineDust, TReadingRoom, TWeather } from '@/types/campus/TCampus';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { getDustStatus, getOutfit, getRainNotice, getSeatLevel, getSkyText } from '@/utils/home/campus';
-import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
 // 학교가 있는 서울 중구 필동
 const WEATHER_URL = 'https://weather.naver.com/today/09140570';
@@ -167,10 +166,19 @@ export function ReadingRoomCards({ rooms }: { rooms: TReadingRoom[] }) {
   );
 }
 
-export function AcademicEventCard({ event, now, size }: { event: TAcademicEvent; now: Date; size: TCardSize }) {
+/** 가장 먼저 시작하는 날의 학사일정. 같은 날 시작하면 함께 적는다. */
+export function AcademicEventCard({
+  events,
+  badge,
+  size,
+}: {
+  events: TAcademicEvent[];
+  badge: string;
+  size: TCardSize;
+}) {
   return (
     <ExternalCard href={SCHEDULE_URL} card="schedule" size={size}>
-      <DdayBody title="학사일정" names={[event.title]} badge={getDdayBadge(toDateKey(now), event.startsOn)} />
+      <DdayBody title="학사일정" names={events.map(({ title }) => title)} badge={badge} />
     </ExternalCard>
   );
 }

@@ -4,8 +4,7 @@
  */
 import { COURSE_LABEL, type TCourseType } from '@/types/course';
 import type { TGetReportSummaryResult } from '@/types/report/TGetReportSummary';
-
-const toPercent = (value: number) => Math.round(Math.min(100, Math.max(0, value)));
+import { toPercent } from '@/utils/report/percent';
 
 const Track = ({ percent, isDone, className }: { percent: number; isDone: boolean; className: string }) => (
   <div className={`overflow-hidden rounded-full bg-coolgray-10 ${className}`}>

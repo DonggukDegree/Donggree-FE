@@ -36,7 +36,7 @@ import { EMPTY_CLUB_FILTERS, getRecruitmentBadge } from '@/utils/club/club';
 import { getErrorStatus } from '@/utils/error';
 import { getCharacterLines, getCharacterStage } from '@/utils/home/homeCharacter';
 import { finishHomeShell } from '@/utils/home/homeShell';
-import { toDateKey } from '@/utils/home/semesterDday';
+import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
 const CLOSING_CLUBS: TClubListParams = {
   filters: { ...EMPTY_CLUB_FILTERS, recruitmentStatuses: ['OPEN'] },
@@ -71,7 +71,9 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const escalators = useEscalators();
   const hasIssue = !escalators.isError && escalators.data?.length !== 0;
   const { data: campus } = useCampusToday();
-  const nextEvent = campus?.events.find((event) => event.startsOn >= toDateKey(now));
+  const today = toDateKey(now);
+  const nextEventDate = campus?.events.find((event) => event.startsOn >= today)?.startsOn;
+  const nextEvents = campus?.events.filter((event) => event.startsOn === nextEventDate) ?? [];
   const mystery = useMysteryToday();
   const { data: fence } = useFenceStatistics(mystery.memberId);
   const { clubs } = useClubs(CLOSING_CLUBS);
@@ -99,8 +101,9 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
     const { title, date, badge } = semester;
     ddayCards.push((size) => <SemesterCard key="semester" title={title} badge={badge} names={[date]} size={size} />);
   }
-  if (nextEvent) {
-    ddayCards.push((size) => <AcademicEventCard key="event" event={nextEvent} now={now} size={size} />);
+  if (nextEventDate) {
+    const badge = getDdayBadge(today, nextEventDate);
+    ddayCards.push((size) => <AcademicEventCard key="event" events={nextEvents} badge={badge} size={size} />);
   }
   if (closingBadge) {
     const badge = closingBadge.replace('마감 ', '');
