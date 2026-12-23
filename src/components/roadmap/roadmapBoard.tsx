@@ -127,7 +127,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
       <div className="page-heading page-heading-below mb-7 flex flex-col items-center gap-4 lg:mb-12 lg:gap-6">
         <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <h2 className="text-heading-4 lg:text-heading-2">
-          <PageIcon name="report-reading" />
+          <PageIcon name="roadmap" />
           나의 수강 로드맵
         </h2>
       </div>

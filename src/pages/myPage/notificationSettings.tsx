@@ -63,7 +63,7 @@ export default function NotificationSettings() {
     <div className="page-body flex max-w-160! flex-col">
       <div className="page-heading flex flex-col">
         <h1 className="text-coolgray-90">
-          <PageIcon name="my-page" />
+          <PageIcon name="notifications" />
           알림 설정
         </h1>
       </div>

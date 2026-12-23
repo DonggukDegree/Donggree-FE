@@ -39,7 +39,7 @@ export default function Points() {
     >
       <div className="relative flex items-center gap-2 redesign:[&_h1]:flex redesign:[&_h1]:items-center redesign:[&_h1]:gap-2">
         <h1 className="text-heading-4 text-coolgray-90">
-          <PageIcon name="master" />
+          <PageIcon name="points" />
           포인트 내역
         </h1>
         <PointRuleTooltip />

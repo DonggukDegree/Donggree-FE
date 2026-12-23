@@ -75,7 +75,7 @@ export default function Notifications() {
       )}
       {data?.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-20 text-center">
-          <PageIcon name="master" className="h-28 w-28" />
+          <PageIcon name="notifications" className="h-28 w-28" />
           <p className="text-body-m text-coolgray-90">아직 받은 알림이 없어요</p>
         </div>
       )}

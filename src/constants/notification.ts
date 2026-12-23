@@ -45,7 +45,7 @@ export const NOTIFICATION_ICONS: Record<TNotificationTopic, TPageIcon> = {
   club: 'clubs',
   map: 'master',
   game: 'mini-games',
-  point: 'my-page',
-  notice: 'master',
-  marketing: 'master',
+  point: 'points',
+  notice: 'notifications',
+  marketing: 'notifications',
 };
