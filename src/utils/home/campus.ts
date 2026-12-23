@@ -1,5 +1,5 @@
 /** [새 홈] 캠퍼스 카드에 쓸 문구 */
-import type { TWeather } from '@/types/campus/TCampus';
+import type { TFineDust, TWeather } from '@/types/campus/TCampus';
 
 const SKY_TEXT: Record<TWeather['sky'], string> = {
   CLEAR: '맑아요',
@@ -11,6 +11,19 @@ const SKY_TEXT: Record<TWeather['sky'], string> = {
 };
 
 const UMBRELLA_RAIN_CHANCE = 60;
+
+const DUST_TEXT: Record<TFineDust['grade'], string> = {
+  GOOD: '좋음',
+  NORMAL: '보통',
+  BAD: '나쁨',
+  VERY_BAD: '매우나쁨',
+};
+
+/** 미세먼지 등급 이름과, 마스크가 필요한지 */
+export const getDustStatus = ({ grade }: TFineDust) => ({
+  text: DUST_TEXT[grade],
+  isBad: grade === 'BAD' || grade === 'VERY_BAD',
+});
 
 /** 하늘 상태. 비가 올 가능성이 높으면 우산을 먼저 알린다. */
 export const getSkyText = ({ sky, rainChance }: TWeather) =>
@@ -32,4 +45,10 @@ const COLDEST_OUTFIT = '패딩과 목도리';
 export const getOutfit = ({ highest, lowest }: TWeather) => {
   const average = (highest + lowest) / 2;
   return OUTFITS.find(([minimum]) => average >= minimum)?.[1] ?? COLDEST_OUTFIT;
+};
+
+/** 남은 자리가 절반을 넘으면 넉넉함, 5분의 1 이하면 거의 참 */
+export const getSeatLevel = (available: number, total: number) => {
+  const ratio = total > 0 ? available / total : 0;
+  return ratio > 0.5 ? 'enough' : ratio > 0.2 ? 'few' : 'scarce';
 };

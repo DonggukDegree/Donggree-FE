@@ -4,16 +4,15 @@ import type { ReactNode } from 'react';
 import { DdayBody, type TCardSize } from '@/components/home/memberHomeCards';
 import SkyIcon from '@/components/home/skyIcon';
 import type { THomeCard } from '@/constants/analytics';
-import type { TAcademicEvent, TReadingRoom, TWeather } from '@/types/campus/TCampus';
+import type { TAcademicEvent, TFineDust, TReadingRoom, TWeather } from '@/types/campus/TCampus';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { getOutfit, getSkyText } from '@/utils/home/campus';
+import { getDustStatus, getOutfit, getSeatLevel, getSkyText } from '@/utils/home/campus';
 import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
 // 학교가 있는 서울 중구 필동
 const WEATHER_URL = 'https://weather.naver.com/today/09140570';
 const SCHEDULE_URL = 'https://www.dongguk.edu/schedule/detail?schedule_info_seq=22';
-// 로그인 없이 열리는 도서관 공식 좌석 현황. 도서관마다 주소가 따로 없어 함께 쓴다.
-const LIBRARY_URL = 'https://lib.dongguk.edu/facility/seat/reading-rooms-status';
+const LIBRARY_URL = 'https://lib.dongguk.edu/';
 
 function ExternalCard({
   href,
@@ -39,7 +38,16 @@ function ExternalCard({
   );
 }
 
-export function WeatherCard({ weather, isWide }: { weather: TWeather; isWide: boolean }) {
+export function WeatherCard({
+  weather,
+  fineDust,
+  isWide,
+}: {
+  weather: TWeather;
+  fineDust: TFineDust | null;
+  isWide: boolean;
+}) {
+  const dust = fineDust && getDustStatus(fineDust);
   return (
     <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
       <h2 className="sr-only">오늘 날씨</h2>
@@ -68,16 +76,30 @@ export function WeatherCard({ weather, isWide }: { weather: TWeather; isWide: bo
         </a>
         <br />
         최고 {weather.highest}° 최저 {weather.lowest}°
+        {dust && (
+          <span className="block">
+            미세먼지 <span className={`font-bold ${dust.isBad ? 'text-chip-red' : ''}`}>{dust.text}</span>{' '}
+            <span className="text-[10px] text-coolgray-60">서울시</span>
+          </span>
+        )}
       </p>
       <p className="mt-auto pt-2">
-        <span className="block text-[12px] font-medium text-primary-90">추천 코디</span>
+        <span className="block text-[12px] font-medium text-primary-90">
+          {dust?.isBad ? '마스크를 챙기세요' : '추천 코디'}
+        </span>
         <span className="member-card-main">{getOutfit(weather)}</span>
       </p>
     </section>
   );
 }
 
-/** 열람실마다 막대 하나. 남은 자리만큼 아래에서 차오른다. */
+const SEAT_COLORS = {
+  enough: 'from-[#8fabf5] to-[#b9ccfb]',
+  few: 'from-[#f7bd4a] to-[#fbdc92]',
+  scarce: 'from-[#ee7a6c] to-[#f8b0a6]',
+};
+
+/** 열람실마다 막대 하나. 남은 자리만큼 아래에서 차오르고, 줄어들수록 파랑, 노랑, 빨강으로 바뀐다. */
 function SeatBars({ rooms }: { rooms: { label: string; available: number; total: number }[] }) {
   return (
     <ul className="mt-2 flex flex-1 justify-around gap-1.5 text-center">
@@ -92,7 +114,7 @@ function SeatBars({ rooms }: { rooms: { label: string; available: number; total:
             className="relative my-1.5 block h-15 w-5.5 overflow-hidden rounded-full bg-chip-blue/10"
           >
             <span
-              className="absolute inset-x-0 bottom-0 rounded-full bg-linear-to-t from-[#8fabf5] to-[#b9ccfb]"
+              className={`absolute inset-x-0 bottom-0 min-h-2 rounded-full bg-linear-to-t ${SEAT_COLORS[getSeatLevel(available, total)]}`}
               style={{ height: `${total > 0 ? Math.min(100, (available / total) * 100) : 0}%` }}
             />
           </span>

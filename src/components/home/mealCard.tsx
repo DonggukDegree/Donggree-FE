@@ -1,21 +1,22 @@
 /**
  * [새 홈] 오늘의 학식
- * 식당이 5초마다 옆으로 넘어간다. 마우스를 올리면 멈추고, 식당을 직접 고르거나 밀면 그 식당에 머문다.
+ * 식당이 3초마다 옆으로 넘어간다. 식당을 직접 고르거나 밀면 읽을 수 있게 10초 머문 뒤 다시 넘어가고, 키보드로 고르는 동안에는 멈춘다.
  * 넘어갈 때 아래 카드가 움직이지 않도록 가장 긴 식단에 높이를 맞추고, 긴 메뉴는 줄인다. 누르면 학교 식단 화면을 연다.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import useAutoRotate from '@/hooks/club/useAutoRotate';
 import type { TCafeteria } from '@/types/campus/TCampus';
 import { trackEvent } from '@/utils/analytics/analytics';
 
-const ROTATE_MS = 5000;
+const ROTATE_MS = 3000;
+const CHOSEN_HOLD_MS = 10_000;
 const SWIPE_THRESHOLD = 40;
 const SINGLE_MEAL_LIMIT = 8; // 끼니가 하나면 메뉴를 두 줄로 나눠 적는다.
 
 function CafeteriaMenu({ meals }: Pick<TCafeteria, 'meals'>) {
-  if (!meals) return <span className="member-card-main text-primary-90">이번 주 식단표 보기</span>;
-  if (meals.length === 0) return <span className="member-card-main">오늘은 쉬어요</span>;
+  if (!meals) return <span className="member-card-main m-auto text-primary-90">이번 주 식단표 보기</span>;
+  if (meals.length === 0) return <span className="member-card-main m-auto">오늘은 쉬어요</span>;
   return meals.map(({ time, corner, price, menus }) => (
     <span key={`${time}-${corner}`} className="block">
       <span className="flex justify-between gap-2 text-[14px] leading-5 font-medium">
@@ -40,26 +41,29 @@ function CafeteriaMenu({ meals }: Pick<TCafeteria, 'meals'>) {
 }
 
 export default function MealCard({ cafeterias }: { cafeterias: TCafeteria[] }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isChosen, setIsChosen] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [chosenCount, setChosenCount] = useState(0); // 직접 고른 횟수. 다시 고르면 머무는 시간을 새로 잰다.
   const hasMenu = cafeterias.some(({ meals }) => meals && meals.length > 0);
-  const { index, go } = useAutoRotate(cafeterias.length, ROTATE_MS, isHovered || isChosen || !hasMenu);
+  const { index, go } = useAutoRotate(cafeterias.length, ROTATE_MS, isFocused || chosenCount > 0 || !hasMenu);
   const touchStartX = useRef<number | null>(null);
+  useEffect(() => {
+    if (chosenCount === 0) return;
+    const timer = window.setTimeout(() => setChosenCount(0), CHOSEN_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [chosenCount]);
   if (cafeterias.length === 0) return null;
 
   const choose = (next: number) => {
     trackEvent('home_card_click', { home_card: 'meal' });
-    setIsChosen(true);
+    setChosenCount((count) => count + 1);
     go(next);
   };
 
   return (
     <section
       className="surface member-card is-wide"
-      onPointerEnter={(event) => event.pointerType === 'mouse' && setIsHovered(true)}
-      onPointerLeave={() => setIsHovered(false)}
-      onFocus={(event) => event.target.matches(':focus-visible') && setIsHovered(true)}
-      onBlur={() => setIsHovered(false)}
+      onFocus={(event) => event.target.matches(':focus-visible') && setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
     >
       <h2>오늘의 학식</h2>
       <div role="group" aria-label="식당 선택" className="mt-1.5 flex rounded-[14px] bg-coolgray-10 p-1">

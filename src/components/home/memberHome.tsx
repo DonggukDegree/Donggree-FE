@@ -127,7 +127,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           )}
         </div>
         <div className="member-cards">
-          {campus?.weather && <WeatherCard weather={campus.weather} isWide={!hasIssue} />}
+          {campus?.weather && <WeatherCard weather={campus.weather} fineDust={campus.fineDust} isWide={!hasIssue} />}
           {escalators.data && hasIssue && <IssueCard escalators={escalators.data} isWide={!campus?.weather} />}
           {isStudent && (
             <GraduationCard
@@ -142,7 +142,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           {campus && <ReadingRoomCards rooms={campus.readingRooms} />}
           <MysteryCard
             text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'}
-            size={isGameStacked ? 'is-large is-tall' : ''}
+            size={isGameStacked ? 'is-tall' : ''}
           />
           <FenceCard
             text={
@@ -150,9 +150,8 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
                 ? `${fence.currentStreak}일 연속 완성 ${fence.solvedToday ? '성공' : '중'}`
                 : '한 판 풀어 볼까요?'
             }
-            size={isGameStacked ? 'is-small' : ''}
           />
-          {isGameStacked && restCards[0]?.('is-small')}
+          {isGameStacked && restCards[0]?.('')}
         </div>
       </div>
     </main>

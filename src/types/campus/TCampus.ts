@@ -8,6 +8,12 @@ export type TWeather = {
   sky: 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'SNOW' | 'THUNDER';
 };
 
+export type TFineDust = {
+  pm10: number | null; // 미세먼지(㎍/㎥)
+  pm25: number | null; // 초미세먼지(㎍/㎥)
+  grade: 'GOOD' | 'NORMAL' | 'BAD' | 'VERY_BAD';
+};
+
 export type TReadingRoom = {
   library: 'CENTRAL' | 'LAW'; // 중앙도서관, 법학도서관
   name: string;
@@ -34,6 +40,7 @@ export type TAcademicEvent = { title: string; startsOn: string; endsOn: string }
 
 export type TCampusToday = {
   weather: TWeather | null;
+  fineDust: TFineDust | null; // 서버에 인증키가 없거나 받지 못하면 null
   readingRooms: TReadingRoom[];
   cafeterias: TCafeteria[];
   events: TAcademicEvent[];

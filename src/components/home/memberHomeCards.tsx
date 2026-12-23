@@ -9,7 +9,7 @@ import type { TGetReportSummaryResult } from '@/types/report/TGetReportSummary';
 import { trackEvent } from '@/utils/analytics/analytics';
 
 /** 카드 폭과 높이. 빈 문자열은 반 칸이다(memberHome.css). */
-export type TCardSize = '' | 'is-small' | 'is-small is-tall' | 'is-large is-tall' | 'is-wide';
+export type TCardSize = '' | 'is-small' | 'is-tall' | 'is-small is-tall' | 'is-large is-tall' | 'is-wide';
 
 interface IHomeCardProps {
   to: string;
@@ -149,12 +149,12 @@ export function MysteryCard({ text, size }: { text: string; size: TCardSize }) {
   );
 }
 
-export function FenceCard({ text, size }: { text: string; size: TCardSize }) {
+export function FenceCard({ text }: { text: string }) {
   return (
-    <HomeCard to="/slitherlink" card="fence" size={size}>
+    <HomeCard to="/slitherlink" card="fence">
       <h2>울타리치기</h2>
-      <span className={size ? 'text-[13px] leading-4.5 font-medium text-balance' : 'member-card-main'}>{text}</span>
-      <FenceGameIcon aria-hidden="true" className={`mt-auto self-end ${size ? 'h-9 w-9' : 'h-16 w-16'}`} />
+      <span className="member-card-main">{text}</span>
+      <FenceGameIcon aria-hidden="true" className="mt-auto h-11 w-11 self-end" />
     </HomeCard>
   );
 }
