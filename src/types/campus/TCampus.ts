@@ -8,7 +8,13 @@ export type TWeather = {
   sky: 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'SNOW' | 'THUNDER';
 };
 
-export type TReadingRoom = { name: string; available: number; total: number };
+export type TReadingRoom = {
+  library: 'CENTRAL' | 'LAW'; // 중앙도서관, 법학도서관
+  name: string;
+  floor: number;
+  available: number;
+  total: number;
+};
 
 export type TMeal = {
   time: string; // 중식, 석식
