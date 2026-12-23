@@ -105,7 +105,9 @@ export function ReportAreaList({ areas, isVisible, onSelect }: IReportAreaListPr
               >
                 <span className="flex w-full items-baseline justify-between gap-3">
                   <span className="text-[15px] font-medium text-coolgray-90">{COURSE_LABEL[area.courseType]}</span>
-                  <span className={`text-[13px] ${area.satisfied ? 'text-chip-green' : 'text-coolgray-60'}`}>
+                  <span
+                    className={`text-[13px] ${area.satisfied ? 'text-chip-green redesign:text-chip-blue' : 'text-coolgray-60'}`}
+                  >
                     {area.satisfied
                       ? '충족'
                       : area.remainingCredits > 0

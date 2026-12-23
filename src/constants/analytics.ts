@@ -216,6 +216,7 @@ export const HOME_CARDS = [
   'meal',
   'weather',
   'schedule',
+  'library',
 ] as const;
 export type THomeCard = (typeof HOME_CARDS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.

@@ -4,12 +4,20 @@
  */
 import '@/components/home/memberHome.css';
 
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
-import { AcademicEventCard, MealCard, ReadingRoomCards, WeatherCard } from '@/components/home/campusCards';
+import { AcademicEventCard, ReadingRoomCards, WeatherCard } from '@/components/home/campusCards';
 import HomeCharacter from '@/components/home/homeCharacter';
-import IssueCards from '@/components/home/issueCard';
-import { ClubCard, FenceCard, GraduationCard, MysteryCard, SemesterCard } from '@/components/home/memberHomeCards';
+import IssueCard from '@/components/home/issueCard';
+import MealCard from '@/components/home/mealCard';
+import {
+  ClubCard,
+  FenceCard,
+  GraduationCard,
+  MysteryCard,
+  SemesterCard,
+  type TCardSize,
+} from '@/components/home/memberHomeCards';
 import useCampusToday from '@/hooks/campus/useCampusToday';
 import { useClubs } from '@/hooks/club/useClubQueries';
 import { useEscalators } from '@/hooks/commute/useEscalators';
@@ -42,6 +50,9 @@ const MYSTERY_TEXT: Record<TMysteryToday['status'], string> = {
   WON: '오늘의 범인을 찾았어요',
   LOST: '내일 새 사건이 열려요',
 };
+
+// 졸업 카드가 없는 회원의 디데이 카드 수별 폭
+const REST_SIZES: Record<number, TCardSize> = { 1: 'is-wide', 2: '', 3: 'is-small' };
 
 export default function MemberHome({ user }: { user: TUserInfo }) {
   useSurveyPrompt();
@@ -80,22 +91,24 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
         ? 'unavailable'
         : 'loading';
 
-  const ddayCards = [
-    nextEvent && <AcademicEventCard key="event" event={nextEvent} now={now} />,
-    closingClub && (
-      <ClubCard
-        key="club"
-        id={closingClub.id}
-        name={closingClub.name}
-        badge={getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '')}
-      />
-    ),
-  ].filter(Boolean);
-  const hasRooms =
-    campus?.readingRooms.some(({ library }) => library === 'LAW') &&
-    campus.readingRooms.some(({ library }) => library === 'CENTRAL');
-  // 디데이 카드 하나는 중앙도서관 아래 빈칸에 들어간다. 하나가 남으면 추리 게임을 정사각형으로 키우고 그 옆에 쌓는다.
-  const isMysterySquare = ddayCards.length - (hasRooms ? 1 : 0) === 1;
+  const ddayCards: ((size: TCardSize) => ReactNode)[] = [];
+  if (semester) {
+    const { title, date, badge } = semester;
+    ddayCards.push((size) => <SemesterCard key="semester" title={title} badge={badge} name={date} size={size} />);
+  }
+  if (nextEvent) {
+    ddayCards.push((size) => <AcademicEventCard key="event" event={nextEvent} now={now} size={size} />);
+  }
+  if (closingClub) {
+    const badge = getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '');
+    ddayCards.push((size) => (
+      <ClubCard key="club" id={closingClub.id} name={closingClub.name} badge={badge} size={size} />
+    ));
+  }
+  // 학생은 디데이 두 개를 졸업 카드 옆에, 남은 하나를 게임 옆에 쌓는다. 졸업 카드가 없으면 한 줄에 모은다.
+  const besideGraduation = isStudent ? ddayCards.slice(0, 2) : [];
+  const restCards = ddayCards.slice(besideGraduation.length);
+  const isGameStacked = isStudent && restCards.length === 1;
   // 성적표를 확인하기 전에 처음 단계가 잠깐 보였다가 바뀌지 않도록 기다린다.
   const isStageReady = !isStudent || !reports.isPending;
 
@@ -114,25 +127,32 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           )}
         </div>
         <div className="member-cards">
-          {semester && <SemesterCard {...semester} isWide={!campus?.weather} />}
-          {campus?.weather && <WeatherCard weather={campus.weather} isWide={!semester} />}
-          {isStudent && <GraduationCard report={summary.data} state={graduationState} isWide={!hasIssue} />}
-          {escalators.data && <IssueCards escalators={escalators.data} />}
-          {campus && hasRooms && (
-            <ReadingRoomCards rooms={campus.readingRooms} isCentralTall={ddayCards.length === 0} />
+          {campus?.weather && <WeatherCard weather={campus.weather} isWide={!hasIssue} />}
+          {escalators.data && hasIssue && <IssueCard escalators={escalators.data} isWide={!campus?.weather} />}
+          {isStudent && (
+            <GraduationCard
+              report={summary.data}
+              state={graduationState}
+              size={besideGraduation.length > 0 ? 'is-large is-tall' : 'is-wide'}
+            />
           )}
-          {hasRooms && ddayCards[0]}
+          {besideGraduation.map((card) => card(besideGraduation.length === 1 ? 'is-small is-tall' : 'is-small'))}
+          {!isStudent && restCards.map((card) => card(REST_SIZES[restCards.length] ?? 'is-small'))}
           {campus && <MealCard cafeterias={campus.cafeterias} />}
-          {!hasRooms && ddayCards.length === 2 && ddayCards}
-          <MysteryCard text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'} isSquare={isMysterySquare} />
+          {campus && <ReadingRoomCards rooms={campus.readingRooms} />}
+          <MysteryCard
+            text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'}
+            size={isGameStacked ? 'is-large is-tall' : ''}
+          />
           <FenceCard
             text={
               fence?.currentStreak
                 ? `${fence.currentStreak}일 연속 완성 ${fence.solvedToday ? '성공' : '중'}`
                 : '한 판 풀어 볼까요?'
             }
+            size={isGameStacked ? 'is-small' : ''}
           />
-          {isMysterySquare && ddayCards[hasRooms ? 1 : 0]}
+          {isGameStacked && restCards[0]?.('is-small')}
         </div>
       </div>
     </main>

@@ -82,7 +82,7 @@ export default function Notifications() {
       {groups.map((group) => (
         <section key={group.title} aria-label={group.title} className="flex flex-col gap-2.5">
           <h2 className="px-1 text-heading-6 text-coolgray-90">{group.title}</h2>
-          <ul className="surface divide-y divide-coolgray-10 overflow-hidden p-0!">
+          <ul className="surface divide-y divide-coolgray-10 p-0!">
             {group.items.map((item) => (
               <NotificationRow
                 key={item.id}

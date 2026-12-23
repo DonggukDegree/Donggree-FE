@@ -1,5 +1,5 @@
 /** [새 홈] 캠퍼스 카드에 쓸 문구 */
-import type { TCafeteria, TWeather } from '@/types/campus/TCampus';
+import type { TWeather } from '@/types/campus/TCampus';
 
 const SKY_TEXT: Record<TWeather['sky'], string> = {
   CLEAR: '맑아요',
@@ -33,7 +33,3 @@ export const getOutfit = ({ highest, lowest }: TWeather) => {
   const average = (highest + lowest) / 2;
   return OUTFITS.find(([minimum]) => average >= minimum)?.[1] ?? COLDEST_OUTFIT;
 };
-
-/** 처음 보여 줄 식당. 오늘 메뉴가 있는 첫 식당이고, 없으면 첫 식당이다. */
-export const getDefaultCafeteria = (cafeterias: TCafeteria[]) =>
-  cafeterias.find(({ meals }) => meals && meals.length > 0) ?? cafeterias[0];

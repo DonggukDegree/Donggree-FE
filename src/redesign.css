@@ -21,7 +21,7 @@
   --color-coolgray-20: #e5e8ed;
   --color-coolgray-30: #c6ccd5;
   --color-coolgray-60: #6b7482;
-  --color-coolgray-90: #20252d;
+  --color-coolgray-90: #3b414d;
   --color-alert: #e5503a;
   --background-color-primary-30: #fff3e8;
   --background-color-primary-60: #ff8b26;
@@ -30,11 +30,11 @@
   --background-color-coolgray-30: #c6ccd5;
   --background-color-coolgray-90: #20252d;
   --progress-fill: linear-gradient(90deg, #ffa551, #ff8b26);
-  --progress-done: #45b26f;
+  --progress-done: #7d9df0;
 
   /* 글자: 큰 제목만 600, 나머지는 그보다 가볍게 */
   --font-weight-bold: 600;
-  --font-weight-semibold: 550;
+  --font-weight-semibold: 500;
   --heading-1-size: 34px;
   --heading-1-weight: 600;
   --heading-1-line: 44px;
@@ -51,7 +51,7 @@
   --heading-5-weight: 600;
   --heading-5-line: 26px;
   --heading-6-size: 15px;
-  --heading-6-weight: 550;
+  --heading-6-weight: 500;
   --heading-6-line: 22px;
   --button-m-size: 15px;
   --button-m-weight: 500;
@@ -81,7 +81,7 @@
   --color-success: #9db0ff;
   --color-overlay: #080a16cc;
   --progress-fill: linear-gradient(90deg, #f0862a, #ffa24a);
-  --progress-done: #4fb87a;
+  --progress-done: #7f9cf0;
   --color-chip-green: #7fd39a;
   --color-chip-red: #ff9b9b;
   --color-chip-blue: #8fb2ff;

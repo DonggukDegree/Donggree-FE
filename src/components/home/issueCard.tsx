@@ -1,33 +1,43 @@
-/** [새 홈] 오늘의 이슈. 등굣길 에스컬레이터마다 카드 하나로 상태를 보여 주고, 누르면 제보 창을 연다. */
+/** [새 홈] 오늘의 이슈. 등굣길 에스컬레이터 상태를 보여 주고, 누르면 제보 창을 연다. */
 import { useModalStore } from '@/stores/modalStore';
 import type { TEscalator } from '@/types/commute/TEscalator';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { getEscalatorName, getEscalatorStatus } from '@/utils/home/escalator';
+import { getEscalatorStatus } from '@/utils/home/escalator';
 
 const statusColor = (stopped: boolean | null) =>
   stopped === null ? 'text-coolgray-90' : stopped ? 'text-chip-red' : 'text-chip-green';
 
-export default function IssueCards({ escalators }: { escalators: TEscalator[] }) {
+export default function IssueCard({ escalators, isWide }: { escalators: TEscalator[]; isWide: boolean }) {
   const openEscalatorReport = useModalStore((state) => state.openEscalatorReport);
-  return escalators.map((escalator) => {
-    const { text, count } = getEscalatorStatus(escalator);
-    return (
-      <button
-        key={escalator.id}
-        type="button"
-        onClick={() => {
-          trackEvent('home_card_click', { home_card: 'escalator' });
-          openEscalatorReport(escalator.id);
-        }}
-        className="surface member-card cursor-pointer"
-      >
-        <span className="text-[13px] leading-4.5 font-medium">{getEscalatorName(escalator)}</span>
-        <span className="member-card-sub">에스컬레이터</span>
-        <span className="mt-auto flex items-baseline gap-1.5">
-          <span className={`text-[16px] leading-6 font-semibold ${statusColor(escalator.stopped)}`}>{text}</span>
-          {count > 0 && <span className="member-card-sub">{count}명</span>}
-        </span>
-      </button>
-    );
-  });
+  return (
+    <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
+      <h2>오늘의 이슈</h2>
+      <ul className="-mx-2 -mb-2 flex flex-1 flex-col justify-around">
+        {escalators.map((escalator) => {
+          const { text, count } = getEscalatorStatus(escalator);
+          return (
+            <li key={escalator.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  trackEvent('home_card_click', { home_card: 'escalator' });
+                  openEscalatorReport(escalator.id);
+                }}
+                className="flex min-h-13 w-full cursor-pointer flex-col justify-center rounded-xl px-2 text-left transition-colors hover:bg-coolgray-90/5 active:bg-coolgray-90/5"
+              >
+                <span className="text-[12px] leading-4.5 whitespace-nowrap">
+                  {escalator.station}역 {escalator.exit}번 에스컬레이터
+                </span>
+                <span className={`flex items-center gap-1.5 ${statusColor(escalator.stopped)}`}>
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+                  <span className="text-[16px] leading-6 font-bold">{text}</span>
+                  {count > 0 && <span className="member-card-sub">{count}명</span>}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
