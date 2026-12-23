@@ -7,6 +7,7 @@ import useReportUnavailableNotice from '@/hooks/report/useReportUnavailableNotic
 import useUserReports from '@/hooks/report/useUserReports';
 import NotFound from '@/pages/exception/notFound';
 import Redirect from '@/routes/redirect';
+import { departmentLabel } from '@/utils/department';
 import { getErrorCode } from '@/utils/error';
 
 export default function Graduation() {
@@ -34,5 +35,7 @@ export default function Graduation() {
     return <NotFound error={error} source="graduation" />;
   }
 
-  return <GraduationReport data={data} reportDepartment={reports?.meta.reportDepartment} />;
+  const meta = reports?.meta;
+  const reportDepartment = meta?.reportDepartment && departmentLabel(meta.reportDepartment, meta.reportTrack);
+  return <GraduationReport data={data} reportDepartment={reportDepartment} />;
 }

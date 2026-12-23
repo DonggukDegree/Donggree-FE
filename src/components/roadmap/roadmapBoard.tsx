@@ -18,6 +18,7 @@ import useCarouselHeight from '@/hooks/roadmap/useCarouselHeight';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
 import useRoadmapRecommendations from '@/hooks/roadmap/useRoadmapRecommendations';
+import type { TDepartmentChoice } from '@/types/department';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
 import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
@@ -33,7 +34,7 @@ const highlight = (text: string) => <b className="font-semibold text-primary-90"
 
 interface IRoadmapBoardProps {
   roadmap: TRoadmap;
-  onChangeDepartment: (departmentId: number) => void; // 신입생만 쓴다
+  onChangeDepartment: (choice: TDepartmentChoice) => void; // 신입생만 쓴다
 }
 
 export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBoardProps) {
@@ -137,9 +138,9 @@ export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBo
       {roadmap.freshman && (
         <FreshmanDepartmentBar
           freshman={roadmap.freshman}
-          onChange={(departmentId) => {
+          onChange={(choice) => {
             editor.close();
-            onChangeDepartment(departmentId);
+            onChangeDepartment(choice);
           }}
         />
       )}

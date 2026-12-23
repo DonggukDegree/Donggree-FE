@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { putReportDepartment } from '@/apis/report/report';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import { useCoreMutation } from '@/hooks/customQuery';
+import type { TDepartmentChoice } from '@/types/department';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { trackErrorShown } from '@/utils/analytics/analyticsError';
 import { getErrorMessage } from '@/utils/error';
@@ -14,20 +15,22 @@ export default function useChangeReportDepartment() {
   const queryClient = useQueryClient();
 
   return useCoreMutation(
-    async (departmentId: number | null) => {
+    async (choice: TDepartmentChoice | null) => {
       // 방금 나온 로드맵의 저장이 남아 있으면 비운 계획을 덮어쓰지 않도록 먼저 끝낸다.
       await waitForRoadmapSave();
-      return putReportDepartment(departmentId);
+      return putReportDepartment(choice);
     },
     {
-      onSuccess: (reports, departmentId) => {
-        const restored = departmentId === null;
+      onSuccess: (reports, choice) => {
+        const restored = choice === null;
         trackEvent('report_department_change', { department_change_type: restored ? 'restore' : 'change' });
         clearUnsavedPlan();
         queryClient.setQueryData(QUERY_KEYS.GET_USER_REPORTS, reports);
         void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.REPORTS_ROOT });
         toast.success(
-          restored ? '성적표의 원래 학과로 되돌렸어요.' : '학과를 바꿨어요. 전공 과목의 이수 구분을 확인해 주세요.',
+          restored
+            ? '성적표의 원래 학과로 되돌렸어요.'
+            : '졸업 요건 기준을 바꿨어요. 전공 과목의 이수 구분을 확인해 주세요.',
         );
       },
       onError: (error) => {

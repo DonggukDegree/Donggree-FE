@@ -1,4 +1,5 @@
 import type { TCommonResponse } from '@/types/common';
+import type { TStudentTrack } from '@/types/department';
 
 // GET /api/users/me/reports 응답
 // 성적표(학업 리포트) 메타 정보 + 학기별 수강 이력(학기 오름차순 그룹)
@@ -11,6 +12,7 @@ export type TReportMeta = {
   reportDepartmentId: number | null; // 졸업 요건 기준으로 직접 고른 학과 (바꾸지 않았으면 아래 이름과 함께 null)
   reportCollegeName: string | null;
   reportDepartment: string | null;
+  reportTrack: TStudentTrack | null; // 함께 고른 과정 (과정을 나누지 않는 학과면 null)
   subMajor1: string | null; // 제1부전공 학과명 (없으면 null)
   subMajor2: string | null; // 제2부전공 학과명 (없으면 null)
   dualMajor1: string | null; // 제1복수전공 학과명 (없으면 null)

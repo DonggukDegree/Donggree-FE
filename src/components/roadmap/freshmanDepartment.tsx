@@ -1,5 +1,5 @@
 /**
- * [수강 로드맵 > 신입생] 단과대학과 학과 선택
+ * [수강 로드맵 > 신입생] 단과대학과 학과, 과정 선택
  * 성적표가 없는 신입생은 학과를 직접 골라야 졸업 요건을 불러올 수 있다.
  * 처음 고를 때는 바로 시작하고, 이미 고른 학과를 바꿀 때는 담은 과목이 모두 빠진다고 먼저 알린다.
  */
@@ -13,11 +13,13 @@ import useRoadmapDepartments from '@/hooks/roadmap/useRoadmapDepartments';
 import NotFound from '@/pages/exception/notFound';
 import ServerError from '@/pages/exception/serverError';
 import { useModalStore } from '@/stores/modalStore';
+import type { TDepartmentChoice } from '@/types/department';
 import type { TFreshman } from '@/types/roadmap/TRoadmap';
+import { departmentLabel } from '@/utils/department';
 import { getErrorStatus } from '@/utils/error';
 
 interface IFreshmanDepartmentStartProps {
-  onSelect: (departmentId: number) => void;
+  onSelect: (choice: TDepartmentChoice) => void;
 }
 
 /** 학과를 아직 고르지 않은 신입생이 처음 보는 화면 */
@@ -51,7 +53,8 @@ export function FreshmanDepartmentStart({ onSelect }: IFreshmanDepartmentStartPr
           departments={data.departments}
           collegeName={null}
           departmentName={null}
-          onSelect={(department) => onSelect(department.id)}
+          track={null}
+          onSelect={(department, track) => onSelect({ departmentId: department.id, track })}
         />
       ) : (
         <Button className="w-40" onClick={() => navigate('/')}>
@@ -74,7 +77,7 @@ export function FreshmanDepartmentStart({ onSelect }: IFreshmanDepartmentStartPr
 
 interface IFreshmanDepartmentBarProps {
   freshman: TFreshman;
-  onChange: (departmentId: number) => void;
+  onChange: (choice: TDepartmentChoice) => void;
 }
 
 /** 로드맵 위에서 지금 학과를 보여 주고 바꾸는 줄 */
@@ -88,16 +91,17 @@ export function FreshmanDepartmentBar({ freshman, onChange }: IFreshmanDepartmen
         departments={data?.departments ?? []}
         collegeName={freshman.collegeName}
         departmentName={freshman.departmentName}
+        track={freshman.track}
         disabled={!data}
-        onSelect={(department) =>
+        onSelect={(department, track) =>
           openConfirm({
-            title: '학과를 바꿀까요?',
-            action: `새 학과: ${department.departmentName}`,
+            title: department.id === freshman.departmentId ? '과정을 바꿀까요?' : '학과를 바꿀까요?',
+            action: `새 기준: ${departmentLabel(department.departmentName, track)}`,
             description:
-              '지금까지 담은 과목이 모두 빠지고, 새 학과의 졸업 요건으로 처음부터 다시 시작해요. 바꾼 뒤에는 되돌릴 수 없어요.',
+              '지금까지 담은 과목이 모두 빠지고, 새 졸업 요건으로 처음부터 다시 시작해요. 바꾼 뒤에는 되돌릴 수 없어요.',
             confirmText: '바꾸기',
             confirmVariant: 'alert',
-            onConfirm: () => onChange(department.id),
+            onConfirm: () => onChange({ departmentId: department.id, track }),
           })
         }
       />

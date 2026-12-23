@@ -1,5 +1,5 @@
 import type { TCommonResponse } from '@/types/common';
-import type { TDepartmentOption } from '@/types/department';
+import type { TDepartmentOption, TStudentTrack } from '@/types/department';
 
 // GET·PUT /api/roadmap. 계획은 통째로 저장하고, 판정 결과는 서버가 저장 성적표에 계획을 더해 계산한다.
 
@@ -65,12 +65,13 @@ export type TCourseResult = {
   warnings: string[];
 };
 
-// 성적표 없이 학과를 직접 골라 쓰는 신입생
+// 성적표 없이 학과와 과정을 직접 골라 쓰는 신입생
 export type TFreshman = {
   admissionYear: number;
   departmentId: number;
   collegeName: string;
   departmentName: string;
+  track: TStudentTrack | null; // 과정을 나누지 않는 학과면 null
 };
 
 export type TRoadmap = {

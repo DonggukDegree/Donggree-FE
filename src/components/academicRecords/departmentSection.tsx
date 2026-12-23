@@ -8,7 +8,9 @@ import { FEATURES } from '@/constants/features';
 import useChangeReportDepartment from '@/hooks/report/useChangeReportDepartment';
 import useReportDepartments from '@/hooks/report/useReportDepartments';
 import { useModalStore } from '@/stores/modalStore';
+import type { TDepartmentOption, TStudentTrack } from '@/types/department';
 import type { TReportMeta } from '@/types/report/TGetUserReports';
+import { departmentLabel } from '@/utils/department';
 
 interface IDepartmentSectionProps {
   meta: TReportMeta;
@@ -40,10 +42,29 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
       onConfirm: () => changeDepartment(null),
     });
 
-  const confirmChange = (departmentId: number, departmentName: string) =>
+  const confirmChange = (department: TDepartmentOption, track: TStudentTrack | null) => {
+    const action = `새 기준: ${departmentLabel(department.departmentName, track)}`;
+    const onConfirm = () => changeDepartment({ departmentId: department.id, track });
+    // 학과가 그대로면 전공 과목도 그대로라 졸업 요건만 달라진다.
+    if (department.id === meta.reportDepartmentId) {
+      openConfirm({
+        title: '과정을 바꿀까요?',
+        action,
+        details: (
+          <ul className={NOTICE_CLASS}>
+            <li>고른 과정의 졸업 요건으로 리포트를 다시 계산해요. 이수 구분은 그대로예요.</li>
+            {roadmapNotice}
+          </ul>
+        ),
+        confirmText: '바꾸기',
+        confirmVariant: 'alert',
+        onConfirm,
+      });
+      return;
+    }
     openConfirm({
       title: '학과를 바꿀까요?',
-      action: `새 학과: ${departmentName}`,
+      action,
       details: (
         <ul className={NOTICE_CLASS}>
           <li>
@@ -59,8 +80,9 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
       ),
       confirmText: '바꾸기',
       confirmVariant: 'alert',
-      onConfirm: () => changeDepartment(departmentId),
+      onConfirm,
     });
+  };
 
   // 고를 학과가 없으면(해당 학번의 요건 없음) 보여 줄 것이 없다. 이미 바꿨다면 되돌릴 수 있게 남긴다.
   if (!isChanged && !departments?.length) return null;
@@ -77,11 +99,12 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
           departments={departments ?? []}
           collegeName={isChanged ? meta.reportCollegeName : meta.collegeName}
           departmentName={isChanged ? meta.reportDepartment : meta.department}
+          track={meta.reportTrack}
           disabled={!departments || editMode || isPending}
-          onSelect={(department) =>
+          onSelect={(department, track) =>
             department.departmentName === meta.department && department.collegeName === meta.collegeName
               ? confirmRestore()
-              : confirmChange(department.id, department.departmentName)
+              : confirmChange(department, track)
           }
         />
       </div>

@@ -27,7 +27,7 @@ export default function Roadmap() {
     if (isStudentOnlyError(error)) return <StudentOnly />;
     if (errorCode === ERROR_CODE.NO_GRADUATION_REPORT) return <Redirect to="/upload" />;
     if (errorCode === ERROR_CODE.ROADMAP_DEPARTMENT_REQUIRED) {
-      return <FreshmanDepartmentStart onSelect={(departmentId) => changeDepartment({ departmentId, type: 'first' })} />;
+      return <FreshmanDepartmentStart onSelect={(choice) => changeDepartment({ choice, type: 'first' })} />;
     }
     const status = getErrorStatus(error);
     if (!status || status >= 500) {
@@ -35,10 +35,5 @@ export default function Roadmap() {
     }
     return <NotFound error={error} source="roadmap" />;
   }
-  return (
-    <RoadmapBoard
-      roadmap={data}
-      onChangeDepartment={(departmentId) => changeDepartment({ departmentId, type: 'change' })}
-    />
-  );
+  return <RoadmapBoard roadmap={data} onChangeDepartment={(choice) => changeDepartment({ choice, type: 'change' })} />;
 }

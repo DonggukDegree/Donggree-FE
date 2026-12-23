@@ -1,5 +1,6 @@
 import axiosInstance from '@/apis/axiosInstance';
 import type { TCourseType } from '@/types/course';
+import type { TDepartmentChoice } from '@/types/department';
 import type { TGetReportDepartmentsResponse } from '@/types/report/TGetReportDepartments';
 import type { TGetReportDetailResponse } from '@/types/report/TGetReportDetail';
 import type { TGetReportSummaryResponse } from '@/types/report/TGetReportSummary';
@@ -37,11 +38,12 @@ export const getReportDepartments = async () => {
   return data.result;
 };
 
-// 졸업 요건 기준 학과 변경. null이면 성적표의 원래 학과로 되돌린다. 고를 수 없는 학과는 400(TRANSCRIPT400_6).
-export const putReportDepartment = async (departmentId: number | null) => {
-  const { data } = await axiosInstance.put<TGetUserReportsResponse>('/api/users/me/reports/department', {
-    departmentId,
-  });
+// 졸업 요건 기준 학과와 과정 변경. null이면 성적표의 원래 학과로 되돌린다. 고를 수 없는 학과는 400(TRANSCRIPT400_6).
+export const putReportDepartment = async (choice: TDepartmentChoice | null) => {
+  const { data } = await axiosInstance.put<TGetUserReportsResponse>(
+    '/api/users/me/reports/department',
+    choice ?? { departmentId: null, track: null },
+  );
   return data.result;
 };
 

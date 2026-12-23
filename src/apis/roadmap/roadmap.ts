@@ -1,4 +1,5 @@
 import axiosInstance from '@/apis/axiosInstance';
+import type { TDepartmentChoice } from '@/types/department';
 import type {
   TRoadmapDepartmentsResponse,
   TRoadmapPlan,
@@ -25,9 +26,9 @@ export const getRoadmapDepartments = async () => {
   return data.result;
 };
 
-// 신입생의 학과 선택. 다른 학과로 바꾸면 담은 과목을 모두 비운 로드맵을 돌려준다.
-export const putRoadmapDepartment = async (departmentId: number) => {
-  const { data } = await axiosInstance.put<TRoadmapResponse>('/api/roadmap/department', { departmentId });
+// 신입생의 학과와 과정 선택. 다른 학과나 과정으로 바꾸면 담은 과목을 모두 비운 로드맵을 돌려준다.
+export const putRoadmapDepartment = async (choice: TDepartmentChoice) => {
+  const { data } = await axiosInstance.put<TRoadmapResponse>('/api/roadmap/department', choice);
   return data.result;
 };
 
