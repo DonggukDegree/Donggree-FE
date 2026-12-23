@@ -11,13 +11,24 @@ import { trackEvent } from '@/utils/analytics/analytics';
 
 type TMenuItem = { name: string; target?: TNavTarget } & ({ path: string } | { href: string });
 
-const ITEMS: TMenuItem[] = [
-  { name: '미니 게임', path: '/games', target: 'games' },
-  { name: '자주 묻는 질문', path: '/faq', target: 'faq' },
-  { name: '고객지원', href: KAKAO_CHAT_URL, target: 'support' },
-  { name: '인스타그램', href: INSTAGRAM_URL, target: 'instagram' },
-  { name: '개인정보처리방침', href: PRIVACY_POLICY_URL },
-  { name: '서비스이용약관', href: TERMS_OF_SERVICE_URL },
+// 자주 쓰는 화면과 문의, 약관을 카드 두 개로 나눈다.
+const GROUPS: { label: string; items: TMenuItem[] }[] = [
+  {
+    label: '더보기',
+    items: [
+      { name: '미니 게임', path: '/games', target: 'games' },
+      { name: '자주 묻는 질문', path: '/faq', target: 'faq' },
+      { name: '인스타그램', href: INSTAGRAM_URL, target: 'instagram' },
+    ],
+  },
+  {
+    label: '문의와 약관',
+    items: [
+      { name: '고객지원', href: KAKAO_CHAT_URL, target: 'support' },
+      { name: '개인정보처리방침', href: PRIVACY_POLICY_URL },
+      { name: '서비스이용약관', href: TERMS_OF_SERVICE_URL },
+    ],
+  },
 ];
 
 const ITEM_CLASS =
@@ -28,20 +39,19 @@ export default function MyPageMenu() {
   const track = (target?: TNavTarget) => {
     if (target) trackEvent('nav_click', { nav_target: target, nav_area: 'my_page' });
   };
-  return (
-    <nav aria-label="더보기" className="surface w-full rounded-2xl border border-coolgray-10 bg-white px-5 lg:hidden">
-      {ITEMS.map((item) => {
-        const content = (
-          <>
+  return GROUPS.map(({ label, items }) => (
+    <nav
+      key={label}
+      aria-label={label}
+      className="surface w-full rounded-2xl border border-coolgray-10 bg-white px-5 lg:hidden"
+    >
+      {items.map((item) =>
+        'path' in item ? (
+          <Link key={item.name} to={item.path} onClick={() => track(item.target)} className={ITEM_CLASS}>
             {item.name}
             <span aria-hidden="true" className="text-coolgray-30">
               ›
             </span>
-          </>
-        );
-        return 'path' in item ? (
-          <Link key={item.name} to={item.path} onClick={() => track(item.target)} className={ITEM_CLASS}>
-            {content}
           </Link>
         ) : (
           <a
@@ -52,10 +62,23 @@ export default function MyPageMenu() {
             onClick={() => track(item.target)}
             className={ITEM_CLASS}
           >
-            {content}
+            {item.name}
+            {/* 동그리 밖으로 나가는 링크 */}
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="-mr-1 h-4 w-4 text-coolgray-60"
+            >
+              <path d="M4.5 11.5l7-7M6 4.5h5.5V10" />
+            </svg>
           </a>
-        );
-      })}
+        ),
+      )}
     </nav>
-  );
+  ));
 }
