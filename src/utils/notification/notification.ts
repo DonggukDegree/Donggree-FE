@@ -1,5 +1,5 @@
 /** [알림] 받은 시각 표시와 기기 알림을 눌러 연 주소 해석 */
-import { NOTIFICATION_TOPICS, type TNotificationKind } from '@/constants/notification';
+import { NOTIFICATION_TOPICS, type TNotificationTopic } from '@/constants/notification';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KOREA_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -36,7 +36,7 @@ export const parsePushOpen = (pathname: string, search: string) => {
   const path = `${pathname}${query ? `?${query}` : ''}`;
   const match = /^([1-9]\d{0,17})-([a-z]+)$/.exec(value);
   if (!match) return { path, id: null, topic: null };
-  const topic = NOTIFICATION_TOPICS.find((item): item is TNotificationKind => item === match[2] && item !== 'night');
+  const topic = NOTIFICATION_TOPICS.find((item: TNotificationTopic) => item === match[2]);
   return { path, id: Number(match[1]), topic: topic ?? null };
 };
 

@@ -7,18 +7,20 @@
  *  - mapOnboarding: 동글맵 첫 방문 튜토리얼·? 버튼 다시 보기(둘 다 닫기 가능) / clubGuide: 동아리 쇼핑 사용 설명
  *  - loginPrompt: 동글맵·동아리 쇼핑 비회원 로그인 유도(닫기 없음, 화면을 떠날 때만 닫힘)
  *  - fenceResult: 울타리치기 완성 결과·통계(결과 없이 열면 통계만) / fenceHelp: 울타리치기 게임 방법
+ *  - escalatorReport: 홈 오늘의 이슈의 에스컬레이터 제보
  *  - install: 홈 화면에 추가 안내(홈에서 저절로 또는 마이에서)
  */
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { create } from 'zustand';
 
 import type { TAnalyticsErrorParams, TTranscriptNoticeParams } from '@/constants/analytics';
+import type { TEscalatorId } from '@/types/commute/TEscalator';
 import type { TFenceSize } from '@/types/fence/TFence';
 import { createAttemptId } from '@/utils/analytics/analytics';
 import type { TLoginPromptPage, TLoginPromptTrigger } from '@/utils/auth/loginPrompt';
 
 // 학생 인증 안내를 띄운 화면. 안내 문구와 인증 후 돌아갈 곳을 고른다.
-export type TVerificationContext = 'place' | 'club';
+export type TVerificationContext = 'place' | 'club' | 'escalator';
 
 type TModalType =
   | 'alert'
@@ -33,7 +35,8 @@ type TModalType =
   | 'mysteryResult'
   | 'fenceHelp'
   | 'fenceResult'
-  | 'install';
+  | 'install'
+  | 'escalatorReport';
 
 // 홈 화면에 추가 안내를 연 곳. 클릭 기록에 붙인다.
 export type TInstallTrigger = 'home' | 'my_page' | 'notification';
@@ -92,6 +95,7 @@ interface IModalState {
   alertContent: IAlertContent | null;
   confirmContent: IConfirmContent | null;
   installTrigger: TInstallTrigger;
+  escalatorId: TEscalatorId | null;
 }
 
 interface IModalActions {
@@ -113,6 +117,7 @@ interface IModalActions {
   updateFenceResult: (attemptId: symbol, patch: TFenceResultConfirmation) => void;
   closeFenceResult: () => void;
   openInstall: (trigger: TInstallTrigger) => void;
+  openEscalatorReport: (id: TEscalatorId) => void;
 }
 
 const initialState: IModalState = {
@@ -126,6 +131,7 @@ const initialState: IModalState = {
   alertContent: null,
   confirmContent: null,
   installTrigger: 'home',
+  escalatorId: null,
 };
 
 export const useModalStore = create<IModalState & IModalActions>((set) => ({
@@ -161,5 +167,6 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
   closeFenceResult: () =>
     set((state) => (state.type === 'fenceResult' || state.type === 'fenceHelp' ? initialState : state)),
   openInstall: (trigger) => set({ ...initialState, type: 'install', installTrigger: trigger }),
+  openEscalatorReport: (id) => set({ ...initialState, type: 'escalatorReport', escalatorId: id }),
   closeModal: () => set(initialState),
 }));

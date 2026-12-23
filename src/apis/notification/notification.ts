@@ -25,6 +25,12 @@ export const postAllNotificationsRead = async () => {
   return data;
 };
 
+/** id가 없으면 모두 지운다. */
+export const deleteNotification = async (id: number | null) => {
+  const { data } = await axiosInstance.delete<TCommonResponse<null>>(id === null ? ROOT : `${ROOT}/${id}`);
+  return data;
+};
+
 export const getNotificationSettings = async () => {
   const { data } = await axiosInstance.get<TNotificationSettingsResponse>(`${ROOT}/settings`);
   return data.result.settings;

@@ -10,17 +10,14 @@ export const NOTIFICATION_TOPICS = [
   'point',
   'notice',
   'marketing',
-  'night',
 ] as const;
 export type TNotificationTopic = (typeof NOTIFICATION_TOPICS)[number];
-// 실제로 받는 알림의 종류. night는 받는 시간 설정이라 알림 종류가 아니다.
-export type TNotificationKind = Exclude<TNotificationTopic, 'night'>;
 
 export const NOTIFICATION_GROUPS: { title: string; topics: { topic: TNotificationTopic; label: string }[] }[] = [
   {
     title: '학업',
     topics: [
-      { topic: 'schedule', label: '수강신청과 학사일정' },
+      { topic: 'schedule', label: '학사일정' },
       { topic: 'report', label: '졸업 리포트' },
     ],
   },
@@ -37,13 +34,12 @@ export const NOTIFICATION_GROUPS: { title: string; topics: { topic: TNotificatio
     topics: [
       { topic: 'point', label: '포인트 적립' },
       { topic: 'notice', label: '서비스 공지' },
-      { topic: 'marketing', label: '마케팅과 혜택 (선택)' },
-      { topic: 'night', label: '밤 9시부터 아침 8시에도 받기' },
+      { topic: 'marketing', label: '마케팅 및 혜택' },
     ],
   },
 ];
 
-export const NOTIFICATION_ICONS: Record<TNotificationKind, TPageIcon> = {
+export const NOTIFICATION_ICONS: Record<TNotificationTopic, TPageIcon> = {
   schedule: 'academic-records',
   report: 'graduation',
   club: 'clubs',

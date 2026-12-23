@@ -1,8 +1,9 @@
-/** [알림] 받은 알림 목록과 읽음. 목록을 보면 모두 읽음으로 바꾸고 서버 저장에 실패하면 목록을 다시 받아 맞춘다. */
+/** [알림] 받은 알림 목록과 읽음, 삭제. 목록을 보면 모두 읽음으로 바꾸고 서버 저장에 실패하면 목록을 다시 받아 맞춘다. */
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 
-import { getNotifications, postAllNotificationsRead } from '@/apis/notification/notification';
+import { deleteNotification, getNotifications, postAllNotificationsRead } from '@/apis/notification/notification';
 import { FEATURES } from '@/constants/features';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import usePublicViewer from '@/hooks/auth/usePublicViewer';
@@ -40,4 +41,26 @@ export function useReadAllNotifications(notifications: TNotification[] | undefin
     requestedId.current = newestUnreadId;
     mutate(undefined);
   }, [newestUnreadId, mutate]);
+}
+
+const DELETE_KEY = ['notifications', 'delete'];
+
+/** 한 건(id) 또는 전체(null) 삭제. 화면에서 먼저 빼고, 서버 저장에 실패하면 다시 받아 되돌린다. */
+export function useDeleteNotification() {
+  const queryClient = useQueryClient();
+  const queryKey = QUERY_KEYS.GET_NOTIFICATIONS;
+  return useCoreMutation(deleteNotification, {
+    mutationKey: DELETE_KEY,
+    onMutate: async (id: number | null) => {
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData<TNotification[]>(queryKey, (items) =>
+        id === null ? [] : items?.filter((item) => item.id !== id),
+      );
+    },
+    onError: () => toast.error('알림을 지우지 못했어요. 다시 시도해 주세요'),
+    // 연달아 지울 때는 마지막 요청이 끝난 뒤에만 다시 받아, 지우는 중인 알림이 잠깐 되살아나지 않게 한다.
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: DELETE_KEY }) === 1) void queryClient.invalidateQueries({ queryKey });
+    },
+  });
 }

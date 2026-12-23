@@ -29,6 +29,7 @@ export default function SchoolEmailVerification() {
 /** 인증 직후와 재조회 후에 같은 완료 화면을 표시한다. 동글맵 인증 안내에서 왔으면 동글맵으로 돌려보낸다. */
 // 학생 인증 안내 모달이 넘겨준 돌아갈 곳. 목록에 없는 주소는 무시하고 프로필로 보낸다.
 const RETURN_LABELS: Partial<Record<string, string>> = {
+  '/': '홈으로 돌아가기',
   '/map': '동글맵으로 돌아가기',
   '/clubs': '동아리 쇼핑으로 돌아가기',
 };

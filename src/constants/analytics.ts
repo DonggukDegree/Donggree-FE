@@ -75,6 +75,7 @@ export const EVENT_NAMES = {
   install_click: '홈 화면에 추가 누르기',
   install_complete: '홈 화면에 추가 완료',
   home_card_click: '새 홈 카드 선택',
+  escalator_report: '에스컬레이터 상태 제보',
   home_character_touch: '새 홈 캐릭터 누르기',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
@@ -206,7 +207,7 @@ export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'my_page'
 export type TNavArea = (typeof NAV_AREAS)[number];
 
 // home_card_click의 home_card. 새 홈에서 누른 카드 이름만 보낸다.
-export const HOME_CARDS = ['graduation', 'mystery', 'fence', 'club'] as const;
+export const HOME_CARDS = ['graduation', 'mystery', 'fence', 'club', 'escalator'] as const;
 export type THomeCard = (typeof HOME_CARDS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
 export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;
@@ -249,7 +250,7 @@ export const ERROR_SOURCES = [
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
 // BE 응답 봉투의 오류 코드(접두어 + HTTP 상태 + 순번). 새 BE 오류 접두어가 생기면 여기에 함께 추가한다.
 export const BACKEND_ERROR_CODE_PATTERN =
-  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
+  /^(?:AUTH|CLUB|COMMON|COMMUTE|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
 // FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
 export const FRONTEND_ERROR_CODES = [
   'NETWORK_ERROR',

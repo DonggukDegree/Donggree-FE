@@ -1,6 +1,6 @@
 import type { TCommonResponse } from '@/types/common';
 
-// 서버의 알림 종류. night는 받는 시간, all은 전체 스위치라 받은 알림에는 오지 않는다.
+// 서버의 알림 종류. ALL은 전체 스위치라 받은 알림에는 오지 않는다.
 export type TServerNotificationTopic =
   | 'ALL'
   | 'SCHEDULE'
@@ -10,12 +10,11 @@ export type TServerNotificationTopic =
   | 'GAME'
   | 'POINT'
   | 'NOTICE'
-  | 'MARKETING'
-  | 'NIGHT';
+  | 'MARKETING';
 
 export type TNotification = {
   id: number;
-  topic: Exclude<TServerNotificationTopic, 'ALL' | 'NIGHT'>;
+  topic: Exclude<TServerNotificationTopic, 'ALL'>;
   title: string;
   link: string; // 동그리 안의 경로
   read: boolean;

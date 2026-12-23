@@ -7,6 +7,7 @@ import '@/components/home/memberHome.css';
 import { useEffect, useState } from 'react';
 
 import HomeCharacter from '@/components/home/homeCharacter';
+import IssueCard from '@/components/home/issueCard';
 import { ClubCard, FenceCard, GraduationCard, MysteryCard, SemesterCard } from '@/components/home/memberHomeCards';
 import { CampusExampleCards, ScheduleExampleCard, SHOWS_HOME_EXAMPLES } from '@/components/home/memberHomeExamples';
 import { useClubs } from '@/hooks/club/useClubQueries';
@@ -89,6 +90,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           )}
         </div>
         <div className="member-cards">
+          <IssueCard />
           {isStudent && <GraduationCard report={summary.data} state={graduationState} />}
           {semester && <SemesterCard {...semester} />}
           {SHOWS_HOME_EXAMPLES && <CampusExampleCards />}

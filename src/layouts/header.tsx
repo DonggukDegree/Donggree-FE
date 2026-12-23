@@ -284,11 +284,11 @@ function HeaderActions() {
       <Link
         to="/my-page"
         title="마이페이지"
-        aria-label="마이페이지"
         onClick={() => trackNav('my_page', 'top')}
-        className="ml-1 transition-transform hover:scale-105"
+        className="ml-1 flex h-11 items-center gap-1.5 rounded-xl border border-coolgray-90/12 pr-3.5 pl-2 text-[15px] font-medium whitespace-nowrap transition-colors hover:bg-coolgray-90/6"
       >
-        <MemberAvatar stage={stage} className="h-10 w-10" />
+        <MemberAvatar stage={stage} className="h-9 w-9" />
+        마이
       </Link>
     </div>
   );

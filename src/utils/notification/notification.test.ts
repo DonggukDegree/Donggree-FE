@@ -21,7 +21,7 @@ it('기기 알림으로 연 주소에서 번호와 종류를 꺼내고 나머지
     topic: 'club',
   });
   expect(parsePushOpen('/', '?push=<script>')).toEqual({ path: '/', id: null, topic: null });
-  expect(parsePushOpen('/', '?push=3-night')).toEqual({ path: '/', id: 3, topic: null });
+  expect(parsePushOpen('/', '?push=3-other')).toEqual({ path: '/', id: 3, topic: null });
   expect(parsePushOpen('/clubs', '?sort=NEW')).toBeNull();
 });
 

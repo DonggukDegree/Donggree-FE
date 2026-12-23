@@ -338,6 +338,8 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
     if (key === 'home_card' && HOME_CARDS.some((card) => card === value)) result[key] = value;
+    if (key === 'escalator' && ['CHUNGMURO_1', 'DONGGUK_6'].includes(String(value))) result[key] = value;
+    if (key === 'escalator_stopped' && typeof value === 'boolean') result[key] = value;
     // 알림은 종류 이름과 켜고 끈 값만 보내고 알림 문구는 보내지 않는다.
     if (key === 'notification_topic' && ['all', ...NOTIFICATION_TOPICS].includes(String(value))) result[key] = value;
     if (key === 'notification_on' && typeof value === 'boolean') result[key] = value;
@@ -381,7 +383,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'grades_on' && typeof value === 'boolean') result[key] = value;
     if (key === 'duplicate_type' && ['exact', 'similar'].includes(String(value))) result[key] = value;
     if (key === 'verification_method' && ['school_email', 'transcript'].includes(String(value))) result[key] = value;
-    if (key === 'verification_context' && ['place', 'club'].includes(String(value))) result[key] = value;
+    if (key === 'verification_context' && ['place', 'club', 'escalator'].includes(String(value))) result[key] = value;
     // 동아리는 동아리·배너 ID(공개 목록의 번호)와 고정 코드만 보내고, 이름·링크 주소 등 입력값은 보내지 않는다.
     if (
       ['club_id', 'club_banner_id'].includes(key) &&
