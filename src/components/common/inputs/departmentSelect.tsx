@@ -18,6 +18,9 @@ interface IDepartmentSelectProps {
   onSelect: (department: TDepartmentOption, track: TStudentTrack | null) => void;
 }
 
+// 세 칸이 휴대폰에서도 한 줄에 들어가도록 좁은 화면에서는 글자와 안쪽 여백을 줄인다.
+const SELECT_CLASS = 'text-ellipsis max-sm:pr-7 max-sm:text-sm';
+
 export default function DepartmentSelect({
   departments,
   collegeName,
@@ -49,35 +52,42 @@ export default function DepartmentSelect({
   };
 
   return (
-    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
-      <Select
-        aria-label="단과대학"
-        options={colleges}
-        placeholder="단과대학 선택"
-        value={college ?? ''}
-        disabled={disabled}
-        onChange={(event) => {
-          setPickedCollege(event.target.value);
-          setPicked(null);
-        }}
-      />
-      <Select
-        aria-label="학과"
-        options={options.map((department) => department.departmentName)}
-        placeholder="학과 선택"
-        value={picked?.departmentName ?? currentName ?? ''}
-        disabled={disabled || !college}
-        onChange={(event) => {
-          const department = options.find((option) => option.departmentName === event.target.value);
-          if (department) pickDepartment(department);
-        }}
-      />
+    <div className="flex w-full flex-wrap justify-center gap-x-1.5 gap-y-2 sm:gap-x-2">
+      <div className="w-27 shrink-0 sm:w-40">
+        <Select
+          aria-label="단과대학"
+          className={SELECT_CLASS}
+          options={colleges}
+          placeholder="단과대학"
+          value={college ?? ''}
+          disabled={disabled}
+          onChange={(event) => {
+            setPickedCollege(event.target.value);
+            setPicked(null);
+          }}
+        />
+      </div>
+      <div className="min-w-0 flex-1 sm:max-w-64">
+        <Select
+          aria-label="학과"
+          className={SELECT_CLASS}
+          options={options.map((department) => department.departmentName)}
+          placeholder="학과"
+          value={picked?.departmentName ?? currentName ?? ''}
+          disabled={disabled || !college}
+          onChange={(event) => {
+            const department = options.find((option) => option.departmentName === event.target.value);
+            if (department) pickDepartment(department);
+          }}
+        />
+      </div>
       {shown && shown.tracks.length > 0 && (
-        <div className="sm:col-span-2">
+        <div className="w-23 shrink-0 sm:w-28">
           <Select
             aria-label="과정"
+            className={SELECT_CLASS}
             options={shown.tracks.map((option) => REQUIREMENT_TRACK_LABEL[option])}
-            placeholder="과정 선택"
+            placeholder="과정"
             value={!picked && track ? REQUIREMENT_TRACK_LABEL[track] : ''}
             disabled={disabled}
             onChange={(event) => {
@@ -87,12 +97,12 @@ export default function DepartmentSelect({
               onSelect(shown, next);
             }}
           />
-          {picked && (
-            <p role="status" className="mt-2 text-center text-body-s break-keep text-coolgray-60">
-              심화과정과 일반과정 중 하나를 골라 주세요.
-            </p>
-          )}
         </div>
+      )}
+      {picked && (
+        <p role="status" className="w-full text-center text-body-s break-keep text-coolgray-60">
+          심화과정과 일반과정 중 하나를 골라 주세요.
+        </p>
       )}
     </div>
   );

@@ -118,13 +118,6 @@ export default function GraduationReport({ data, reportDepartment, preview }: IG
             {reportDepartment && (
               <p className="text-center text-body-s break-keep text-coolgray-60 lg:text-body-m">
                 <b className="font-semibold text-primary-90">{reportDepartment}</b> 졸업 요건으로 보고 있어요.
-                <button
-                  type="button"
-                  onClick={() => navigate('/my-page/academic-records')}
-                  className="min-h-10 cursor-pointer px-2 font-semibold underline underline-offset-3"
-                >
-                  학과 바꾸기
-                </button>
               </p>
             )}
           </div>
