@@ -99,7 +99,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             {/* 일반 헤더와 동일하게 로고 클릭 시 관리자 메인(/admin)으로 이동하도록 Link로 감싼다. */}
             <Link to="/admin" className="shrink-0">
               {/* 좁은 화면에서는 메뉴가 가려지지 않도록 로고를 줄인다. */}
-              <Logo className="hover:cursor-pointer w-24 lg:w-40 h-auto" />
+              <Logo className="hover:cursor-pointer h-5.5 lg:h-9 w-auto" />
             </Link>
             <AdminNav pathname={pathname} navBaseClass={navBaseClass} />
           </div>
@@ -122,7 +122,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
       <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16 redesign:lg:mx-auto redesign:lg:h-16 redesign:lg:max-w-336 redesign:xl:px-8">
         <div className="flex items-center gap-4 xl:gap-12">
           <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">
-            <Logo className="hover:cursor-pointer w-32 lg:w-40 redesign:lg:w-32 h-auto" />
+            <Logo className="hover:cursor-pointer h-7.25 lg:h-9 redesign:lg:h-8 w-auto" />
           </Link>
           {/* 가로 메뉴는 PC 전용. 모바일에서는 아래 드로어가 대신한다. */}
           <div className="hidden lg:flex items-center gap-2 text-button-m">

@@ -118,6 +118,10 @@
 [data-theme='dark'] svg :is([fill='#1b2a4a' i], [fill='#21272a' i]) {
   fill: #e6eaff;
 }
+/* 로고 글자색은 다크 모드에서 크림색으로 바꾼다. */
+[data-theme='dark'] svg [fill='#7d6261' i] {
+  fill: #f7e8d6;
+}
 
 /* 화면 제목: 가운데 큰 아이콘 대신 왼쪽 정렬 제목. PC와 모바일은 크기만 다르다. */
 [data-redesign] .page-heading {

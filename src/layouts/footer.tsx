@@ -44,7 +44,7 @@ export default function Footer({ className = '' }: { className?: string }) {
     >
       <div className="w-full flex items-center justify-between">
         <Link to="/">
-          <Logo className="hover:cursor-pointer w-32 lg:w-40 redesign:w-28 h-auto" />
+          <Logo className="hover:cursor-pointer h-7.25 lg:h-9 redesign:h-7 w-auto" />
         </Link>
         <div className="flex items-center gap-3">
           <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" aria-label="GitHub">

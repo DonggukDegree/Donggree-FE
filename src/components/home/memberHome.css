@@ -430,6 +430,9 @@
     :is([fill='#1b2a4a' i], [fill='#21272a' i]) {
     fill: #fff;
   }
+  [data-theme='light'] body:has(.member-home[data-time='night']) header svg [fill='#7d6261' i] {
+    fill: #f7e8d6;
+  }
 }
 /* 라이트 모드의 밤 배경에서는 알림 버튼을 더 밝게 해 종 모양이 보이게 한다. */
 [data-theme='light'] body:has(.member-home[data-time='night']) .top-alarm {

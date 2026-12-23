@@ -26,7 +26,7 @@ export default function Login() {
     <div className="flex items-center justify-center h-screen bg-primary-30 redesign:bg-page px-6 lg:px-0">
       <div className="w-full max-w-md lg:w-auto lg:max-w-none flex flex-col items-center gap-8 lg:gap-12 surface rounded-md bg-white py-12 lg:py-20 px-6 lg:px-42">
         <div className="flex flex-col items-center gap-3">
-          <Logo className="w-40 lg:w-80 max-w-full h-auto" />
+          <Logo className="w-36 lg:w-60 max-w-full h-auto" />
           <p className="text-body-s lg:text-body-m text-primary-60 max-lg:text-center">
             가장 쉽고 빠른 나만의 학업 로드맵, 동그리와 함께
           </p>
