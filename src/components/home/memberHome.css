@@ -137,6 +137,11 @@
   align-content: start;
   gap: 10px;
 }
+/* 작은 카드가 모인 판에서는 글자가 새까맣고 굵으면 무거워 보여 한 톤 풀어 준다. */
+[data-theme='light'] .member-cards {
+  --color-coolgray-90: #3b414d;
+  --color-coolgray-60: #767f8d;
+}
 [data-redesign] .member-card {
   position: relative;
   display: flex;
@@ -181,13 +186,13 @@
 }
 .member-card-big {
   font-size: 22px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.03em;
 }
 .member-card-main {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
 }
 .member-card-sub {

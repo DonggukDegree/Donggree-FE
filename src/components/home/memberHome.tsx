@@ -94,8 +94,8 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const hasRooms =
     campus?.readingRooms.some(({ library }) => library === 'LAW') &&
     campus.readingRooms.some(({ library }) => library === 'CENTRAL');
-  // 디데이 카드 하나는 중앙도서관 아래 빈칸에 들어간다. 하나가 남으면 게임 둘이 작은 칸으로 그 옆을 채운다.
-  const isGameMini = ddayCards.length - (hasRooms ? 1 : 0) === 1;
+  // 디데이 카드 하나는 중앙도서관 아래 빈칸에 들어간다. 하나가 남으면 추리 게임을 정사각형으로 키우고 그 옆에 쌓는다.
+  const isMysterySquare = ddayCards.length - (hasRooms ? 1 : 0) === 1;
   // 성적표를 확인하기 전에 처음 단계가 잠깐 보였다가 바뀌지 않도록 기다린다.
   const isStageReady = !isStudent || !reports.isPending;
 
@@ -123,21 +123,16 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           )}
           {hasRooms && ddayCards[0]}
           {campus && <MealCard cafeterias={campus.cafeterias} />}
-          {hasRooms ? ddayCards[1] : ddayCards}
-          <MysteryCard
-            text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'}
-            isNew={status === 'NOT_STARTED' || status === 'IN_PROGRESS'}
-            isMini={isGameMini}
-          />
+          {!hasRooms && ddayCards.length === 2 && ddayCards}
+          <MysteryCard text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'} isSquare={isMysterySquare} />
           <FenceCard
             text={
               fence?.currentStreak
                 ? `${fence.currentStreak}일 연속 완성 ${fence.solvedToday ? '성공' : '중'}`
                 : '한 판 풀어 볼까요?'
             }
-            isNew={fence?.solvedToday === false}
-            isMini={isGameMini}
           />
+          {isMysterySquare && ddayCards[hasRooms ? 1 : 0]}
         </div>
       </div>
     </main>

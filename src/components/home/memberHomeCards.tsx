@@ -11,7 +11,7 @@ import { trackEvent } from '@/utils/analytics/analytics';
 interface IHomeCardProps {
   to: string;
   card: THomeCard;
-  size?: '' | 'is-mini' | 'is-square' | 'is-wide';
+  size?: '' | 'is-square' | 'is-wide';
   children: ReactNode;
 }
 
@@ -27,28 +27,36 @@ function HomeCard({ to, card, size = '', children }: IHomeCardProps) {
   );
 }
 
-const RING_RADIUS = 42;
+const RING_RADIUS = 46;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 /** 달성률 고리. 가운데에 비율을 적는다. */
 function AchievementRing({ rate }: { rate: number }) {
   const filled = Math.min(100, Math.max(0, rate)) / 100;
+  const circle = { cx: 50, cy: 50, r: RING_RADIUS, fill: 'none', strokeWidth: 6 };
   return (
-    <span className="relative m-auto block h-24 w-24">
-      <svg viewBox="0 0 96 96" aria-hidden="true" className="h-full w-full -rotate-90">
-        <circle cx="48" cy="48" r={RING_RADIUS} fill="none" strokeWidth="10" className="stroke-primary-60/18" />
-        <circle
-          cx="48"
-          cy="48"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeDasharray={`${RING_LENGTH * filled} ${RING_LENGTH}`}
-          className={filled > 0 ? 'stroke-primary-60' : 'stroke-transparent'}
-        />
+    <span className="relative m-auto block h-25 w-25">
+      <svg viewBox="0 0 100 100" aria-hidden="true" className="h-full w-full -rotate-90 overflow-visible">
+        <defs>
+          <linearGradient id="achievement-ring" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffc37d" />
+            <stop offset="1" stopColor="#ff8a3d" />
+          </linearGradient>
+        </defs>
+        <circle {...circle} className="stroke-primary-60/12" />
+        {filled > 0 && (
+          <circle
+            {...circle}
+            stroke="url(#achievement-ring)"
+            strokeLinecap="round"
+            strokeDasharray={`${RING_LENGTH * filled} ${RING_LENGTH}`}
+          />
+        )}
       </svg>
-      <span className="member-card-big absolute inset-0 grid place-items-center">{rate}%</span>
+      <span className="absolute inset-0 flex items-center justify-center">
+        <span className="text-[26px] font-semibold tracking-tight tabular-nums">{rate}</span>
+        <span className="mt-1.5 ml-0.5 text-[13px]">%</span>
+      </span>
     </span>
   );
 }
@@ -115,55 +123,29 @@ export function SemesterCard({
   );
 }
 
-interface IGameCardProps {
-  text: string; // 오늘의 상태
-  isNew: boolean; // 오늘 할 것이 남았으면 주황 점을 붙인다.
-  isMini: boolean;
-}
-
-function GameCard({
-  name,
-  icon,
-  text,
-  isNew,
-  isMini,
-  ...link
-}: IGameCardProps & { name: string; icon: ReactNode; to: string; card: THomeCard }) {
-  if (isMini) {
-    return (
-      <HomeCard {...link} size="is-mini">
-        <span className="relative">
-          {icon}
-          {isNew && (
-            <span aria-hidden="true" className="absolute -top-0.5 -right-1.5 h-2.5 w-2.5 rounded-full bg-primary-60" />
-          )}
-        </span>
-        <span className="mt-1 text-[11px] font-medium whitespace-nowrap">{name}</span>
-        <span className="sr-only">{text}</span>
-      </HomeCard>
-    );
-  }
+/** 큰 정사각형이면 그림을 크게, 아니면 글 옆에 작게 둔다. */
+export function MysteryCard({ text, isSquare }: { text: string; isSquare: boolean }) {
   return (
-    <HomeCard {...link}>
-      <h2>{name}</h2>
-      <span className="flex flex-1 items-center justify-between gap-2">
-        <span className="text-[14px] leading-4.5 font-semibold">{text}</span>
-        {icon}
+    <HomeCard to="/mystery" card="mystery" size={isSquare ? 'is-square' : ''}>
+      <h2>정각원의 비밀</h2>
+      <span className={`flex flex-1 justify-between gap-1 ${isSquare ? 'flex-col pt-0.5' : 'items-center'}`}>
+        <span className={isSquare ? 'member-card-main' : 'text-[14px] leading-4.5 font-medium'}>{text}</span>
+        <MysteryGameIcon aria-hidden="true" className={`shrink-0 ${isSquare ? 'h-22 w-22 self-end' : 'h-11 w-11'}`} />
       </span>
     </HomeCard>
   );
 }
 
-const GAME_ICON_CLASS = 'h-11 w-11 shrink-0';
-
-export function MysteryCard(props: IGameCardProps) {
-  const icon = <MysteryGameIcon aria-hidden="true" className={GAME_ICON_CLASS} />;
-  return <GameCard {...props} name="정각원의 비밀" icon={icon} to="/mystery" card="mystery" />;
-}
-
-export function FenceCard(props: IGameCardProps) {
-  const icon = <FenceGameIcon aria-hidden="true" className={GAME_ICON_CLASS} />;
-  return <GameCard {...props} name="울타리치기" icon={icon} to="/slitherlink" card="fence" />;
+export function FenceCard({ text }: { text: string }) {
+  return (
+    <HomeCard to="/slitherlink" card="fence">
+      <h2>울타리치기</h2>
+      <span className="flex flex-1 items-center justify-between gap-1">
+        <span className="text-[14px] leading-4.5 font-medium text-balance">{text}</span>
+        <FenceGameIcon aria-hidden="true" className="h-11 w-11 shrink-0" />
+      </span>
+    </HomeCard>
+  );
 }
 
 /** 제목 오른쪽에 남은 날, 아래에 이름 */
@@ -172,9 +154,9 @@ export function DdayBody({ title, name, badge }: { title: string; name: string; 
     <>
       <h2>
         {title}
-        <span className="text-[15px] font-semibold text-primary-90">{badge}</span>
+        <span className="text-[14px] font-semibold text-primary-90">{badge}</span>
       </h2>
-      <span className="my-auto line-clamp-2 text-[14px] leading-4.5 font-semibold">{name}</span>
+      <span className="my-auto line-clamp-2 text-[14px] leading-4.5 font-medium">{name}</span>
     </>
   );
 }

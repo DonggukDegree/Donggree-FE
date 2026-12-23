@@ -7,14 +7,27 @@ import { trackEvent } from '@/utils/analytics/analytics';
 import { getDefaultCafeteria, getOutfit, getSkyText } from '@/utils/home/campus';
 import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
+// 학교가 있는 서울 중구 필동
+const WEATHER_URL = 'https://weather.naver.com/today/09140570';
+const SCHEDULE_URL = 'https://www.dongguk.edu/schedule/detail?schedule_info_seq=22';
+
 /** 개강 디데이 옆에 놓이고, 디데이가 없으면 한 줄을 다 쓴다. */
 export function WeatherCard({ weather, isWide }: { weather: TWeather; isWide: boolean }) {
   return (
     <section className={`surface member-card ${isWide ? 'is-wide' : 'is-long'}`}>
       <h2 className="sr-only">오늘 날씨</h2>
+      {/* 카드 전체를 누를 수 있게 덮고, 출처 링크만 그 위에 둔다. */}
+      <a
+        href={WEATHER_URL}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="네이버 날씨에서 자세히 보기"
+        onClick={() => trackEvent('home_card_click', { home_card: 'weather' })}
+        className="absolute inset-0 rounded-[inherit]"
+      />
       <div className="flex flex-1 items-center gap-4">
         <div className="shrink-0">
-          <p className="text-[30px] leading-8 font-semibold tracking-tight">{weather.temperature}°</p>
+          <p className="text-[30px] leading-8 font-medium tracking-tight">{weather.temperature}°</p>
           <p className="member-card-sub mt-1">
             {weather.lowest}° / {weather.highest}°
           </p>
@@ -30,7 +43,7 @@ export function WeatherCard({ weather, isWide }: { weather: TWeather; isWide: bo
         href="https://open-meteo.com/"
         target="_blank"
         rel="noreferrer"
-        className="absolute top-2.5 right-3.5 text-[10px] text-coolgray-60"
+        className="absolute top-2 right-3 z-10 p-1 text-[10px] text-coolgray-60"
       >
         Open-Meteo
       </a>
@@ -45,25 +58,25 @@ export function ReadingRoomCards({ rooms, isCentralTall }: { rooms: TReadingRoom
   return (
     <>
       <section className={`surface member-card ${isCentralTall ? 'is-square' : ''}`}>
-        <h2>중앙도서관 빈자리</h2>
-        <ul className="my-auto flex justify-between gap-2">
+        <h2>중앙도서관</h2>
+        <ul className="my-auto text-[13px] leading-5">
           {centralRooms.map(({ name, available }) => (
-            <li key={name}>
-              <span className="member-card-sub block">{name}</span>
-              <span className="member-card-main tabular-nums">{available}석</span>
+            <li key={name} className="flex justify-between gap-1 whitespace-nowrap">
+              {name}
+              <span className="font-medium tabular-nums">{available}석 남음</span>
             </li>
           ))}
         </ul>
       </section>
       <section className="surface member-card is-square">
-        <h2>법학도서관 빈자리</h2>
+        <h2>법학도서관</h2>
         <ul className="flex flex-1 flex-col justify-evenly">
           {lawRooms.map(({ name, floor, available }) => (
             <li key={name} className="flex items-baseline justify-between">
               <span className="text-[14px] font-medium">{floor}층</span>
               <span>
-                <span className="text-[26px] leading-8 font-semibold tracking-tight tabular-nums">{available}</span>
-                <span className="ml-0.5 text-[13px] font-medium">석</span>
+                <span className="text-[24px] leading-8 font-semibold tracking-tight tabular-nums">{available}</span>
+                <span className="ml-0.5 text-[13px]">석 남음</span>
               </span>
             </li>
           ))}
@@ -129,8 +142,14 @@ export function MealCard({ cafeterias }: { cafeterias: TCafeteria[] }) {
 
 export function AcademicEventCard({ event, now }: { event: TAcademicEvent; now: Date }) {
   return (
-    <section className="surface member-card">
+    <a
+      href={SCHEDULE_URL}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => trackEvent('home_card_click', { home_card: 'schedule' })}
+      className="surface member-card"
+    >
       <DdayBody title="학사일정" name={event.title} badge={getDdayBadge(toDateKey(now), event.startsOn)} />
-    </section>
+    </a>
   );
 }

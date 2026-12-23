@@ -24,7 +24,7 @@ export default function IssueCards({ escalators }: { escalators: TEscalator[] })
         <span className="text-[13px] leading-4.5 font-medium">{getEscalatorName(escalator)}</span>
         <span className="member-card-sub">에스컬레이터</span>
         <span className="mt-auto flex items-baseline gap-1.5">
-          <span className={`text-[17px] leading-6 font-semibold ${statusColor(escalator.stopped)}`}>{text}</span>
+          <span className={`text-[16px] leading-6 font-semibold ${statusColor(escalator.stopped)}`}>{text}</span>
           {count > 0 && <span className="member-card-sub">{count}명</span>}
         </span>
       </button>
