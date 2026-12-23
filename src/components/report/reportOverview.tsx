@@ -10,7 +10,7 @@ const toPercent = (value: number) => Math.round(Math.min(100, Math.max(0, value)
 const Track = ({ percent, isDone, className }: { percent: number; isDone: boolean; className: string }) => (
   <div className={`overflow-hidden rounded-full bg-coolgray-10 ${className}`}>
     <div
-      className={`h-full rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none ${isDone ? 'bg-chip-green' : 'bg-primary-60'}`}
+      className={`h-full rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none ${isDone ? '[background:var(--progress-done)]' : 'bg-primary-60'}`}
       style={{ width: `${percent}%` }}
     />
   </div>

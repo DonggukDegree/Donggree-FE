@@ -4,6 +4,7 @@
  *
  * 반응형: lg 미만(모바일 웹앱 뷰)에서는 가로 메뉴가 들어가지 않아 로고 + 햄버거만 남기고,
  * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 두고, 오른쪽에 학생 화면으로 돌아가는 버튼을 둔다.
+ * 새 디자인의 PC 오른쪽 메뉴는 고객지원, 알림, 마이페이지를 같은 크기의 둥근 버튼으로 둔다. 이름은 읽어 주는 이름과 말풍선으로 남긴다.
  */
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -128,9 +129,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
                 to={item.path}
                 onClick={() => trackNav(item.target, 'top')}
                 className={`${navBaseClass} ${
-                  isActiveNav(pathname, item.path)
-                    ? 'bg-primary-30 redesign:bg-transparent text-primary-90'
-                    : 'text-coolgray-90'
+                  isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
                 }`}
               >
                 {item.name}
@@ -138,7 +137,8 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             ))}
           </div>
         </div>
-        <div className="hidden lg:flex shrink-0 items-center gap-4 xl:gap-8 redesign:xl:gap-5 text-body-m redesign:text-[15px]">
+        {FEATURES.REDESIGN && <HeaderActions />}
+        <div className="hidden lg:flex redesign:hidden shrink-0 items-center gap-4 xl:gap-8 text-body-m">
           {/* 고객지원: 카카오 채널 채팅으로 연결 */}
           <a
             href={KAKAO_CHAT_URL}
@@ -150,7 +150,6 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             <Headset className="w-5 h-5" />
             <span>고객지원</span>
           </a>
-          {FEATURES.PWA && <NotificationLink className="p-2 hover:text-primary-90" />}
           <Link
             to="/my-page"
             onClick={() => trackNav('my_page', 'top')}
@@ -241,6 +240,50 @@ export default function Header({ className = '' }: { className?: string } = {}) 
         </div>
       )}
     </header>
+  );
+}
+
+const ACTION_CLASS =
+  'flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-coolgray-90/6 hover:text-primary-90';
+
+// 새 디자인의 PC 오른쪽 메뉴
+function HeaderActions() {
+  return (
+    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+      <a
+        href={KAKAO_CHAT_URL}
+        target="_blank"
+        rel="noreferrer"
+        title="고객지원"
+        aria-label="고객지원"
+        onClick={() => trackNav('support', 'top')}
+        className={ACTION_CLASS}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="h-6.5 w-6.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 4a8 8 0 0 1 8 8c0 4.4-3.6 7.6-8 7.6-1.2 0-2.4-.2-3.4-.7L4.5 20l1-3.5A7.6 7.6 0 0 1 4 12a8 8 0 0 1 8-8z" />
+          <path d="M9.8 10.2a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.4M12 16.1v.1" />
+        </svg>
+      </a>
+      {FEATURES.PWA && <NotificationLink title="알림" className={ACTION_CLASS} />}
+      <Link
+        to="/my-page"
+        title="마이페이지"
+        aria-label="마이페이지"
+        onClick={() => trackNav('my_page', 'top')}
+        className="ml-1.5 rounded-full ring-2 ring-transparent transition-shadow hover:ring-primary-60"
+      >
+        <UserThumb aria-hidden="true" className="h-9 w-9" />
+      </Link>
+    </div>
   );
 }
 
