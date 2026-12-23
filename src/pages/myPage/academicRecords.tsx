@@ -16,6 +16,7 @@ import SemesterSection from '@/components/academicRecords/semesterSection';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import Toggle from '@/components/common/inputs/toggle';
+import { FEATURES } from '@/constants/features';
 import useAcademicRecordsEditor from '@/hooks/report/useAcademicRecordsEditor';
 import useUserReports from '@/hooks/report/useUserReports';
 import useInView from '@/hooks/useInView';
@@ -83,7 +84,8 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
         <p className="text-body-s lg:text-body-m text-coolgray-60">마지막 수정일: {formatDateTime(meta.updatedAt)}</p>
       </div>
 
-      <DepartmentSection meta={meta} editMode={editor.editMode} className={SECTION_CLASS} />
+      {/* 수강 로드맵과 함께 공개한다. */}
+      {FEATURES.ROADMAP && <DepartmentSection meta={meta} editMode={editor.editMode} className={SECTION_CLASS} />}
 
       <BasicInfoSection meta={meta} className={SECTION_CLASS} />
 
