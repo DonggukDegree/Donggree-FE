@@ -38,6 +38,21 @@ function ExternalCard({
   );
 }
 
+function UmbrellaIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeLinecap="round"
+      aria-hidden="true"
+      className="ml-1 inline h-3.75 w-3.75 align-[-2px] text-(--progress-done)"
+    >
+      <path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Z" fill="currentColor" />
+      <path d="M12 12v6.5a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
 export function WeatherCard({
   weather,
   fineDust,
@@ -72,10 +87,9 @@ export function WeatherCard({
         </p>
         <SkyIcon sky={weather.sky} className="ml-auto h-10 w-10 shrink-0" />
       </div>
-      <p
-        className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice ? 'font-bold text-primary-90' : ''}`}
-      >
+      <p className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice ? 'font-bold' : ''}`}>
         {rainNotice ?? getSkyText(weather)}
+        {rainNotice && <UmbrellaIcon />}
       </p>
       {dust && (
         <p className="mt-1 text-[15px] leading-5.5 font-medium">
