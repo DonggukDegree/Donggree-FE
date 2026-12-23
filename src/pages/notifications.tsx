@@ -47,10 +47,13 @@ export default function Notifications() {
     });
 
   return (
-    <div className="page-body flex max-w-160! flex-col">
+    <div className="page-body flex max-w-160! flex-1 flex-col">
       <div className="flex items-center justify-between gap-3">
         <div className="page-heading page-heading-below flex flex-col">
-          <h1 className="text-coolgray-90">알림</h1>
+          <h1 className="text-coolgray-90">
+            <PageIcon name="notifications" />
+            알림
+          </h1>
         </div>
         <div className="flex shrink-0 gap-2">
           {notifications.length > 0 && (
@@ -74,8 +77,8 @@ export default function Notifications() {
         </div>
       )}
       {data?.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-20 text-center">
-          <PageIcon name="notifications" className="h-28 w-28" />
+        <div className="flex flex-col items-center flex-1 justify-center gap-3 py-10 text-center">
+          <PageIcon name="master" className="h-32 w-32" />
           <p className="text-body-m text-coolgray-90">아직 받은 알림이 없어요</p>
         </div>
       )}
