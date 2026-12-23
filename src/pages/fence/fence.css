@@ -110,7 +110,7 @@
   left: 3px;
   width: calc((100% - 6px) / 3);
   border-radius: 9px;
-  background: #fff;
+  background: var(--background-color-white);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.08),
     0 3px 8px rgb(0 0 0 / 0.06);
@@ -395,7 +395,7 @@
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: #fff;
+  background: var(--background-color-white);
   color: var(--fence-ink);
   box-shadow: 0 24px 64px rgb(18 22 25 / 0.24);
   overflow: auto;

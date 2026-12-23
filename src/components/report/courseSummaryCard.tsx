@@ -39,7 +39,7 @@ export default function CourseSummaryCard({
 
   // 가로 스크롤 목록 안에 놓이므로 shrink-0으로 카드 폭이 눌리지 않게 한다.
   return (
-    <div className="shrink-0 border border-primary-60 p-4 @5xl:min-w-28 @5xl:flex-1 @5xl:p-3 @7xl:p-4 flex flex-col gap-4 text-coolgray-90 rounded-sm">
+    <div className="surface-inner shrink-0 border border-primary-60 p-4 @5xl:min-w-28 @5xl:flex-1 @5xl:p-3 @7xl:p-4 flex flex-col gap-4 text-coolgray-90 rounded-sm">
       <p className="text-heading-6 lg:text-heading-5 @5xl:text-heading-6 whitespace-nowrap">
         {COURSE_LABEL[courseType]}
       </p>

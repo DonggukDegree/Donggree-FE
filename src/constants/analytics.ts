@@ -13,6 +13,8 @@ export const PAGE_NAMES: Record<string, string> = {
   '/my-page/school-email-verification': '학교 이메일 인증',
   '/my-page/academic-records': '학업 정보 관리',
   '/my-page/points': '포인트 내역',
+  '/my-page/notifications': '알림 설정',
+  '/notifications': '알림',
   '/curriculum': '커리큘럼',
   '/map': '동글맵',
   // 장소별 주소(/map/places/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
@@ -65,6 +67,16 @@ export const EVENT_NAMES = {
   start_click: '홈 시작 버튼 클릭',
   nav_menu_open: '모바일 메뉴 열기',
   nav_click: '메뉴 선택',
+  notification_click: '알림 버튼 누르기',
+  notification_open: '받은 알림 열기',
+  notification_setting_change: '알림 설정 바꾸기',
+  theme_change: '화면 모드 바꾸기',
+  install_guide_open: '홈 화면에 추가 안내 표시',
+  install_click: '홈 화면에 추가 누르기',
+  install_complete: '홈 화면에 추가 완료',
+  home_card_click: '새 홈 카드 선택',
+  escalator_report: '에스컬레이터 상태 제보',
+  home_character_touch: '새 홈 캐릭터 누르기',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
   login_click: '로그인 버튼 클릭',
@@ -164,17 +176,23 @@ export const EVENT_NAMES = {
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 // 메뉴 선택(nav_click)의 메뉴 이름과 위치. 화면 이동 방식을 바꿔도 같은 이벤트로 비교하도록 위치만 늘린다.
-// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴.
+// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴, bottom_bar: 모바일 바텀바, study_tabs: 학업 화면 위 전환 탭, my_page: 마이페이지 안 메뉴.
 export const NAV_TARGETS = [
   'home',
   'graduation',
   'roadmap',
+  'academic_records',
   'map',
   'clubs',
   'games',
   'faq',
   'support',
+  'instagram',
   'my_page',
+  'eclass',
+  'ndrims',
+  'dream_path',
+  'school_notice',
 ] as const;
 export type TNavTarget = (typeof NAV_TARGETS)[number];
 // 동글맵 장소를 연 곳(지도 핀, 장소 목록, 북마크 목록)
@@ -192,8 +210,22 @@ export const PLACE_SHEET_METHODS = [
 export type TPlaceSheetMethod = (typeof PLACE_SHEET_METHODS)[number];
 // 동글맵 시트 높이(열기와 펼치기는 바뀐 뒤, 접기와 닫기는 바뀌기 전). panel은 PC 왼쪽 패널이다.
 export const PLACE_SHEET_STAGES = ['half', 'full', 'panel'] as const;
-export const NAV_AREAS = ['top', 'drawer'] as const;
+export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'study_shortcuts', 'my_page'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
+
+// home_card_click의 home_card. 새 홈에서 누른 카드 이름만 보낸다.
+export const HOME_CARDS = [
+  'graduation',
+  'mystery',
+  'fence',
+  'club',
+  'escalator',
+  'meal',
+  'weather',
+  'schedule',
+  'library',
+] as const;
+export type THomeCard = (typeof HOME_CARDS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
 export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;
 export type TRoadmapAddMethod = (typeof ROADMAP_ADD_METHODS)[number];
@@ -238,7 +270,7 @@ export const ERROR_SOURCES = [
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
 // BE 응답 봉투의 오류 코드(접두어 + HTTP 상태 + 순번). 새 BE 오류 접두어가 생기면 여기에 함께 추가한다.
 export const BACKEND_ERROR_CODE_PATTERN =
-  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
+  /^(?:AUTH|CLUB|COMMON|COMMUTE|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
 // FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
 export const FRONTEND_ERROR_CODES = [
   'NETWORK_ERROR',

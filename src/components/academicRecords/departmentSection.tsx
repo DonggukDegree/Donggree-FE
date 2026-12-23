@@ -4,6 +4,7 @@
  * 바꾸면 기존 전공이 모두 이수 구분 일교, 이수 영역 자선이 되므로, 저장하기 전에 무엇이 달라지는지와 직접 할 일을 알린다.
  */
 import DepartmentSelect from '@/components/common/inputs/departmentSelect';
+import { FEATURES } from '@/constants/features';
 import useChangeReportDepartment from '@/hooks/report/useChangeReportDepartment';
 import useReportDepartments from '@/hooks/report/useReportDepartments';
 import { useModalStore } from '@/stores/modalStore';
@@ -70,8 +71,9 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
             지금 전공 과목이 <b className="font-semibold">모두 일반교양(이수 영역은 자선)</b>으로 바뀌어요.
           </li>
           <li>
-            새 학과에서도 전공으로 인정되는 과목은 편집 모드에서 이수 구분을{' '}
-            <b className="font-semibold">직접 전공으로</b> 바꿔 주세요. 저장하면 이수 영역은 원래대로 돌아와요.
+            새 학과에서도 전공으로 인정되는 과목은 {FEATURES.REDESIGN ? '수강 이력에서 과목을 눌러' : '편집 모드에서'}{' '}
+            이수 구분을 <b className="font-semibold">직접 전공으로</b> 바꿔 주세요. 저장하면 이수 영역은 원래대로
+            돌아와요.
           </li>
           {ROADMAP_NOTICE}
           <li>성적표의 원래 학과로 언제든 되돌릴 수 있고, PDF를 새로 올려도 원래 학과로 돌아가요.</li>
@@ -88,7 +90,9 @@ export default function DepartmentSection({ meta, editMode, className = '' }: ID
 
   return (
     <section aria-label="졸업 요건 기준 학과" className={className}>
-      <p className="text-heading-5 text-coolgray-90 lg:text-heading-3">졸업 요건 기준 학과</p>
+      <p className="text-heading-5 text-coolgray-90 lg:text-heading-3 redesign:lg:text-heading-5">
+        졸업 요건 기준 학과
+      </p>
       <p className="text-center text-body-s break-keep text-coolgray-60 lg:text-body-m">
         전과를 생각하고 있다면 다른 학과를 골라 졸업 요건을 확인해 보세요.
       </p>

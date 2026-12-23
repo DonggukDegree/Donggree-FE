@@ -5,6 +5,7 @@ import {
   ERROR_SOURCES,
   EVENT_NAMES,
   FRONTEND_ERROR_CODES,
+  HOME_CARDS,
   NAV_AREAS,
   NAV_TARGETS,
   PAGE_NAMES,
@@ -18,6 +19,7 @@ import {
   type TAnalyticsEvent,
 } from '@/constants/analytics';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
+import { NOTIFICATION_TOPICS } from '@/constants/notification';
 import {
   PLACE_CATEGORIES,
   PLACE_REPORT_REASONS,
@@ -337,6 +339,17 @@ const sanitizeParams = (params: Record<string, unknown>) => {
       result[key] = value;
     if (key === 'department_change_type' && DEPARTMENT_CHANGE_TYPES.some((type) => type === value)) result[key] = value;
     if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
+    if (key === 'home_card' && HOME_CARDS.some((card) => card === value)) result[key] = value;
+    if (key === 'escalator' && ['CHUNGMURO_1', 'DONGGUK_6'].includes(String(value))) result[key] = value;
+    if (key === 'escalator_stopped' && typeof value === 'boolean') result[key] = value;
+    // 알림은 종류 이름과 켜고 끈 값만 보내고 알림 문구는 보내지 않는다.
+    if (key === 'notification_topic' && ['all', ...NOTIFICATION_TOPICS].includes(String(value))) result[key] = value;
+    if (key === 'notification_on' && typeof value === 'boolean') result[key] = value;
+    if (key === 'notification_from' && ['push', 'list'].includes(String(value))) result[key] = value;
+    // 홈 화면에 추가: 안내를 연 곳과 버튼으로 바로 추가할 수 있는 브라우저였는지만 보낸다.
+    if (key === 'install_trigger' && ['home', 'my_page', 'notification'].includes(String(value))) result[key] = value;
+    if (key === 'install_ready' && typeof value === 'boolean') result[key] = value;
+    if (key === 'theme_mode' && ['system', 'light', 'dark'].includes(String(value))) result[key] = value;
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
@@ -372,7 +385,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'grades_on' && typeof value === 'boolean') result[key] = value;
     if (key === 'duplicate_type' && ['exact', 'similar'].includes(String(value))) result[key] = value;
     if (key === 'verification_method' && ['school_email', 'transcript'].includes(String(value))) result[key] = value;
-    if (key === 'verification_context' && ['place', 'club'].includes(String(value))) result[key] = value;
+    if (key === 'verification_context' && ['place', 'club', 'escalator'].includes(String(value))) result[key] = value;
     // 동아리는 동아리·배너 ID(공개 목록의 번호)와 고정 코드만 보내고, 이름·링크 주소 등 입력값은 보내지 않는다.
     if (
       ['club_id', 'club_banner_id'].includes(key) &&

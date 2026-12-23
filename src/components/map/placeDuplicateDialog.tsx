@@ -36,7 +36,7 @@ export default function PlaceDuplicateDialog({
           <h2 id="place-duplicate-title" className="text-heading-6 text-coolgray-90">
             {isExact ? '이미 등록된 장소예요' : '혹시 이 중에 있나요?'}
           </h2>
-          <p className="break-keep text-body-s text-coolgray-60">
+          <p className="break-keep text-body-s text-coolgray-60 redesign:text-coolgray-90">
             {isExact
               ? '50m 안에 같은 이름의 장소가 있어 새로 등록할 수 없어요.'
               : '50m 안에 이름이 비슷한 장소가 있어요. 같은 곳이면 기존 장소를 이용해주세요.'}

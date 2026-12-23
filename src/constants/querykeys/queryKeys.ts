@@ -42,6 +42,12 @@ export const QUERY_KEYS = {
   ADMIN_CLUBS: (keyword: string) => ['clubs', 'admin', 'clubs', keyword] as const,
   ADMIN_CLUB_DETAIL: (clubId: number) => ['clubs', 'admin', 'detail', clubId] as const,
   ADMIN_CLUB_BANNERS: ['clubs', 'admin', 'banners'] as const,
+  GET_NOTIFICATIONS: ['notifications', 'list'] as const,
+  GET_NOTIFICATION_SETTINGS: ['notifications', 'settings'] as const,
+  // 이 브라우저의 알림 구독 여부(서버 값이 아님)
+  DEVICE_PUSH: ['notifications', 'device'] as const,
+  GET_CAMPUS_TODAY: ['campus', 'today'] as const,
+  GET_ESCALATORS: ['commute', 'escalators'] as const,
   FAQS_ROOT: ['faqs'] as const,
   GET_FAQS: (tag: string | null) => ['faqs', { tag }] as const,
   ADMIN_ROOT: ['admin'] as const,

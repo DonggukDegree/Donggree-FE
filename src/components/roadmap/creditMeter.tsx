@@ -29,7 +29,7 @@ export default function CreditMeter({ earned, planned, left, target }: ICreditMe
       <div
         role="img"
         aria-label={`이수 ${earned}학점, 계획 ${planned}학점, 남음 ${left}학점`}
-        className="relative h-6 overflow-hidden rounded-full bg-coolgray-10 lg:h-5"
+        className="relative h-6 redesign:h-2.5 overflow-hidden rounded-full bg-coolgray-10 lg:h-5"
       >
         {/* 계획 막대를 이수 막대 밑까지 깔고 이수 막대 끝을 둥글게 겹쳐, 두 막대가 끊기지 않고 이어져 보이게 한다. */}
         <div

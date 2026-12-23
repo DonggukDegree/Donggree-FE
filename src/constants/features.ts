@@ -17,4 +17,10 @@ export const readFlag = (value: string | undefined, defaultValue: boolean): bool
 export const FEATURES = {
   // 수강 로드맵: 메뉴와 /roadmap 화면, 학업 정보 관리의 졸업 요건 기준 학과 변경
   ROADMAP: readFlag(import.meta.env.VITE_FEATURE_ROADMAP, false),
+  // 새 디자인: 둥근 카드, 다크 모드, 로그인 회원 홈
+  REDESIGN: readFlag(import.meta.env.VITE_FEATURE_REDESIGN, false),
+  // 모바일 바텀바: 상단 로고와 햄버거 메뉴 대신 아래 탭 5개와 알림 버튼
+  BOTTOM_BAR: readFlag(import.meta.env.VITE_FEATURE_BOTTOM_BAR, false),
+  // 웹앱: 홈 화면에 추가 안내와 앱 정보(manifest), 알림 목록과 설정, 기기 알림. REDESIGN과 함께 켠다
+  PWA: readFlag(import.meta.env.VITE_FEATURE_PWA, false),
 } satisfies Record<string, boolean>;

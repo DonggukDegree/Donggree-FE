@@ -70,7 +70,7 @@ export default function SemesterCard({
           setIsOver(false);
           onDrop(semesterId);
         }}
-        className={`flex flex-col overflow-hidden rounded-lg border ${
+        className={`flex flex-col overflow-hidden rounded-lg redesign:rounded-3xl border ${
           isOver ? 'border-primary-90 bg-primary-30' : 'border-coolgray-20 bg-white'
         }`}
       >
@@ -142,7 +142,7 @@ export default function SemesterCard({
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-5 text-body-s text-coolgray-60">
+          <p className="px-4 py-5 text-body-s text-coolgray-60 redesign:text-coolgray-90">
             {isWide ? '여기로 끌어다 놓으세요.' : '아직 담은 과목이 없어요.'}
             {removable && (
               <button

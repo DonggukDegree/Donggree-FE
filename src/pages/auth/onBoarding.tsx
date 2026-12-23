@@ -14,5 +14,5 @@ export default function OnBoarding() {
     openOnboarding();
   }, [openOnboarding]);
 
-  return <div className="flex-1 bg-white" />;
+  return <div className="flex-1 bg-page" />;
 }

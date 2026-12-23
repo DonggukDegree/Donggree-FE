@@ -392,7 +392,7 @@ export default function ClubForm({
             <button
               type="button"
               onClick={clubForm.addOfficer}
-              className="w-fit cursor-pointer rounded-full border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
+              className="w-fit cursor-pointer rounded-full redesign:rounded-xl border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
             >
               + 운영진 추가
             </button>

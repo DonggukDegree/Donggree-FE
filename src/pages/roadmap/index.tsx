@@ -1,5 +1,6 @@
 /** [수강 로드맵] 저장한 계획과 남은 졸업 요건 조회, 신입생의 학과 선택, 진입 오류 처리 */
 import Loading from '@/components/common/feedback/loading';
+import StudyTabs from '@/components/common/navigation/studyTabs';
 import { FreshmanDepartmentStart } from '@/components/roadmap/freshmanDepartment';
 import RoadmapBoard from '@/components/roadmap/roadmapBoard';
 import { ERROR_CODE } from '@/constants/errorCodes';
@@ -27,7 +28,12 @@ export default function Roadmap() {
     if (isStudentOnlyError(error)) return <StudentOnly />;
     if (errorCode === ERROR_CODE.NO_GRADUATION_REPORT) return <Redirect to="/upload" />;
     if (errorCode === ERROR_CODE.ROADMAP_DEPARTMENT_REQUIRED) {
-      return <FreshmanDepartmentStart onSelect={(choice) => changeDepartment({ choice, type: 'first' })} />;
+      return (
+        <>
+          <StudyTabs />
+          <FreshmanDepartmentStart onSelect={(choice) => changeDepartment({ choice, type: 'first' })} />
+        </>
+      );
     }
     const status = getErrorStatus(error);
     if (!status || status >= 500) {
@@ -35,5 +41,10 @@ export default function Roadmap() {
     }
     return <NotFound error={error} source="roadmap" />;
   }
-  return <RoadmapBoard roadmap={data} onChangeDepartment={(choice) => changeDepartment({ choice, type: 'change' })} />;
+  return (
+    <>
+      <StudyTabs />
+      <RoadmapBoard roadmap={data} onChangeDepartment={(choice) => changeDepartment({ choice, type: 'change' })} />
+    </>
+  );
 }
