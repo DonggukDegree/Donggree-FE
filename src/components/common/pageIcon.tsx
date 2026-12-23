@@ -7,6 +7,8 @@ import { HAS_PAGE_ICON, PAGE_ICON_URL } from '@/constants/pageIcon';
 export type TPageIcon =
   | 'academic-records'
   | 'clubs'
+  | 'dongglemap-directions'
+  | 'dongglemap-place'
   | 'faq'
   | 'graduation'
   | 'master'

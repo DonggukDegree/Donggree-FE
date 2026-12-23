@@ -9,7 +9,6 @@ import DepartmentSection from '@/components/academicRecords/departmentSection';
 import RecordCourseSheet from '@/components/academicRecords/recordCourseSheet';
 import RecordSemesterSheet from '@/components/academicRecords/recordSemesterSheet';
 import Button from '@/components/common/inputs/button';
-import StudyTabs from '@/components/common/navigation/studyTabs';
 import PageIcon from '@/components/common/pageIcon';
 import GradeChip from '@/components/report/gradeChip';
 import RoadmapSheet from '@/components/roadmap/roadmapSheet';
@@ -41,7 +40,6 @@ export default function RecordsBoard({ data }: { data: TGetUserReportsResult }) 
 
   return (
     <>
-      <StudyTabs />
       <div className={`page-body flex flex-col ${draft.isDirty ? 'pb-28!' : ''}`}>
         <div className="page-heading page-heading-below flex flex-col">
           <h1 className="text-coolgray-90">

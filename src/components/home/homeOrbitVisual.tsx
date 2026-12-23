@@ -1,10 +1,10 @@
 /** [홈 > 브랜드 비주얼] 동그리 궤도 애니메이션 */
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import Icon from '@/assets/brand/icon.svg?react';
 import Chart from '@/assets/icons/chart.svg?react';
 import Inbox from '@/assets/icons/inbox.svg?react';
 import Rocket from '@/assets/icons/rocket.svg?react';
+import { BrandIcon } from '@/components/common/brandLogo';
 import { startHomeMotion } from '@/utils/home/homeMotion';
 
 // 렌더마다 별 위치가 유지되도록 고정 수열을 사용한다.
@@ -120,7 +120,7 @@ export default function HomeOrbitVisual() {
             <path d="M465 125v18m-9-9h18M99 356v12m-6-6h12" className="home-orbit-spark" />
           </svg>
           <div className="home-orbit-brand">
-            <Icon className="home-orbit-icon" role="img" aria-label="동그리 심볼" />
+            <BrandIcon className="home-orbit-icon" role="img" aria-label="동그리 심볼" />
           </div>
           <div className="home-orbit-card home-orbit-upload">
             <Inbox aria-hidden="true" />
