@@ -1,6 +1,5 @@
 /** [졸업 판정] 저장된 내 성적표 조회와 진입 오류 처리 */
 import Loading from '@/components/common/feedback/loading';
-import StudyTabs from '@/components/common/navigation/studyTabs';
 import GraduationReport from '@/components/report/graduationReport';
 import { ERROR_CODE } from '@/constants/errorCodes';
 import useReportSummary from '@/hooks/report/useReportSummary';
@@ -38,10 +37,5 @@ export default function Graduation() {
 
   const meta = reports?.meta;
   const reportDepartment = meta?.reportDepartment && departmentLabel(meta.reportDepartment, meta.reportTrack);
-  return (
-    <>
-      <StudyTabs />
-      <GraduationReport data={data} reportDepartment={reportDepartment} />
-    </>
-  );
+  return <GraduationReport data={data} reportDepartment={reportDepartment} />;
 }

@@ -74,7 +74,9 @@ export default function PlaceInfoFields({ form, errors, onChange }: IPlaceInfoFi
               <label
                 key={value}
                 className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-body-s text-coolgray-90 ${
-                  checked ? 'border-primary-60' : 'border-coolgray-30'
+                  checked
+                    ? 'border-primary-60 redesign:bg-primary-60/10'
+                    : 'border-coolgray-30 redesign:border-coolgray-20'
                 }`}
               >
                 {/* 기본 체크박스는 강조색이 번져 보여 테두리·체크를 직접 그린다(신고 사유 라디오와 같은 방식). */}
