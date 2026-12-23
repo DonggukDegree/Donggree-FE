@@ -5,12 +5,10 @@ const SKY_TEXT: Record<TWeather['sky'], string> = {
   CLEAR: '맑아요',
   CLOUDY: '구름이 많아요',
   FOG: '안개가 껴요',
-  RAIN: '우산을 챙기세요',
-  SNOW: '눈길을 조심하세요',
-  THUNDER: '우산을 챙기세요',
+  RAIN: '비가 와요',
+  SNOW: '눈이 와요',
+  THUNDER: '천둥 번개가 쳐요',
 };
-
-const UMBRELLA_RAIN_CHANCE = 60;
 
 const DUST_TEXT: Record<TFineDust['grade'], string> = {
   GOOD: '좋음',
@@ -19,15 +17,24 @@ const DUST_TEXT: Record<TFineDust['grade'], string> = {
   VERY_BAD: '매우나쁨',
 };
 
-/** 미세먼지 등급 이름과, 마스크가 필요한지 */
+/** 미세먼지 등급 이름과, 붉게 알릴 만큼 나쁜지 */
 export const getDustStatus = ({ grade }: TFineDust) => ({
   text: DUST_TEXT[grade],
   isBad: grade === 'BAD' || grade === 'VERY_BAD',
 });
 
-/** 하늘 상태. 비가 올 가능성이 높으면 우산을 먼저 알린다. */
-export const getSkyText = ({ sky, rainChance }: TWeather) =>
-  sky !== 'SNOW' && rainChance >= UMBRELLA_RAIN_CHANCE ? SKY_TEXT.RAIN : SKY_TEXT[sky];
+const formatHour = (hour: number) =>
+  hour === 0 ? '자정' : hour === 12 ? '낮 12시' : hour < 12 ? `오전 ${hour}시` : `오후 ${hour - 12}시`;
+
+/** 오늘 남은 시간의 비나 눈 예보. 이미 시작할 시간이면 지금이라고 적는다. */
+export const getRainNotice = ({ rain }: TWeather, currentHour: number) => {
+  if (!rain) return null;
+  const when = rain.startHour <= currentHour ? '지금' : `${formatHour(rain.startHour)}부터`;
+  return `${when} ${rain.snow ? '눈' : '비'} 소식\n우산 챙기세요`;
+};
+
+/** 지금 하늘 상태 */
+export const getSkyText = ({ sky }: TWeather) => SKY_TEXT[sky];
 
 // 기온이 이 값 이상일 때의 옷차림. 위에서부터 처음 맞는 것을 쓴다.
 const OUTFITS: readonly [number, string][] = [

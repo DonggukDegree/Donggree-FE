@@ -4,8 +4,8 @@ export type TWeather = {
   temperature: number;
   highest: number;
   lowest: number;
-  rainChance: number; // 강수 확률(%)
-  sky: 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'SNOW' | 'THUNDER';
+  sky: 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'SNOW' | 'THUNDER'; // 지금 날씨
+  rain: { startHour: number; snow: boolean } | null; // 지금부터 자정 사이에 처음 오는 비나 눈
 };
 
 export type TFineDust = {

@@ -9,7 +9,7 @@ import type { TGetReportSummaryResult } from '@/types/report/TGetReportSummary';
 import { trackEvent } from '@/utils/analytics/analytics';
 
 /** 카드 폭과 높이. 빈 문자열은 반 칸이다(memberHome.css). */
-export type TCardSize = '' | 'is-small' | 'is-tall' | 'is-small is-tall' | 'is-large is-tall' | 'is-wide';
+export type TCardSize = '' | 'is-small' | 'is-tall' | 'is-side' | 'is-side is-tall' | 'is-main is-tall' | 'is-wide';
 
 interface IHomeCardProps {
   to: string;
@@ -38,7 +38,7 @@ function AchievementRing({ rate }: { rate: number }) {
   const filled = Math.min(100, Math.max(0, rate)) / 100;
   const circle = { cx: 50, cy: 50, r: RING_RADIUS, fill: 'none', strokeWidth: 6 };
   return (
-    <span className="relative m-auto block h-29 w-29">
+    <span className="relative m-auto block h-27 w-27">
       <svg viewBox="0 0 100 100" aria-hidden="true" className="h-full w-full -rotate-90 overflow-visible">
         <defs>
           <linearGradient id="achievement-ring" x1="1" y1="0" x2="0" y2="1">
@@ -107,16 +107,25 @@ export function GraduationCard({
 interface IDdayBodyProps {
   title: string;
   badge: string;
-  name: string;
+  names: string[]; // 같은 날이면 여러 개
 }
 
-/** 개강, 학사일정, 동아리 마감이 같은 모양을 쓴다: 제목, 남은 날, 이름 */
-export function DdayBody({ title, badge, name }: IDdayBodyProps) {
+/** 개강, 학사일정, 동아리 마감이 같은 모양을 쓴다. 이름은 두 줄까지 적고 나머지는 수로 줄인다. */
+export function DdayBody({ title, badge, names }: IDdayBodyProps) {
+  const [first, second] = names;
   return (
     <>
       <h2>{title}</h2>
-      <span className="member-card-big text-primary-90">{badge}</span>
-      <span className="member-card-sub mt-auto line-clamp-2">{name}</span>
+      <span className="member-card-dday text-primary-90">{badge}</span>
+      <span className="mt-auto text-[13px] leading-4.5">
+        <span className={second ? 'block truncate' : 'line-clamp-2'}>{first}</span>
+        {second && (
+          <span className="flex gap-1">
+            <span className="truncate">{second}</span>
+            {names.length > 2 && <span className="shrink-0">외 {names.length - 2}곳</span>}
+          </span>
+        )}
+      </span>
     </>
   );
 }
@@ -130,10 +139,20 @@ export function SemesterCard({ size, ...body }: IDdayBodyProps & { size: TCardSi
   );
 }
 
-export function ClubCard({ id, size, ...body }: Omit<IDdayBodyProps, 'title'> & { id: number; size: TCardSize }) {
+/** 가장 먼저 마감하는 날의 동아리. 하나면 상세로, 여럿이면 마감 임박순 목록으로 간다. */
+export function ClubCard({
+  clubs,
+  badge,
+  size,
+}: {
+  clubs: { id: number; name: string }[];
+  badge: string;
+  size: TCardSize;
+}) {
+  const [first, ...others] = clubs;
   return (
-    <HomeCard to={`/clubs/${id}`} card="club" size={size}>
-      <DdayBody title="동아리 마감" {...body} />
+    <HomeCard to={first && !others.length ? `/clubs/${first.id}` : '/clubs?view=closing'} card="club" size={size}>
+      <DdayBody title="동아리 마감" badge={badge} names={clubs.map(({ name }) => name)} />
     </HomeCard>
   );
 }

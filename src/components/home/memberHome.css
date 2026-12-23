@@ -128,10 +128,10 @@
   animation: member-squish 0.6s;
 }
 
-/* 여섯 칸 위젯 판. 기본은 반(3칸), is-small 1/3, is-large 2/3, is-wide 한 줄, is-tall 두 줄 높이. */
+/* 열두 칸 위젯 판. 기본은 반(6칸), is-small 1/3, is-large 2/3, 졸업(is-main)과 옆 디데이(is-side)는 7:5, is-wide 한 줄, is-tall 두 줄 높이. */
 .member-cards {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: minmax(108px, auto);
   align-content: start;
   gap: 10px;
@@ -140,7 +140,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  grid-column: span 3;
+  grid-column: span 6;
   min-width: 0;
   padding: 14px;
   border-color: transparent;
@@ -152,10 +152,16 @@
   transform: scale(0.97);
 }
 [data-redesign] .member-card.is-small {
-  grid-column: span 2;
+  grid-column: span 4;
 }
 [data-redesign] .member-card.is-large {
-  grid-column: span 4;
+  grid-column: span 8;
+}
+[data-redesign] .member-card.is-main {
+  grid-column: span 7;
+}
+[data-redesign] .member-card.is-side {
+  grid-column: span 5;
 }
 [data-redesign] .member-card.is-wide {
   grid-column: 1 / -1;
@@ -175,6 +181,15 @@
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.03em;
+}
+.member-card-dday {
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.member-card.is-small .member-card-dday {
+  font-size: 23px;
 }
 .member-card-main {
   font-size: 15px;

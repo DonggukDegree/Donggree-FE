@@ -71,8 +71,12 @@ export default function Clubs() {
   const openClubGuide = useModalStore((state) => state.openClubGuide);
   useLoginPrompt(isGuest);
   const isLoginPromptOpen = useModalStore((state) => state.type === 'loginPrompt');
-  const [filters, setFilters] = useState<TClubFilters>(EMPTY_CLUB_FILTERS);
-  const [sort, setSort] = useState<TClubSort>('NAME');
+  // 홈의 동아리 마감 카드에서 오면 모집 중인 동아리를 마감 임박순으로 먼저 보여 준다.
+  const isClosingView = searchParams.get('view') === 'closing';
+  const [filters, setFilters] = useState<TClubFilters>(
+    isClosingView ? { ...EMPTY_CLUB_FILTERS, recruitmentStatuses: ['OPEN'] } : EMPTY_CLUB_FILTERS,
+  );
+  const [sort, setSort] = useState<TClubSort>(isClosingView ? 'DEADLINE' : 'NAME');
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
   // 모집 상태·D-day 계산 기준 시각. 화면에 들어온 시점으로 고정한다.
   const [now] = useState(() => new Date());

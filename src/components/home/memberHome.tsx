@@ -75,7 +75,10 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const mystery = useMysteryToday();
   const { data: fence } = useFenceStatistics(mystery.memberId);
   const { clubs } = useClubs(CLOSING_CLUBS);
-  const closingClub = clubs.find((club) => club.recruitment?.endsAt && !club.recruitment.alwaysOpen);
+  const dueClubs = clubs.filter((club) => club.recruitment?.endsAt && !club.recruitment.alwaysOpen);
+  // 마감 임박순이므로 첫 동아리와 남은 날이 같은 동아리만 함께 보여 준다.
+  const closingBadge = dueClubs[0] && getRecruitmentBadge(dueClubs[0].recruitment, now);
+  const closingClubs = dueClubs.filter((club) => getRecruitmentBadge(club.recruitment, now) === closingBadge);
 
   const status = mystery.data?.status;
   const lines = getCharacterLines({
@@ -94,16 +97,14 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const ddayCards: ((size: TCardSize) => ReactNode)[] = [];
   if (semester) {
     const { title, date, badge } = semester;
-    ddayCards.push((size) => <SemesterCard key="semester" title={title} badge={badge} name={date} size={size} />);
+    ddayCards.push((size) => <SemesterCard key="semester" title={title} badge={badge} names={[date]} size={size} />);
   }
   if (nextEvent) {
     ddayCards.push((size) => <AcademicEventCard key="event" event={nextEvent} now={now} size={size} />);
   }
-  if (closingClub) {
-    const badge = getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '');
-    ddayCards.push((size) => (
-      <ClubCard key="club" id={closingClub.id} name={closingClub.name} badge={badge} size={size} />
-    ));
+  if (closingBadge) {
+    const badge = closingBadge.replace('마감 ', '');
+    ddayCards.push((size) => <ClubCard key="club" clubs={closingClubs} badge={badge} size={size} />);
   }
   // 학생은 디데이 두 개를 졸업 카드 옆에, 남은 하나를 게임 옆에 쌓는다. 졸업 카드가 없으면 한 줄에 모은다.
   const besideGraduation = isStudent ? ddayCards.slice(0, 2) : [];
@@ -127,16 +128,18 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           )}
         </div>
         <div className="member-cards">
-          {campus?.weather && <WeatherCard weather={campus.weather} fineDust={campus.fineDust} isWide={!hasIssue} />}
+          {campus?.weather && (
+            <WeatherCard weather={campus.weather} fineDust={campus.fineDust} now={now} isWide={!hasIssue} />
+          )}
           {escalators.data && hasIssue && <IssueCard escalators={escalators.data} isWide={!campus?.weather} />}
           {isStudent && (
             <GraduationCard
               report={summary.data}
               state={graduationState}
-              size={besideGraduation.length > 0 ? 'is-large is-tall' : 'is-wide'}
+              size={besideGraduation.length > 0 ? 'is-main is-tall' : 'is-wide'}
             />
           )}
-          {besideGraduation.map((card) => card(besideGraduation.length === 1 ? 'is-small is-tall' : 'is-small'))}
+          {besideGraduation.map((card) => card(besideGraduation.length === 1 ? 'is-side is-tall' : 'is-side'))}
           {!isStudent && restCards.map((card) => card(REST_SIZES[restCards.length] ?? 'is-small'))}
           {campus && <MealCard cafeterias={campus.cafeterias} />}
           {campus && <ReadingRoomCards rooms={campus.readingRooms} />}

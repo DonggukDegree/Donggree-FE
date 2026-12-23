@@ -6,7 +6,7 @@ import SkyIcon from '@/components/home/skyIcon';
 import type { THomeCard } from '@/constants/analytics';
 import type { TAcademicEvent, TFineDust, TReadingRoom, TWeather } from '@/types/campus/TCampus';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { getDustStatus, getOutfit, getSeatLevel, getSkyText } from '@/utils/home/campus';
+import { getDustStatus, getOutfit, getRainNotice, getSeatLevel, getSkyText } from '@/utils/home/campus';
 import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
 // 학교가 있는 서울 중구 필동
@@ -41,13 +41,16 @@ function ExternalCard({
 export function WeatherCard({
   weather,
   fineDust,
+  now,
   isWide,
 }: {
   weather: TWeather;
   fineDust: TFineDust | null;
+  now: Date;
   isWide: boolean;
 }) {
   const dust = fineDust && getDustStatus(fineDust);
+  const rainNotice = getRainNotice(weather, now.getHours());
   return (
     <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
       <h2 className="sr-only">오늘 날씨</h2>
@@ -60,34 +63,33 @@ export function WeatherCard({
         onClick={() => trackEvent('home_card_click', { home_card: 'weather' })}
         className="absolute inset-0 rounded-[inherit]"
       />
-      <div className="flex items-start justify-between">
-        <p className="text-[36px] leading-10 font-medium tracking-tight">{weather.temperature}°</p>
-        <SkyIcon sky={weather.sky} className="h-11 w-11" />
+      <div className="flex items-center gap-2">
+        <p className="text-[34px] leading-10 font-medium tracking-tight">{weather.temperature}°</p>
+        <p className="text-[11px] leading-4 whitespace-nowrap">
+          최고 {weather.highest}°
+          <br />
+          최저 {weather.lowest}°
+        </p>
+        <SkyIcon sky={weather.sky} className="ml-auto h-10 w-10 shrink-0" />
       </div>
-      <p className="member-card-sub">
-        {getSkyText(weather)} {/* Open-Meteo 이용 조건(CC BY 4.0)은 값 바로 옆에 출처 링크를 두게 한다. */}
-        <a
-          href="https://open-meteo.com/"
-          target="_blank"
-          rel="noreferrer"
-          className="relative text-[10px] whitespace-nowrap text-coolgray-60"
-        >
+      <p className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice ? 'font-bold text-chip-blue' : ''}`}>
+        {rainNotice ?? getSkyText(weather)}
+      </p>
+      {dust && (
+        <p className="mt-1 text-[15px] leading-5.5 font-medium">
+          미세먼지 <span className={`font-bold ${dust.isBad ? 'text-chip-red' : ''}`}>{dust.text}</span>
+        </p>
+      )}
+      <p className="mt-auto pt-1.5">
+        <span className="block text-[12px] font-medium text-primary-90">추천 코디</span>
+        <span className="member-card-main">{getOutfit(weather)}</span>
+      </p>
+      {/* Open-Meteo 이용 조건(CC BY 4.0)은 값 옆에 출처 링크를, 서울시 자료(공공누리 1유형)는 출처 표시를 두게 한다. */}
+      <p className="text-[10px] leading-3.5 text-coolgray-60">
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="relative">
           Open-Meteo
         </a>
-        <br />
-        최고 {weather.highest}° 최저 {weather.lowest}°
-        {dust && (
-          <span className="block">
-            미세먼지 <span className={`font-bold ${dust.isBad ? 'text-chip-red' : ''}`}>{dust.text}</span>{' '}
-            <span className="text-[10px] text-coolgray-60">서울시</span>
-          </span>
-        )}
-      </p>
-      <p className="mt-auto pt-2">
-        <span className="block text-[12px] font-medium text-primary-90">
-          {dust?.isBad ? '마스크를 챙기세요' : '추천 코디'}
-        </span>
-        <span className="member-card-main">{getOutfit(weather)}</span>
+        {dust && ', 서울시'}
       </p>
     </section>
   );
@@ -152,7 +154,7 @@ export function ReadingRoomCards({ rooms }: { rooms: TReadingRoom[] }) {
 export function AcademicEventCard({ event, now, size }: { event: TAcademicEvent; now: Date; size: TCardSize }) {
   return (
     <ExternalCard href={SCHEDULE_URL} card="schedule" size={size}>
-      <DdayBody title="학사일정" name={event.title} badge={getDdayBadge(toDateKey(now), event.startsOn)} />
+      <DdayBody title="학사일정" names={[event.title]} badge={getDdayBadge(toDateKey(now), event.startsOn)} />
     </ExternalCard>
   );
 }

@@ -11,9 +11,7 @@ export default function IssueCard({ escalators, isWide }: { escalators: TEscalat
   const openEscalatorReport = useModalStore((state) => state.openEscalatorReport);
   return (
     <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
-      <h2 className="flex justify-between">
-        오늘의 이슈<span>에스컬레이터</span>
-      </h2>
+      <h2>오늘의 이슈</h2>
       <ul className="-mx-2 -mb-2 flex flex-1 flex-col justify-around">
         {escalators.map((escalator) => {
           const { text, count } = getEscalatorStatus(escalator);
@@ -27,9 +25,7 @@ export default function IssueCard({ escalators, isWide }: { escalators: TEscalat
                 }}
                 className="flex min-h-13 w-full cursor-pointer flex-col justify-center rounded-xl px-2 text-left transition-colors hover:bg-coolgray-90/5 active:bg-coolgray-90/5"
               >
-                <span className="text-[14px] leading-5 font-medium whitespace-nowrap">
-                  {getEscalatorName(escalator)}
-                </span>
+                <span className="text-[14px] leading-5 font-medium">{getEscalatorName(escalator)} 에스컬레이터</span>
                 <span className="flex items-center justify-between gap-1 whitespace-nowrap">
                   <span className={`flex items-center gap-1.5 ${statusColor(escalator.stopped)}`}>
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />

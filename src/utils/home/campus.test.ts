@@ -2,21 +2,24 @@
 import { expect, it } from 'vitest';
 
 import type { TWeather } from '@/types/campus/TCampus';
-import { getDustStatus, getOutfit, getSeatLevel, getSkyText } from '@/utils/home/campus';
+import { getDustStatus, getOutfit, getRainNotice, getSeatLevel } from '@/utils/home/campus';
 
 const weather = (values: Partial<TWeather>): TWeather => ({
   temperature: 15,
   highest: 20,
   lowest: 10,
-  rainChance: 0,
   sky: 'CLEAR',
+  rain: null,
   ...values,
 });
 
-it('비 올 가능성이 높으면 우산을, 아니면 하늘 상태를 보여 줌', () => {
-  expect(getSkyText(weather({ sky: 'SNOW', rainChance: 90 }))).toBe('눈길을 조심하세요');
-  expect(getSkyText(weather({ rainChance: 60 }))).toBe('우산을 챙기세요');
-  expect(getSkyText(weather({ sky: 'CLOUDY' }))).toBe('구름이 많아요');
+it('오늘 남은 비와 눈 예보를 시작 시각과 함께 알림', () => {
+  expect(getRainNotice(weather({}), 9)).toBeNull();
+  expect(getRainNotice(weather({ rain: { startHour: 15, snow: false } }), 9)).toBe(
+    '오후 3시부터 비 소식\n우산 챙기세요',
+  );
+  expect(getRainNotice(weather({ rain: { startHour: 12, snow: true } }), 9)).toBe('낮 12시부터 눈 소식\n우산 챙기세요');
+  expect(getRainNotice(weather({ rain: { startHour: 9, snow: false } }), 9)).toBe('지금 비 소식\n우산 챙기세요');
 });
 
 it('최고와 최저의 가운데 기온으로 옷차림을 고름', () => {
@@ -33,7 +36,7 @@ it('남은 자리 비율로 막대 색 단계를 고름', () => {
   expect(getSeatLevel(0, 0)).toBe('scarce');
 });
 
-it('나쁨부터 마스크가 필요하다고 알림', () => {
+it('나쁨부터 붉게 알림', () => {
   expect(getDustStatus({ pm10: 42, pm25: 32, grade: 'NORMAL' })).toEqual({ text: '보통', isBad: false });
   expect(getDustStatus({ pm10: 90, pm25: null, grade: 'BAD' })).toEqual({ text: '나쁨', isBad: true });
 });
