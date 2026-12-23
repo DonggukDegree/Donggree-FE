@@ -33,6 +33,11 @@ export const getRainNotice = ({ rain }: TWeather, currentHour: number) => {
   return `${when} ${rain.snow ? '눈' : '비'} 소식\n우산 챙기세요`;
 };
 
+const STRONG_GUST = 15; // m/s
+
+/** 오늘 남은 시간에 바람이 강하게 부는지 */
+export const isWindy = ({ maxGust }: TWeather) => maxGust >= STRONG_GUST;
+
 /** 지금 하늘 상태 */
 export const getSkyText = ({ sky }: TWeather) => SKY_TEXT[sky];
 

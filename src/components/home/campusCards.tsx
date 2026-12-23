@@ -6,7 +6,7 @@ import SkyIcon from '@/components/home/skyIcon';
 import type { THomeCard } from '@/constants/analytics';
 import type { TAcademicEvent, TFineDust, TReadingRoom, TWeather } from '@/types/campus/TCampus';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { getDustStatus, getOutfit, getRainNotice, getSeatLevel, getSkyText } from '@/utils/home/campus';
+import { getDustStatus, getOutfit, getRainNotice, getSeatLevel, getSkyText, isWindy } from '@/utils/home/campus';
 
 // 학교가 있는 서울 중구 필동
 const WEATHER_URL = 'https://weather.naver.com/today/09140570';
@@ -65,6 +65,7 @@ export function WeatherCard({
 }) {
   const dust = fineDust && getDustStatus(fineDust);
   const rainNotice = getRainNotice(weather, now.getHours());
+  const windNotice = isWindy(weather) ? '바람이 강해요' : null;
   return (
     <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
       <h2 className="sr-only">오늘 날씨</h2>
@@ -86,9 +87,10 @@ export function WeatherCard({
         </p>
         <SkyIcon sky={weather.sky} className="ml-auto h-10 w-10 shrink-0" />
       </div>
-      <p className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice ? 'font-bold' : ''}`}>
-        {rainNotice ?? getSkyText(weather)}
+      <p className={`mt-1 text-[13px] leading-4.5 whitespace-pre-line ${rainNotice || windNotice ? 'font-bold' : ''}`}>
+        {rainNotice ?? windNotice ?? getSkyText(weather)}
         {rainNotice && <UmbrellaIcon />}
+        {rainNotice && windNotice && <span className="block">{windNotice}</span>}
       </p>
       {dust && (
         <p className="mt-1 text-[15px] leading-5.5 font-medium">

@@ -6,6 +6,7 @@ export type TWeather = {
   lowest: number;
   sky: 'CLEAR' | 'CLOUDY' | 'FOG' | 'RAIN' | 'SNOW' | 'THUNDER'; // 지금 날씨
   rain: { startHour: number; snow: boolean } | null; // 지금부터 자정 사이에 처음 오는 비나 눈
+  maxGust: number; // 지금부터 자정 사이의 최대 순간풍속(m/s)
 };
 
 export type TFineDust = {

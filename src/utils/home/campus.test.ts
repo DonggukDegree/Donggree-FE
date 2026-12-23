@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 
 import type { TWeather } from '@/types/campus/TCampus';
-import { getDustStatus, getOutfit, getRainNotice, getSeatLevel } from '@/utils/home/campus';
+import { getDustStatus, getOutfit, getRainNotice, getSeatLevel, isWindy } from '@/utils/home/campus';
 
 const weather = (values: Partial<TWeather>): TWeather => ({
   temperature: 15,
@@ -10,6 +10,7 @@ const weather = (values: Partial<TWeather>): TWeather => ({
   lowest: 10,
   sky: 'CLEAR',
   rain: null,
+  maxGust: 4,
   ...values,
 });
 
@@ -39,4 +40,9 @@ it('남은 자리 비율로 막대 색 단계를 고름', () => {
 it('나쁨부터 붉게 알림', () => {
   expect(getDustStatus({ pm10: 42, pm25: 32, grade: 'NORMAL' })).toEqual({ text: '보통', isBad: false });
   expect(getDustStatus({ pm10: 90, pm25: null, grade: 'BAD' })).toEqual({ text: '나쁨', isBad: true });
+});
+
+it('순간풍속이 초속 15m 이상이면 강한 바람으로 봄', () => {
+  expect(isWindy(weather({ maxGust: 14 }))).toBe(false);
+  expect(isWindy(weather({ maxGust: 15 }))).toBe(true);
 });
