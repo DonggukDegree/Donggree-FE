@@ -18,7 +18,7 @@ import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
-import useGrowthStage from '@/hooks/user/useGrowthStage';
+import useProfileCharacter from '@/hooks/user/useProfileCharacter';
 import { useAuthStore } from '@/stores/authStore';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { canOpenAdminPath } from '@/utils/auth/adminAccess';
@@ -254,7 +254,7 @@ function HeaderActions() {
   const isLoggedIn = useAuthStore((state) => state.accessToken !== null);
   // 모바일에서는 이 메뉴가 숨겨져 있으므로 프로필 이미지를 고르려고 성적표를 조회하지 않는다.
   const [isDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
-  const stage = useGrowthStage(isLoggedIn && isDesktop);
+  const { character } = useProfileCharacter(isLoggedIn && isDesktop);
   return (
     <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
       <a
@@ -287,7 +287,7 @@ function HeaderActions() {
         onClick={() => trackNav('my_page', 'top')}
         className="ml-1 flex h-11 items-center gap-1.5 rounded-xl pr-3.5 pl-2 text-[15px] font-medium whitespace-nowrap transition-colors hover:bg-coolgray-90/6"
       >
-        <MemberAvatar stage={stage} className="h-9 w-9" />
+        <MemberAvatar character={character} className="h-9 w-9" />
         마이
       </Link>
     </div>

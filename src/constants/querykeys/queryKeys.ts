@@ -27,6 +27,7 @@ export const QUERY_KEYS = {
   PLACES_ROOT: ['places'] as const,
   GET_PLACES: ['places', 'list'] as const,
   GET_PLACE_DETAIL: (placeId: number) => ['places', 'detail', placeId] as const,
+  PLACE_REVIEWS_ROOT: ['places', 'reviews'] as const,
   GET_PLACE_REVIEWS: (placeId: number) => ['places', 'reviews', placeId] as const,
   GET_PLACE_BOOKMARKS: ['places', 'bookmarks'] as const,
   // 동아리. 등록·수정·모집 저장 후 이 접두사로 목록·상세·내 요청을 함께 무효화한다.
