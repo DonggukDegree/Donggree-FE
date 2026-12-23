@@ -27,11 +27,6 @@ export default function useUpdateProfile() {
       trackErrorShown('profile', error);
       const code = getErrorCode(error);
 
-      // 학번 중복은 제출 시점에만 알 수 있어 토스트로 안내.
-      if (code === ERROR_CODE.DUPLICATE_STUDENT_ID) {
-        toast.error('이미 가입한 학번입니다.');
-        return;
-      }
       // 본인 인증 후 학번/이름 변경 시도 (UI에서 잠그지만 방어적 안내).
       if (code === ERROR_CODE.IDENTITY_LOCKED) {
         toast.error('본인 인증 후에는 학번과 이름을 변경할 수 없어요.');

@@ -5,12 +5,15 @@ import GraduationReport from '@/components/report/graduationReport';
 import { ERROR_CODE } from '@/constants/errorCodes';
 import useReportSummary from '@/hooks/report/useReportSummary';
 import useReportUnavailableNotice from '@/hooks/report/useReportUnavailableNotice';
+import useUserReports from '@/hooks/report/useUserReports';
 import NotFound from '@/pages/exception/notFound';
 import Redirect from '@/routes/redirect';
+import { departmentLabel } from '@/utils/department';
 import { getErrorCode } from '@/utils/error';
 
 export default function Graduation() {
   const { data, isPending, isError, error } = useReportSummary();
+  const { data: reports } = useUserReports();
   const errorCode = isError ? getErrorCode(error) : undefined;
   // 리포트를 판정할 수 없으면(404 GRADUATION404_2) 세부 사유별 안내 후 홈으로 보낸다.
   const isUnsupportedDept = errorCode === ERROR_CODE.NO_REQUIREMENT;
@@ -33,10 +36,12 @@ export default function Graduation() {
     return <NotFound error={error} source="graduation" />;
   }
 
+  const meta = reports?.meta;
+  const reportDepartment = meta?.reportDepartment && departmentLabel(meta.reportDepartment, meta.reportTrack);
   return (
     <>
       <StudyTabs />
-      <GraduationReport data={data} />
+      <GraduationReport data={data} reportDepartment={reportDepartment} />
     </>
   );
 }

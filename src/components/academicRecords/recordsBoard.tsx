@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Link, useBlocker } from 'react-router-dom';
 
+import DepartmentSection from '@/components/academicRecords/departmentSection';
 import RecordCourseSheet from '@/components/academicRecords/recordCourseSheet';
 import RecordSemesterSheet from '@/components/academicRecords/recordSemesterSheet';
 import Button from '@/components/common/inputs/button';
@@ -12,6 +13,7 @@ import StudyTabs from '@/components/common/navigation/studyTabs';
 import PageIcon from '@/components/common/pageIcon';
 import GradeChip from '@/components/report/gradeChip';
 import RoadmapSheet from '@/components/roadmap/roadmapSheet';
+import { FEATURES } from '@/constants/features';
 import { GRADE_LABELS } from '@/constants/report/academicRecords';
 import useRecordsDraft from '@/hooks/report/useRecordsDraft';
 import useUnsavedChangesWarning from '@/hooks/useUnsavedChangesWarning';
@@ -51,6 +53,14 @@ export default function RecordsBoard({ data }: { data: TGetUserReportsResult }) 
         <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-5">
           <div className="flex flex-col gap-3 lg:sticky lg:top-20">
             <MetaCard meta={meta} />
+            {/* 수강 로드맵과 함께 공개한다. */}
+            {FEATURES.ROADMAP && (
+              <DepartmentSection
+                meta={meta}
+                editMode={draft.isDirty}
+                className="surface flex flex-col items-center gap-3 p-5"
+              />
+            )}
             <Link
               to="/upload"
               className="surface flex min-h-14 items-center justify-between gap-3 px-5 text-[15px] text-coolgray-90"

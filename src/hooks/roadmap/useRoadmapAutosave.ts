@@ -36,5 +36,5 @@ export default function useRoadmapAutosave(
   }, [queue]);
   useUnsavedChangesWarning(status !== 'saved');
 
-  return { save: queue.add, retry: queue.flush, failed: status === 'failed' };
+  return { save: queue.add, retry: queue.flush, close: queue.close, failed: status === 'failed' };
 }

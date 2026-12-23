@@ -1,6 +1,7 @@
 /** [공통 > 분석] 환경·권한·URL·개인정보를 검사하는 유일한 GA 발송 경로 */
 import {
   BACKEND_ERROR_CODE_PATTERN,
+  DEPARTMENT_CHANGE_TYPES,
   ERROR_SOURCES,
   EVENT_NAMES,
   FRONTEND_ERROR_CODES,
@@ -336,6 +337,7 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'roadmap_add_method' && ROADMAP_ADD_METHODS.some((method) => method === value)) result[key] = value;
     if (key === 'roadmap_credits' && typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 300)
       result[key] = value;
+    if (key === 'department_change_type' && DEPARTMENT_CHANGE_TYPES.some((type) => type === value)) result[key] = value;
     if (key === 'nav_area' && NAV_AREAS.some((area) => area === value)) result[key] = value;
     if (key === 'home_card' && HOME_CARDS.some((card) => card === value)) result[key] = value;
     if (key === 'escalator' && ['CHUNGMURO_1', 'DONGGUK_6'].includes(String(value))) result[key] = value;

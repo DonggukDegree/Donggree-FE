@@ -14,6 +14,7 @@ export const toEditSemesters = (courses: TSemesterCourses[]): TEditSemester[] =>
     courses: semester.records.map((record, recordIndex) => ({
       id: `course-${semesterIndex}-${recordIndex}`,
       category: record.courseType,
+      originalCategory: record.originalCourseType,
       courseCode: record.courseCode,
       courseName: record.courseName,
       credits: record.credits,

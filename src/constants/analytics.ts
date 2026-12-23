@@ -109,6 +109,8 @@ export const EVENT_NAMES = {
   roadmap_course_add: '수강 로드맵 과목 담기',
   roadmap_autofill: '수강 로드맵 남은 요건 자동으로 나누기',
   roadmap_reset: '수강 로드맵 초기화',
+  roadmap_department_select: '수강 로드맵 신입생 학과 선택과 변경',
+  report_department_change: '학업 정보 관리 졸업 요건 기준 학과 변경',
   unsupported_major_notice: '판정 정확도 유의사항 표시',
   place_category_select: '동글맵 카테고리 칩 선택',
   place_sub_filter_select: '동글맵 세부 칩 선택',
@@ -227,6 +229,9 @@ export type THomeCard = (typeof HOME_CARDS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
 export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;
 export type TRoadmapAddMethod = (typeof ROADMAP_ADD_METHODS)[number];
+// 학과 선택 방식. first: 신입생의 첫 선택, change: 변경, restore: 성적표의 원래 학과로 되돌리기. 학과명은 보내지 않는다.
+export const DEPARTMENT_CHANGE_TYPES = ['first', 'change', 'restore'] as const;
+export type TDepartmentChangeType = (typeof DEPARTMENT_CHANGE_TYPES)[number];
 export type TTranscriptNoticeParams = {
   attempt_id: string;
   notice_reason: 'credit_gap' | 'grade_review' | 'both';

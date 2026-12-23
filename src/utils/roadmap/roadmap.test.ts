@@ -17,6 +17,7 @@ import {
   alignSemesters,
   earliestSemester,
   nextRegularSemester,
+  planningStart,
   remainingSemesters,
   seasonalOptions,
   semesterRank,
@@ -62,6 +63,7 @@ const roadmap = (patch: Partial<TRoadmap> = {}): TRoadmap => ({
   checks: [],
   courseResults: [],
   accuracyWarning: false,
+  freshman: null,
   ...patch,
 });
 
@@ -104,6 +106,15 @@ describe('학기', () => {
     [6, 0, []],
   ])('%i학기를 마치고 %i학점이 남은 학생에게 기본 학기를 보여 준다', (completed, left, expected) => {
     expect(align(EMPTY, UPCOMING, remainingSemesters(completed, left)).semesters.map(({ id }) => id)).toEqual(expected);
+  });
+
+  it('신입생은 오늘 날짜와 상관없이 입학하는 1학기부터 8학기를 채운다', () => {
+    const start = planningStart(new Date(2026, 11, 23), 2027);
+    expect(start).toEqual({ upcoming: '2027-1', earliest: '2027-1' });
+    expect(planningStart(new Date(2027, 3, 1), 2027)).toEqual(start);
+    const ids = alignSemesters(EMPTY, { ...start, remaining: 8 }).semesters.map((semester) => semester.id);
+    expect([ids.length, ids[0], ids.at(-1)]).toEqual([8, '2027-1', '2030-2']);
+    expect(planningStart(new Date(2026, 11, 23))).toEqual({ upcoming: '2027-1', earliest: '2026-동' });
   });
 
   it('지난 학기는 담은 과목이 있을 때만 남긴다', () => {

@@ -30,6 +30,7 @@ const SECTION_CLASS = 'min-w-0 rounded-lg border border-coolgray-20 bg-white p-4
 
 interface IGraduationReportProps {
   data: TGetReportSummaryResult;
+  reportDepartment?: string | null; // 학생이 직접 고른 졸업 요건 기준 학과. 성적표의 학과 그대로면 없다.
   // 미리보기는 실제 화면의 버튼을 유지하고, 동작은 필요한 시연 콜백으로 바꿀 수 있다.
   preview?: {
     details: TReportPreviewDetails;
@@ -39,7 +40,7 @@ interface IGraduationReportProps {
   };
 }
 
-export default function GraduationReport({ data, preview }: IGraduationReportProps) {
+export default function GraduationReport({ data, reportDepartment, preview }: IGraduationReportProps) {
   const navigate = useNavigate();
   const openAlert = useModalStore((state) => state.openAlert);
   const isPreview = preview !== undefined;
@@ -131,6 +132,11 @@ export default function GraduationReport({ data, preview }: IGraduationReportPro
               <PageIcon name={toPercent(summary.achievementRate) === 100 ? 'graduation' : 'report-reading'} />
               나의 학업 리포트
             </h2>
+            {reportDepartment && (
+              <p className="text-center redesign:text-left text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90 lg:text-body-m">
+                <b className="font-semibold text-primary-90">{reportDepartment}</b> 졸업 요건으로 보고 있어요.
+              </p>
+            )}
           </div>
 
           {FEATURES.REDESIGN ? (

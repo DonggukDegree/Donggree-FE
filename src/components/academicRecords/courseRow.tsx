@@ -106,6 +106,10 @@ export default function CourseRow({ course, hasDualMajor1, editMode, isSaving, o
           className={editMode ? `${column.width} px-1` : `${column.width} text-center text-body-l text-coolgray-90`}
         >
           {editMode ? renderEditField(column) : renderViewField(column)}
+          {/* 기준 학과를 바꿔 이수 구분이 달라진 과목. 새 학과의 전공으로 다시 바꿀 과목을 찾기 쉽게 한다. */}
+          {column.key === 'category' && course.originalCategory && course.originalCategory !== course.category && (
+            <span className="block text-center text-xs text-coolgray-60">원래 {course.originalCategory}</span>
+          )}
         </div>
       ))}
       <div className={`flex ${ACTION_COLUMN_WIDTH} justify-center`}>
