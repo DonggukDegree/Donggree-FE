@@ -6,12 +6,13 @@ import '@/components/home/memberHome.css';
 
 import { useEffect, useState } from 'react';
 
-import { AcademicEventCard, CampusCards } from '@/components/home/campusCards';
+import { AcademicEventCard, MealCard, ReadingRoomCards, WeatherCard } from '@/components/home/campusCards';
 import HomeCharacter from '@/components/home/homeCharacter';
-import IssueCard from '@/components/home/issueCard';
+import IssueCards from '@/components/home/issueCard';
 import { ClubCard, FenceCard, GraduationCard, MysteryCard, SemesterCard } from '@/components/home/memberHomeCards';
 import useCampusToday from '@/hooks/campus/useCampusToday';
 import { useClubs } from '@/hooks/club/useClubQueries';
+import { useEscalators } from '@/hooks/commute/useEscalators';
 import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
 import useDayTime from '@/hooks/home/useDayTime';
 import useSemesterDday from '@/hooks/home/useSemesterDday';
@@ -56,6 +57,8 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const reports = useUserReports(isStudent);
   const summary = useReportSummary(isStudent && reports.isSuccess);
   const needsTranscript = isStudent && reports.isError && getErrorStatus(reports.error) === 404;
+  const escalators = useEscalators();
+  const hasIssue = !escalators.isError && escalators.data?.length !== 0;
   const { data: campus } = useCampusToday();
   const nextEvent = campus?.events.find((event) => event.startsOn >= toDateKey(now));
   const mystery = useMysteryToday();
@@ -76,6 +79,23 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
       : reports.isError || summary.isError
         ? 'unavailable'
         : 'loading';
+
+  const ddayCards = [
+    nextEvent && <AcademicEventCard key="event" event={nextEvent} now={now} />,
+    closingClub && (
+      <ClubCard
+        key="club"
+        id={closingClub.id}
+        name={closingClub.name}
+        badge={getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '')}
+      />
+    ),
+  ].filter(Boolean);
+  const hasRooms =
+    campus?.readingRooms.some(({ library }) => library === 'LAW') &&
+    campus.readingRooms.some(({ library }) => library === 'CENTRAL');
+  // 디데이 카드 하나는 중앙도서관 아래 빈칸에 들어간다. 하나가 남으면 게임 둘이 작은 칸으로 그 옆을 채운다.
+  const isGameMini = ddayCards.length - (hasRooms ? 1 : 0) === 1;
   // 성적표를 확인하기 전에 처음 단계가 잠깐 보였다가 바뀌지 않도록 기다린다.
   const isStageReady = !isStudent || !reports.isPending;
 
@@ -94,27 +114,30 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           )}
         </div>
         <div className="member-cards">
-          <IssueCard />
-          {isStudent && <GraduationCard report={summary.data} state={graduationState} />}
-          {semester && <SemesterCard {...semester} />}
-          {campus && <CampusCards campus={campus} />}
-          <MysteryCard text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'} />
+          {semester && <SemesterCard {...semester} isWide={!campus?.weather} />}
+          {campus?.weather && <WeatherCard weather={campus.weather} isWide={!semester} />}
+          {isStudent && <GraduationCard report={summary.data} state={graduationState} isWide={!hasIssue} />}
+          {escalators.data && <IssueCards escalators={escalators.data} />}
+          {campus && hasRooms && (
+            <ReadingRoomCards rooms={campus.readingRooms} isCentralTall={ddayCards.length === 0} />
+          )}
+          {hasRooms && ddayCards[0]}
+          {campus && <MealCard cafeterias={campus.cafeterias} />}
+          {hasRooms ? ddayCards[1] : ddayCards}
+          <MysteryCard
+            text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'}
+            isNew={status === 'NOT_STARTED' || status === 'IN_PROGRESS'}
+            isMini={isGameMini}
+          />
           <FenceCard
             text={
               fence?.currentStreak
                 ? `${fence.currentStreak}일 연속 완성 ${fence.solvedToday ? '성공' : '중'}`
                 : '한 판 풀어 볼까요?'
             }
+            isNew={fence?.solvedToday === false}
+            isMini={isGameMini}
           />
-          {nextEvent && <AcademicEventCard event={nextEvent} now={now} isWide={!closingClub} />}
-          {closingClub && (
-            <ClubCard
-              id={closingClub.id}
-              name={closingClub.name}
-              badge={getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '')}
-              isWide={!nextEvent}
-            />
-          )}
         </div>
       </div>
     </main>

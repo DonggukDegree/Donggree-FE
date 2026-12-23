@@ -12,13 +12,26 @@ const SKY_TEXT: Record<TWeather['sky'], string> = {
 
 const UMBRELLA_RAIN_CHANCE = 60;
 
-/** 비와 눈을 먼저, 그다음 기온에 맞는 준비물, 특별한 일이 없으면 하늘 상태 */
-export const getWeatherTip = ({ sky, rainChance, highest, lowest }: TWeather) => {
-  if (sky === 'SNOW' || sky === 'RAIN' || sky === 'THUNDER') return SKY_TEXT[sky];
-  if (rainChance >= UMBRELLA_RAIN_CHANCE) return SKY_TEXT.RAIN;
-  if (lowest <= 0) return '두꺼운 외투를 챙기세요';
-  if (highest >= 30) return '물을 자주 마시세요';
-  return SKY_TEXT[sky];
+/** 하늘 상태. 비가 올 가능성이 높으면 우산을 먼저 알린다. */
+export const getSkyText = ({ sky, rainChance }: TWeather) =>
+  sky !== 'SNOW' && rainChance >= UMBRELLA_RAIN_CHANCE ? SKY_TEXT.RAIN : SKY_TEXT[sky];
+
+// 기온이 이 값 이상일 때의 옷차림. 위에서부터 처음 맞는 것을 쓴다.
+const OUTFITS: readonly [number, string][] = [
+  [28, '민소매나 반팔, 반바지'],
+  [23, '반팔, 얇은 셔츠'],
+  [20, '긴팔 티, 얇은 가디건'],
+  [17, '맨투맨이나 얇은 니트'],
+  [12, '자켓이나 가디건'],
+  [9, '트렌치코트나 점퍼'],
+  [5, '코트와 니트'],
+];
+const COLDEST_OUTFIT = '패딩과 목도리';
+
+/** 낮에 나가 밤에 들어오는 날을 생각해 최고와 최저의 가운데 기온으로 고른다. */
+export const getOutfit = ({ highest, lowest }: TWeather) => {
+  const average = (highest + lowest) / 2;
+  return OUTFITS.find(([minimum]) => average >= minimum)?.[1] ?? COLDEST_OUTFIT;
 };
 
 /** 처음 보여 줄 식당. 오늘 메뉴가 있는 첫 식당이고, 없으면 첫 식당이다. */

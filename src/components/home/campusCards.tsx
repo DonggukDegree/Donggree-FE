@@ -2,63 +2,74 @@
 import { useState } from 'react';
 
 import { DdayBody } from '@/components/home/memberHomeCards';
-import type { TAcademicEvent, TCafeteria, TCampusToday, TReadingRoom, TWeather } from '@/types/campus/TCampus';
+import type { TAcademicEvent, TCafeteria, TReadingRoom, TWeather } from '@/types/campus/TCampus';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { getDefaultCafeteria, getWeatherTip } from '@/utils/home/campus';
+import { getDefaultCafeteria, getOutfit, getSkyText } from '@/utils/home/campus';
 import { getDdayBadge, toDateKey } from '@/utils/home/semesterDday';
 
-const LIBRARIES = [
-  { id: 'CENTRAL', name: '중앙도서관' },
-  { id: 'LAW', name: '법학도서관' },
-] as const;
-
-function WeatherCard({ weather }: { weather: TWeather }) {
+/** 개강 디데이 옆에 놓이고, 디데이가 없으면 한 줄을 다 쓴다. */
+export function WeatherCard({ weather, isWide }: { weather: TWeather; isWide: boolean }) {
   return (
-    <section className="surface member-card is-wide">
-      {/* 출처 표시는 Open-Meteo 이용 조건(CC BY 4.0)이다. */}
-      <h2>
-        오늘 날씨
-        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="text-[11px]">
-          Open-Meteo
-        </a>
-      </h2>
-      <div className="flex items-center justify-between gap-3">
-        <span className="member-card-big">{weather.temperature}°</span>
-        <span className="member-card-sub text-right">
-          최고 {weather.highest}° 최저 {weather.lowest}°
-          <br />
-          {getWeatherTip(weather)}
-        </span>
+    <section className={`surface member-card ${isWide ? 'is-wide' : 'is-long'}`}>
+      <h2 className="sr-only">오늘 날씨</h2>
+      <div className="flex flex-1 items-center gap-4">
+        <div className="shrink-0">
+          <p className="text-[30px] leading-8 font-semibold tracking-tight">{weather.temperature}°</p>
+          <p className="member-card-sub mt-1">
+            {weather.lowest}° / {weather.highest}°
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[12px] font-medium text-primary-90">추천 코디</p>
+          <p className="member-card-main">{getOutfit(weather)}</p>
+          <p className="member-card-sub">{getSkyText(weather)}</p>
+        </div>
       </div>
+      {/* 출처 표시는 Open-Meteo 이용 조건(CC BY 4.0)이다. */}
+      <a
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noreferrer"
+        className="absolute top-2.5 right-3.5 text-[10px] text-coolgray-60"
+      >
+        Open-Meteo
+      </a>
     </section>
   );
 }
 
-/** 층은 법학도서관에만 붙인다. 중앙도서관은 IF Zone처럼 이름으로 찾는다. */
-function ReadingRoomCard({ rooms }: { rooms: TReadingRoom[] }) {
+/** 법학도서관은 정사각형에 층마다 크게, 중앙도서관은 옆에 작게 보여 준다. 중앙도서관 아래 빈칸은 다음 카드가 채운다. */
+export function ReadingRoomCards({ rooms, isCentralTall }: { rooms: TReadingRoom[]; isCentralTall: boolean }) {
+  const lawRooms = rooms.filter(({ library }) => library === 'LAW');
+  const centralRooms = rooms.filter(({ library }) => library === 'CENTRAL');
   return (
-    <section className="surface member-card is-wide">
-      <h2>열람실 빈자리</h2>
-      <div className="grid grid-cols-2 gap-5">
-        {LIBRARIES.map(({ id, name }) => {
-          const libraryRooms = rooms.filter(({ library }) => library === id);
-          if (libraryRooms.length === 0) return null;
-          return (
-            <div key={id}>
-              <h3 className="member-card-main">{name}</h3>
-              <ul className="mt-1.5 flex flex-col gap-1 text-[14px] text-coolgray-90">
-                {libraryRooms.map((room) => (
-                  <li key={room.name} className="flex justify-between gap-2">
-                    <span>{id === 'LAW' ? `${room.floor}층` : room.name}</span>
-                    <span className="font-semibold tabular-nums">{room.available}석</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </div>
-    </section>
+    <>
+      <section className={`surface member-card ${isCentralTall ? 'is-square' : ''}`}>
+        <h2>중앙도서관 빈자리</h2>
+        <ul className="my-auto flex justify-between gap-2">
+          {centralRooms.map(({ name, available }) => (
+            <li key={name}>
+              <span className="member-card-sub block">{name}</span>
+              <span className="member-card-main tabular-nums">{available}석</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="surface member-card is-square">
+        <h2>법학도서관 빈자리</h2>
+        <ul className="flex flex-1 flex-col justify-evenly">
+          {lawRooms.map(({ name, floor, available }) => (
+            <li key={name} className="flex items-baseline justify-between">
+              <span className="text-[14px] font-medium">{floor}층</span>
+              <span>
+                <span className="text-[26px] leading-8 font-semibold tracking-tight tabular-nums">{available}</span>
+                <span className="ml-0.5 text-[13px] font-medium">석</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -77,7 +88,7 @@ function CafeteriaMenu({ cafeteria }: { cafeteria: TCafeteria }) {
   }
   if (cafeteria.meals.length === 0) return <p className="member-card-main flex min-h-11 items-center">오늘은 쉬어요</p>;
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2">
       {cafeteria.meals.map(({ time, corner, price, menus }) => (
         <li key={`${time}-${corner}`}>
           <p className="member-card-main">{[time, corner, price].filter(Boolean).join(' ')}</p>
@@ -88,14 +99,14 @@ function CafeteriaMenu({ cafeteria }: { cafeteria: TCafeteria }) {
   );
 }
 
-function MealCard({ cafeterias }: { cafeterias: TCafeteria[] }) {
+export function MealCard({ cafeterias }: { cafeterias: TCafeteria[] }) {
   const [selectedId, setSelectedId] = useState<TCafeteria['id'] | null>(null);
   const selected = cafeterias.find(({ id }) => id === selectedId) ?? getDefaultCafeteria(cafeterias);
   if (!selected) return null;
   return (
     <section className="surface member-card is-wide">
       <h2>오늘의 학식</h2>
-      <div role="group" aria-label="식당 선택" className="mb-3 grid grid-cols-4 gap-1.5">
+      <div role="group" aria-label="식당 선택" className="mt-1.5 mb-2 grid grid-cols-4 gap-1.5">
         {cafeterias.map(({ id, name }) => (
           <button
             key={id}
@@ -116,23 +127,10 @@ function MealCard({ cafeterias }: { cafeterias: TCafeteria[] }) {
   );
 }
 
-export function CampusCards({ campus }: { campus: TCampusToday }) {
-  const { weather, readingRooms, cafeterias } = campus;
+export function AcademicEventCard({ event, now }: { event: TAcademicEvent; now: Date }) {
   return (
-    <>
-      {weather && <WeatherCard weather={weather} />}
-      {readingRooms.length > 0 && <ReadingRoomCard rooms={readingRooms} />}
-      <MealCard cafeterias={cafeterias} />
-    </>
-  );
-}
-
-/** 마감이 가까운 동아리 카드와 한 줄에 놓이고, 동아리가 없으면 한 줄을 다 쓴다. */
-export function AcademicEventCard({ event, now, isWide }: { event: TAcademicEvent; now: Date; isWide: boolean }) {
-  return (
-    <section className={`surface member-card ${isWide ? 'is-wide' : ''}`}>
-      <h2>다가오는 학사일정</h2>
-      <DdayBody name={event.title} badge={getDdayBadge(toDateKey(now), event.startsOn)} isWide={isWide} />
+    <section className="surface member-card">
+      <DdayBody title="학사일정" name={event.title} badge={getDdayBadge(toDateKey(now), event.startsOn)} />
     </section>
   );
 }

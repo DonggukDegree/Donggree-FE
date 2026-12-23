@@ -9,123 +9,180 @@ import type { TGetReportSummaryResult } from '@/types/report/TGetReportSummary';
 import { trackEvent } from '@/utils/analytics/analytics';
 
 interface IHomeCardProps {
-  title: string;
   to: string;
   card: THomeCard;
-  isWide?: boolean;
+  size?: '' | 'is-mini' | 'is-square' | 'is-wide';
   children: ReactNode;
 }
 
-function HomeCard({ title, to, card, isWide = false, children }: IHomeCardProps) {
+function HomeCard({ to, card, size = '', children }: IHomeCardProps) {
   return (
     <Link
       to={to}
       onClick={() => trackEvent('home_card_click', { home_card: card })}
-      className={`surface member-card ${isWide ? 'is-wide' : ''}`}
+      className={`surface member-card ${size}`}
     >
-      <h2>{title}</h2>
       {children}
     </Link>
   );
 }
 
-const AREA_LIMIT = 3;
+const RING_RADIUS = 42;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/** 달성률 고리. 가운데에 비율을 적는다. */
+function AchievementRing({ rate }: { rate: number }) {
+  const filled = Math.min(100, Math.max(0, rate)) / 100;
+  return (
+    <span className="relative m-auto block h-24 w-24">
+      <svg viewBox="0 0 96 96" aria-hidden="true" className="h-full w-full -rotate-90">
+        <circle cx="48" cy="48" r={RING_RADIUS} fill="none" strokeWidth="10" className="stroke-primary-60/18" />
+        <circle
+          cx="48"
+          cy="48"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={`${RING_LENGTH * filled} ${RING_LENGTH}`}
+          className={filled > 0 ? 'stroke-primary-60' : 'stroke-transparent'}
+        />
+      </svg>
+      <span className="member-card-big absolute inset-0 grid place-items-center">{rate}%</span>
+    </span>
+  );
+}
 
 /** summary가 없을 때: 불러오는 중이면 자리만, 성적표가 없으면 올리기 안내, 그 밖에는 리포트로 가는 문구. */
 export function GraduationCard({
   report,
   state,
+  isWide,
 }: {
   report?: TGetReportSummaryResult;
   state: 'loading' | 'needsTranscript' | 'unavailable' | 'ready';
+  isWide: boolean;
 }) {
-  if (state === 'needsTranscript') {
+  const size = isWide ? 'is-wide' : 'is-square';
+  if (state === 'needsTranscript' || !report) {
+    const text = {
+      needsTranscript: '성적표를 올리고 남은 학점을 확인하세요',
+      loading: '남은 학점을 세고 있어요',
+      unavailable: '학업 리포트에서 확인하세요',
+      ready: '',
+    }[state];
     return (
-      <HomeCard title="졸업까지" to="/upload" card="graduation" isWide>
-        <span className="member-card-main">성적표를 올리고 남은 학점을 확인하세요</span>
+      <HomeCard to={state === 'needsTranscript' ? '/upload' : '/graduation'} card="graduation" size={size}>
+        <h2>졸업까지</h2>
+        <span className="member-card-main my-auto">{text}</span>
       </HomeCard>
     );
   }
-  if (!report) {
-    return (
-      <HomeCard title="졸업까지" to="/graduation" card="graduation" isWide>
-        <span className="member-card-main">
-          {state === 'loading' ? '남은 학점을 세고 있어요' : '학업 리포트에서 확인하세요'}
-        </span>
-        <span className="member-card-sub">&nbsp;</span>
-      </HomeCard>
-    );
-  }
-  const { summary, areaOverviews } = report;
-  const areas = areaOverviews.filter((area) => area.remainingCredits > 0).slice(0, AREA_LIMIT);
-  const headline = summary.graduated
-    ? '졸업 요건을 채웠어요'
-    : summary.remainingCredits > 0
-      ? `${summary.remainingCredits}학점 남았어요`
-      : '확인할 요건이 남았어요';
+  const { graduated, remainingCredits, achievementRate } = report.summary;
   return (
-    <HomeCard title="졸업까지" to="/graduation" card="graduation" isWide>
-      <span className="member-card-row">
-        <span className="member-card-big">{headline}</span>
-        <span className="member-card-main text-primary-90">{summary.achievementRate}%</span>
+    <HomeCard to="/graduation" card="graduation" size={size}>
+      <h2>졸업까지</h2>
+      <AchievementRing rate={achievementRate} />
+      <span className="member-card-main text-center">
+        {graduated
+          ? '요건을 채웠어요'
+          : remainingCredits > 0
+            ? `${remainingCredits}학점 남았어요`
+            : '확인할 요건이 남았어요'}
       </span>
-      <span className="member-card-track block">
-        <span style={{ width: `${Math.min(100, Math.max(0, summary.achievementRate))}%` }} />
-      </span>
-      {areas.length > 0 && (
-        <span className="member-card-sub">
-          {areas.map((area) => `${area.courseTypeName} ${area.remainingCredits}학점`).join(', ')}
-        </span>
-      )}
     </HomeCard>
   );
 }
 
-/** 종강 또는 개강까지 남은 날. 이동할 화면이 없어 누를 수 없는 카드다. */
-export function SemesterCard({ title, date, badge }: { title: string; date: string; badge: string }) {
+/** 종강 또는 개강까지 남은 날. 이동할 화면이 없어 누를 수 없는 카드다. 날씨가 없으면 한 줄을 다 쓴다. */
+export function SemesterCard({
+  title,
+  date,
+  badge,
+  isWide,
+}: {
+  title: string;
+  date: string;
+  badge: string;
+  isWide: boolean;
+}) {
   return (
-    <section className="surface member-card is-wide">
+    <section className={`surface member-card ${isWide ? 'is-wide' : 'is-mini'}`}>
       <h2>{title}</h2>
-      <DdayBody name={date} badge={badge} isWide />
+      <span className="member-card-big text-primary-90">{badge}</span>
+      <span className="member-card-sub">{isWide ? date : date.replace(/ .요일$/, '')}</span>
     </section>
   );
 }
 
-const GAME_ICON_CLASS = 'mt-auto h-15.5 w-15.5 self-end';
+interface IGameCardProps {
+  text: string; // 오늘의 상태
+  isNew: boolean; // 오늘 할 것이 남았으면 주황 점을 붙인다.
+  isMini: boolean;
+}
 
-export function MysteryCard({ text }: { text: string }) {
+function GameCard({
+  name,
+  icon,
+  text,
+  isNew,
+  isMini,
+  ...link
+}: IGameCardProps & { name: string; icon: ReactNode; to: string; card: THomeCard }) {
+  if (isMini) {
+    return (
+      <HomeCard {...link} size="is-mini">
+        <span className="relative">
+          {icon}
+          {isNew && (
+            <span aria-hidden="true" className="absolute -top-0.5 -right-1.5 h-2.5 w-2.5 rounded-full bg-primary-60" />
+          )}
+        </span>
+        <span className="mt-1 text-[11px] font-medium whitespace-nowrap">{name}</span>
+        <span className="sr-only">{text}</span>
+      </HomeCard>
+    );
+  }
   return (
-    <HomeCard title="정각원의 비밀" to="/mystery" card="mystery">
-      <span className="member-card-main">{text}</span>
-      <MysteryGameIcon aria-hidden="true" className={GAME_ICON_CLASS} />
+    <HomeCard {...link}>
+      <h2>{name}</h2>
+      <span className="flex flex-1 items-center justify-between gap-2">
+        <span className="text-[14px] leading-4.5 font-semibold">{text}</span>
+        {icon}
+      </span>
     </HomeCard>
   );
 }
 
-export function FenceCard({ text }: { text: string }) {
+const GAME_ICON_CLASS = 'h-11 w-11 shrink-0';
+
+export function MysteryCard(props: IGameCardProps) {
+  const icon = <MysteryGameIcon aria-hidden="true" className={GAME_ICON_CLASS} />;
+  return <GameCard {...props} name="정각원의 비밀" icon={icon} to="/mystery" card="mystery" />;
+}
+
+export function FenceCard(props: IGameCardProps) {
+  const icon = <FenceGameIcon aria-hidden="true" className={GAME_ICON_CLASS} />;
+  return <GameCard {...props} name="울타리치기" icon={icon} to="/slitherlink" card="fence" />;
+}
+
+/** 제목 오른쪽에 남은 날, 아래에 이름 */
+export function DdayBody({ title, name, badge }: { title: string; name: string; badge: string }) {
   return (
-    <HomeCard title="울타리치기" to="/slitherlink" card="fence">
-      <span className="member-card-main">{text}</span>
-      <FenceGameIcon aria-hidden="true" className={GAME_ICON_CLASS} />
-    </HomeCard>
+    <>
+      <h2>
+        {title}
+        <span className="text-[15px] font-semibold text-primary-90">{badge}</span>
+      </h2>
+      <span className="my-auto line-clamp-2 text-[14px] leading-4.5 font-semibold">{name}</span>
+    </>
   );
 }
 
-/** 이름과 남은 날. 넓은 카드는 한 줄, 반쪽 카드는 남은 날을 아래에 둔다. */
-export function DdayBody({ name, badge, isWide }: { name: string; badge: string; isWide: boolean }) {
+export function ClubCard({ id, name, badge }: { id: number; name: string; badge: string }) {
   return (
-    <span className={isWide ? 'member-card-row' : 'flex flex-1 flex-col justify-between'}>
-      <span className={`member-card-main min-w-0 ${isWide ? 'truncate' : 'line-clamp-2'}`}>{name}</span>
-      <span className="member-card-big shrink-0 text-primary-90">{badge}</span>
-    </span>
-  );
-}
-
-/** 학사일정 카드와 한 줄에 놓이고, 학사일정이 없으면 한 줄을 다 쓴다. */
-export function ClubCard({ id, name, badge, isWide }: { id: number; name: string; badge: string; isWide: boolean }) {
-  return (
-    <HomeCard title="곧 마감하는 동아리" to={`/clubs/${id}`} card="club" isWide={isWide}>
-      <DdayBody name={name} badge={badge} isWide={isWide} />
+    <HomeCard to={`/clubs/${id}`} card="club">
+      <DdayBody title="마감 임박 동아리" name={name} badge={badge} />
     </HomeCard>
   );
 }
