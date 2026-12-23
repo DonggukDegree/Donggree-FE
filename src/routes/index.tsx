@@ -43,6 +43,8 @@ import {
   Graduation,
   MyPage,
   Mystery,
+  Notifications,
+  NotificationSettings,
   OnBoarding,
   Points,
   Profile,
@@ -143,8 +145,11 @@ export const router = createBrowserRouter([
                 path: 'points',
                 element: tracked(<Points />),
               },
+              // 알림 설정과 알림 목록은 새 디자인과 함께 공개한다.
+              ...(FEATURES.PWA ? [{ path: 'notifications', element: tracked(<NotificationSettings />) }] : []),
             ],
           },
+          ...(FEATURES.PWA ? [{ path: 'notifications', element: tracked(<Notifications />) }] : []),
           {
             path: 'curriculum',
             element: tracked(<Curriculum />),
@@ -168,7 +173,7 @@ export const router = createBrowserRouter([
           {
             element: <StudentRoute />,
             children: [
-              // 졸업 판정과 수강 로드맵은 성적표가 있어야 의미가 있으므로 리포트 게이트를 한 번 더 통과시킨다.
+              // 졸업 판정은 성적표가 있어야 의미가 있으므로 리포트 게이트를 한 번 더 통과시킨다.
               {
                 element: <ReportGate />,
                 children: [
@@ -176,9 +181,10 @@ export const router = createBrowserRouter([
                     path: 'graduation',
                     element: tracked(<Graduation />),
                   },
-                  ...(FEATURES.ROADMAP ? [{ path: 'roadmap', element: tracked(<Roadmap />) }] : []),
                 ],
               },
+              // 수강 로드맵은 신입생이 성적표 없이도 쓰므로 게이트를 거치지 않고, 성적표가 필요한지 화면에서 나눈다.
+              ...(FEATURES.ROADMAP ? [{ path: 'roadmap', element: tracked(<Roadmap />) }] : []),
               {
                 path: 'upload',
                 element: tracked(<UploadPage />),

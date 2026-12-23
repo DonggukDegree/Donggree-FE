@@ -66,7 +66,7 @@ function ActionButton({
       type="button"
       aria-pressed={isPressed}
       onClick={onClick}
-      className={`flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-button-s whitespace-nowrap ${className}`}
+      className={`flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full redesign:rounded-xl border text-button-s whitespace-nowrap ${className}`}
     >
       {icon}
       {label}

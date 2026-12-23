@@ -8,8 +8,10 @@ import { type DragEvent, useEffect, useRef, useState } from 'react';
 import RoadmapIcon from '@/assets/icons/roadmap.svg?react';
 import SparklesIcon from '@/assets/icons/sparkles.svg?react';
 import Button from '@/components/common/inputs/button';
+import PageIcon from '@/components/common/pageIcon';
 import CourseSheet from '@/components/roadmap/courseSheet';
 import CreditMeter from '@/components/roadmap/creditMeter';
+import { FreshmanDepartmentBar } from '@/components/roadmap/freshmanDepartment';
 import RequirementTray from '@/components/roadmap/requirementTray';
 import SemesterCard from '@/components/roadmap/semesterCard';
 import SemesterSheet from '@/components/roadmap/semesterSheet';
@@ -17,6 +19,7 @@ import useCarouselHeight from '@/hooks/roadmap/useCarouselHeight';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
 import useRoadmapRecommendations from '@/hooks/roadmap/useRoadmapRecommendations';
+import type { TDepartmentChoice } from '@/types/department';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
 import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
@@ -30,7 +33,12 @@ const EDGE_STEP = 14;
 
 const highlight = (text: string) => <b className="font-semibold text-primary-90">{text}</b>;
 
-export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
+interface IRoadmapBoardProps {
+  roadmap: TRoadmap;
+  onChangeDepartment: (choice: TDepartmentChoice) => void; // 신입생만 쓴다
+}
+
+export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBoardProps) {
   const editor = useRoadmapEditor(roadmap);
   const { plan, progress, goals, shortage, upcoming, evaluated } = editor;
   const { data: recommendations } = useRoadmapRecommendations();
@@ -123,15 +131,28 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
 
   return (
     <div className="mx-auto w-full max-w-336 px-4 pt-6 pb-16 break-keep max-lg:[overflow-anchor:none] text-coolgray-90 lg:px-8 lg:pt-14 lg:pb-24">
-      <div className="mb-7 flex flex-col items-center gap-4 lg:mb-12 lg:gap-6">
+      <div className="page-heading page-heading-below mb-7 flex flex-col items-center gap-4 lg:mb-12 lg:gap-6">
         <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
-        <h2 className="text-heading-4 lg:text-heading-2">나의 수강 로드맵</h2>
+        <h2 className="text-heading-4 lg:text-heading-2">
+          <PageIcon name="roadmap" />
+          나의 수강 로드맵
+        </h2>
       </div>
+
+      {roadmap.freshman && (
+        <FreshmanDepartmentBar
+          freshman={roadmap.freshman}
+          onChange={(choice) => {
+            editor.close();
+            onChangeDepartment(choice);
+          }}
+        />
+      )}
 
       <div className="lg:mb-7 lg:flex lg:items-end lg:justify-between lg:gap-8">
         <p
           aria-live="polite"
-          className="text-[22px] leading-7.5 font-medium tabular-nums max-lg:text-center lg:text-[26px] lg:leading-9"
+          className="text-[22px] leading-7.5 font-medium tabular-nums max-lg:text-center redesign:max-lg:mt-3 redesign:text-left lg:text-[26px] lg:leading-9"
         >
           <Headline progress={progress} />
         </p>
@@ -146,7 +167,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
             <button
               type="button"
               onClick={editor.reset}
-              className="min-h-12 cursor-pointer rounded-sm border border-coolgray-20 px-5 text-button-s only:flex-1"
+              className="min-h-12 cursor-pointer rounded-sm redesign:rounded-xl border border-coolgray-20 px-5 text-button-s only:flex-1"
             >
               초기화
             </button>
@@ -168,12 +189,12 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
       )}
 
       {/* 모바일은 아래 요건을 담는 동안에도 남은 학점이 보이도록 헤더 밑에 고정한다. */}
-      <div className="sticky top-14 z-10 -mx-4 mb-4 border-b border-coolgray-20 bg-white px-4 pt-3.5 pb-3 lg:static lg:mx-0 lg:mb-7 lg:border-0 lg:p-0">
+      <div className="sticky top-(--mobile-header,3.5rem) z-10 -mx-4 mb-4 border-b border-coolgray-20 bg-page px-4 pt-3.5 pb-3 lg:static lg:mx-0 lg:mb-7 lg:border-0 lg:p-0">
         {meter}
       </div>
 
       {evaluated.accuracyWarning && (
-        <p className="mb-4 text-body-s text-coolgray-60">
+        <p className="mb-4 text-body-s text-coolgray-60 redesign:text-coolgray-90">
           일부 복수전공, 부전공, 편입 요건은 아직 반영하지 못해요. 학과 기준도 함께 확인해 주세요.
         </p>
       )}
@@ -188,7 +209,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
           }}
           onDragLeave={() => setIsTrayOver(false)}
           onDrop={dropOnTray}
-          className={`rounded-lg border bg-white max-lg:order-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto lg:overscroll-contain ${
+          className={`rounded-lg redesign:rounded-3xl border bg-white max-lg:order-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto lg:overscroll-contain ${
             isTrayOver ? 'border-primary-90' : 'border-coolgray-20'
           }`}
         >
@@ -239,7 +260,7 @@ export default function RoadmapBoard({ roadmap }: { roadmap: TRoadmap }) {
                 <button
                   type="button"
                   onClick={() => addSemester(nextRegular)}
-                  className="min-h-28 w-full cursor-pointer rounded-lg border border-dashed border-coolgray-30 text-[15px] font-semibold text-coolgray-60 tabular-nums hover:border-primary-60 hover:text-primary-90"
+                  className="min-h-28 w-full cursor-pointer rounded-lg redesign:rounded-3xl border border-dashed border-coolgray-30 text-[15px] font-semibold text-coolgray-60 tabular-nums hover:border-primary-60 hover:text-primary-90"
                 >
                   + {semesterLabel(nextRegular)} 추가
                 </button>

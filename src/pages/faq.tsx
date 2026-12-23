@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import Messages from '@/assets/icons/messages.svg?react';
 import Loading from '@/components/common/feedback/loading';
+import PageIcon from '@/components/common/pageIcon';
 import FaqAccordionItem from '@/components/faq/faqAccordionItem';
 import FaqTagChips from '@/components/faq/faqTagChips';
 import useFaqs from '@/hooks/faq/useFaqs';
@@ -19,13 +20,16 @@ export default function Faq() {
   const [headerRef, headerInView] = useInView();
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] flex flex-col gap-8 lg:gap-12 px-6 lg:px-10 py-10 lg:py-20">
+    <div className="mx-auto w-full max-w-[1120px] flex flex-col gap-8 lg:gap-12 px-6 lg:px-10 py-10 lg:py-20 page-body">
       <div
         ref={headerRef}
-        className={`flex flex-col items-center gap-8 lg:gap-12 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+        className={`page-heading flex flex-col items-center gap-8 lg:gap-12 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
       >
         <Messages className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <h1 className="text-heading-4 lg:text-heading-2">자주 묻는 질문</h1>
+        <h1 className="text-heading-4 lg:text-heading-2">
+          <PageIcon name="faq" />
+          자주 묻는 질문
+        </h1>
       </div>
 
       <FaqTagChips selected={selectedTag} onSelect={setSelectedTag} />
@@ -38,17 +42,19 @@ export default function Faq() {
       )}
 
       {isError && (
-        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">
+        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">
           질문 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
         </p>
       )}
 
       {!isLoading && !isError && faqs && faqs.length === 0 && (
-        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60">아직 등록된 질문이 없어요.</p>
+        <p className="py-10 text-center text-body-s lg:text-body-m text-coolgray-60 redesign:text-coolgray-90">
+          아직 등록된 질문이 없어요.
+        </p>
       )}
 
       {!isLoading && !isError && faqs && faqs.length > 0 && (
-        <div className="w-full border-t border-coolgray-30">
+        <div className="surface faq-list w-full border-t border-coolgray-30">
           {faqs.map((faq) => (
             <FaqAccordionItem key={faq.id} faq={faq} />
           ))}

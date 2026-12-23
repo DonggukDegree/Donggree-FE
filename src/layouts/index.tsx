@@ -10,6 +10,7 @@
  * 화면 전체 로딩(Loading 'page')이 떠 있는 동안에는 푸터를 숨긴다. 로딩 때 보이던 푸터가 내용이 뜨며 밀려나면
  * 화면 밀림(CLS)으로 잡히므로 내용과 함께 나타나게 한다. 화면 안쪽 로딩에 걸리지 않도록 셸의 바로 아래만 본다.
  * 자리는 남기고 보이지만 않게 한다. 자리까지 없애면 푸터 글자로 미리 받던 글꼴이 늦어져 내용 표시가 0.3~0.5초 늦었다.
+ * 바텀바를 켜면 모바일에서 상단 헤더를 빼고 아래에 바텀바를 둔다. 푸터 링크는 마이페이지에 있어 소개 화면(홈)에서만 남긴다.
  * 동글맵은 헤더 아래 화면 전체가 지도라 폭 상한·푸터·페이지 스크롤을 모두 뺀다.
  */
 import { Suspense } from 'react';
@@ -18,33 +19,41 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import Loading from '@/components/common/feedback/loading';
 import ModalProvider from '@/components/common/overlays/modalProvider';
 import MysteryBackdrop from '@/components/mystery/mysteryBackdrop';
+import { FEATURES } from '@/constants/features';
+import useTheme from '@/hooks/useTheme';
+import BottomBar from '@/layouts/bottomBar';
 import Footer from '@/layouts/footer';
 import Header from '@/layouts/header';
+import { hasBottomBar } from '@/utils/nav/bottomNav';
 
 export default function Layout() {
   const { pathname } = useLocation();
+  useTheme(pathname);
   const isAdminPage = pathname.startsWith('/admin');
   // 장소 주소(/map/places/{id})도 같은 지도 화면이다.
   const isMapPage = pathname === '/map' || pathname.startsWith('/map/');
   const isMysteryPage = pathname === '/mystery';
+  const isBarMode = FEATURES.BOTTOM_BAR && hasBottomBar(pathname);
+  const isFooterHiddenOnMobile = isBarMode && pathname !== '/';
 
   return (
     <div
-      className={`w-full flex flex-col bg-white ${isMysteryPage ? 'mystery-layout' : ''} ${isMapPage ? 'h-dvh overflow-hidden' : 'min-h-dvh'}`}
+      className={`relative w-full flex flex-col bg-page ${isBarMode ? 'max-lg:[--mobile-header:0px]' : ''} ${isMysteryPage ? 'mystery-layout' : ''} ${isMapPage ? 'h-dvh overflow-hidden' : 'min-h-dvh'}`}
     >
       {isMysteryPage && <MysteryBackdrop />}
       {/* 셸. flex-1 + flex-col을 이어받아야 화면이 짧은 페이지(404 등)의 flex-1이 그대로 동작한다. */}
       <div
         className={`mx-auto w-full flex-1 flex flex-col [&:has(>[data-page-loading])>footer]:invisible ${
           isAdminPage || isMapPage ? 'max-w-none' : 'max-w-160 lg:max-w-none'
-        } ${isMapPage ? 'min-h-0' : ''} ${isMysteryPage ? 'mystery-layout-content' : ''}`}
+        } ${isMapPage ? 'min-h-0' : ''} ${isMysteryPage ? 'mystery-layout-content' : ''} ${isBarMode && !isMapPage ? 'max-lg:pb-26' : ''}`}
       >
-        <Header />
+        <Header className={isBarMode ? 'max-lg:hidden' : ''} />
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>
-        {!isMapPage && <Footer />}
+        {!isMapPage && <Footer className={isFooterHiddenOnMobile ? 'max-lg:hidden' : ''} />}
       </div>
+      {isBarMode && <BottomBar pathname={pathname} />}
       {/* 모달·토스트는 셸이 아니라 뷰포트 기준으로 떠야 하므로 셸 밖에 둔다. */}
       <ModalProvider />
       <ScrollRestoration />

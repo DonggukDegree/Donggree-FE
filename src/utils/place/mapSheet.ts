@@ -1,10 +1,13 @@
 /** [동글맵] 모바일 아래 시트(장소 목록·장소 정보 공용)의 단계(접힘·중간·펼침)와 손을 뗐을 때 머무를 단계 계산 */
 import type { TAnalyticsEvent } from '@/constants/analytics';
+import { FEATURES } from '@/constants/features';
 
 export type TMapSheetStage = 'peek' | 'half' | 'full';
 
-// 접힘은 손잡이(24px)와 버튼 줄(44px + 아래 여백 12px)까지만 보인다.
-export const MAP_SHEET_PEEK_PX = 80;
+// 모바일 바텀바가 가리는 높이(바 66px + 아래 여백 16px + 틈 2px).
+const BOTTOM_BAR_SPACE_PX = FEATURES.BOTTOM_BAR ? 84 : 0;
+// 접힘은 손잡이(24px)와 버튼 줄(44px + 아래 여백 12px)까지만 보인다. 바텀바가 있으면 그 위로 보이게 높인다.
+export const MAP_SHEET_PEEK_PX = 80 + BOTTOM_BAR_SPACE_PX;
 const HALF_RATIO = 0.42;
 const FULL_RATIO = 0.88;
 // 이보다 빠르게(px/ms) 튕기면 가까운 단계 대신 튕긴 방향의 다음 단계로 간다.

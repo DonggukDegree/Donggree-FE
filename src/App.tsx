@@ -5,11 +5,13 @@
  */
 import { RouterProvider } from 'react-router-dom';
 
+import usePushOpen from '@/hooks/notification/usePushOpen';
 import useAnalyticsIdentity from '@/hooks/useAnalyticsIdentity';
 import { router } from '@/routes';
 
 function App() {
   useAnalyticsIdentity();
+  usePushOpen();
   return <RouterProvider router={router} />;
 }
 

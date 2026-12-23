@@ -126,7 +126,10 @@ export default function ReportDialog<TReason extends string>({
               <h2 id={`${idPrefix}-confirm-title`} className="text-heading-6 text-coolgray-90">
                 {confirmTitle}
               </h2>
-              <p id={`${idPrefix}-confirm-description`} className="break-keep text-body-s text-coolgray-60">
+              <p
+                id={`${idPrefix}-confirm-description`}
+                className="break-keep text-body-s text-coolgray-60 redesign:text-coolgray-90"
+              >
                 신고 내용은 관리자가 확인해요. 사실과 다른{' '}
                 <strong className="text-alert">허위 신고는 서비스 이용 제한 등 제재</strong>를 받을 수 있어요.
               </p>

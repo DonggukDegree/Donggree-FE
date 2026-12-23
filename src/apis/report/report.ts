@@ -1,5 +1,7 @@
 import axiosInstance from '@/apis/axiosInstance';
 import type { TCourseType } from '@/types/course';
+import type { TDepartmentChoice } from '@/types/department';
+import type { TGetReportDepartmentsResponse } from '@/types/report/TGetReportDepartments';
 import type { TGetReportDetailResponse } from '@/types/report/TGetReportDetail';
 import type { TGetReportSummaryResponse } from '@/types/report/TGetReportSummary';
 import type { TGetUserReportsResponse } from '@/types/report/TGetUserReports';
@@ -27,6 +29,21 @@ export const getReportDetail = async (courseType: TCourseType) => {
 // 수강 이력 수동 추가. 성적표 없으면 404(TRANSCRIPT404_1), 허용되지 않은 성적 값은 400(TRANSCRIPT400_4).
 export const patchReportCourses = async (body: TPatchReportRequest) => {
   const { data } = await axiosInstance.patch<TPatchReportResponse>('/api/users/me/reports', body);
+  return data.result;
+};
+
+// 졸업 요건 기준으로 고를 수 있는 학과 조회. 성적표 없으면 404(TRANSCRIPT404_1).
+export const getReportDepartments = async () => {
+  const { data } = await axiosInstance.get<TGetReportDepartmentsResponse>('/api/users/me/reports/departments');
+  return data.result;
+};
+
+// 졸업 요건 기준 학과와 과정 변경. null이면 성적표의 원래 학과로 되돌린다. 고를 수 없는 학과는 400(TRANSCRIPT400_6).
+export const putReportDepartment = async (choice: TDepartmentChoice | null) => {
+  const { data } = await axiosInstance.put<TGetUserReportsResponse>(
+    '/api/users/me/reports/department',
+    choice ?? { departmentId: null, track: null },
+  );
   return data.result;
 };
 

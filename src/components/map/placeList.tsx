@@ -38,7 +38,7 @@ export default function PlaceList({ places, bookmarkOnly, onShowAll, onSelect }:
         )}
       </div>
       {places.length === 0 ? (
-        <p className="px-5 py-10 text-center text-body-s break-keep text-coolgray-60">
+        <p className="px-5 py-10 text-center text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90">
           {bookmarkOnly ? '장소 상세에서 북마크하면 여기에 모여요.' : '보여줄 장소가 없어요.'}
         </p>
       ) : (
@@ -68,7 +68,7 @@ export default function PlaceList({ places, bookmarkOnly, onShowAll, onSelect }:
                   ) : (
                     <span className="flex shrink-0 items-center gap-1 text-body-s">
                       <span className="font-semibold text-primary-60">★{formatAverageRating(place.averageRating)}</span>
-                      <span className="text-coolgray-60">
+                      <span className="text-coolgray-60 redesign:text-coolgray-90">
                         <span className="sr-only">리뷰 </span>({place.reviewCount})
                       </span>
                     </span>

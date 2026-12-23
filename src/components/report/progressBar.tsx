@@ -14,7 +14,7 @@ export default function ProgressBar({ progress, animate = true }: IProgressBarPr
   const clampedProgress = Math.round(Math.min(100, Math.max(0, progress)));
 
   return (
-    <div className="w-full bg-primary-30 rounded-full h-6 lg:h-5 relative overflow-hidden">
+    <div className="w-full bg-primary-30 rounded-full h-6 lg:h-5 redesign:h-2.5 relative overflow-hidden">
       <div
         className="h-full rounded-full"
         style={{

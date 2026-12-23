@@ -1,5 +1,5 @@
 /**
- * [수강 로드맵] 창 틀
+ * [수강 로드맵, 학업 정보] 창 틀
  * PC는 가운데 모달, 모바일은 아래에서 올라오는 시트. 배경 누르기와 Esc로 닫고, 열려 있는 동안 초점이 밖으로 나가지 않게 한다.
  */
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
@@ -11,7 +11,7 @@ interface IRoadmapSheetProps {
   children: ReactNode;
 }
 
-const FOCUSABLE = 'button:not(:disabled), input:not(:disabled)';
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), select:not(:disabled)';
 
 export default function RoadmapSheet({ title, onClose, footer, children }: IRoadmapSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);

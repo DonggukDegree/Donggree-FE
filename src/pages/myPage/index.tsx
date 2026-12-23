@@ -2,6 +2,7 @@
  * [마이페이지] 페이지 (/my-page)
  * 프로필 관리 · 내 학업 정보 관리로 가는 갈림길 화면이자 로그아웃 자리.
  * 전체 관리자와 교직원에게는 로그아웃 옆에 관리자 화면으로 가는 버튼을 함께 보여준다. 승인 대기 교직원이 누르면 이동 대신 안내만 띄운다.
+ * 새 디자인을 켜면 같은 동작을 카드 화면(MyPageHome)으로 보여준다.
  * 제목 아래 내 포인트 카드를 눌러 포인트 적립 내역(/my-page/points)으로 간다.
  */
 import { Link, useNavigate } from 'react-router-dom';
@@ -11,6 +12,9 @@ import Edit from '@/assets/icons/edit.svg?react';
 import Setting from '@/assets/icons/setting.svg?react';
 import User from '@/assets/icons/user.svg?react';
 import Button from '@/components/common/inputs/button';
+import MyPageHome from '@/components/myPage/myPageHome';
+import MyPageMenu from '@/components/myPage/myPageMenu';
+import { FEATURES } from '@/constants/features';
 import { STAFF_PENDING_MESSAGE } from '@/constants/memberType';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
 import useLogout from '@/hooks/auth/useLogout';
@@ -24,6 +28,14 @@ export default function MyPage() {
   const { data: pointSummary } = usePointSummary();
   const { access, isStaffPending } = useAdminAccess();
   const navigate = useNavigate();
+  const openAdmin = () => (isStaffPending ? toast.info(STAFF_PENDING_MESSAGE) : navigate('/admin'));
+  const hasAdminButton = access !== null || isStaffPending;
+
+  if (FEATURES.REDESIGN) {
+    return (
+      <MyPageHome onLogout={() => logout()} isLoggingOut={isPending} onAdmin={hasAdminButton ? openAdmin : undefined} />
+    );
+  }
 
   return (
     <div
@@ -67,18 +79,15 @@ export default function MyPage() {
           <p className="text-heading-6 lg:text-heading-3 text-coolgray-90">내 학업 정보 관리</p>
         </Link>
       </div>
+      <MyPageMenu />
       {/* 마이페이지 하단 중앙 로그아웃 버튼 (탈퇴하기 버튼과 동일한 양식) */}
       {/* 좁은 화면에서 두 버튼이 한 줄에 안 들어가면 관리자 화면 버튼이 로그아웃 아래로 내려간다. */}
       <div className="flex flex-wrap items-center justify-center gap-4">
         <Button variant="alert" className="w-40 max-w-full" onClick={() => logout()} disabled={isPending}>
           로그아웃
         </Button>
-        {(access !== null || isStaffPending) && (
-          <Button
-            variant="outlined"
-            className="w-40 max-w-full"
-            onClick={() => (isStaffPending ? toast.info(STAFF_PENDING_MESSAGE) : navigate('/admin'))}
-          >
+        {hasAdminButton && (
+          <Button variant="outlined" className="w-40 max-w-full" onClick={openAdmin}>
             관리자 화면 전환
           </Button>
         )}

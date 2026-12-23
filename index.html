@@ -62,6 +62,12 @@
     <script>
       (function () {
         if (location.pathname !== '/') return;
+        // 새 디자인을 켜면 로그인한 회원의 홈은 소개 화면이 아니라서 넣지 않는다.
+        try {
+          if ('%VITE_FEATURE_REDESIGN%' === 'true' && localStorage.getItem('hasSession')) return;
+        } catch (error) {
+          /* 저장소를 쓸 수 없으면 비회원으로 본다. */
+        }
         // 아래쪽을 보다가 새로고침·뒤로 가기로 온 경우에는 첫 화면이 잠깐 보였다가 튀므로 넣지 않는다(라우터가 저장한 스크롤 위치).
         try {
           var positions = JSON.parse(sessionStorage.getItem('react-router-scroll-positions') || '{}');

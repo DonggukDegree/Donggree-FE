@@ -365,7 +365,11 @@ function DonggleMapCanvas({ selectedId, isGuest }: IMapViewProps) {
 
   // isolate: 카카오 지도 내부 z-index가 전역 모달(로그인 유도 등) 위로 올라오지 않도록 지도 화면을 한 층으로 묶는다.
   return (
-    <div className="relative isolate min-h-0 w-full flex-1 overflow-hidden" inert={isLoginPromptOpen}>
+    <div
+      className="relative isolate min-h-0 w-full flex-1 overflow-hidden"
+      inert={isLoginPromptOpen}
+      data-hide-bottom-bar={isBrowsing ? undefined : true}
+    >
       <KakaoMap
         onCreate={setMap}
         center={CAMPUS_CENTER}

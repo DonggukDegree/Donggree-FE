@@ -5,11 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ProfileVerification from '@/components/myPage/profileVerification';
 
+const features = vi.hoisted(() => ({ REDESIGN: false }));
 const state = vi.hoisted(() => ({
   schoolEmailVerified: false,
   isPending: false,
 }));
 
+vi.mock('@/constants/features', () => ({ FEATURES: features }));
 vi.mock('@/hooks/user/useSchoolEmailVerification', () => ({
   default: () => ({ data: { schoolEmailVerified: state.schoolEmailVerified }, isPending: state.isPending }),
 }));
@@ -25,6 +27,7 @@ describe('프로필 인증 표시', () => {
   beforeEach(() => {
     state.schoolEmailVerified = false;
     state.isPending = false;
+    features.REDESIGN = false;
   });
 
   it('본인 인증 칩 아래에 학교 이메일 미완료 칩과 인증 버튼 표시', () => {
@@ -63,5 +66,16 @@ describe('프로필 인증 표시', () => {
   it('인증 상태 조회 중에는 인증 버튼 비활성화', () => {
     state.isPending = true;
     expect(render()).toMatch(/<button[^>]*disabled=""/);
+  });
+
+  it('새 디자인은 인증마다 한 줄에 상태나 인증 버튼을 표시', () => {
+    features.REDESIGN = true;
+    const html = render(true);
+    expect(html.match(/<li/g)).toHaveLength(2);
+    expect(html).toMatch(/본인 인증<span[^>]*>완료/);
+    expect(html).toMatch(/학교 이메일 인증<button[^>]*>인증하기/);
+    state.schoolEmailVerified = true;
+    expect(render()).toMatch(/본인 인증<span[^>]*>미완료.*학교 이메일 인증<span[^>]*>완료/);
+    expect(render()).not.toContain('<button');
   });
 });

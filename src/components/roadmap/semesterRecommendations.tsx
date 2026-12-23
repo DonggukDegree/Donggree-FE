@@ -32,7 +32,7 @@ export default function SemesterRecommendations({
   return (
     <section
       aria-label={`${number}학기 동글인들의 선택`}
-      className="relative rounded-lg border border-primary-60/35 bg-linear-to-br from-[#ffeed9] via-primary-30 to-[#fff1e6] p-4"
+      className="relative rounded-lg redesign:rounded-3xl border border-primary-60/35 bg-linear-to-br from-[#ffeed9] via-primary-30 to-[#fff1e6] redesign:in-data-[theme=dark]:from-primary-30 redesign:in-data-[theme=dark]:to-primary-30 p-4"
     >
       <h4 className="flex items-center gap-1.5 pr-7 text-lg leading-6.5 font-semibold text-primary-90">
         <SparklesIcon aria-hidden className="h-5.5 w-5.5 shrink-0" />
@@ -74,7 +74,7 @@ export default function SemesterRecommendations({
                   type="button"
                   aria-label={`${course.name}, 나도 담기`}
                   onClick={() => onAdd(course)}
-                  className="relative flex h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm bg-primary-60 px-2 text-xs font-semibold text-white after:absolute after:-inset-1.5 hover:opacity-90"
+                  className="relative flex h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm redesign:rounded-[12px] bg-primary-60 px-2 text-xs font-semibold text-white after:absolute after:-inset-1.5 hover:opacity-90"
                 >
                   <BasketIcon aria-hidden className="h-3.5 w-3.5 shrink-0" />
                   나도 담기

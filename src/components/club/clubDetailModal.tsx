@@ -166,7 +166,7 @@ function LinkChips({ links, clubId, area }: { links: TClubLink[]; clubId: number
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent('club_apply_link_click', { club_id: clubId, club_link_area: area })}
-          className="inline-flex items-center gap-1 rounded-full border border-coolgray-30 px-3 py-1 text-body-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
+          className="inline-flex items-center gap-1 rounded-full redesign:rounded-xl border border-coolgray-30 px-3 py-1 text-body-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
         >
           {link.label} ↗
         </a>
@@ -262,7 +262,9 @@ function ClubInfoTab({ club }: { club: TClubDetail }) {
       {isGuest && (
         <section className="flex flex-col gap-2">
           <h3 className="text-heading-6 text-coolgray-90">운영진</h3>
-          <p className="text-body-s text-coolgray-60">운영진 정보는 로그인하면 볼 수 있어요.</p>
+          <p className="text-body-s text-coolgray-60 redesign:text-coolgray-90">
+            운영진 정보는 로그인하면 볼 수 있어요.
+          </p>
         </section>
       )}
       {!isGuest && club.officers.length > 0 && (
@@ -483,7 +485,7 @@ export default function ClubDetailModal({ clubId, now, onClose }: IClubDetailMod
         role="dialog"
         aria-modal="true"
         aria-labelledby="club-detail-title"
-        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,white_1rem)] lg:overscroll-none lg:rounded-2xl"
+        className="relative max-h-[92dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-2xl bg-[linear-gradient(transparent_1rem,var(--background-color-white)_1rem)] lg:overscroll-none lg:rounded-2xl"
       >
         <button
           type="button"
