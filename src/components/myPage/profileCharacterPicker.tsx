@@ -3,6 +3,7 @@
  * 학생은 지금 성장 단계의 캐릭터 셋 중 하나를 고른다. 교직원과 외부인은 정해진 그림이라 버튼을 누를 수 없다.
  */
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import Button from '@/components/common/inputs/button';
 import MemberAvatar from '@/components/common/memberAvatar';
@@ -38,24 +39,28 @@ export default function ProfileCharacterPicker() {
       >
         {TITLE}
       </Button>
-      {isOpen && stage && (
-        <RoadmapSheet title={TITLE} onClose={close}>
-          <div className="grid grid-cols-3 gap-2" aria-busy={isPending}>
-            {PROFILE_CHARACTERS[stage].map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={selected === id}
-                onClick={() => choose(id)}
-                className="flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-transparent bg-coolgray-10 px-1 py-3 text-center text-body-s font-medium break-keep text-coolgray-90 aria-pressed:border-primary-60"
-              >
-                <MemberAvatar character={id} className="aspect-square h-auto w-full max-w-28" />
-                {label}
-              </button>
-            ))}
-          </div>
-        </RoadmapSheet>
-      )}
+      {/* 화면 등장 효과 안에 두면 바텀바에 가려지므로 밖에 띄운다. */}
+      {isOpen &&
+        stage &&
+        createPortal(
+          <RoadmapSheet title={TITLE} onClose={close}>
+            <div className="grid grid-cols-3 gap-2" aria-busy={isPending}>
+              {PROFILE_CHARACTERS[stage].map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selected === id}
+                  onClick={() => choose(id)}
+                  className="flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-transparent bg-coolgray-10 px-1 py-3 text-center text-body-s font-medium break-keep text-coolgray-90 aria-pressed:border-primary-60"
+                >
+                  <MemberAvatar character={id} className="aspect-square h-auto w-full max-w-28" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </RoadmapSheet>,
+          document.body,
+        )}
     </>
   );
 }
