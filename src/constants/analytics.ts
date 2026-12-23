@@ -207,7 +207,7 @@ export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'my_page'
 export type TNavArea = (typeof NAV_AREAS)[number];
 
 // home_card_click의 home_card. 새 홈에서 누른 카드 이름만 보낸다.
-export const HOME_CARDS = ['graduation', 'mystery', 'fence', 'club', 'escalator'] as const;
+export const HOME_CARDS = ['graduation', 'mystery', 'fence', 'club', 'escalator', 'meal'] as const;
 export type THomeCard = (typeof HOME_CARDS)[number];
 // 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
 export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;

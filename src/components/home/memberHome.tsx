@@ -6,10 +6,11 @@ import '@/components/home/memberHome.css';
 
 import { useEffect, useState } from 'react';
 
+import { AcademicEventCard, CampusCards } from '@/components/home/campusCards';
 import HomeCharacter from '@/components/home/homeCharacter';
 import IssueCard from '@/components/home/issueCard';
 import { ClubCard, FenceCard, GraduationCard, MysteryCard, SemesterCard } from '@/components/home/memberHomeCards';
-import { CampusExampleCards, ScheduleExampleCard, SHOWS_HOME_EXAMPLES } from '@/components/home/memberHomeExamples';
+import useCampusToday from '@/hooks/campus/useCampusToday';
 import { useClubs } from '@/hooks/club/useClubQueries';
 import useFenceStatistics from '@/hooks/fence/useFenceStatistics';
 import useDayTime from '@/hooks/home/useDayTime';
@@ -26,6 +27,7 @@ import { EMPTY_CLUB_FILTERS, getRecruitmentBadge } from '@/utils/club/club';
 import { getErrorStatus } from '@/utils/error';
 import { getCharacterLines, getCharacterStage } from '@/utils/home/homeCharacter';
 import { finishHomeShell } from '@/utils/home/homeShell';
+import { toDateKey } from '@/utils/home/semesterDday';
 
 const CLOSING_CLUBS: TClubListParams = {
   filters: { ...EMPTY_CLUB_FILTERS, recruitmentStatuses: ['OPEN'] },
@@ -54,6 +56,8 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   const reports = useUserReports(isStudent);
   const summary = useReportSummary(isStudent && reports.isSuccess);
   const needsTranscript = isStudent && reports.isError && getErrorStatus(reports.error) === 404;
+  const { data: campus } = useCampusToday();
+  const nextEvent = campus?.events.find((event) => event.startsOn >= toDateKey(now));
   const mystery = useMysteryToday();
   const { data: fence } = useFenceStatistics(mystery.memberId);
   const { clubs } = useClubs(CLOSING_CLUBS);
@@ -93,7 +97,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
           <IssueCard />
           {isStudent && <GraduationCard report={summary.data} state={graduationState} />}
           {semester && <SemesterCard {...semester} />}
-          {SHOWS_HOME_EXAMPLES && <CampusExampleCards />}
+          {campus && <CampusCards campus={campus} />}
           <MysteryCard text={status ? MYSTERY_TEXT[status] : '범인을 추리해 보세요'} />
           <FenceCard
             text={
@@ -102,13 +106,13 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
                 : '한 판 풀어 볼까요?'
             }
           />
-          {SHOWS_HOME_EXAMPLES && <ScheduleExampleCard isWide={!closingClub} />}
+          {nextEvent && <AcademicEventCard event={nextEvent} now={now} isWide={!closingClub} />}
           {closingClub && (
             <ClubCard
               id={closingClub.id}
               name={closingClub.name}
               badge={getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '')}
-              isWide={!SHOWS_HOME_EXAMPLES}
+              isWide={!nextEvent}
             />
           )}
         </div>
