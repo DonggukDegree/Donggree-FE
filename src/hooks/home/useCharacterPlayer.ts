@@ -47,7 +47,7 @@ export default function useCharacterPlayer({ plan, month, isReady: hasData, isAc
       step: isFirstVisit
         ? { kind: 'hello', scene: null }
         : isReady
-          ? getNextStep(waiting, getPlaylist(plan, saved ?? 0), true)
+          ? getNextStep(waiting, getPlaylist(plan, saved ?? 0), true, special)
           : waiting,
       reaction: null,
       playId: 0,
@@ -64,7 +64,8 @@ export default function useCharacterPlayer({ plan, month, isReady: hasData, isAc
 
   // 배열은 시간표가 같아도 렌더마다 새로 만들어지므로 내용으로 비교한다.
   const playlistKey = getPlaylist({ slot, isAsleep, special, scenes }, saved ?? 0).join(',');
-  const isPlaying = isActive && (!hasImage || loadedId === playId);
+  // 첫 장면을 기다리던 중이면 기본 동작 그림을 다 받지 않았어도 정보가 오는 대로 넘어간다.
+  const isPlaying = isActive && (!hasImage || loadedId === playId || (isWaiting(step) && isReady));
 
   useEffect(() => {
     if (!isPlaying || reaction) return;
@@ -74,7 +75,7 @@ export default function useCharacterPlayer({ plan, month, isReady: hasData, isAc
     const startedAt = performance.now();
     let timer = 0;
     const advance = () => {
-      const next = getNextStep(step, playlist, isReady);
+      const next = getNextStep(step, playlist, isReady, special);
       if (next === step) {
         timer = window.setTimeout(advance, getStepMs(step, special));
         return;
@@ -117,5 +118,15 @@ export default function useCharacterPlayer({ plan, month, isReady: hasData, isAc
     setState((state) => ({ ...state, reaction: next, playId: state.playId + 1 }));
   };
 
-  return { step, reaction, playId, motion: reaction ?? getStepMotion(step), touch, onLoaded: setLoadedId };
+  const playlist = playlistKey.split(',') as ReturnType<typeof getPlaylist>[number][];
+  return {
+    step,
+    reaction,
+    playId,
+    motion: reaction ?? getStepMotion(step),
+    nextMotion: reaction ? getStepMotion(step) : getStepMotion(getNextStep(step, playlist, isReady, special)),
+    isWaiting: !reaction && isWaiting(step),
+    touch,
+    onLoaded: setLoadedId,
+  };
 }

@@ -1,6 +1,7 @@
 /**
  * [새 홈] 캐릭터 장면을 이어 재생하는 순서
- * 인사(시간대 첫 방문만) > 특이 장면 > 숨 고르기 > 시간표 장면 > 숨 고르기 > ... > 다시 특이 장면
+ * 인사(시간대 첫 방문만) > 특이 장면 > 숨 고르기(기본 동작 한 번) > 시간표 장면을 차례로 > 다시 특이 장면
+ * 특이 장면이 없으면 시간표를 한 바퀴 돈 뒤에 숨을 고른다.
  */
 import { getMotionMs, type TMotion, type TReaction } from '@/constants/characterMotions';
 import type { ICharacterPlan, TPlanScene } from '@/utils/home/characterPlan';
@@ -29,13 +30,17 @@ export const getStepMs = (step: IPlayerStep, special: TPlanScene | null) => {
   return Math.ceil((step.scene === special ? SPECIAL_MIN_MS : SCENE_MIN_MS) / motionMs) * motionMs;
 };
 
-export const getNextStep = (step: IPlayerStep, playlist: readonly TPlanScene[], isReady: boolean): IPlayerStep => {
+export const getNextStep = (
+  step: IPlayerStep,
+  playlist: readonly TPlanScene[],
+  isReady: boolean,
+  special: TPlanScene | null,
+): IPlayerStep => {
   // 날씨처럼 아직 받는 정보가 있으면 기본 동작으로 기다린다.
   if (!isReady) return { kind: 'rest', scene: step.scene };
-  if (step.kind === 'scene') {
-    // 장면이 하나뿐이면(자는 시간) 쉬지 않고 이어 간다.
-    return playlist.length === 1 && playlist[0] === step.scene ? step : { kind: 'rest', scene: step.scene };
-  }
+  // 장면이 하나뿐이면(자는 시간) 쉬지 않고 이어 간다.
+  if (step.kind === 'scene' && playlist.length === 1 && playlist[0] === step.scene) return step;
+  if (step.kind === 'scene' && step.scene === (special ?? playlist.at(-1))) return { kind: 'rest', scene: step.scene };
   const index = step.scene ? playlist.indexOf(step.scene) : -1;
   return { kind: 'scene', scene: playlist[(index + 1) % playlist.length] ?? null };
 };

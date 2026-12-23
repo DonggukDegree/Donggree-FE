@@ -51,7 +51,7 @@ export default function HomeCharacter({
     };
   }, []);
 
-  const { step, reaction, playId, motion, touch, onLoaded } = useCharacterPlayer({
+  const { step, reaction, playId, motion, nextMotion, isWaiting, touch, onLoaded } = useCharacterPlayer({
     plan,
     month,
     isReady,
@@ -100,7 +100,13 @@ export default function HomeCharacter({
       </span>
       {HAS_IMAGE && (
         <span className="member-character-frame">
-          <CharacterMotion motion={motion} playId={playId} onLoaded={onLoaded} />
+          <CharacterMotion
+            motion={motion}
+            nextMotion={nextMotion}
+            isWaiting={isWaiting}
+            playId={playId}
+            onLoaded={onLoaded}
+          />
         </span>
       )}
     </button>

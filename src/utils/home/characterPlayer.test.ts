@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { REACTION_MS, SCENE_MS } from '@/constants/characterMotions';
+import { isSeamless, REACTION_MS, SCENE_MS } from '@/constants/characterMotions';
 import { getCharacterPlan, type ICharacterPlan, type TPlanScene } from '@/utils/home/characterPlan';
 import {
   addTouch,
@@ -18,11 +18,11 @@ const planWith = (special: TPlanScene | null, scenes: TPlanScene[]): ICharacterP
   special,
   scenes,
 });
-const play = (first: IPlayerStep, playlist: readonly TPlanScene[], count: number) => {
+const play = (first: IPlayerStep, playlist: readonly TPlanScene[], special: TPlanScene | null, count: number) => {
   const motions = [getStepMotion(first)];
   let step = first;
   for (let i = 1; i < count; i += 1) {
-    step = getNextStep(step, playlist, true);
+    step = getNextStep(step, playlist, true, special);
     motions.push(getStepMotion(step));
   }
   return motions;
@@ -31,16 +31,37 @@ const play = (first: IPlayerStep, playlist: readonly TPlanScene[], count: number
 describe('캐릭터 재생 순서', () => {
   it('인사 뒤 특이 장면, 시간표 순서로 이어지고 끝나면 특이 장면부터 되풀이한다', () => {
     const playlist = getPlaylist(planWith('rain', ['study', 'laptop']), 0);
-    expect(play({ kind: 'hello', scene: null }, playlist, 8)).toEqual([
+    expect(play({ kind: 'hello', scene: null }, playlist, 'rain', 7)).toEqual([
       'hello',
       'rain',
       'idle',
       'study',
+      'laptop',
+      'rain',
       'idle',
+    ]);
+  });
+
+  it('특이 장면이 없으면 시간표를 한 바퀴 돈 뒤에 한 번 숨을 고른다', () => {
+    const playlist = getPlaylist(planWith(null, ['study', 'laptop']), 0);
+    expect(play({ kind: 'hello', scene: null }, playlist, null, 6)).toEqual([
+      'hello',
+      'study',
       'laptop',
       'idle',
-      'rain',
+      'study',
+      'laptop',
     ]);
+  });
+
+  it('자세가 이어지는 모션만 그대로 바꾼다', () => {
+    expect(isSeamless('hello', 'idle')).toBe(true);
+    expect(isSeamless('study', 'study-hello')).toBe(true);
+    expect(isSeamless('cap-toss', 'graduation')).toBe(true);
+    expect(isSeamless('hello', 'rain')).toBe(false);
+    expect(isSeamless('rain', 'idle')).toBe(false);
+    expect(isSeamless('study', 'jump')).toBe(false);
+    expect(isSeamless('cap-toss', 'idle')).toBe(false);
   });
 
   it('같은 시간대에 다시 오면 특이 장면 뒤에 못 본 장면부터 잇는다', () => {
@@ -50,12 +71,12 @@ describe('캐릭터 재생 순서', () => {
 
   it('장면이 하나면 쉬지 않고, 정보를 받는 중이면 기본 동작으로 기다린다', () => {
     const sleeping: IPlayerStep = { kind: 'scene', scene: 'sleep' };
-    expect(getNextStep(sleeping, ['sleep'], true)).toBe(sleeping);
-    expect(getNextStep({ kind: 'hello', scene: null }, ['study'], false).kind).toBe('rest');
+    expect(getNextStep(sleeping, ['sleep'], true, null)).toBe(sleeping);
+    expect(getNextStep({ kind: 'hello', scene: null }, ['study'], false, null).kind).toBe('rest');
   });
 
   it('보던 장면이 시간표에서 빠지면 처음부터 잇는다', () =>
-    expect(getNextStep({ kind: 'rest', scene: 'rain' }, ['eat', 'full'], true).scene).toBe('eat'));
+    expect(getNextStep({ kind: 'rest', scene: 'rain' }, ['eat', 'full'], true, null).scene).toBe('eat'));
 
   it('특이 장면은 6초, 시간표 장면은 12초를 채울 때까지 동작을 온전히 반복한다', () => {
     expect(getStepMs({ kind: 'scene', scene: 'rain' }, 'rain')).toBe(7200);

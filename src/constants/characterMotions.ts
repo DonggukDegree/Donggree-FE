@@ -58,3 +58,27 @@ export const getMotionMs = (motion: TMotion) => ({ ...SCENE_MS, ...REACTION_MS }
 
 /** 위로 튀거나 넓게 움직여 사방에 여백을 더한 그림(다른 그림은 520px, 이 그림은 720px) */
 export const WIDE_MOTIONS: readonly TMotion[] = ['lantern-walk', 'rain', 'cap-toss'];
+
+/** 다른 장면의 자세에서 시작하는 반응. 그 장면에서는 바로 이어진다. */
+const START_SCENES: Partial<Record<TMotion, TMotion>> = {
+  'study-hello': 'study',
+  'eat-share': 'eat',
+  'meditate-peek': 'meditate',
+  'phone-hide': 'shortform',
+  'wake': 'sleep',
+  'cap-toss': 'graduation',
+};
+// 기본 자세에서 시작해 기본 자세로 끝나는 장면
+const NEUTRAL_SCENES: readonly TMotion[] = ['idle', 'wind', 'prostration', 'idea'];
+
+const isReaction = (motion: TMotion) => motion in REACTION_MS;
+
+/** 앞 그림의 끝과 새 그림의 시작 자세가 같아 그대로 바꿔도 되는지. 아니면 폴짝 뛰면서 바꾼다. */
+export const isSeamless = (from: TMotion, to: TMotion) => {
+  if (from === to || START_SCENES[to] === from || (from === 'cap-toss' && to === 'graduation')) return true;
+  if (START_SCENES[to] || !(isReaction(to) || NEUTRAL_SCENES.includes(to))) return false;
+  // 반응은 앞 동작을 끊고 나오므로 자세가 거의 그대로인 기본 동작에서만 바로 잇는다.
+  return (
+    from === 'idle' || (!isReaction(to) && from !== 'cap-toss' && (isReaction(from) || NEUTRAL_SCENES.includes(from)))
+  );
+};
