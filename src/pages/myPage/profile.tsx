@@ -315,7 +315,7 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
 
 // 내 성장 단계 프로필 이미지. 사진을 올리지 않고 이수 학기에 따라 바뀐다.
 function MyAvatar() {
-  return <MemberAvatar stage={useGrowthStage()} className="h-20 w-20 lg:h-30 lg:w-30" />;
+  return <MemberAvatar stage={useGrowthStage()} className="h-24 w-24 lg:h-40 lg:w-40" />;
 }
 
 // 교직원·외부인의 회원 유형 상태. 교직원은 관리자 승인 여부를 함께 보여준다.

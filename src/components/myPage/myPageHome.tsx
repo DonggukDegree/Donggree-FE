@@ -60,7 +60,7 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-4">
         <div className="flex flex-col gap-3 lg:gap-4">
           <Link to="/my-page/profile" className="surface flex items-center gap-4 p-5">
-            <MemberAvatar stage={stage} className="h-14 w-14" />
+            <MemberAvatar stage={stage} className="h-16 w-16" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-heading-5 text-coolgray-90">{user?.nickname ?? '-'}</span>
               <span className="text-body-s text-coolgray-60">{user ? MEMBER_TYPE_LABELS[user.memberType] : ''}</span>

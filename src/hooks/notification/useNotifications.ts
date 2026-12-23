@@ -1,7 +1,8 @@
-/** [알림] 받은 알림 목록과 읽음. 누르자마자 읽음으로 바꾸고 서버 저장에 실패하면 목록을 다시 받아 맞춘다. */
+/** [알림] 받은 알림 목록과 읽음. 목록을 보면 모두 읽음으로 바꾸고 서버 저장에 실패하면 목록을 다시 받아 맞춘다. */
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 
-import { getNotifications, postAllNotificationsRead, postNotificationRead } from '@/apis/notification/notification';
+import { getNotifications, postAllNotificationsRead } from '@/apis/notification/notification';
 import { FEATURES } from '@/constants/features';
 import { QUERY_KEYS } from '@/constants/querykeys/queryKeys';
 import usePublicViewer from '@/hooks/auth/usePublicViewer';
@@ -17,23 +18,26 @@ export function useNotifications() {
   });
 }
 
-/** id를 주면 한 건, null이면 모두 읽음 */
-export function useReadNotification() {
+/** 알림 목록을 보고 있으면 받은 알림을 모두 읽음으로 바꾼다. */
+export function useReadAllNotifications(notifications: TNotification[] | undefined) {
   const queryClient = useQueryClient();
   const queryKey = QUERY_KEYS.GET_NOTIFICATIONS;
-  const { mutate } = useCoreMutation(
-    (id: number | null) => (id === null ? postAllNotificationsRead() : postNotificationRead(id)),
-    {
-      onMutate: async (id) => {
-        await queryClient.cancelQueries({ queryKey });
-        queryClient.setQueryData<TNotification[]>(queryKey, (items) =>
-          items?.map((item) => (id === null || item.id === id ? { ...item, read: true } : item)),
-        );
-      },
-      // 읽음 표시는 보조 기능이라 실패해도 토스트로 방해하지 않는다.
-      onError: () => undefined,
-      onSettled: () => void queryClient.invalidateQueries({ queryKey }),
+  const { mutate } = useCoreMutation(postAllNotificationsRead, {
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData<TNotification[]>(queryKey, (items) => items?.map((item) => ({ ...item, read: true })));
     },
-  );
-  return mutate;
+    // 읽음 표시는 보조 기능이라 실패해도 토스트로 방해하지 않는다.
+    onError: () => undefined,
+    onSettled: () => void queryClient.invalidateQueries({ queryKey }),
+  });
+
+  const newestUnreadId = Math.max(0, ...(notifications ?? []).filter((item) => !item.read).map((item) => item.id));
+  // 저장에 실패해 읽지 않음으로 돌아와도 같은 알림으로 요청을 되풀이하지 않는다.
+  const requestedId = useRef(0);
+  useEffect(() => {
+    if (newestUnreadId <= requestedId.current) return;
+    requestedId.current = newestUnreadId;
+    mutate(undefined);
+  }, [newestUnreadId, mutate]);
 }

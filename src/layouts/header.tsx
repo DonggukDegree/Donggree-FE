@@ -286,9 +286,9 @@ function HeaderActions() {
         title="마이페이지"
         aria-label="마이페이지"
         onClick={() => trackNav('my_page', 'top')}
-        className="ml-1.5 rounded-full ring-2 ring-transparent transition-shadow hover:ring-primary-60"
+        className="ml-1 transition-transform hover:scale-105"
       >
-        <MemberAvatar stage={stage} className="h-9 w-9" />
+        <MemberAvatar stage={stage} className="h-10 w-10" />
       </Link>
     </div>
   );

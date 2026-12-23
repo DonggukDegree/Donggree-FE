@@ -30,7 +30,7 @@
   --background-color-coolgray-30: #c6ccd5;
   --background-color-coolgray-90: #20252d;
   --progress-fill: linear-gradient(90deg, #ffa551, #ff8b26);
-  --progress-done: linear-gradient(90deg, #b5efc8, #86dfa5);
+  --progress-done: #45b26f;
 
   /* 글자: 큰 제목만 600, 나머지는 그보다 가볍게 */
   --font-weight-bold: 600;
@@ -81,7 +81,7 @@
   --color-success: #9db0ff;
   --color-overlay: #080a16cc;
   --progress-fill: linear-gradient(90deg, #f0862a, #ffa24a);
-  --progress-done: linear-gradient(90deg, #7fdca0, #a9efc0);
+  --progress-done: #4fb87a;
   --color-chip-green: #7fd39a;
   --color-chip-red: #ff9b9b;
   --color-chip-blue: #8fb2ff;

@@ -220,10 +220,14 @@
     max-width: 1080px;
     margin: 0 auto;
   }
-  .member-character {
+  /* 캐릭터를 헤더 아래 화면의 가운데 높이에 두고, 카드를 내려도 그 자리에 남긴다. 위쪽 여백(56px)만큼 올려 헤더 바로 밑에서 시작한다. */
+  .member-character-slot {
     position: sticky;
-    top: 112px;
-    margin-top: 40px;
+    top: 64px;
+    display: flex;
+    align-items: center;
+    height: calc(100dvh - 64px);
+    margin-top: -56px;
   }
   .member-cards {
     gap: 16px;

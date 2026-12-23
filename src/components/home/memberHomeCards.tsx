@@ -86,10 +86,7 @@ export function SemesterCard({ title, date, badge }: { title: string; date: stri
   return (
     <section className="surface member-card is-wide">
       <h2>{title}</h2>
-      <div className="member-card-row">
-        <span className="member-card-main">{date}</span>
-        <span className="member-card-big text-primary-90">{badge}</span>
-      </div>
+      <DdayBody name={date} badge={badge} isWide />
     </section>
   );
 }
@@ -114,13 +111,21 @@ export function FenceCard({ text }: { text: string }) {
   );
 }
 
-export function ClubCard({ id, name, badge }: { id: number; name: string; badge: string }) {
+/** 이름과 남은 날. 넓은 카드는 한 줄, 반쪽 카드는 남은 날을 아래에 둔다. */
+export function DdayBody({ name, badge, isWide }: { name: string; badge: string; isWide: boolean }) {
   return (
-    <HomeCard title="곧 마감하는 동아리" to={`/clubs/${id}`} card="club" isWide>
-      <span className="member-card-row">
-        <span className="member-card-main min-w-0 truncate">{name}</span>
-        <span className="member-card-main shrink-0 text-primary-90">{badge}</span>
-      </span>
+    <span className={isWide ? 'member-card-row' : 'flex flex-1 flex-col justify-between'}>
+      <span className={`member-card-main min-w-0 ${isWide ? 'truncate' : 'line-clamp-2'}`}>{name}</span>
+      <span className="member-card-big shrink-0 text-primary-90">{badge}</span>
+    </span>
+  );
+}
+
+/** 학사일정 카드와 한 줄에 놓이고, 학사일정이 없으면 한 줄을 다 쓴다. */
+export function ClubCard({ id, name, badge, isWide }: { id: number; name: string; badge: string; isWide: boolean }) {
+  return (
+    <HomeCard title="곧 마감하는 동아리" to={`/clubs/${id}`} card="club" isWide={isWide}>
+      <DdayBody name={name} badge={badge} isWide={isWide} />
     </HomeCard>
   );
 }

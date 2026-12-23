@@ -79,7 +79,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
       <div className="member-sky" aria-hidden="true" />
       <h1 className="sr-only">홈</h1>
       <div className="member-home-content">
-        <div className="mb-13 min-h-70 lg:contents">
+        <div className="member-character-slot max-lg:mb-13 max-lg:min-h-70">
           {isStageReady && (
             <HomeCharacter
               stage={getCharacterStage(isStudent, reports.data?.meta.completedSemesters)}
@@ -100,12 +100,13 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
                 : '한 판 풀어 볼까요?'
             }
           />
-          {SHOWS_HOME_EXAMPLES && <ScheduleExampleCard />}
+          {SHOWS_HOME_EXAMPLES && <ScheduleExampleCard isWide={!closingClub} />}
           {closingClub && (
             <ClubCard
               id={closingClub.id}
               name={closingClub.name}
               badge={getRecruitmentBadge(closingClub.recruitment, now).replace('마감 ', '')}
+              isWide={!SHOWS_HOME_EXAMPLES}
             />
           )}
         </div>

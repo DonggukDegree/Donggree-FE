@@ -4,6 +4,8 @@
  */
 import type { ReactNode } from 'react';
 
+import { DdayBody } from '@/components/home/memberHomeCards';
+
 export const SHOWS_HOME_EXAMPLES = import.meta.env.VITE_HOME_EXAMPLE === 'true';
 
 function ExampleCard({ title, isWide = false, children }: { title: string; isWide?: boolean; children: ReactNode }) {
@@ -56,13 +58,10 @@ export function CampusExampleCards() {
   );
 }
 
-export function ScheduleExampleCard() {
+export function ScheduleExampleCard({ isWide }: { isWide: boolean }) {
   return (
-    <ExampleCard title="다가오는 학사일정" isWide>
-      <div className="member-card-row">
-        <span className="member-card-main">1학기 수강신청</span>
-        <span className="member-card-big text-primary-90">D-12</span>
-      </div>
+    <ExampleCard title="다가오는 학사일정" isWide={isWide}>
+      <DdayBody name="1학기 수강신청" badge="D-12" isWide={isWide} />
     </ExampleCard>
   );
 }
