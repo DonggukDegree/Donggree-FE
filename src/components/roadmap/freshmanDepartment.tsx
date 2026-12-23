@@ -62,13 +62,13 @@ export function FreshmanDepartmentStart({ onSelect }: IFreshmanDepartmentStartPr
         </Button>
       )}
       <p className="text-center text-body-s text-coolgray-60">
-        이미 성적이 있다면{' '}
+        이미 PDF가 있다면{' '}
         <button
           type="button"
           onClick={() => navigate('/upload')}
           className="min-h-10 cursor-pointer font-semibold underline underline-offset-3"
         >
-          성적표 PDF 올리기
+          업로드 하러 가기
         </button>
       </p>
     </div>
