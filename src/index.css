@@ -3,16 +3,16 @@
 
 @theme {
   /* Primary */
-  --color-primary-30: #fffaf2;
-  --color-primary-60: #ff952b;
-  --color-primary-90: #ff7124;
+  --color-primary-30: #fff3e8;
+  --color-primary-60: #ff8b26;
+  --color-primary-90: #ec6608;
 
   /* Coolgray */
-  --color-coolgray-10: #f2f4f8;
-  --color-coolgray-20: #d9d9d9;
-  --color-coolgray-30: #c1c7cd;
-  --color-coolgray-60: #697077;
-  --color-coolgray-90: #21272a;
+  --color-coolgray-10: #f4f6f9;
+  --color-coolgray-20: #e5e8ed;
+  --color-coolgray-30: #c6ccd5;
+  --color-coolgray-60: #6b7482;
+  --color-coolgray-90: #3b414d;
 
   /* Chip */
   --color-chip-green: #519c66;
@@ -33,19 +33,30 @@
 
   /* Default */
   --color-white: #ffffff;
-  --color-alert: #f14c2e;
+  --color-alert: #e5503a;
   --color-success: #0c1d7c;
   --color-overlay: #121619bf;
 
   /* 배경 전용 색. 글자색과 이름이 같아도 다크 모드에서 배경만 따로 바꾸기 위해 나눈다(값은 redesign.css). */
   --background-color-page: #ffffff;
   --background-color-white: #ffffff;
-  --background-color-primary-30: #fffaf2;
-  --background-color-primary-60: #ff952b;
-  --background-color-coolgray-10: #f2f4f8;
-  --background-color-coolgray-20: #d9d9d9;
-  --background-color-coolgray-30: #c1c7cd;
-  --background-color-coolgray-90: #21272a;
+  --background-color-primary-30: #fff3e8;
+  --background-color-primary-60: #ff8b26;
+  --background-color-coolgray-10: #f4f6f9;
+  --background-color-coolgray-20: #e5e8ed;
+  --background-color-coolgray-30: #c6ccd5;
+  --background-color-coolgray-90: #20252d;
+
+  /* 모서리 */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  /* 글자 굵기 */
+  --font-weight-bold: 600;
+  --font-weight-semibold: 500;
 
   /* Font Family */
   --font-pretendard:
@@ -57,6 +68,54 @@
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-float: float 2s ease-in-out infinite;
   --animate-heart-pop: heart-pop 0.45s ease-out both;
+}
+
+/* 화면 구성과 무관하게 첫 HTML부터 같은 토큰을 적용한다. */
+:root {
+  --surface-border: #edf0f4;
+  --surface-shadow: 0 2px 14px #1c26380d;
+  --progress-fill: linear-gradient(90deg, #ffa551, #ff8b26);
+  --progress-done: #7d9df0;
+
+  --heading-1-size: 34px;
+  --heading-1-weight: 600;
+  --heading-1-line: 44px;
+  --heading-2-size: 28px;
+  --heading-2-weight: 600;
+  --heading-2-line: 38px;
+  --heading-3-size: 22px;
+  --heading-3-weight: 600;
+  --heading-3-line: 30px;
+  --heading-4-size: 22px;
+  --heading-4-weight: 600;
+  --heading-4-line: 30px;
+  --heading-5-size: 18px;
+  --heading-5-weight: 600;
+  --heading-5-line: 26px;
+  --heading-6-size: 15px;
+  --heading-6-weight: 500;
+  --heading-6-line: 22px;
+  --button-s-size: 14px;
+  --button-s-weight: 500;
+  --button-s-line: 14px;
+  --button-m-size: 15px;
+  --button-m-weight: 500;
+  --button-m-line: 16px;
+  --button-l-size: 18px;
+  --button-l-weight: 500;
+  --button-l-line: 18px;
+  --body-xs-size: 12px;
+  --body-xs-weight: 450;
+  --body-xs-line: 16px;
+  --body-s-size: 14px;
+  --body-s-weight: 400;
+  --body-s-line: 20px;
+  --body-m-size: 16px;
+  --body-m-weight: 400;
+  --body-m-line: 24px;
+  --body-l-size: 16px;
+  --body-l-weight: 400;
+  --body-l-line: 26px;
 }
 
 @keyframes fade-in-up {
@@ -110,90 +169,88 @@
  * @layer utilities가 아니라 @utility로 정의한다. Tailwind v4에서 @layer utilities에 손으로 적은
  * 클래스는 그냥 통과되는 CSS라 lg:·hover: 같은 변형이 생성되지 않고, 생성된 코어 유틸보다
  * 뒤에 놓여 미디어쿼리와 무관하게 항상 이겨 버린다. @utility로 등록해야 반응형 크기를 줄 수 있다.
- * 선언값은 그대로이므로 기존 화면의 렌더 결과는 달라지지 않는다.
- * 크기와 굵기 변수는 새 디자인(redesign.css)에서만 채우고, 비어 있으면 적힌 값을 쓴다.
  */
 
 /* Heading */
 @utility text-heading-1 {
-  font-size: var(--heading-1-size, 40px);
-  font-weight: var(--heading-1-weight, 700);
-  line-height: var(--heading-1-line, 48px);
+  font-size: var(--heading-1-size);
+  font-weight: var(--heading-1-weight);
+  line-height: var(--heading-1-line);
 }
 
 @utility text-heading-2 {
-  font-size: var(--heading-2-size, 32px);
-  font-weight: var(--heading-2-weight, 700);
-  line-height: var(--heading-2-line, 40px);
+  font-size: var(--heading-2-size);
+  font-weight: var(--heading-2-weight);
+  line-height: var(--heading-2-line);
 }
 
 @utility text-heading-3 {
-  font-size: var(--heading-3-size, 28px);
-  font-weight: var(--heading-3-weight, 600);
-  line-height: var(--heading-3-line, 36px);
+  font-size: var(--heading-3-size);
+  font-weight: var(--heading-3-weight);
+  line-height: var(--heading-3-line);
 }
 
 @utility text-heading-4 {
-  font-size: var(--heading-4-size, 24px);
-  font-weight: var(--heading-4-weight, 700);
-  line-height: var(--heading-4-line, 32px);
+  font-size: var(--heading-4-size);
+  font-weight: var(--heading-4-weight);
+  line-height: var(--heading-4-line);
 }
 
 @utility text-heading-5 {
-  font-size: var(--heading-5-size, 20px);
-  font-weight: var(--heading-5-weight, 700);
-  line-height: var(--heading-5-line, 28px);
+  font-size: var(--heading-5-size);
+  font-weight: var(--heading-5-weight);
+  line-height: var(--heading-5-line);
 }
 
 @utility text-heading-6 {
-  font-size: var(--heading-6-size, 16px);
-  font-weight: var(--heading-6-weight, 600);
-  line-height: var(--heading-6-line, 24px);
+  font-size: var(--heading-6-size);
+  font-weight: var(--heading-6-weight);
+  line-height: var(--heading-6-line);
 }
 
 /* Button */
 @utility text-button-s {
-  font-size: var(--button-s-size, 14px);
-  font-weight: var(--button-s-weight, 500);
-  line-height: var(--button-s-line, 14px);
+  font-size: var(--button-s-size);
+  font-weight: var(--button-s-weight);
+  line-height: var(--button-s-line);
   letter-spacing: 0.2px;
 }
 
 @utility text-button-m {
-  font-size: var(--button-m-size, 16px);
-  font-weight: var(--button-m-weight, 600);
-  line-height: var(--button-m-line, 16px);
+  font-size: var(--button-m-size);
+  font-weight: var(--button-m-weight);
+  line-height: var(--button-m-line);
   letter-spacing: 0.2px;
 }
 
 @utility text-button-l {
-  font-size: var(--button-l-size, 18px);
-  font-weight: var(--button-l-weight, 600);
-  line-height: var(--button-l-line, 18px);
+  font-size: var(--button-l-size);
+  font-weight: var(--button-l-weight);
+  line-height: var(--button-l-line);
   letter-spacing: 0.2px;
 }
 
 /* Body */
 @utility text-body-xs {
-  font-size: var(--body-xs-size, 12px);
-  font-weight: var(--body-xs-weight, 500);
-  line-height: var(--body-xs-line, 16px);
+  font-size: var(--body-xs-size);
+  font-weight: var(--body-xs-weight);
+  line-height: var(--body-xs-line);
 }
 
 @utility text-body-s {
-  font-size: var(--body-s-size, 14px);
-  font-weight: var(--body-s-weight, 400);
-  line-height: var(--body-s-line, 20px);
+  font-size: var(--body-s-size);
+  font-weight: var(--body-s-weight);
+  line-height: var(--body-s-line);
 }
 
 @utility text-body-m {
-  font-size: var(--body-m-size, 16px);
-  font-weight: var(--body-m-weight, 400);
-  line-height: var(--body-m-line, 24px);
+  font-size: var(--body-m-size);
+  font-weight: var(--body-m-weight);
+  line-height: var(--body-m-line);
 }
 
 @utility text-body-l {
-  font-size: var(--body-l-size, 18px);
-  font-weight: var(--body-l-weight, 400);
-  line-height: var(--body-l-line, 28px);
+  font-size: var(--body-l-size);
+  font-weight: var(--body-l-weight);
+  line-height: var(--body-l-line);
 }
