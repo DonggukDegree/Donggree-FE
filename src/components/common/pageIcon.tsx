@@ -1,8 +1,14 @@
-/**
- * [공용] 화면 제목 왼쪽에 놓는 작은 그림 (새 디자인)
- * 그림은 공개 저장소에 두지 않고 VITE_PAGE_ICON_URL 주소에서 받는다. 주소가 없으면 제목만 보인다.
- */
-import { HAS_PAGE_ICON, PAGE_ICON_URL } from '@/constants/pageIcon';
+/** [공용] 출시 때 포함한 페이지 그림을 기본으로 쓰고, 별도 주소가 있으면 그쪽에서 받는다. */
+import { type ReactNode, useState } from 'react';
+
+import { FEATURES } from '@/constants/features';
+import { PAGE_ICON_URL } from '@/constants/pageIcon';
+
+const icons = import.meta.glob<string>('/src/assets/page-icons/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
 
 export type TPageIcon =
   | 'academic-records'
@@ -26,7 +32,15 @@ export type TPageIcon =
   | 'server-error'
   | 'student-only';
 
-export default function PageIcon({ name, className = 'page-icon' }: { name: TPageIcon; className?: string }) {
-  if (!HAS_PAGE_ICON) return null;
-  return <img src={`${PAGE_ICON_URL}/${name}.webp`} alt="" draggable={false} className={className} />;
+interface IPageIconProps {
+  name: TPageIcon;
+  className?: string;
+  fallback?: ReactNode;
+}
+
+export default function PageIcon({ name, className = 'page-icon', fallback = null }: IPageIconProps) {
+  const [failed, setFailed] = useState<string>();
+  const src = PAGE_ICON_URL ? `${PAGE_ICON_URL}/${name}.webp` : icons[`/src/assets/page-icons/${name}.webp`];
+  if (!FEATURES.BOTTOM_BAR || !src || failed === src) return fallback;
+  return <img src={src} alt="" draggable={false} className={className} onError={() => setFailed(src)} />;
 }

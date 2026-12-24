@@ -100,6 +100,15 @@
     line-height: 48px;
   }
 }
+/* 바텀바만 먼저 켠 화면은 기존 정렬을 유지하고 제목 그림이 있으면 종전 그림만 숨긴다. */
+.page-heading:has(.page-icon) > svg {
+  display: none;
+}
+:where(h1, h2, .page-title):has(> .page-icon) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .page-icon {
   flex-shrink: 0;
   width: 40px;

@@ -18,7 +18,7 @@ describe('Loading 새 디자인', () => {
   });
 
   it('그림 주소가 있으면 글자와 원 없이 캐릭터만 보이고, 읽어 주는 이름은 남긴다', async () => {
-    vi.stubEnv('VITE_FEATURE_REDESIGN', 'true');
+    vi.stubEnv('VITE_FEATURE_PWA', 'true');
     vi.stubEnv('VITE_PAGE_ICON_URL', '/characters');
     vi.resetModules();
     const { default: NewLoading } = await import('@/components/common/feedback/loading');
