@@ -6,60 +6,6 @@
 @custom-variant redesign (&:where([data-redesign] *));
 
 [data-redesign] {
-  /* 카드는 24px, 버튼과 입력칸은 12px 안팎으로 나눈다. */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --surface-border: #edf0f4;
-
-  --color-primary-30: #fff3e8;
-  --color-primary-60: #ff8b26;
-  --color-primary-90: #ec6608;
-  --color-coolgray-10: #f4f6f9;
-  --color-coolgray-20: #e5e8ed;
-  --color-coolgray-30: #c6ccd5;
-  --color-coolgray-60: #6b7482;
-  --color-coolgray-90: #3b414d;
-  --color-alert: #e5503a;
-  --background-color-primary-30: #fff3e8;
-  --background-color-primary-60: #ff8b26;
-  --background-color-coolgray-10: #f4f6f9;
-  --background-color-coolgray-20: #e5e8ed;
-  --background-color-coolgray-30: #c6ccd5;
-  --background-color-coolgray-90: #20252d;
-  --progress-fill: linear-gradient(90deg, #ffa551, #ff8b26);
-  --progress-done: #7d9df0;
-
-  /* 글자: 큰 제목만 600, 나머지는 그보다 가볍게 */
-  --font-weight-bold: 600;
-  --font-weight-semibold: 500;
-  --heading-1-size: 34px;
-  --heading-1-weight: 600;
-  --heading-1-line: 44px;
-  --heading-2-size: 28px;
-  --heading-2-weight: 600;
-  --heading-2-line: 38px;
-  --heading-3-size: 22px;
-  --heading-3-weight: 600;
-  --heading-3-line: 30px;
-  --heading-4-size: 22px;
-  --heading-4-weight: 600;
-  --heading-4-line: 30px;
-  --heading-5-size: 18px;
-  --heading-5-weight: 600;
-  --heading-5-line: 26px;
-  --heading-6-size: 15px;
-  --heading-6-weight: 500;
-  --heading-6-line: 22px;
-  --button-m-size: 15px;
-  --button-m-weight: 500;
-  --button-l-weight: 500;
-  --body-l-size: 16px;
-  --body-l-line: 26px;
-  --body-xs-weight: 450;
-  --surface-shadow: 0 2px 14px #1c26380d;
   color-scheme: light;
 }
 
@@ -122,19 +68,6 @@
 [data-theme='dark'] svg [fill='#7d6261' i] {
   fill: #f7e8d6;
 }
-/* 새 로고는 영문 부제가 없어 같은 높이로 보이도록 소개 화면의 폭을 줄인다. */
-[data-redesign] .home-hero-logo {
-  width: 150px;
-}
-[data-redesign] .home-closing-logo {
-  width: 130px;
-}
-@media (width < 1024px) {
-  [data-redesign] .home-hero-logo {
-    width: 126px;
-  }
-}
-
 /* 화면 제목: 가운데 큰 아이콘 대신 왼쪽 정렬 제목. PC와 모바일은 크기만 다르다. */
 [data-redesign] .page-heading {
   align-items: flex-start;
