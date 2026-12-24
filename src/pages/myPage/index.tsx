@@ -12,6 +12,7 @@ import Edit from '@/assets/icons/edit.svg?react';
 import Setting from '@/assets/icons/setting.svg?react';
 import User from '@/assets/icons/user.svg?react';
 import Button from '@/components/common/inputs/button';
+import PageIcon from '@/components/common/pageIcon';
 import MyPageHome from '@/components/myPage/myPageHome';
 import MyPageMenu from '@/components/myPage/myPageMenu';
 import { FEATURES } from '@/constants/features';
@@ -42,9 +43,12 @@ export default function MyPage() {
       ref={ref}
       className={`flex flex-col items-center justify-center gap-10 lg:gap-15 p-6 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
     >
-      <div className="flex flex-col items-center gap-8 lg:gap-12">
+      <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <Setting className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
-        <p className="text-heading-4 lg:text-heading-2 text-coolgray-90">마이페이지</p>
+        <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">
+          <PageIcon name="my-page" />
+          마이페이지
+        </p>
       </div>
       {/* 포인트는 불러오는 중이거나 실패하면 숫자 대신 "-"로 두고, 눌러서 내역에서 다시 확인하게 한다. */}
       <Link

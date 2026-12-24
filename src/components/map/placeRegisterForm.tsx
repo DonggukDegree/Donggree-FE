@@ -68,7 +68,10 @@ export default function PlaceRegisterForm({ point, onBack, onRegistered, onSelec
           >
             ‹ 위치 다시 정하기
           </button>
-          <h2 className="text-heading-6 text-coolgray-90">장소 등록</h2>
+          <h2 className="text-heading-6 text-coolgray-90">
+            <PageIcon name="dongglemap-place" className="mr-1 inline-block h-8 w-8" />
+            장소 등록
+          </h2>
         </header>
       )}
 
