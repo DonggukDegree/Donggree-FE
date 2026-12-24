@@ -40,10 +40,14 @@ describe('isClubFormComplete', () => {
     expect(isClubFormComplete(filledForm(), true)).toBe(true);
   });
 
-  it('소개는 20자 이상이어야 한다', () => {
-    expect(isClubFormComplete(filledForm({ description: '가'.repeat(19) }), true)).toBe(false);
-    expect(validateClubForm(filledForm({ description: '가'.repeat(19) }), true).description).toBeDefined();
-    expect(isClubFormComplete(filledForm({ description: '가'.repeat(20) }), true)).toBe(true);
+  it('소개는 앞뒤 공백을 제외하고 10자 이상이어야 한다', () => {
+    const tooShort = filledForm({ description: ` ${'가'.repeat(9)} ` });
+    const valid = filledForm({ description: ` ${'가'.repeat(10)} ` });
+
+    expect(isClubFormComplete(tooShort, true)).toBe(false);
+    expect(validateClubForm(tooShort, true).description).toBe('동아리 소개를 10자 이상 입력해주세요.');
+    expect(isClubFormComplete(valid, true)).toBe(true);
+    expect(toClubSaveRequest(valid, true).description).toBe('가'.repeat(10));
   });
 
   it('창립일은 날짜를 쓰거나 모르겠어요를 체크해야 한다', () => {
