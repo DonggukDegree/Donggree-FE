@@ -13,15 +13,18 @@ const EYEBROW_CLASS: Record<TBannerLayout, string> = {
   desktop: 'text-body-s',
   mobile: 'text-body-xs',
 };
+// 새 디자인은 공통 글자 크기가 작아서 배너만 따로 키운다.
 const TITLE_CLASS: Record<TBannerLayout, string> = {
-  responsive: 'text-heading-5 lg:text-heading-2',
-  desktop: 'text-heading-2',
-  mobile: 'text-heading-5',
+  responsive:
+    'text-heading-5 lg:text-heading-2 redesign:text-[24px] redesign:leading-8 redesign:font-[700] lg:redesign:text-[36px] lg:redesign:leading-11.5',
+  desktop: 'text-heading-2 redesign:text-[36px] redesign:leading-11.5 redesign:font-[700]',
+  mobile: 'text-heading-5 redesign:text-[24px] redesign:leading-8 redesign:font-[700]',
 };
 const DESCRIPTION_CLASS: Record<TBannerLayout, string> = {
-  responsive: 'text-body-xs lg:text-body-m',
-  desktop: 'text-body-m',
-  mobile: 'text-body-xs',
+  responsive:
+    'text-body-xs lg:text-body-m redesign:text-[14px] redesign:leading-5 lg:redesign:text-[18px] lg:redesign:leading-7',
+  desktop: 'text-body-m redesign:text-[18px] redesign:leading-7',
+  mobile: 'text-body-xs redesign:text-[14px] redesign:leading-5',
 };
 
 export default function ClubBannerFace({ banner, layout }: { banner: TClubBanner; layout: TBannerLayout }) {

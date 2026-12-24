@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import Rocket from '@/assets/icons/rocket.svg?react';
 import Button from '@/components/common/inputs/button';
+import PageIcon from '@/components/common/pageIcon';
 import type { TErrorSource } from '@/constants/analytics';
 import { trackOncePerVisit } from '@/utils/analytics/analytics';
 import { analyticsError } from '@/utils/analytics/analyticsError';
@@ -22,7 +23,11 @@ export default function NotFound({ error, source = 'not_found' }: { error?: unkn
   const navigate = useNavigate();
   return (
     <div className="w-full flex-1 flex flex-col items-center justify-center gap-8 lg:gap-12 px-6 lg:px-0 py-10 lg:py-0">
-      <Rocket className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
+      <PageIcon
+        name="not-found"
+        className="h-32 w-32"
+        fallback={<Rocket className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />}
+      />
       <div className="flex flex-col items-center gap-1 max-lg:text-center">
         <p className="text-primary-60 text-heading-2 lg:text-heading-1">404</p>
         <p className="text-coolgray-90 text-heading-6 lg:text-heading-4">페이지를 찾을 수 없습니다.</p>

@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 
 import Button from '@/components/common/inputs/button';
+import Checkbox from '@/components/roadmap/checkbox';
 import CreditStepper from '@/components/roadmap/creditStepper';
 import RoadmapSheet from '@/components/roadmap/roadmapSheet';
 import { INPUT_CLASS } from '@/constants/inputStyles';
@@ -45,7 +46,7 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
               editor.removeCourse(course.id);
               onClose();
             }}
-            className="min-h-12 shrink-0 cursor-pointer rounded-sm border border-coolgray-20 px-5 text-[15px] font-semibold text-alert"
+            className="min-h-12 shrink-0 cursor-pointer rounded-sm redesign:rounded-xl border border-coolgray-20 px-5 text-[15px] font-semibold text-alert"
           >
             계획에서 빼기
           </button>
@@ -111,12 +112,7 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
           />
         </Field>
         <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
-          <input
-            type="checkbox"
-            checked={course.english}
-            onChange={(event) => update({ english: event.target.checked })}
-            className="h-5 w-5 accent-primary-60"
-          />
+          <Checkbox checked={course.english} onChange={(event) => update({ english: event.target.checked })} />
           영어 강의예요
         </label>
         <Field label="못 잡으면 들을 과목" optional htmlFor="roadmap-alternative">
@@ -129,7 +125,10 @@ export default function CourseSheet({ course, editor, onClose }: ICourseSheetPro
             onChange={(event) => update({ alternative: event.target.value })}
             className={`${INPUT_CLASS} border-coolgray-20 focus:border-primary-60`}
           />
-          <p id="roadmap-alternative-hint" className="mt-1.5 break-keep text-[13px] leading-4.5 text-coolgray-60">
+          <p
+            id="roadmap-alternative-hint"
+            className="mt-1.5 break-keep text-[13px] leading-4.5 text-coolgray-60 redesign:hidden"
+          >
             수강신청 날 바로 볼 수 있게 과목 아래에 보여드려요.
           </p>
         </Field>

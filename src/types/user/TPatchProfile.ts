@@ -8,6 +8,7 @@ export type TPatchProfileRequest = {
   name: string;
   nickname: string;
   memberType: TSelectableMemberType | null;
+  staffDepartment: string | null; // 외부인이 교직원으로 바꿀 때만 보낸다
 };
 
 // 응답 result는 GET /api/users/me와 동형이라 재사용한다.

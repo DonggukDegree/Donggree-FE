@@ -4,17 +4,22 @@
  * '편집 모드' 토글을 켜면 학기·수강 이력을 직접 고쳐 통째로 저장할 수 있다.
  * 저장한 내용이 곧 졸업 판정의 입력이 되므로 화면 하단에 주의 문구를 함께 둔다.
  *
- * 구성: 헤더(편집 토글) / 업로드·수정 일시 / 기본 정보 / 학기별 수강 내역 / 하단 버튼
+ * 구성: 헤더(편집 토글) / 업로드·수정 일시 / 졸업 요건 기준 학과 / 기본 정보 / 학기별 수강 내역 / 하단 버튼
  * 편집 상태와 저장 로직은 useAcademicRecordsEditor가 담당한다.
+ * 새 디자인에서는 표와 편집 모드 대신 RecordsBoard(학업 탭의 학업 정보)를 보여준다.
  */
 import { useNavigate } from 'react-router-dom';
 
 import Edit from '@/assets/icons/edit.svg?react';
 import BasicInfoSection from '@/components/academicRecords/basicInfoSection';
+import DepartmentSection from '@/components/academicRecords/departmentSection';
+import RecordsBoard from '@/components/academicRecords/recordsBoard';
 import SemesterSection from '@/components/academicRecords/semesterSection';
 import Loading from '@/components/common/feedback/loading';
 import Button from '@/components/common/inputs/button';
 import Toggle from '@/components/common/inputs/toggle';
+import PageIcon from '@/components/common/pageIcon';
+import { FEATURES } from '@/constants/features';
 import useAcademicRecordsEditor from '@/hooks/report/useAcademicRecordsEditor';
 import useUserReports from '@/hooks/report/useUserReports';
 import useInView from '@/hooks/useInView';
@@ -27,7 +32,8 @@ import { getErrorStatus } from '@/utils/error';
 import { isStudentOnlyError } from '@/utils/user/memberType';
 
 // 기본 정보·학기 섹션이 공통으로 쓰는 가운데 정렬 + 구분선 레이아웃
-const SECTION_CLASS = 'flex w-full max-w-5xl flex-col items-center gap-5 border-b border-coolgray-20 py-4';
+const SECTION_CLASS =
+  'flex w-full max-w-5xl flex-col items-center gap-5 border-b border-coolgray-20 py-4 surface record-section';
 
 export default function AcademicRecords() {
   const { data, isPending, isError, error } = useUserReports();
@@ -48,7 +54,7 @@ export default function AcademicRecords() {
   }
 
   // 데이터가 확정된 뒤에만 편집 화면을 마운트한다. (편집 훅이 초기값을 바로 만들 수 있도록)
-  return <AcademicRecordsContent data={data} />;
+  return FEATURES.REDESIGN ? <RecordsBoard data={data} /> : <AcademicRecordsContent data={data} />;
 }
 
 function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
@@ -62,12 +68,14 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
   return (
     <div
       ref={ref}
-      className={`flex flex-col items-center justify-center gap-8 lg:gap-12 p-4 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+      className={`page-body flex flex-col items-center justify-center gap-8 lg:gap-12 p-4 lg:p-20 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
     >
-      <div className="flex flex-col items-center gap-8 lg:gap-12">
+      <div className="page-heading flex flex-col items-center gap-8 lg:gap-12">
         <Edit className="w-10 h-10 lg:w-20 lg:h-20 shrink-0" />
         <div className="flex flex-col items-center gap-7">
-          <p className="text-heading-4 lg:text-heading-2 text-coolgray-90">내 학업 정보 관리</p>
+          <p className="page-title text-heading-4 lg:text-heading-2 text-coolgray-90">
+            <PageIcon name="academic-records" />내 학업 정보 관리
+          </p>
           {/* 보기/편집 전환. 켜는 순간 현재 데이터가 편집용으로 복사되고, 끄면 수정 내용이 버려진다. */}
           <div className="flex items-center gap-2">
             <span className="text-body-m text-primary-60">편집 모드</span>
@@ -77,10 +85,13 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
       </div>
 
       {/* 최초 업로드일 / 마지막 수정일 (오른쪽 정렬) */}
-      <div className="w-full max-w-5xl flex flex-col items-end">
+      <div className="w-full max-w-5xl flex flex-col items-end redesign:items-start">
         <p className="text-body-s lg:text-body-m text-coolgray-60">최초 업로드일: {formatDateTime(meta.createdAt)}</p>
         <p className="text-body-s lg:text-body-m text-coolgray-60">마지막 수정일: {formatDateTime(meta.updatedAt)}</p>
       </div>
+
+      {/* 수강 로드맵과 함께 공개한다. */}
+      {FEATURES.ROADMAP && <DepartmentSection meta={meta} editMode={editor.editMode} className={SECTION_CLASS} />}
 
       <BasicInfoSection meta={meta} className={SECTION_CLASS} />
 
@@ -102,7 +113,7 @@ function AcademicRecordsContent({ data }: { data: TGetUserReportsResult }) {
 
       {editor.editMode && (
         <>
-          <div className="w-full max-w-5xl flex justify-end">
+          <div className="w-full max-w-5xl redesign:max-w-none flex justify-end">
             <Button
               variant={editor.isSaving ? 'disabled' : 'primary'}
               className="w-40 max-w-full"

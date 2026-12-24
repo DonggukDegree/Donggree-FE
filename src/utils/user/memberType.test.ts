@@ -11,8 +11,10 @@ import {
   normalizeUserInfo,
   onboardingMemberTypeParam,
   requiresStudentId,
+  staffDepartmentFor,
   studentIdFor,
   toSelectableMemberType,
+  validateStaffDepartmentFor,
   validateStudentIdFor,
 } from '@/utils/user/memberType';
 
@@ -62,6 +64,17 @@ describe('회원 유형 판정', () => {
     expect(studentIdFor('SUPER_ADMIN', '2026000001')).toBe('2026000001');
     expect(studentIdFor('STAFF', '2026000001')).toBeNull();
     expect(studentIdFor('EXTERNAL', '')).toBeNull();
+  });
+
+  it('담당 학과는 교직원만 100자까지 필수로 검증, 전송하고 나머지는 null', () => {
+    expect(validateStaffDepartmentFor('STAFF', '  ')).toBe('*담당 학과를 입력해주세요.');
+    expect(validateStaffDepartmentFor('STAFF', '가'.repeat(100))).toBe('');
+    expect(validateStaffDepartmentFor('STAFF', '가'.repeat(101))).toBe('*담당 학과는 100자 이하로 입력해주세요.');
+    expect(validateStaffDepartmentFor('STUDENT', '')).toBe('');
+    expect(validateStaffDepartmentFor(null, '')).toBe('');
+    expect(staffDepartmentFor('STAFF', ' 법학과 ')).toBe('법학과');
+    expect(staffDepartmentFor('EXTERNAL', '법학과')).toBeNull();
+    expect(staffDepartmentFor(null, '법학과')).toBeNull();
   });
 });
 

@@ -5,11 +5,12 @@ import { toast } from 'sonner';
 import type { TRoadmapAddMethod } from '@/constants/analytics';
 import useRoadmapAutosave from '@/hooks/roadmap/useRoadmapAutosave';
 import { useAuthStore } from '@/stores/authStore';
-import type { TRoadmap, TRoadmapCourse, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
+import type { TRecommendedCourse, TRoadmap, TRoadmapCourse, TRoadmapPlan } from '@/types/roadmap/TRoadmap';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
 import { autofillPlan, createCourse, MAX_COURSES } from '@/utils/roadmap/autofill';
 import { distributeGoals, pinGoal } from '@/utils/roadmap/goal';
+import { placeRecommendedCourse } from '@/utils/roadmap/recommendation';
 import {
   defaultAmount,
   MAX_COURSE_CREDITS,
@@ -23,38 +24,33 @@ import {
 import { getUnsavedPlan } from '@/utils/roadmap/saveQueue';
 import {
   alignSemesters,
-  earliestSemester,
   isSeasonal,
   MAX_SEMESTERS,
   maxCreditsOf,
+  planningStart,
   remainingSemesters,
   semesterLabel,
   semesterRank,
   sortSemesters,
-  upcomingSemester,
 } from '@/utils/roadmap/semester';
 
 const SEASONAL_DEFAULT_GOAL = 3;
 
 export default function useRoadmapEditor(initial: TRoadmap) {
-  const [period] = useState(() => {
-    const today = new Date();
-    return {
-      upcoming: upcomingSemester(today),
-      earliest: earliestSemester(today),
-      remaining: remainingSemesters(
-        initial.completedSemesters,
-        roadmapProgress(initial, { ...initial.plan, courses: [] }).left,
-      ),
-    };
-  });
+  const [period] = useState(() => ({
+    ...planningStart(new Date(), initial.freshman?.admissionYear),
+    remaining: remainingSemesters(
+      initial.completedSemesters,
+      roadmapProgress(initial, { ...initial.plan, courses: [] }).left,
+    ),
+  }));
   const { upcoming, earliest, remaining } = period;
   const [owner] = useState(() => getMemberIdFromAccessToken(useAuthStore.getState().accessToken));
   const [unsaved] = useState(() => getUnsavedPlan(owner));
   const [evaluated, setEvaluated] = useState(initial);
   const [plan, setPlan] = useState(() => alignSemesters(unsaved ?? initial.plan, period));
   const [amounts, setAmounts] = useState<Record<string, number>>({});
-  const { save, retry, failed } = useRoadmapAutosave(owner, unsaved, setEvaluated);
+  const { save, retry, close, failed } = useRoadmapAutosave(owner, unsaved, setEvaluated);
   const undoToast = useRef<string | number | undefined>(undefined);
 
   const progress = roadmapProgress(evaluated, plan, amounts);
@@ -114,6 +110,28 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     setAmounts((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== item.key)));
     trackEvent('roadmap_course_add', { roadmap_add_method: method, roadmap_credits: credits });
     return true;
+  };
+
+  const addRecommended = (course: TRecommendedCourse, semester: string) => {
+    const item = evaluated.groups
+      .flatMap((group) => group.items)
+      .find((candidate) => candidate.key === course.requirementKey);
+    const { plan: next, moved } = placeRecommendedCourse(plan, semester, course, {
+      goal: goals[semester] ?? 0,
+      isOpen: (id) => !isPast(id),
+      item,
+    });
+    if (next.courses.length > MAX_COURSES) {
+      toast.info(`과목은 ${MAX_COURSES}개까지 담을 수 있어요.`);
+      return;
+    }
+    const added = semesterCredits(next, semester) - semesterCredits(plan, semester);
+    if (added > 0 && !hasRoom(semester, added)) return;
+    if (moved) {
+      const label = requirementLabel(moved.requirementKey);
+      changeWithUndo(next, `${course.name} 과목을 담고, ${label}은 ${semesterLabel(moved.semester)} 학기로 옮겼어요.`);
+    } else change(next);
+    trackEvent('roadmap_course_add', { roadmap_add_method: 'recommend', roadmap_credits: course.credits });
   };
 
   const updateCourse = (id: string, patch: Partial<TRoadmapCourse>) => {
@@ -206,9 +224,11 @@ export default function useRoadmapEditor(initial: TRoadmap) {
     hasOpenSemester,
     failed,
     retry,
+    close,
     amountOf,
     setAmount,
     addCourse,
+    addRecommended,
     updateCourse,
     removeCourse,
     canRemoveSemester,

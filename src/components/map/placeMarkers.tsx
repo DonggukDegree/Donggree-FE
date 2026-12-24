@@ -164,7 +164,7 @@ function PlacePin({
         <span
           aria-hidden="true"
           className="relative z-0 -mt-1 h-0 w-0 border-x-[6px] border-t-[9px] border-x-transparent"
-          style={{ borderTopColor: showLabel ? '#ffffff' : color }}
+          style={{ borderTopColor: showLabel ? 'var(--background-color-white)' : color }}
         />
       </button>
     </CustomOverlayMap>

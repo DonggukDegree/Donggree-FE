@@ -121,14 +121,18 @@ export type TPlaceReportRequest = {
 // 리뷰 신고 사유. 기타(OTHER)는 설명이 필수다.
 export type TReviewReportReason = 'ABUSE' | 'SPAM' | 'FALSE_INFO' | 'PRIVACY' | 'OTHER';
 
-// 리뷰 한 건. 작성자 닉네임이 null이면 "탈퇴한 회원", 프로필 사진이 null이면 기본 아바타로 표시한다.
+// 리뷰 한 건. 작성자 닉네임이 null이면 "탈퇴한 회원", 성장 단계가 없으면 기본 아바타로 표시한다.
 export type TPlaceReview = {
   id: number;
   rating: number | null; // 1~5. 목록의 숨긴 리뷰면 null
   content: string | null; // 목록의 숨긴 리뷰면 null("신고되어 숨겨진 리뷰입니다."로 표시)
   createdAt: string;
   updatedAt: string;
-  author: { nickname: string | null; profileUrl: string | null; staff: boolean }; // staff: 승인된 교직원이면 배지 표시
+  author: {
+    nickname: string | null;
+    staff: boolean; // 승인된 교직원이면 배지 표시
+    growthStage?: number | null; // 프로필 이미지로 쓰는 성장 단계(1~4). 탈퇴한 회원이면 null
+  };
   mine: boolean;
   hidden: boolean; // 신고 누적·관리자로 숨겨짐. 목록에서는 자리를 지키고 본문·별점이 비어 온다
 };

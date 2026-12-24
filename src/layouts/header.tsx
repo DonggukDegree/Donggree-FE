@@ -3,18 +3,23 @@
  * 모든 화면 위에 고정으로 놓이는 내비게이션. 로그인 상태와 관리자 권한에 따라 메뉴가 달라진다.
  *
  * 반응형: lg 미만(모바일 웹앱 뷰)에서는 가로 메뉴가 들어가지 않아 로고 + 햄버거만 남기고,
- * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 둔다.
+ * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 두고, 오른쪽에 학생 화면으로 돌아가는 버튼을 둔다.
+ * 새 디자인의 PC 오른쪽 메뉴는 고객지원, 알림, 마이페이지를 같은 크기의 둥근 버튼으로 둔다. 이름은 읽어 주는 이름과 말풍선으로 남긴다.
  */
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
+import MemberAvatar from '@/components/common/memberAvatar';
+import NotificationLink from '@/components/common/navigation/notificationLink';
 import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
 import useAdminAccess from '@/hooks/auth/useAdminAccess';
+import useGrowthStage from '@/hooks/user/useGrowthStage';
+import { useAuthStore } from '@/stores/authStore';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { canOpenAdminPath } from '@/utils/auth/adminAccess';
 
@@ -40,10 +45,10 @@ const isActiveNav = (pathname: string, path: string) => {
 };
 
 const ADMIN_NAV_ITEMS = [
+  { name: 'PDF 리포트 테스트', path: '/admin/report-preview' },
   { name: '과목 관리', path: '/admin/course-classifications' },
   { name: '졸업 요건 관리', path: '/admin/graduation-requirements' },
   { name: 'FAQ 관리', path: '/admin/faqs' },
-  { name: 'PDF 리포트 테스트', path: '/admin/report-preview' },
   { name: '신고 관리', path: '/admin/reports' },
   { name: '동아리 관리', path: '/admin/clubs' },
 ] as const;
@@ -52,13 +57,13 @@ const ADMIN_NAV_ITEMS = [
 const DRAWER_ITEM_CLASS =
   'w-full rounded-lg px-4 py-3 text-left text-button-m hover:cursor-pointer hover:bg-primary-30 hover:text-primary-90';
 
-export default function Header() {
+export default function Header({ className = '' }: { className?: string } = {}) {
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdminPage = pathname.startsWith('/admin');
   // 메뉴가 하나 늘면 1024px 화면에서 넘치지 않도록 간격을 줄인다.
   const navPadding = FEATURES.ROADMAP ? 'px-2' : 'px-3';
-  const navBaseClass = `whitespace-nowrap rounded-full ${navPadding} xl:px-5 py-3 hover:cursor-pointer hover:text-primary-60`;
+  const navBaseClass = `whitespace-nowrap rounded-full redesign:rounded-xl ${navPadding} xl:px-5 redesign:xl:px-3.5 py-3 hover:cursor-pointer hover:text-primary-60`;
 
   const openMenu = () => {
     trackEvent('nav_menu_open');
@@ -89,25 +94,47 @@ export default function Header() {
   if (isAdminPage) {
     return (
       <header className="sticky top-0 z-50 w-full border-b border-coolgray-10 bg-white text-coolgray-90">
-        <div className="flex items-center justify-between overflow-x-auto px-8 py-2 xl:px-16">
-          <div className="flex shrink-0 items-center gap-4 xl:gap-12">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 lg:px-8 xl:px-16">
+          <div className="flex min-w-0 items-center gap-3 overflow-x-auto lg:gap-4 xl:gap-12">
             {/* 일반 헤더와 동일하게 로고 클릭 시 관리자 메인(/admin)으로 이동하도록 Link로 감싼다. */}
-            <Link to="/admin">
-              <Logo className="hover:cursor-pointer w-40 h-auto" />
+            <Link to="/admin" className="shrink-0">
+              {/* 좁은 화면에서는 메뉴가 가려지지 않도록 로고를 줄인다. */}
+              <BrandLogo
+                className={
+                  FEATURES.PWA
+                    ? 'hover:cursor-pointer h-5.5 w-auto lg:h-9 lg:w-auto'
+                    : 'hover:cursor-pointer w-24 lg:w-40 h-auto'
+                }
+              />
             </Link>
             <AdminNav pathname={pathname} navBaseClass={navBaseClass} />
           </div>
+          {/* 관리자 화면에서 나가는 유일한 버튼이라, 좁은 화면에서 가로로 스크롤되는 메뉴 밖에 두어 항상 보이게 한다. */}
+          <Link
+            to="/"
+            className="shrink-0 whitespace-nowrap rounded-full border border-primary-60 bg-white px-4 py-2 text-button-s text-primary-60 hover:cursor-pointer hover:bg-primary-30"
+          >
+            학생 화면 전환
+          </Link>
         </div>
       </header>
     );
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white text-coolgray-90">
-      <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16">
+    <header
+      className={`sticky top-0 z-50 w-full bg-page redesign:lg:bg-page/75 redesign:lg:backdrop-blur-xl text-coolgray-90 ${className}`}
+    >
+      <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16 redesign:lg:mx-auto redesign:lg:h-16 redesign:lg:max-w-336 redesign:xl:px-8">
         <div className="flex items-center gap-4 xl:gap-12">
           <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">
-            <Logo className="hover:cursor-pointer w-32 lg:w-40 h-auto" />
+            <BrandLogo
+              className={
+                FEATURES.PWA
+                  ? 'hover:cursor-pointer h-7.25 w-auto lg:h-8 lg:w-auto'
+                  : 'hover:cursor-pointer w-32 lg:w-40 h-auto'
+              }
+            />
           </Link>
           {/* 가로 메뉴는 PC 전용. 모바일에서는 아래 드로어가 대신한다. */}
           <div className="hidden lg:flex items-center gap-2 text-button-m">
@@ -125,7 +152,8 @@ export default function Header() {
             ))}
           </div>
         </div>
-        <div className="hidden lg:flex shrink-0 items-center gap-4 xl:gap-8 text-body-m">
+        {FEATURES.REDESIGN && <HeaderActions />}
+        <div className="hidden lg:flex redesign:hidden shrink-0 items-center gap-4 xl:gap-8 text-body-m">
           {/* 고객지원: 카카오 채널 채팅으로 연결 */}
           <a
             href={KAKAO_CHAT_URL}
@@ -227,6 +255,54 @@ export default function Header() {
         </div>
       )}
     </header>
+  );
+}
+
+const ACTION_CLASS =
+  'flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-coolgray-90/6 hover:text-primary-90';
+
+// 새 디자인의 PC 오른쪽 메뉴
+function HeaderActions() {
+  const isLoggedIn = useAuthStore((state) => state.accessToken !== null);
+  // 모바일에서는 이 메뉴가 숨겨져 있으므로 프로필 이미지를 고르려고 성적표를 조회하지 않는다.
+  const [isDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  const stage = useGrowthStage(isLoggedIn && isDesktop);
+  return (
+    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+      <a
+        href={KAKAO_CHAT_URL}
+        target="_blank"
+        rel="noreferrer"
+        title="고객지원"
+        aria-label="고객지원"
+        onClick={() => trackNav('support', 'top')}
+        className={ACTION_CLASS}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="h-6.5 w-6.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 4a8 8 0 0 1 8 8c0 4.4-3.6 7.6-8 7.6-1.2 0-2.4-.2-3.4-.7L4.5 20l1-3.5A7.6 7.6 0 0 1 4 12a8 8 0 0 1 8-8z" />
+          <path d="M9.8 10.2a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.4M12 16.1v.1" />
+        </svg>
+      </a>
+      {FEATURES.PWA && <NotificationLink title="알림" className={ACTION_CLASS} />}
+      <Link
+        to="/my-page"
+        title="마이페이지"
+        onClick={() => trackNav('my_page', 'top')}
+        className="ml-1 flex h-11 items-center gap-1.5 rounded-xl pr-3.5 pl-2 text-[15px] font-medium whitespace-nowrap transition-colors hover:bg-coolgray-90/6"
+      >
+        <MemberAvatar stage={stage} className="h-9 w-9" />
+        마이
+      </Link>
+    </div>
   );
 }
 

@@ -12,6 +12,9 @@ import { isApprovedStaff } from '@/utils/user/memberType';
 // full: 전체 관리자, staff: 승인된 교직원, null: 관리자 화면 접근 불가
 export type TAdminAccess = 'full' | 'staff' | null;
 
+// 관리자 첫 화면. 교직원도 쓸 수 있는 화면이어야 한다(/admin 이동과 교직원이 막힌 주소에서 돌아갈 곳).
+export const ADMIN_HOME_PATH = '/admin/report-preview';
+
 // 승인된 교직원이 열 수 있는 관리자 화면
 export const STAFF_ADMIN_PATHS = [
   '/admin/course-classifications',
@@ -30,7 +33,7 @@ export const getAdminAccess = (
   return null;
 };
 
-// 이 접근 범위로 해당 관리자 주소를 열 수 있는지. /admin(첫 화면 이동)은 누구나 과목 관리로 보낸다.
+// 이 접근 범위로 해당 관리자 주소를 열 수 있는지. /admin은 누구나 첫 화면(ADMIN_HOME_PATH)으로 보낸다.
 export const canOpenAdminPath = (access: TAdminAccess, pathname: string) => {
   if (access === 'full') return true;
   if (access !== 'staff') return false;

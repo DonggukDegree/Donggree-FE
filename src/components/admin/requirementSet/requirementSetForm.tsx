@@ -34,7 +34,7 @@ interface IRequirementSetFormProps {
   onNew: () => void;
   onLoadSet: (setId: number) => void;
   onSubmit: () => void;
-  // 버전·활성 정책 콜아웃 아래에 한 줄로 노출할 졸업 세트 필터 슬롯. (인라인 형태의 RequirementSetFilters)
+  // 기존 세트 수정 영역에 한 줄로 노출할 졸업 세트 필터 슬롯. (인라인 형태의 RequirementSetFilters)
   filterSlot?: ReactNode;
 }
 
@@ -88,21 +88,6 @@ export default function RequirementSetForm({
             저장하기
           </Button>
         </div>
-      </div>
-
-      <div className="rounded-xl bg-primary-30/50 px-5 py-4 text-body-s text-coolgray-90">
-        <p className="font-semibold text-primary-90">버전·활성 정책</p>
-        <p className="mt-1">
-          버전은 서버가 자동 채번하므로 입력하지 않습니다. 활성 세트는 같은 학과에서 적용년도와 적용 대상 학생이 함께
-          겹치면 저장이 거부되며, 비활성 세트끼리는 겹쳐도 함께 둘 수 있습니다.
-        </p>
-        <p className="mt-2 font-semibold text-primary-90">과정 구분</p>
-        <p className="mt-1">
-          대부분의 학과는 <b>과정 구분 없음</b>으로 두면 됩니다. 공학인증을 운영해 일반·심화 졸업 요건이 다른 학과만 두
-          세트를 따로 등록하세요. <b>일반과정 세트만 등록하면 심화과정 학생은 리포트를 받지 못합니다.</b> 다른 과정의
-          요건으로 대신 판정하지 않기 때문입니다. 같은 적용년도에 과정 구분 없음과 일반/심화 세트를 함께 둘 수는
-          없습니다.
-        </p>
       </div>
 
       {/*
@@ -268,17 +253,6 @@ export default function RequirementSetForm({
             세트의 안내를 다시 표시하지 않습니다.
           </span>
         </div>
-
-        <label className="flex flex-col gap-1.5">
-          <span className="text-body-s font-semibold text-coolgray-90">시트 이미지 URL</span>
-          <input
-            value={form.sheetImageUrl}
-            disabled={isSaving}
-            placeholder="비워두면 시트 이미지 없음"
-            onChange={(event) => onChange('sheetImageUrl', event.target.value)}
-            className={INPUT_CLASS}
-          />
-        </label>
       </div>
       {isNoticePreviewOpen && (
         <AdditionalRequirementNotice

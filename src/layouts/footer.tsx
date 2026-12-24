@@ -5,10 +5,12 @@
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import Logo from '@/assets/brand/logo.svg?react';
 import Github from '@/assets/github.svg?react';
 import Instagram from '@/assets/instagram.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
+import { FEATURES } from '@/constants/features';
 import {
+  INSTAGRAM_URL,
   KAKAO_CHAT_URL,
   PRIVACY_POLICY_URL,
   READY_MESSAGE,
@@ -18,7 +20,9 @@ import {
 
 // 항목별 동작 구분: 실제 페이지(link), 외부 링크(external), 미개발 안내(toast).
 const NAV_ITEMS = [
-  { name: '졸업 판정', type: 'link', path: '/graduation' },
+  // 상단 메뉴와 같은 이름을 쓴다.
+  { name: FEATURES.ROADMAP ? '학업 리포트' : '졸업 판정', type: 'link', path: '/graduation' },
+  ...(FEATURES.ROADMAP ? ([{ name: '수강 로드맵', type: 'link', path: '/roadmap' }] as const) : []),
   { name: '동글맵', type: 'link', path: '/map' },
   { name: '동아리 쇼핑', type: 'link', path: '/clubs' },
   { name: '미니 게임', type: 'link', path: '/games' },
@@ -33,24 +37,25 @@ const NAV_ITEMS = [
 // 모든 항목이 공유하는 스타일.
 const ITEM_CLASS = 'px-2 py-3 hover:text-primary-60 hover:cursor-pointer';
 
-export default function Footer() {
+export default function Footer({ className = '' }: { className?: string }) {
   return (
-    <footer className="w-full pt-6 pb-14 px-5 lg:px-16 flex flex-col items-center gap-6">
+    <footer
+      className={`w-full pt-6 pb-14 px-5 lg:px-16 flex flex-col items-center gap-6 redesign:mt-auto redesign:gap-4 redesign:bg-coolgray-10 redesign:py-9 redesign:lg:px-[max(2rem,calc(50%-40rem))] ${className}`}
+    >
       <div className="w-full flex items-center justify-between">
         <Link to="/">
-          <Logo className="hover:cursor-pointer w-32 lg:w-40 h-auto" />
+          <BrandLogo
+            className={
+              FEATURES.PWA ? 'hover:cursor-pointer h-7 w-auto lg:w-auto' : 'hover:cursor-pointer w-32 lg:w-40 h-auto'
+            }
+          />
         </Link>
         <div className="flex items-center gap-3">
           <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" aria-label="GitHub">
-            <Github className="w-8 h-8" aria-hidden="true" />
+            <Github className="w-8 h-8 redesign:w-6 redesign:h-6" aria-hidden="true" />
           </a>
-          <a
-            href="https://www.instagram.com/donggree_official?fqnt=MWh2NmFybW5kYXVveg%3D%3D&utm_source=qr"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="동그리 공식 인스타그램"
-          >
-            <Instagram className="w-8 h-8 text-coolgray-60" aria-hidden="true" />
+          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="동그리 공식 인스타그램">
+            <Instagram className="w-8 h-8 redesign:w-6 redesign:h-6 text-coolgray-60" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -59,7 +64,7 @@ export default function Footer() {
         간격은 gap 단축 속성 대신 gap-x/gap-y로만 쓴다. 단축과 개별 속성이 섞이면
         Tailwind에서 어느 쪽이 이길지 보장되지 않기 때문. (lg 값은 기존 gap-5와 동일)
       */}
-      <div className="w-full flex flex-wrap items-center justify-center text-body-xs lg:text-button-m text-coolgray-60 gap-x-1 gap-y-1 lg:gap-x-5 lg:gap-y-5 border-t border-b border-coolgray-30 py-4 lg:py-9">
+      <div className="w-full flex flex-wrap items-center justify-center text-body-xs lg:text-button-m text-coolgray-60 gap-x-1 gap-y-1 lg:gap-x-5 lg:gap-y-5 border-t border-b border-coolgray-30 py-4 lg:py-9 redesign:-ml-2 redesign:w-auto redesign:self-start redesign:justify-start redesign:border-0 redesign:py-0 redesign:lg:gap-x-2 redesign:lg:gap-y-0 redesign:lg:text-body-s">
         {NAV_ITEMS.map((item) => {
           // 실제 페이지로 연결.
           if (item.type === 'link') {
@@ -85,7 +90,7 @@ export default function Footer() {
           );
         })}
       </div>
-      <p className="text-body-xs text-coolgray-60">Copyright 2026. Donggree All rights reserved.</p>
+      <p className="text-body-xs text-coolgray-60 redesign:self-start">Copyright 2026. Donggree All rights reserved.</p>
     </footer>
   );
 }

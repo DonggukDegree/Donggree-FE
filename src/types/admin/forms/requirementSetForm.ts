@@ -12,6 +12,6 @@ export type TRequirementSetFormState = {
   version: string;
   description: string;
   studentNotice: string;
-  sheetImageUrl: string;
+  sheetImageUrl: string; // 입력칸은 없다. 수정 저장 때 서버의 기존 값을 지우지 않도록 그대로 돌려보낸다.
   active: boolean;
 };

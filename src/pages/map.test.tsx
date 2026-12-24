@@ -1,11 +1,14 @@
-/** [동글맵] 지도 레벨 범위와 확대·축소·북마크 목록·학교 이동·장소 추가 버튼, 장소 주소·검색용 장소 링크 표시 검사 */
+/** [동글맵] 장소 목록 시트·PC 패널, 지도 레벨 범위와 확대·축소·북마크 목록·학교 이동·장소 추가 버튼, 장소 주소·검색용 장소 링크 표시 검사 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { TPlaceSummary } from '@/types/place/TPlace';
+
 const state = vi.hoisted(() => ({
   mapProps: {} as Record<string, unknown>,
-  places: [] as { id: number; name: string; category: string; latitude: number; longitude: number }[],
+  places: [] as TPlaceSummary[],
+  bookmarkIds: [] as number[],
   isGuest: false,
 }));
 
@@ -22,7 +25,7 @@ vi.mock('@/hooks/place/usePlaces', () => ({
   default: () => ({ data: state.places, isError: false, error: null, refetch: vi.fn() }),
 }));
 vi.mock('@/hooks/place/usePlaceBookmarks', () => ({
-  useBookmarkedPlaceIds: () => [],
+  useBookmarkedPlaceIds: () => state.bookmarkIds,
   useTogglePlaceBookmark: () => vi.fn(),
 }));
 vi.mock('@/hooks/place/usePlaceDetail', () => ({
@@ -36,6 +39,18 @@ vi.mock('@/hooks/auth/usePublicViewer', () => ({
     isGuest: state.isGuest,
   }),
 }));
+
+const place = (id: number, name: string, averageRating: number | null, reviewCount: number): TPlaceSummary => ({
+  id,
+  name,
+  category: 'RESTAURANT',
+  subCategory: 'KOREAN',
+  latitude: 37.558,
+  longitude: 127.0,
+  averageRating,
+  reviewCount,
+  tags: [],
+});
 
 const render = async (path = '/map') => {
   const { default: DonggleMap } = await import('@/pages/map');
@@ -56,6 +71,7 @@ describe('동글맵 지도', () => {
     vi.stubEnv('VITE_KAKAO_MAP_KEY', 'test-key');
     state.mapProps = {};
     state.places = [];
+    state.bookmarkIds = [];
     state.isGuest = false;
   });
 
@@ -103,10 +119,33 @@ describe('동글맵 지도', () => {
     expect(html).not.toContain('로그인하고 더 많은 정보 보기');
   });
 
-  it('검색엔진이 따라갈 장소 주소 링크를 숨김 목록으로 렌더', async () => {
-    state.places = [{ id: 3, name: '동국반점', category: 'RESTAURANT', latitude: 37.558, longitude: 127.0 }];
+  it('검색엔진이 따라갈 장소 주소 링크를 목록에 별점 높은 순으로 렌더', async () => {
+    state.places = [place(3, '동국반점', null, 0), place(4, '충무로 카페', 4.5, 2), place(5, '필동 국밥', 4.5, 7)];
     const html = await render();
     expect(html).toContain('aria-label="동글맵 장소 목록"');
-    expect(html).toMatch(/<a [^>]*href="\/map\/places\/3"[^>]*>동국반점<\/a>/);
+    expect([...html.matchAll(/href="\/map\/places\/(\d+)"/g)].map((match) => Number(match[1]))).toEqual([5, 4, 3]);
+    expect(html).toContain('★4.5');
+    expect(html).toContain('리뷰 없음');
+  });
+
+  it('모바일 시트는 접힌 채 버튼 줄을 두고, 지도 위 북마크·학교·장소 추가 버튼은 PC에서만 표시', async () => {
+    const html = await render();
+    expect(html).toContain('--map-sheet-height:80px');
+    expect(html).toMatch(/북마크<\/button>.*장소 등록<\/button>.*학교<\/button>/);
+    expect(html).toMatch(/aria-label="학교로 이동" class="hidden [^"]*lg:flex"/);
+    expect(html).toMatch(
+      /class="hidden lg:block"><div class="relative"><button type="button" aria-label="북마크 목록"/,
+    );
+    expect(html).toMatch(/class="group relative hidden lg:block"><button type="button" aria-label="장소 추가"/);
+  });
+
+  it('PC 패널은 펼친 채 시작하고 숨기기 손잡이를 둠. 장소를 고르면 목록은 가려 두기만 함', async () => {
+    state.places = [place(7, '동국반점', null, 0)];
+    expect(await render()).toMatch(/aria-label="목록 숨기기" aria-expanded="true"/);
+    const html = await render('/map/places/7');
+    expect(html).toMatch(/aria-label="장소 목록" class="[^"]* invisible"/);
+    expect(html).toContain('href="/map/places/7"');
+    // 링크로 바로 들어오면 접힌 시트 대신 중간 높이로 장소 정보를 보여준다.
+    expect(html).toContain('--map-sheet-height:42%');
   });
 });

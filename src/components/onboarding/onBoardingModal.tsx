@@ -2,18 +2,26 @@
  * [온보딩] 이름·회원 유형·학번 입력 모달
  * 온보딩 화면(/onboarding)에서 전역 모달로 열린다. 닫기 버튼이 없어 건너뛸 수 없으며,
  * 제출에 성공하면 useOnboarding이 사용자 정보를 무효화하고 홈으로 보낸다.
- * 회원 유형은 기본 선택 없이 반드시 고르고, 동국대 학생만 학번을 입력한다(교직원·외부인은 학번 칸 비활성).
+ * 회원 유형은 기본 선택 없이 반드시 고르고, 동국대 학생만 학번을 입력한다(외부인은 학번 칸 비활성).
+ * 교직원은 학번 대신 담당 학과를 입력한다.
  */
 import { useState } from 'react';
 
 import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
+import StaffDepartmentField from '@/components/onboarding/staffDepartmentField';
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
 import useOnboarding from '@/hooks/auth/useOnboarding';
 import { useModalStore } from '@/stores/modalStore';
 import type { TSelectableMemberType } from '@/types/user/TGetUserInfo';
-import { requiresStudentId, studentIdFor, validateStudentIdFor } from '@/utils/user/memberType';
+import {
+  requiresStudentId,
+  staffDepartmentFor,
+  studentIdFor,
+  validateStaffDepartmentFor,
+  validateStudentIdFor,
+} from '@/utils/user/memberType';
 import { validateName } from '@/utils/validators';
 
 // 학번 칸 안내. 유형을 고르기 전과 학생이 아닌 경우를 구분해 왜 비활성인지 알려 준다.
@@ -29,10 +37,12 @@ export default function OnBoardingModal() {
   // 기본 선택 없음. 고르기 전에는 제출할 수 없다.
   const [memberType, setMemberType] = useState<TSelectableMemberType | null>(null);
   const [studentId, setStudentId] = useState('');
+  const [staffDepartment, setStaffDepartment] = useState('');
   // 필드별 에러 메시지와, 한 번이라도 포커스가 빠진(=검증을 시작할) 필드 여부
   const [nameError, setNameError] = useState('');
   const [studentIdError, setStudentIdError] = useState('');
-  const [touched, setTouched] = useState({ name: false, studentId: false });
+  const [staffDepartmentError, setStaffDepartmentError] = useState('');
+  const [touched, setTouched] = useState({ name: false, studentId: false, staffDepartment: false });
   const [agreedPrivacy, setAgreedPrivacy] = useState(false);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [agreedAge, setAgreedAge] = useState(false);
@@ -40,6 +50,7 @@ export default function OnBoardingModal() {
   if (type !== 'onboarding') return null;
 
   const studentIdRequired = requiresStudentId(memberType);
+  const isStaff = memberType === 'STAFF';
 
   // 이름 입력 변경: 이미 검증이 시작된 필드면 입력하는 즉시 에러를 다시 계산해 갱신한다.
   const handleNameChange = (value: string) => {
@@ -62,6 +73,16 @@ export default function OnBoardingModal() {
     if (touched.studentId) setStudentIdError(validateStudentIdFor(memberType, value));
   };
 
+  const handleStaffDepartmentChange = (value: string) => {
+    setStaffDepartment(value);
+    if (touched.staffDepartment) setStaffDepartmentError(validateStaffDepartmentFor(memberType, value));
+  };
+
+  const handleStaffDepartmentBlur = (value: string) => {
+    setTouched((prev) => ({ ...prev, staffDepartment: true }));
+    setStaffDepartmentError(validateStaffDepartmentFor(memberType, value));
+  };
+
   // 포커스가 빠지는 순간 검증을 시작(touched=true)하고 에러를 표시한다.
   // 상태(name/studentId) 대신 이벤트의 최신 값을 직접 받아 stale 값으로 검증되는 것을 방지한다.
   const handleNameBlur = (value: string) => {
@@ -74,11 +95,12 @@ export default function OnBoardingModal() {
     setStudentIdError(validateStudentIdFor(memberType, value));
   };
 
-  // 회원 유형·이름(학생이면 학번까지)과 필수 동의 3개가 모두 채워지기 전에는 제출 버튼을 비활성(회색)으로 둔다.
+  // 회원 유형·이름(학생이면 학번, 교직원이면 담당 학과까지)과 필수 동의 3개가 모두 채워지기 전에는 제출 버튼을 비활성(회색)으로 둔다.
   const isSubmitDisabled =
     !memberType ||
     !name ||
     (studentIdRequired && !studentId) ||
+    (isStaff && !staffDepartment.trim()) ||
     !agreedAge ||
     !agreedPrivacy ||
     !agreedTerms ||
@@ -93,13 +115,20 @@ export default function OnBoardingModal() {
     // 제출 시점에 필드를 모두 검증하고, 하나라도 어긋나면 전송하지 않는다. (학생이 아니면 학번은 검증하지 않는다)
     const nextNameError = validateName(trimmedName);
     const nextStudentIdError = validateStudentIdFor(memberType, studentId);
+    const nextStaffDepartmentError = validateStaffDepartmentFor(memberType, staffDepartment);
     setNameError(nextNameError);
     setStudentIdError(nextStudentIdError);
-    setTouched({ name: true, studentId: studentIdRequired });
-    if (nextNameError || nextStudentIdError) return;
+    setStaffDepartmentError(nextStaffDepartmentError);
+    setTouched({ name: true, studentId: studentIdRequired, staffDepartment: isStaff });
+    if (nextNameError || nextStudentIdError || nextStaffDepartmentError) return;
 
     submitOnboarding(
-      { memberType, studentId: studentIdFor(memberType, studentId), name: trimmedName },
+      {
+        memberType,
+        studentId: studentIdFor(memberType, studentId),
+        name: trimmedName,
+        staffDepartment: staffDepartmentFor(memberType, staffDepartment),
+      },
       { onSuccess: () => closeModal() },
     );
   };
@@ -127,18 +156,28 @@ export default function OnBoardingModal() {
             />
           </label>
           <MemberTypeRadioGroup name="onboarding-member-type" value={memberType} onChange={handleMemberTypeChange} />
-          <label className="flex flex-col gap-1">
-            <span className={`text-body-m ${studentIdRequired ? '' : 'text-coolgray-60'}`}>학번</span>
-            <TextField
-              placeholder={studentIdPlaceholder(memberType)}
-              value={studentId}
-              inputMode="numeric"
-              disabled={!studentIdRequired}
-              onChange={(e) => handleStudentIdChange(e.target.value)}
-              onBlur={(e) => handleStudentIdBlur(e.target.value)}
-              error={studentIdError}
+          {/* 교직원은 학번이 없으므로 그 자리에 담당 학과를 받는다. */}
+          {isStaff ? (
+            <StaffDepartmentField
+              value={staffDepartment}
+              onChange={handleStaffDepartmentChange}
+              onBlur={handleStaffDepartmentBlur}
+              error={staffDepartmentError}
             />
-          </label>
+          ) : (
+            <label className="flex flex-col gap-1">
+              <span className={`text-body-m ${studentIdRequired ? '' : 'text-coolgray-60'}`}>학번</span>
+              <TextField
+                placeholder={studentIdPlaceholder(memberType)}
+                value={studentId}
+                inputMode="numeric"
+                disabled={!studentIdRequired}
+                onChange={(e) => handleStudentIdChange(e.target.value)}
+                onBlur={(e) => handleStudentIdBlur(e.target.value)}
+                error={studentIdError}
+              />
+            </label>
+          )}
         </div>
 
         <div className="flex flex-col gap-1 w-full px-3">

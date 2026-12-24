@@ -189,6 +189,7 @@ export const MAP_ONBOARDING_STEPS: (TGuideStep & { illustration: TMapGuideIllust
     items: [
       { emoji: '🍚', text: '위쪽 칩에서 음식점·카페·스터디 같은 카테고리를 골라요' },
       { emoji: '🔎', text: '카테고리를 고르면 한식·디저트처럼 세부 종류로 더 좁힐 수 있어요' },
+      { emoji: '📋', text: '장소 목록에서는 별점 높은 순으로 볼 수 있어요. 휴대폰은 아래 목록을 위로 올려요' },
       { emoji: '👆', text: '핀을 누르면 영업시간·메뉴·리뷰를 한눈에 볼 수 있어요' },
     ],
   },
@@ -209,7 +210,7 @@ export const MAP_ONBOARDING_STEPS: (TGuideStep & { illustration: TMapGuideIllust
     illustration: 'register',
     title: '좋아하는 장소를 등록해요',
     items: [
-      { emoji: '➕', text: '오른쪽 아래 주황색 + 버튼으로 새 장소를 등록해요' },
+      { emoji: '➕', text: '주황색 장소 등록(+) 버튼으로 새 장소를 등록해요' },
       { emoji: '🎁', text: '새 장소를 등록하면 500P를 받아요' },
       { emoji: '✨', text: '나만 알던 곳이라면 숨은 맛집으로 표시해 후배들과 나눠 주세요' },
     ],

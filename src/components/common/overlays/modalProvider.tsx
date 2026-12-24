@@ -14,8 +14,10 @@ import { trackOncePerVisit } from '@/utils/analytics/analytics';
 
 const AdminConfirmModal = lazy(() => import('@/components/admin/common/adminConfirmModal'));
 const ClubGuideModal = lazy(() => import('@/components/club/clubGuideModal'));
+const EscalatorReportModal = lazy(() => import('@/components/home/escalatorReportModal'));
 const FenceHelpModal = lazy(() => import('@/components/fence/fenceHelpModal'));
 const FenceResultModal = lazy(() => import('@/components/fence/fenceResultModal'));
+const InstallModal = lazy(() => import('@/components/pwa/installModal'));
 const MapOnboardingModal = lazy(() => import('@/components/map/mapOnboardingModal'));
 const MysteryHelpModal = lazy(() => import('@/components/mystery/mysteryHelpModal'));
 const MysteryResultModal = lazy(() => import('@/components/mystery/mysteryResultModal'));
@@ -48,6 +50,8 @@ export default function ModalProvider() {
       {type === 'fenceHelp' && <FenceHelpModal />}
       {type === 'mapOnboarding' && <MapOnboardingModal />}
       {type === 'clubGuide' && <ClubGuideModal />}
+      {type === 'install' && <InstallModal />}
+      {type === 'escalatorReport' && <EscalatorReportModal />}
     </Suspense>
   );
 }

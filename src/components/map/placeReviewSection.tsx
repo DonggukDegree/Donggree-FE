@@ -2,7 +2,7 @@
  * [동글맵 > 리뷰] 장소 정보의 리뷰 영역
  * 내 리뷰를 맨 위에 따로 두고(수정·삭제), 다른 회원 리뷰는 최신순으로 처음 5개, 목록 끝에 가까워지면 10개씩 자동으로 더 보여준다
  * (서버는 10개씩 커서 조회, 받아 둔 리뷰가 모자랄 때만 다음 페이지를 요청하고 받는 동안 깜빡이는 뼈대). 신고 가능.
- * 작성자 닉네임이 없으면 "탈퇴한 회원", 프로필 사진이 없으면 기본 아바타를 쓴다.
+ * 작성자 닉네임이 없으면 "탈퇴한 회원"과 기본 아바타를 쓴다. 새 디자인의 프로필 이미지는 작성자의 성장 단계 캐릭터다.
  * 숨긴 리뷰는 목록에서 자리를 지키고 닉네임·날짜와 "신고되어 숨겨진 리뷰입니다."만 보여준다(별점·본문·신고 버튼 없음).
  * 작성·수정·신고는 인증 학생만 하며, 미인증 회원도 버튼은 보고 누르면 인증 안내를, 비회원은 로그인 유도를 받는다.
  */
@@ -10,9 +10,9 @@ import { useState } from 'react';
 
 import Pencil from '@/assets/icons/pencil.svg?react';
 import Siren from '@/assets/icons/siren.svg?react';
-import UserThumb from '@/assets/profile/userThumb.svg?react';
 import Skeleton, { LoadMoreStatus } from '@/components/common/feedback/skeleton';
 import Button from '@/components/common/inputs/button';
+import MemberAvatar from '@/components/common/memberAvatar';
 import PlaceReviewFormDialog from '@/components/map/placeReviewFormDialog';
 import ReviewReportDialog from '@/components/map/reviewReportDialog';
 import { ReviewStars } from '@/components/map/reviewStars';
@@ -96,7 +96,7 @@ export default function PlaceReviewSection({ place }: { place: TPlaceDetail }) {
                 type="button"
                 aria-describedby="review-write-tooltip"
                 onClick={() => openIfVerified({ type: 'write' })}
-                className="flex cursor-pointer items-center gap-1 rounded-full bg-primary-60 px-3 py-1 text-body-xs text-white hover:opacity-90"
+                className="flex cursor-pointer items-center gap-1 rounded-full redesign:rounded-lg bg-primary-60 px-3 py-1 text-body-xs text-white hover:opacity-90"
               >
                 <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                 리뷰 쓰기
@@ -147,7 +147,7 @@ export default function PlaceReviewSection({ place }: { place: TPlaceDetail }) {
       ) : isError ? (
         <p className="py-4 text-center text-body-s text-coolgray-60">리뷰를 불러오지 못했어요.</p>
       ) : others.length === 0 && !myReview ? (
-        <p className="rounded-lg bg-coolgray-10 px-4 py-5 text-center text-body-s break-keep text-coolgray-60">
+        <p className="rounded-lg bg-coolgray-10 px-4 py-5 text-center text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90">
           아직 리뷰가 없어요. 첫 리뷰를 남겨주세요.
           <span className="mt-1 block font-semibold text-primary-60">{POINT_HINTS.firstReview(place.name)}</span>
         </p>
@@ -215,11 +215,7 @@ function ReviewItem({ review, children }: { review: TPlaceReview; children?: Rea
   return (
     <article className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        {review.author.profileUrl ? (
-          <img src={review.author.profileUrl} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-        ) : (
-          <UserThumb aria-hidden="true" className="h-8 w-8 shrink-0" />
-        )}
+        <MemberAvatar stage={review.author.growthStage} className="h-8 w-8 redesign:h-9 redesign:w-9" />
         <div className="flex min-w-0 flex-1 flex-col">
           {/* 닉네임만 말줄임하고 교직원 배지·내 리뷰 표시는 닉네임과 세로 가운데를 맞춘다. */}
           <p className="flex min-w-0 items-center gap-1 text-body-s text-coolgray-90">
@@ -278,7 +274,7 @@ function DeleteReviewDialog({
           <h2 id="place-review-delete-title" className="text-heading-6 text-coolgray-90">
             리뷰를 삭제할까요?
           </h2>
-          <p className="break-keep text-body-s text-coolgray-60">
+          <p className="break-keep text-body-s text-coolgray-60 redesign:text-coolgray-90">
             삭제하면 되돌릴 수 없고, 이 장소에 리뷰를 다시 쓸 수 있어요.
           </p>
         </div>

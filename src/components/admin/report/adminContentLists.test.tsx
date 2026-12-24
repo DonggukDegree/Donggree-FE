@@ -75,6 +75,7 @@ vi.mock('@/hooks/admin/queries/useAdminReports', () => ({
         receivedReportCount: 0,
         memberType: 'STAFF',
         staffApproved: false,
+        staffDepartment: '법학과',
       },
     ]),
 }));
@@ -90,7 +91,7 @@ describe('신고 관리 하단 목록', () => {
     );
     expect(html).toContain('장소 목록');
     expect(html).toContain('조회 결과 2건');
-    expect(html).toContain('🍚 음식점 · 중식');
+    expect(html).toContain('🍚 음식점 &gt; 중식');
     expect(html).toContain('3건');
     expect(html).toContain('탈퇴한 회원');
     expect(html).toContain('김아코(아코) · 2026000001 · AI융합대학 컴퓨터공학전공');
@@ -131,6 +132,7 @@ describe('신고 관리 하단 목록', () => {
     expect(html).toContain('>유형<');
     expect(html).toContain('박교직(교직) · 학번 없음');
     expect(html).toMatch(/<td[^>]*>학생<\/td>/);
+    expect(html).toMatch(/교직원 승인 대기<\/span><span[^>]*>법학과<\/span>/);
     expect(html).toMatch(/<span class="[^"]*text-alert[^"]*">교직원 승인 대기<\/span>/);
     expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>교직원 승인 대기<\/button>/);
   });

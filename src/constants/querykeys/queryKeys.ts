@@ -16,10 +16,13 @@ export const QUERY_KEYS = {
   GET_POINT_HISTORIES: ['points', 'me', 'histories'] as const,
   // 졸업 판정 리포트(요약·영역상세)를 한 번에 무효화하기 위한 접두사 키.
   REPORTS_ROOT: ['reports'] as const,
+  GET_REPORT_DEPARTMENTS: ['reports', 'departments'] as const,
   GET_REPORT_SUMMARY: ['reports', 'summary'] as const,
   GET_REPORT_BY_COURSE_TYPE: (courseType: string) => ['reports', { courseType }] as const,
   // 수강 로드맵. 성적표를 바꾸거나 계정을 바꾸면 리포트와 함께 버려지도록 같은 접두사 아래에 둔다.
   GET_ROADMAP: ['reports', 'roadmap'] as const,
+  GET_ROADMAP_DEPARTMENTS: ['reports', 'roadmap-departments'] as const,
+  GET_ROADMAP_RECOMMENDATIONS: ['reports', 'roadmap-recommendations'] as const,
   // 동글맵 장소. 등록·수정 후 이 접두사로 목록과 상세를 함께 무효화한다.
   PLACES_ROOT: ['places'] as const,
   GET_PLACES: ['places', 'list'] as const,
@@ -39,6 +42,12 @@ export const QUERY_KEYS = {
   ADMIN_CLUBS: (keyword: string) => ['clubs', 'admin', 'clubs', keyword] as const,
   ADMIN_CLUB_DETAIL: (clubId: number) => ['clubs', 'admin', 'detail', clubId] as const,
   ADMIN_CLUB_BANNERS: ['clubs', 'admin', 'banners'] as const,
+  GET_NOTIFICATIONS: ['notifications', 'list'] as const,
+  GET_NOTIFICATION_SETTINGS: ['notifications', 'settings'] as const,
+  // 이 브라우저의 알림 구독 여부(서버 값이 아님)
+  DEVICE_PUSH: ['notifications', 'device'] as const,
+  GET_CAMPUS_TODAY: ['campus', 'today'] as const,
+  GET_ESCALATORS: ['commute', 'escalators'] as const,
   FAQS_ROOT: ['faqs'] as const,
   GET_FAQS: (tag: string | null) => ['faqs', { tag }] as const,
   ADMIN_ROOT: ['admin'] as const,

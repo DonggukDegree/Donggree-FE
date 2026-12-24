@@ -13,6 +13,8 @@ export const PAGE_NAMES: Record<string, string> = {
   '/my-page/school-email-verification': '학교 이메일 인증',
   '/my-page/academic-records': '학업 정보 관리',
   '/my-page/points': '포인트 내역',
+  '/my-page/notifications': '알림 설정',
+  '/notifications': '알림',
   '/curriculum': '커리큘럼',
   '/map': '동글맵',
   // 장소별 주소(/map/places/{id})는 하나의 화면으로 묶어 부른다. 실제 주소는 page_path에 그대로 남는다.
@@ -65,6 +67,16 @@ export const EVENT_NAMES = {
   start_click: '홈 시작 버튼 클릭',
   nav_menu_open: '모바일 메뉴 열기',
   nav_click: '메뉴 선택',
+  notification_click: '알림 버튼 누르기',
+  notification_open: '받은 알림 열기',
+  notification_setting_change: '알림 설정 바꾸기',
+  theme_change: '화면 모드 바꾸기',
+  install_guide_open: '홈 화면에 추가 안내 표시',
+  install_click: '홈 화면에 추가 누르기',
+  install_complete: '홈 화면에 추가 완료',
+  home_card_click: '새 홈 카드 선택',
+  escalator_report: '에스컬레이터 상태 제보',
+  home_character_touch: '새 홈 캐릭터 누르기',
   transcript_notice_shown: '성적표 확인 안내 표시',
   transcript_notice_confirm: '성적표 확인 안내에서 학업정보 수정 선택',
   login_click: '로그인 버튼 클릭',
@@ -97,10 +109,18 @@ export const EVENT_NAMES = {
   roadmap_course_add: '수강 로드맵 과목 담기',
   roadmap_autofill: '수강 로드맵 남은 요건 자동으로 나누기',
   roadmap_reset: '수강 로드맵 초기화',
+  roadmap_department_select: '수강 로드맵 신입생 학과 선택과 변경',
+  report_department_change: '학업 정보 관리 졸업 요건 기준 학과 변경',
   unsupported_major_notice: '판정 정확도 유의사항 표시',
   place_category_select: '동글맵 카테고리 칩 선택',
   place_sub_filter_select: '동글맵 세부 칩 선택',
   place_select: '동글맵 장소 선택',
+  place_list_open: '동글맵 장소 목록 열기',
+  place_list_expand: '동글맵 장소 목록 끝까지 펼치기',
+  place_list_close: '동글맵 장소 목록 접기',
+  place_list_select: '동글맵 장소 목록에서 장소 선택',
+  place_detail_expand: '동글맵 장소 정보 끝까지 펼치기',
+  place_detail_close: '동글맵 장소 정보 닫기',
   place_shared: '동글맵 장소 공유',
   place_bookmark_toggle: '동글맵 장소 북마크 누르기',
   place_bookmarks_open: '동글맵 북마크 목록 열기',
@@ -121,6 +141,7 @@ export const EVENT_NAMES = {
   map_onboarding_shown: '동글맵 튜토리얼 표시',
   map_onboarding_complete: '동글맵 튜토리얼 시작하기 선택',
   map_help_opened: '동글맵 사용 설명 다시 보기',
+  map_campus_move: '동글맵 학교로 이동',
   map_my_location: '동글맵 내 위치로 이동',
   map_my_location_failed: '동글맵 내 위치 확인 실패',
   student_verification_select: '학생 인증 안내에서 인증 방법 선택',
@@ -155,24 +176,62 @@ export const EVENT_NAMES = {
 } as const;
 export type TAnalyticsEvent = keyof typeof EVENT_NAMES;
 // 메뉴 선택(nav_click)의 메뉴 이름과 위치. 화면 이동 방식을 바꿔도 같은 이벤트로 비교하도록 위치만 늘린다.
-// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴.
+// top: 화면 위 고정 메뉴(로고 포함), drawer: 모바일 햄버거 메뉴, bottom_bar: 모바일 바텀바, study_tabs: 학업 화면 위 전환 탭, my_page: 마이페이지 안 메뉴.
 export const NAV_TARGETS = [
   'home',
   'graduation',
   'roadmap',
+  'academic_records',
   'map',
   'clubs',
   'games',
   'faq',
   'support',
+  'instagram',
   'my_page',
+  'eclass',
+  'ndrims',
+  'dream_path',
+  'school_notice',
 ] as const;
 export type TNavTarget = (typeof NAV_TARGETS)[number];
-export const NAV_AREAS = ['top', 'drawer'] as const;
+// 동글맵 장소를 연 곳(지도 핀, 장소 목록, 북마크 목록)
+export const PLACE_OPEN_SOURCES = ['pin', 'list', 'bookmarks'] as const;
+export type TPlaceOpenSource = (typeof PLACE_OPEN_SOURCES)[number];
+// 동글맵 시트를 움직인 방법. panel은 PC 왼쪽 패널의 숨기기 손잡이다.
+export const PLACE_SHEET_METHODS = [
+  'handle',
+  'drag',
+  'close_button',
+  'bookmark_button',
+  'campus_button',
+  'panel',
+] as const;
+export type TPlaceSheetMethod = (typeof PLACE_SHEET_METHODS)[number];
+// 동글맵 시트 높이(열기와 펼치기는 바뀐 뒤, 접기와 닫기는 바뀌기 전). panel은 PC 왼쪽 패널이다.
+export const PLACE_SHEET_STAGES = ['half', 'full', 'panel'] as const;
+export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'study_shortcuts', 'my_page'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
-// 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기.
-export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag'] as const;
+
+// home_card_click의 home_card. 새 홈에서 누른 카드 이름만 보낸다.
+export const HOME_CARDS = [
+  'graduation',
+  'mystery',
+  'fence',
+  'club',
+  'escalator',
+  'meal',
+  'weather',
+  'schedule',
+  'library',
+] as const;
+export type THomeCard = (typeof HOME_CARDS)[number];
+// 로드맵에 과목을 담은 방법. button: 담기 버튼, pick: 학기 선택 창, drag: 끌어다 놓기, recommend: 동글인들의 선택.
+export const ROADMAP_ADD_METHODS = ['button', 'pick', 'drag', 'recommend'] as const;
 export type TRoadmapAddMethod = (typeof ROADMAP_ADD_METHODS)[number];
+// 학과 선택 방식. first: 신입생의 첫 선택, change: 변경, restore: 성적표의 원래 학과로 되돌리기. 학과명은 보내지 않는다.
+export const DEPARTMENT_CHANGE_TYPES = ['first', 'change', 'restore'] as const;
+export type TDepartmentChangeType = (typeof DEPARTMENT_CHANGE_TYPES)[number];
 export type TTranscriptNoticeParams = {
   attempt_id: string;
   notice_reason: 'credit_gap' | 'grade_review' | 'both';
@@ -211,7 +270,7 @@ export const ERROR_SOURCES = [
 export type TErrorSource = (typeof ERROR_SOURCES)[number];
 // BE 응답 봉투의 오류 코드(접두어 + HTTP 상태 + 순번). 새 BE 오류 접두어가 생기면 여기에 함께 추가한다.
 export const BACKEND_ERROR_CODE_PATTERN =
-  /^(?:AUTH|CLUB|COMMON|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
+  /^(?:AUTH|CLUB|COMMON|COMMUTE|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
 // FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
 export const FRONTEND_ERROR_CODES = [
   'NETWORK_ERROR',

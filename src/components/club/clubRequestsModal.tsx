@@ -77,7 +77,9 @@ export default function ClubRequestsModal({ onClose }: { onClose: () => void }) 
           {isLoading && <Loading variant="inline" />}
           {isError && <p className="py-10 text-center text-body-s text-coolgray-60">요청 내역을 불러오지 못했어요.</p>}
           {requests && requests.length === 0 && (
-            <p className="py-10 text-center text-body-s text-coolgray-60">아직 보낸 요청이 없어요.</p>
+            <p className="py-10 text-center text-body-s text-coolgray-60 redesign:text-coolgray-90">
+              아직 보낸 요청이 없어요.
+            </p>
           )}
           {requests && requests.length > 0 && (
             <ul className="flex flex-col divide-y divide-coolgray-20">
@@ -110,7 +112,7 @@ export default function ClubRequestsModal({ onClose }: { onClose: () => void }) 
                     <button
                       type="button"
                       onClick={() => startResubmit(request.id, request.type)}
-                      className="w-fit cursor-pointer rounded-full border border-coolgray-30 px-3 py-1.5 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
+                      className="w-fit cursor-pointer rounded-full redesign:rounded-xl border border-coolgray-30 px-3 py-1.5 text-button-s text-coolgray-90 hover:border-primary-60 hover:text-primary-60"
                     >
                       수정해서 다시 요청
                     </button>

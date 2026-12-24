@@ -1,6 +1,6 @@
 /** [학업정보 > 수강 편집] 서버 이력 변환과 저장 입력 검증 */
 import { ALLOWED_GRADES } from '@/constants/report/academicRecords';
-import type { TEditSemester } from '@/types/report/academicRecordsForm';
+import type { TEditCourse, TEditSemester } from '@/types/report/academicRecordsForm';
 import type { TSemesterCourses } from '@/types/report/TGetUserReports';
 import type { TPatchReportRequest } from '@/types/report/TPatchReport';
 import type { TValidationResult } from '@/types/validation';
@@ -14,6 +14,7 @@ export const toEditSemesters = (courses: TSemesterCourses[]): TEditSemester[] =>
     courses: semester.records.map((record, recordIndex) => ({
       id: `course-${semesterIndex}-${recordIndex}`,
       category: record.courseType,
+      originalCategory: record.originalCourseType,
       courseCode: record.courseCode,
       courseName: record.courseName,
       credits: record.credits,
@@ -22,6 +23,20 @@ export const toEditSemesters = (courses: TSemesterCourses[]): TEditSemester[] =>
       retake: record.retake ? 'O' : 'X',
     })),
   }));
+
+export type TCourseInput = Omit<TEditCourse, 'id'> & { id?: string };
+
+/** 학기에 과목을 넣는다. id가 있으면 그 과목을 바꾸고, 없으면 newId로 맨 뒤에 더한다. */
+export const putCourse = (semester: TEditSemester, course: TCourseInput, newId: string): TEditSemester => ({
+  ...semester,
+  courses: course.id
+    ? semester.courses.map((item) => (item.id === course.id ? { ...item, ...course } : item))
+    : [...semester.courses, { ...course, id: newId }],
+});
+
+/** 완료를 눌렀지만 바뀐 값이 없는지 확인한다. */
+export const isSameCourse = (before: TEditCourse, after: TCourseInput) =>
+  (Object.keys(before) as (keyof TEditCourse)[]).every((key) => before[key] === after[key]);
 
 export const buildCourseUpdate = (drafts: TEditSemester[]): TValidationResult<TPatchReportRequest> => {
   if (drafts.some((semester) => semester.courses.length > 0 && !semester.name.trim())) {

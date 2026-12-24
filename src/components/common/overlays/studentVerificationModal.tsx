@@ -19,12 +19,18 @@ import { isStudentMember } from '@/utils/user/memberType';
 const VERIFICATION_COPY: Record<TVerificationContext, { description: string; returnTo: string }> = {
   place: { description: '장소 등록과 리뷰는 인증된 동국대 학생만 할 수 있어요.', returnTo: '/map' },
   club: { description: '동아리 등록과 수정은 인증된 동국대 학생만 할 수 있어요.', returnTo: '/clubs' },
+  escalator: { description: '에스컬레이터 제보는 인증된 동국대 학생만 할 수 있어요.', returnTo: '/' },
 };
 
 // 교직원·외부인 안내. 동글맵은 승인된 교직원도 쓸 수 있어 승인 전 교직원에게 승인 안내를, 동아리는 학생만 쓸 수 있어 학생 전용 안내를 보여 준다.
 const NON_STUDENT_COPY = (context: TVerificationContext, staff: boolean) => {
   if (context === 'club')
     return { title: '읽기 전용으로 이용 중이에요', description: VERIFICATION_COPY.club.description };
+  if (context === 'escalator')
+    return {
+      title: staff ? '교직원 승인을 기다리고 있어요' : '읽기 전용으로 이용 중이에요',
+      description: '에스컬레이터 제보는 인증된 동국대 학생과 승인된 교직원만 할 수 있어요.',
+    };
   return staff
     ? {
         title: '교직원 승인을 기다리고 있어요',

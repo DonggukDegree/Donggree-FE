@@ -39,7 +39,7 @@ const place: TPlaceDetail = {
 describe('장소 정보', () => {
   it('카테고리 앞에 색 점 대신 카테고리 이모지를 표시', () => {
     const html = renderToStaticMarkup(<PlaceDetailContent place={place} onEdit={vi.fn()} onReport={vi.fn()} />);
-    expect(html).toMatch(/<span aria-hidden="true">🍚<\/span>음식점 · 중식/);
+    expect(html).toMatch(/<span aria-hidden="true">🍚<\/span>음식점 &gt; 중식/);
     expect(html).not.toContain('background:');
   });
 

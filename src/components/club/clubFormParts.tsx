@@ -34,7 +34,11 @@ export function FormSection({
             <span className="text-body-xs text-coolgray-60"> 선택</span>
           )}
         </h3>
-        {description && <p className="break-keep text-body-xs lg:text-body-s text-coolgray-60">{description}</p>}
+        {description && (
+          <p className="break-keep text-body-xs lg:text-body-s text-coolgray-60 redesign:text-coolgray-90">
+            {description}
+          </p>
+        )}
       </div>
       {children}
       {error && (
@@ -66,7 +70,7 @@ export function ChoiceChips<T extends string>({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onToggle(value)}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-button-s transition-colors ${
+            className={`cursor-pointer rounded-full redesign:rounded-xl border px-4 py-2 text-button-s transition-colors ${
               isSelected
                 ? 'border-primary-60 bg-white text-primary-60'
                 : 'border-coolgray-30 bg-white text-coolgray-60 hover:border-primary-60 hover:text-primary-60'
@@ -101,7 +105,7 @@ export function RequesterConsentFields({
   onConsentChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col gap-5 rounded-xl border border-coolgray-20 bg-coolgray-10/40 p-4 lg:p-5">
+    <div className="surface-inner flex flex-col gap-5 rounded-xl border border-coolgray-20 bg-coolgray-10/40 p-4 lg:p-5">
       <FormSection
         title="요청자 정보"
         required
@@ -219,7 +223,7 @@ export function ClubLinkFields({
         <button
           type="button"
           onClick={onAdd}
-          className="w-fit cursor-pointer rounded-full border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
+          className="w-fit cursor-pointer rounded-full redesign:rounded-xl border border-coolgray-30 px-4 py-2 text-button-s text-coolgray-60 hover:border-primary-60 hover:text-primary-60"
         >
           + 링크 추가
         </button>

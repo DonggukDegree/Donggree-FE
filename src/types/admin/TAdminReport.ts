@@ -133,6 +133,7 @@ export type TAdminMemberRow = {
   receivedReportCount: number;
   memberType: TMemberType;
   staffApproved: boolean;
+  staffDepartment?: string | null; // 교직원이 직접 적은 담당 학과. 이전 BE 응답에는 없다
 };
 
 export type TAdminMemberDetail = {
@@ -149,6 +150,7 @@ export type TAdminMemberDetail = {
   registeredPlaceCount?: number; // 등록한 장소 수(상태 무관)
   reviewCount?: number; // 작성자 삭제 제외, 숨김 포함
   schoolEmailVerified?: boolean;
+  staffDepartment?: string | null; // 교직원이 직접 적은 담당 학과
 };
 
 // GET /api/admin/members/{memberId}/points. 총 포인트는 회수 제외 합계, 최근 내역은 회수 포함 최신순 10개.

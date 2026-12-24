@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "동그리",
+  "short_name": "동그리",
+  "description": "동국대 학생을 위한 졸업 요건과 캠퍼스 생활 길잡이",
+  "lang": "ko",
+  "start_url": "/?utm_source=home_screen&utm_medium=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

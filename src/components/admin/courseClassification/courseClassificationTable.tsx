@@ -2,7 +2,10 @@
  * [관리자 > 과목 관리] 과목 분류 조회 결과 목록
  * 페이지 하단의 표. 필터로 조회한 과목을 보여 주고, 체크박스로 고른 행이 위 수정 폼에 편집 대상으로 올라간다.
  * 조회만 하는 교직원(readOnly)에게는 선택 체크박스와 선택 건수를 숨긴다.
+ * 조회 필터는 filterSlot으로 받아 제목과 표 사이에 함께 보여 준다.
  */
+import type { ReactNode } from 'react';
+
 import type { TAdminCourseClassification } from '@/types/admin/courseClassification/TGetCourseClassifications';
 import { COURSE_LABEL } from '@/types/course';
 
@@ -12,6 +15,8 @@ interface ICourseClassificationTableProps {
   isLoading: boolean;
   isError: boolean;
   readOnly?: boolean;
+  // 제목과 표 사이에 놓을 조회 필터
+  filterSlot?: ReactNode;
   onToggleAll: (checked: boolean) => void;
   onToggleRow: (courseId: number, checked: boolean) => void;
 }
@@ -25,6 +30,7 @@ export default function CourseClassificationTable({
   isLoading,
   isError,
   readOnly = false,
+  filterSlot,
   onToggleAll,
   onToggleRow,
 }: ICourseClassificationTableProps) {
@@ -46,6 +52,8 @@ export default function CourseClassificationTable({
           </span>
         )}
       </div>
+
+      {filterSlot}
 
       <div className="max-h-[590px] overflow-auto rounded-xl border border-coolgray-10">
         <table className="min-w-[980px] w-full table-fixed border-collapse bg-white">

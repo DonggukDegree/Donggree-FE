@@ -46,7 +46,7 @@ export default function PlaceInfoEditForm({ place, onClose }: IPlaceInfoEditForm
       >
         <div className="flex flex-col gap-1 rounded-lg bg-coolgray-10 px-4 py-3">
           <p className="text-body-xs text-coolgray-60">
-            {category.emoji} {category.label} · {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
+            {category.emoji} {category.label} &gt; {PLACE_SUB_CATEGORY_LABELS[place.subCategory]}
           </p>
           <p className="break-keep text-button-m text-coolgray-90">{place.name}</p>
         </div>
@@ -56,7 +56,7 @@ export default function PlaceInfoEditForm({ place, onClose }: IPlaceInfoEditForm
             <p className="break-keep text-body-s text-coolgray-90">
               다른 회원이 먼저 수정했어요. 최신 정보를 불러와 다시 수정해주세요.
             </p>
-            <p className="break-keep text-body-xs text-coolgray-60">
+            <p className="break-keep text-body-xs text-coolgray-60 redesign:text-coolgray-90">
               불러오면 지금 입력한 내용은 최신 정보로 바뀌어요.
             </p>
             <Button

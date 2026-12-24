@@ -6,6 +6,7 @@
  */
 import Loading from '@/components/common/feedback/loading';
 import Skeleton, { LoadMoreStatus } from '@/components/common/feedback/skeleton';
+import PageIcon from '@/components/common/pageIcon';
 import PointHistoryList from '@/components/point/pointHistoryList';
 import PointRuleTooltip from '@/components/point/pointRuleTooltip';
 import usePointHistories from '@/hooks/point/usePointHistories';
@@ -34,10 +35,13 @@ export default function Points() {
   return (
     <div
       ref={ref}
-      className={`mx-auto flex w-full max-w-160 flex-col gap-8 px-4 py-8 lg:py-16 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
+      className={`mx-auto flex w-full max-w-160 flex-col gap-8 redesign:gap-5 px-4 py-8 redesign:max-lg:pt-5 lg:py-16 ${isInView ? 'animate-fade-in-up' : 'opacity-0'}`}
     >
-      <div className="relative flex items-center gap-2">
-        <h1 className="text-heading-4 text-coolgray-90">포인트 내역</h1>
+      <div className="relative flex items-center gap-2 redesign:[&_h1]:flex redesign:[&_h1]:items-center redesign:[&_h1]:gap-2">
+        <h1 className="text-heading-4 text-coolgray-90">
+          <PageIcon name="points" />
+          포인트 내역
+        </h1>
         <PointRuleTooltip />
       </div>
 

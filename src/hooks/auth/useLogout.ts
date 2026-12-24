@@ -5,6 +5,7 @@ import { postLogout } from '@/apis/auth/auth';
 import { useCoreMutation } from '@/hooks/customQuery';
 import { useAuthStore } from '@/stores/authStore';
 import type { TCommonResponse } from '@/types/common';
+import { releaseDevice } from '@/utils/notification/pushSubscription';
 
 // 로그아웃 훅.
 // 성공 시 메모리의 accessToken을 비우고, 쿼리 캐시를 정리한 뒤 로그인 화면으로 이동한다.
@@ -14,11 +15,17 @@ export default function useLogout() {
   const navigate = useNavigate();
   const clearAuth = useAuthStore((state) => state.clearAuth);
 
-  return useCoreMutation<TCommonResponse<null>, void>(() => postLogout(), {
-    onSuccess: () => {
-      clearAuth();
-      queryClient.clear();
-      navigate('/');
+  return useCoreMutation<TCommonResponse<null>, void>(
+    async () => {
+      await releaseDevice();
+      return postLogout();
     },
-  });
+    {
+      onSuccess: () => {
+        clearAuth();
+        queryClient.clear();
+        navigate('/');
+      },
+    },
+  );
 }

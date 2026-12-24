@@ -3,6 +3,15 @@
 // 고객지원: 카카오 채널 채팅 주소.
 export const KAKAO_CHAT_URL = 'http://pf.kakao.com/_UxnFGX/chat';
 
+// 동그리 공식 인스타그램.
+export const INSTAGRAM_URL = 'https://www.instagram.com/donggree_official?fqnt=MWh2NmFybW5kYXVveg%3D%3D&utm_source=qr';
+
+// 학교 사이트. 학업 화면의 바로가기와 성적표 업로드 화면에서 쓴다.
+export const ECLASS_URL = 'https://eclass.dongguk.edu/';
+export const NDRIMS_URL = 'https://ndrims.dongguk.edu/unis/index.do';
+export const DREAM_PATH_URL = 'https://ddp.dongguk.edu/login.jsp';
+export const SCHOOL_NOTICE_URL = 'https://www.dongguk.edu/article/GENERALNOTICES/list';
+
 // 만족도 조사: 모달과 푸터에서 공통으로 사용하는 구글폼 응답용 링크.
 export const SATISFACTION_SURVEY_URL: string = 'https://forms.gle/2p52ttboCAUEABgP8';
 

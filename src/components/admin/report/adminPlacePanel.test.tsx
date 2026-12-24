@@ -87,7 +87,7 @@ describe('관리자 장소 상세', () => {
   it('이름·카테고리·상태와 공개 장소 화면 새 탭 링크, 숨김 버튼', () => {
     const html = render();
     expect(html).toContain('🍚 동국반점');
-    expect(html).toContain('음식점 · 중식 · 장소 #10');
+    expect(html).toContain('음식점 &gt; 중식 · 장소 #10');
     expect(html).toContain('>보임</span>');
     expect(html).toMatch(/<a href="\/map\/places\/10" target="_blank" rel="noopener noreferrer"/);
     expect(html).toContain('>장소 숨김</button>');

@@ -1,20 +1,25 @@
-/** [홈 > 랜딩] 소개와 리포트 체험 */
+/**
+ * [홈] 페이지 (/)
+ * 소개와 리포트 체험을 보여준다. 새 디자인을 켜면 로그인 회원에게는 하루 정보를 모은 새 홈을 대신 보여준다.
+ */
 import '@/components/home/home.css';
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import Logo from '@/assets/brand/logo.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
 import Button from '@/components/common/inputs/button';
 import HomeOrbitVisual from '@/components/home/homeOrbitVisual';
 import HomeReportPreview from '@/components/home/homeReportPreview';
 import HomeSteps from '@/components/home/homeSteps';
+import { FEATURES } from '@/constants/features';
+import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import useHomeMotion from '@/hooks/home/useHomeMotion';
 import useSurveyPrompt from '@/hooks/survey/useSurveyPrompt';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { finishHomeShell, readHomeShellElapsed } from '@/utils/home/homeShell';
 
-export default function Home() {
+function HomeLanding() {
   useSurveyPrompt();
   const navigate = useNavigate();
   const start = (placement: 'hero' | 'bottom') => {
@@ -37,7 +42,7 @@ export default function Home() {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-container home-hero-grid">
           <div className="home-hero-copy">
-            <Logo className="home-hero-logo" role="img" aria-label="동그리" data-hero-enter />
+            <BrandLogo className="home-hero-logo" role="img" aria-label="동그리" data-hero-enter />
             <h1 id="home-title" className="text-heading-2 lg:text-heading-1" data-hero-enter>
               졸업까지 남은 길,
               <br />
@@ -96,7 +101,7 @@ export default function Home() {
       <HomeSteps />
       <section className="home-container home-closing" aria-labelledby="home-closing-title">
         <div data-home-reveal>
-          <Logo className="home-closing-logo" role="img" aria-label="동그리" />
+          <BrandLogo className="home-closing-logo" role="img" aria-label="동그리" />
           <h2 id="home-closing-title" className="text-heading-4 lg:text-heading-2">
             가장 쉽고 빠른 나만의 학업 로드맵,
             <br />
@@ -119,4 +124,17 @@ export default function Home() {
       </section>
     </main>
   );
+}
+
+const MemberHome = lazy(() => import('@/components/home/memberHome'));
+
+function HomeByViewer() {
+  const { user, isChecking } = usePublicViewer();
+  // 확인하는 동안 소개 화면이 잠깐 보였다가 바뀌지 않도록 비워 둔다.
+  if (isChecking) return <main className="min-h-dvh" aria-busy="true" />;
+  return user?.onboarded ? <MemberHome user={user} /> : <HomeLanding />;
+}
+
+export default function Home() {
+  return FEATURES.REDESIGN ? <HomeByViewer /> : <HomeLanding />;
 }

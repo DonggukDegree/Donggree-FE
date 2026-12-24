@@ -64,7 +64,7 @@ export default function ClubImageCropModal({ target, remaining, onConfirm, onCan
           <h2 id="club-image-crop-title" className="text-heading-6 text-coolgray-90 lg:text-heading-5">
             사진 자르기{remaining > 1 ? ` (남은 사진 ${remaining}장)` : ''}
           </h2>
-          <p className="text-body-s text-coolgray-60">
+          <p className="text-body-s text-coolgray-60 redesign:text-coolgray-90">
             목록 카드와 같은 가로 4:3으로 올라가요. 사진을 끌어 위치를, 아래 막대로 크기를 맞춰주세요.
           </p>
         </div>

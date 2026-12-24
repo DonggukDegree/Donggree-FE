@@ -15,8 +15,8 @@ import { useBookmarkedPlaceIds } from '@/hooks/place/usePlaceBookmarks';
 import type { TPlaceSummary } from '@/types/place/TPlace';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { guardGuestAction, promptLogin } from '@/utils/auth/loginPrompt';
+import { formatPlaceCategoryPath } from '@/utils/place/place';
 import { pickBookmarkedPlaces } from '@/utils/place/placeShare';
-import { getPlaceCategoryLabel } from '@/utils/seo/placePageMeta';
 
 interface IPlaceBookmarkPopoverProps {
   places: TPlaceSummary[];
@@ -84,7 +84,7 @@ export default function PlaceBookmarkPopover({ places, onSelect }: IPlaceBookmar
             <span className="text-coolgray-60">{bookmarked.length}</span>
           </p>
           {bookmarked.length === 0 ? (
-            <p className="px-4 py-6 text-center text-body-s break-keep text-coolgray-60">
+            <p className="px-4 py-6 text-center text-body-s break-keep text-coolgray-60 redesign:text-coolgray-90">
               장소 상세에서 북마크하면 여기에 모여요.
             </p>
           ) : (
@@ -104,7 +104,7 @@ export default function PlaceBookmarkPopover({ places, onSelect }: IPlaceBookmar
                     </span>
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-body-s text-coolgray-90">{place.name}</span>
-                      <span className="truncate text-body-xs text-coolgray-60">{getPlaceCategoryLabel(place)}</span>
+                      <span className="truncate text-body-xs text-coolgray-60">{formatPlaceCategoryPath(place)}</span>
                     </span>
                   </button>
                 </li>
