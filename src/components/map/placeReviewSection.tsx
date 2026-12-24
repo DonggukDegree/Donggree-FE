@@ -215,7 +215,10 @@ function ReviewItem({ review, children }: { review: TPlaceReview; children?: Rea
   return (
     <article className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <MemberAvatar stage={review.author.growthStage} className="h-8 w-8 redesign:h-9 redesign:w-9" />
+        <MemberAvatar
+          character={review.author.staff ? 'STAFF' : review.author.character}
+          className="h-8 w-8 redesign:h-9 redesign:w-9"
+        />
         <div className="flex min-w-0 flex-1 flex-col">
           {/* 닉네임만 말줄임하고 교직원 배지·내 리뷰 표시는 닉네임과 세로 가운데를 맞춘다. */}
           <p className="flex min-w-0 items-center gap-1 text-body-s text-coolgray-90">

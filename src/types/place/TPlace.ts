@@ -1,4 +1,5 @@
 import type { TCommonResponse } from '@/types/common';
+import type { TProfileCharacter } from '@/types/user/TGetUserInfo';
 
 // 동글맵 장소 관련 타입. 서버는 카테고리를 enum 코드로만 주고받고, 라벨은 constants/place에서 매핑한다.
 
@@ -121,7 +122,7 @@ export type TPlaceReportRequest = {
 // 리뷰 신고 사유. 기타(OTHER)는 설명이 필수다.
 export type TReviewReportReason = 'ABUSE' | 'SPAM' | 'FALSE_INFO' | 'PRIVACY' | 'OTHER';
 
-// 리뷰 한 건. 작성자 닉네임이 null이면 "탈퇴한 회원", 성장 단계가 없으면 기본 아바타로 표시한다.
+// 리뷰 한 건. 작성자 닉네임이 null이면 "탈퇴한 회원", 교직원은 교직원 그림, 캐릭터가 없으면 기본 아바타로 표시한다.
 export type TPlaceReview = {
   id: number;
   rating: number | null; // 1~5. 목록의 숨긴 리뷰면 null
@@ -131,7 +132,7 @@ export type TPlaceReview = {
   author: {
     nickname: string | null;
     staff: boolean; // 승인된 교직원이면 배지 표시
-    growthStage?: number | null; // 프로필 이미지로 쓰는 성장 단계(1~4). 탈퇴한 회원이면 null
+    character?: TProfileCharacter | null; // 학생의 프로필 캐릭터. 교직원과 탈퇴한 회원은 null
   };
   mine: boolean;
   hidden: boolean; // 신고 누적·관리자로 숨겨짐. 목록에서는 자리를 지키고 본문·별점이 비어 온다

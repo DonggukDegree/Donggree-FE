@@ -71,6 +71,7 @@ export const EVENT_NAMES = {
   notification_open: '받은 알림 열기',
   notification_setting_change: '알림 설정 바꾸기',
   theme_change: '화면 모드 바꾸기',
+  profile_character_change: '프로필 캐릭터 바꾸기',
   install_guide_open: '홈 화면에 추가 안내 표시',
   install_click: '홈 화면에 추가 누르기',
   install_complete: '홈 화면에 추가 완료',

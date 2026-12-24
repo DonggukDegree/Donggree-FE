@@ -15,8 +15,10 @@ interface ImportMetaEnv {
   readonly VITE_KAKAO_MAP_KEY?: string;
   // 새 홈의 캐릭터 그림 폴더 주소. 없으면 말풍선만 보인다.
   readonly VITE_HOME_CHARACTER_URL?: string;
-  // 화면 제목 왼쪽 그림과 성장 단계 프로필 이미지(profile-1~4.webp)가 있는 주소. 없으면 제목과 기본 아바타만 보인다.
+  // 화면 제목 왼쪽 그림과 프로필 캐릭터(profile-school.webp 등)가 있는 주소. 없으면 제목과 기본 아바타만 보인다.
   readonly VITE_PAGE_ICON_URL?: string;
+  // 화면에 보이는 캐릭터 이름. 없으면 '캐릭터'라고 적는다.
+  readonly VITE_CHARACTER_NAME?: string;
   // 기능 플래그(constants/features.ts). 로컬·QA에서 미출시 서비스를 켤 때만 'true'로 둔다.
   readonly [key: `VITE_FEATURE_${string}`]: string | undefined;
 }
