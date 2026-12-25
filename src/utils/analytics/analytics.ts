@@ -329,7 +329,7 @@ const sanitizeParams = (name: TAnalyticsEvent, params: Record<string, unknown>) 
     if (
       key === 'method' &&
       name.startsWith('awards_share_') &&
-      (value === 'instagram' || value === 'twitter' || value === 'more')
+      (value === 'sns' || value === 'link' || value === 'instagram' || value === 'twitter' || value === 'more')
     )
       result.method = value;
     if (key === 'method' && name === 'awards_chip_used' && (value === 'default' || value === 'custom'))

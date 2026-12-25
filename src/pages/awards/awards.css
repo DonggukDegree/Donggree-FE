@@ -186,6 +186,7 @@ header:has(~ main.awards) a[target='_blank'] svg {
 }
 .award-items button {
   position: relative;
+  touch-action: manipulation;
   white-space: nowrap;
   border-radius: 999px;
   border: 1px solid #725c3c;
@@ -202,10 +203,13 @@ header:has(~ main.awards) a[target='_blank'] svg {
   position: absolute;
   inset: -6px 0;
 }
-.award-items button:hover {
-  border-color: #ffe7b0;
-  color: #fff4d7;
-  background: #392a18;
+/* 터치 후 남아 있는 hover 색이 선택 상태를 덮지 않도록 한다. */
+@media (hover: hover) and (pointer: fine) {
+  .award-items button[aria-pressed='false']:hover {
+    border-color: #ffe7b0;
+    color: #fff4d7;
+    background: #392a18;
+  }
 }
 .award-items [aria-pressed='true'] {
   background: linear-gradient(#fff1bf, #e9c382 65%, #d8a85c);
@@ -278,13 +282,13 @@ header:has(~ main.awards) a[target='_blank'] svg {
 }
 .award-actions {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  max-width: 410px;
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 244px;
   margin: auto;
-  gap: 2px;
+  gap: 12px;
 }
 .award-actions button {
-  font-size: 12px;
+  font-size: 14px;
   color: #ecd2a5;
   display: flex;
   align-items: center;
@@ -298,6 +302,8 @@ header:has(~ main.awards) a[target='_blank'] svg {
   border-radius: 50%;
   width: clamp(44px, 13vw, 54px);
   aspect-ratio: 1;
+  background: linear-gradient(145deg, #fff5c6, #dfa854);
+  color: #28190c;
   box-shadow:
     0 4px 12px #0007,
     inset 0 1px 1px #fff4;
@@ -305,33 +311,6 @@ header:has(~ main.awards) a[target='_blank'] svg {
 .award-icon svg {
   width: 48%;
   height: 48%;
-}
-.award-icon.save {
-  background: linear-gradient(145deg, #fff5c6, #dfa854);
-  color: #28190c;
-}
-.award-icon.instagram {
-  background: radial-gradient(
-    circle farthest-corner at 28% 100%,
-    #ffd65a 4%,
-    #fe762c 23%,
-    #f92861 50%,
-    #bc20ac 69%,
-    #5653d5 92%
-  );
-  color: white;
-}
-.award-icon.kakao {
-  background: #fee500;
-}
-.award-icon.twitter {
-  background: #000;
-  border: 1px solid #69635b;
-  color: white;
-}
-.award-icon.more {
-  background: #36332f;
-  color: white;
 }
 .award-actions :disabled .award-icon {
   opacity: 0.68;
@@ -362,13 +341,45 @@ header:has(~ main.awards) a[target='_blank'] svg {
   color: var(--pale);
   background: #ffc97610;
 }
+.award-copy-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 360px);
+  margin: 18px auto 0;
+  text-align: left;
+  color: #fff1d4;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.award-copy-option button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #f8d18a;
+  color: #261906;
+}
 .award-manual-link {
   margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #d6aa645e;
+  background: #191511;
+  color: #fff1d4;
+  resize: none;
   width: 100%;
   text-align: center;
   font:
-    14px system-ui,
+    16px/1.5 system-ui,
     sans-serif;
+}
+.award-editor {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0d0708d9;
 }
 .award-crop {
   z-index: 2;
@@ -384,38 +395,43 @@ header:has(~ main.awards) a[target='_blank'] svg {
 }
 .award-tools {
   position: absolute;
-  left: 1%;
-  right: 1%;
-  margin-top: 8px;
-  z-index: 3;
-  background: #191512fa;
-  border: 1px solid #b08750;
-  box-shadow: 0 8px 24px #000d;
-  border-radius: 14px;
-  padding: 8px 10px;
+  inset-inline: 4%;
+  transform: translateY(-100%);
+  padding-bottom: 14px;
+  text-align: center;
   font-size: 14px;
   color: #ffdf9f;
 }
-.award-scale,
+.award-instruction {
+  color: #fff1d4;
+  line-height: 1.55;
+  font-size: clamp(13px, 3.6vw, 15px);
+}
+.award-instruction span {
+  display: block;
+  color: #e6c99a;
+  font-size: 13px;
+}
+.award-instruction .award-pinch {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .award-instruction .award-pinch {
+    display: block;
+  }
+  .award-instruction .award-wheel {
+    display: none;
+  }
+}
 .award-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 12px);
+  margin-top: 10px;
 }
-.award-scale {
-  font-size: 19px;
-  gap: 12px;
-  padding: 0 7px;
-}
-.award-scale input {
-  flex: 1;
-  min-width: 0;
-  accent-color: #eabe75;
-  height: 32px;
-}
-.award-controls :is(button, label) {
-  min-height: 40px;
+.award-controls button {
+  min-height: 42px;
   display: grid;
   place-items: center;
   white-space: nowrap;
@@ -468,9 +484,6 @@ header:has(~ main.awards) a[target='_blank'] svg {
   }
   .award-controls {
     font-size: 13px;
-  }
-  .award-actions button {
-    font-size: 11px;
   }
 }
 @media (min-width: 1024px) {

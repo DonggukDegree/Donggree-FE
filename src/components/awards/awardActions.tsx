@@ -1,38 +1,19 @@
 /** [올해의 어워즈] 공유 대상은 사용자가 기기 공유창에서 직접 선택한다. */
 import { useRef, useState } from 'react';
 
-import Instagram from '@/assets/instagram.svg?react';
-import Kakao from '@/assets/kakao.svg?react';
 import { DEFAULT_AWARDS } from '@/constants/awards';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { copyAwardLink } from '@/utils/awards/copyLink';
+import { awardShareText, copyAwardLink, selectInvitation } from '@/utils/awards/copyLink';
 import { awardToast } from '@/utils/awards/notice';
-import { downloadPoster, reportAwardError, sharePoster } from '@/utils/awards/output';
+import {
+  downloadPoster,
+  reportAwardError,
+  shareAwardInvitation,
+  sharePoster,
+  usesAwardShareSheet,
+} from '@/utils/awards/output';
 
-const destinations = [
-  { id: 'kakao', label: '카카오톡', icon: <Kakao /> },
-  { id: 'instagram', label: '인스타그램', icon: <Instagram /> },
-  {
-    id: 'twitter',
-    label: 'X',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M3 3h5l13 18h-5zM3 21l7.6-8.1M14 10l6.5-7" />
-      </svg>
-    ),
-  },
-  {
-    id: 'more',
-    label: '더보기',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <circle cx="5" cy="12" r="2" />
-        <circle cx="12" cy="12" r="2" />
-        <circle cx="19" cy="12" r="2" />
-      </svg>
-    ),
-  },
-] as const;
+type TShareMethod = 'sns' | 'link';
 
 const shareEvents = {
   shared: 'awards_share_handoff',
@@ -41,18 +22,28 @@ const shareEvents = {
   failed: 'awards_share_failed',
 } as const;
 
+const invitationEvents = {
+  shared: 'awards_share_link_handoff',
+  cancelled: 'awards_share_link_cancelled',
+  unsupported: 'awards_share_link_unsupported',
+  failed: 'awards_share_link_failed',
+} as const;
+
 export default function AwardActions({ file, names }: { file: File | null; names: string[] }) {
   const [sharing, setSharing] = useState(false);
   const [notice, setNotice] = useState('');
   const recorded = useRef(false);
   const [manualLink, setManualLink] = useState('');
-  async function copyLink() {
-    trackEvent('awards_link_click');
-    const url = new URL('/awards', window.location.origin).href;
-    const copied = await copyAwardLink(url);
-    trackEvent(copied ? 'awards_link_copied' : 'awards_link_failed');
-    setManualLink(copied ? '' : url);
-    awardToast(copied ? '어워즈 링크를 복사했어요.' : '아래 주소를 직접 복사해주세요.');
+  const [copyOption, setCopyOption] = useState<TShareMethod | null>(null);
+
+  async function copyLink(method: TShareMethod) {
+    const text = awardShareText(window.location.origin);
+    const copied = await copyAwardLink(text);
+    if (method === 'link') trackEvent(copied ? 'awards_link_copied' : 'awards_link_failed');
+    else trackEvent(copied ? 'awards_share_link_copied' : 'awards_share_copy_failed', { method });
+    setCopyOption(null);
+    setManualLink(copied ? '' : text);
+    awardToast(copied ? '초대 문구와 링크를 복사했어요.' : '아래 초대 문구와 링크를 직접 복사해주세요.');
   }
   function incomplete() {
     awardToast('어워즈를 완성해야 공유할 수 있어요.');
@@ -77,39 +68,59 @@ export default function AwardActions({ file, names }: { file: File | null; names
     trackEvent('awards_save_click');
     recordSelection();
     try {
-      downloadPoster(file);
-      trackEvent('awards_save_started');
+      const result = downloadPoster(file);
+      if (result === 'blocked') {
+        trackEvent('awards_save_failed');
+        setNotice('새 탭을 열 수 없어요. 팝업을 허용하거나 SNS로 공유에서 이미지를 저장해주세요.');
+        return;
+      }
+      trackEvent(result === 'preview' ? 'awards_save_preview' : 'awards_save_started');
     } catch {
       trackEvent('awards_save_failed');
       setNotice('저장을 시작하지 못했어요. 다시 시도해주세요.');
     }
   }
-  async function share(method: (typeof destinations)[number]['id'], label: string) {
+  async function share(method: TShareMethod) {
     if (sharing) return;
-    if (!file) {
+    if (method !== 'link' && !file) {
       trackEvent('awards_share_incomplete', { method });
       return incomplete();
     }
+    if (method === 'link') trackEvent('awards_link_click');
+    else {
+      trackEvent('awards_share_click', { method });
+      recordSelection();
+    }
     setSharing(true);
     setNotice('');
-    trackEvent('awards_share_click', { method });
-    recordSelection();
-    const result = await sharePoster(file);
-    trackEvent(shareEvents[result], { method });
-    setSharing(false);
-    const app = label === '더보기' ? '원하는 앱' : label;
-    if (result === 'unsupported') {
-      setNotice('이 브라우저에서는 이미지 공유를 지원하지 않아요. 저장한 뒤 ' + app + '에서 열어주세요.');
-    } else if (result === 'failed') {
-      reportAwardError('AWARDS_SHARE');
-      setNotice('공유창을 열지 못했어요. 저장한 뒤 ' + app + '에서 열어주세요.');
+    setManualLink('');
+    setCopyOption(null);
+    try {
+      if (!usesAwardShareSheet()) {
+        await copyLink(method);
+        return;
+      }
+      const text = awardShareText(window.location.origin);
+      if (method === 'sns' && file) {
+        const result = await sharePoster(file, text);
+        trackEvent(shareEvents[result], { method });
+        if (result === 'shared' || result === 'cancelled') return;
+        if (result === 'failed') reportAwardError('AWARDS_SHARE');
+      }
+      const invitation = await shareAwardInvitation(text);
+      trackEvent(invitationEvents[invitation], { method });
+      if (invitation === 'cancelled') return;
+      if (invitation !== 'shared') setCopyOption(method);
+      else if (method !== 'link') setNotice('사진은 포함되지 않아요. 완성한 포스터는 저장해서 보내주세요.');
+    } finally {
+      setSharing(false);
     }
   }
   return (
     <div className="award-output">
       <div className="award-actions" data-award-view="awards_actions_view">
         <button onClick={save} aria-label="이미지 저장">
-          <span className="award-icon save" aria-hidden="true">
+          <span className="award-icon" aria-hidden="true">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -121,24 +132,38 @@ export default function AwardActions({ file, names }: { file: File | null; names
               <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
             </svg>
           </span>
-          저장
+          이미지 저장
         </button>
-        {destinations.map(({ id, label, icon }) => (
-          <button
-            key={id}
-            disabled={sharing}
-            onClick={() => share(id, label)}
-            aria-label={label === '더보기' ? '공유 더보기' : label + ' 공유'}
-          >
-            <span className={'award-icon ' + id} aria-hidden="true">
-              {icon}
-            </span>
-            {label}
-          </button>
-        ))}
+        <button type="button" disabled={sharing} onClick={() => share('sns')}>
+          <span className="award-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" />
+            </svg>
+          </span>
+          SNS로 공유
+        </button>
       </div>
       {file && notice && <p role="status">{notice}</p>}
-      <button type="button" className="award-copy" onClick={copyLink}>
+      {copyOption && (
+        <div className="award-copy-option">
+          <span role="status">
+            {window.isSecureContext
+              ? '공유창을 열 수 없어요. 초대 문구와 링크를 복사할 수 있어요.'
+              : '이 주소에서는 공유창을 열 수 없어요. HTTPS로 접속하거나 링크를 복사해주세요.'}
+          </span>
+          <button type="button" onClick={() => copyLink(copyOption)}>
+            복사
+          </button>
+        </div>
+      )}
+      <button type="button" className="award-copy" disabled={sharing} onClick={() => share('link')}>
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -152,13 +177,20 @@ export default function AwardActions({ file, names }: { file: File | null; names
         링크 공유하고 같이 하기
       </button>
       {manualLink && (
-        <input
-          aria-label="어워즈 링크"
+        <textarea
+          rows={5}
+          aria-label="어워즈 초대 문구와 링크"
           className="award-manual-link"
           readOnly
           value={manualLink}
-          onFocus={(e) => e.currentTarget.select()}
-          onClick={(e) => e.currentTarget.select()}
+          onFocus={(e) => selectInvitation(e.currentTarget)}
+          onClick={(e) => {
+            const input = e.currentTarget;
+            // WebKit이 탭 위치로 커서를 옮긴 뒤 전체 문구를 선택한다.
+            requestAnimationFrame(() => {
+              if (document.activeElement === input) selectInvitation(input);
+            });
+          }}
         />
       )}
     </div>

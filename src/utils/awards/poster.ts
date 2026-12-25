@@ -1,7 +1,7 @@
 /** [올해의 어워즈] 미리보기와 내려받는 파일에 같은 원본 픽셀과 좌표 사용 */
 import type { Area } from 'react-easy-crop';
 
-import { photoPosition, POSTER } from '@/constants/awards';
+import { DEFAULT_AWARDS, photoPosition, POSTER } from '@/constants/awards';
 import type { TAwardSlot } from '@/types/awards/TAwards';
 
 export function cropPhoto(source: HTMLImageElement, area: Area) {
@@ -51,11 +51,12 @@ export function drawPoster(canvas: HTMLCanvasElement, stage: HTMLImageElement, s
   slots.forEach(({ name, photo }, index) => {
     const { x, y } = photoPosition(index);
     if (photo) ctx.drawImage(photo.image, x, y);
-    if (!name) return;
     const center = x + POSTER.photoWidth / 2;
-    const label = '올해의 ' + name;
+    // 빈 칸도 기본 부문과 같은 간격으로 양쪽 월계수를 남긴다.
+    const label = '올해의 ' + (name || DEFAULT_AWARDS[index]);
     const margin = Math.min(165, ctx.measureText(label).width / 2) + 31;
     for (const side of [-1, 1]) laurel(ctx, center + side * margin, y - 54, -side);
+    if (!name) return;
     ctx.fillStyle = '#fff2d4';
     ctx.fillText(label, center, y - 51, 330);
   });

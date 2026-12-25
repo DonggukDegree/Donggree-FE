@@ -1,7 +1,7 @@
 /** [올해의 어워즈] 로그인 없이 사진 여섯 장으로 완성하는 나의 연말 시상식 */
 import './awards.css';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import AwardActions from '@/components/awards/awardActions';
 import AwardPicker from '@/components/awards/awardPicker';
@@ -14,21 +14,27 @@ import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 
 export default function Awards() {
   const [slots, setSlots] = useState<TAwardSlot[]>(() => DEFAULT_AWARDS.map((name) => ({ name })));
-  const [editor, setEditor] = useState<{ index: number; file: File } | null>(null);
+  const [editor, setEditor] = useState<{ index: number; file: File; source: string } | null>(null);
   const root = useRef<HTMLElement>(null);
   useAwardReveal(root);
   const picker = useRef<HTMLInputElement>(null);
   const pendingIndex = useRef(0);
   const { canvas, file, failed, reload } = usePoster(slots);
   const ready = !failed && !editor;
+  useEffect(() => {
+    if (!editor) return;
+    return () => URL.revokeObjectURL(editor.source);
+  }, [editor]);
+
+  function openEditor(selected: File) {
+    setEditor({ index: pendingIndex.current, file: selected, source: URL.createObjectURL(selected) });
+  }
   function edit(index: number) {
     const photo = slots[index]?.photo;
     trackEvent(photo ? 'awards_photo_edit' : 'awards_photo_open', { award_chip: slots[index]?.name });
-    if (photo) setEditor({ index, file: photo.file });
-    else {
-      pendingIndex.current = index;
-      picker.current?.click();
-    }
+    pendingIndex.current = index;
+    if (photo) openEditor(photo.file);
+    else picker.current?.click();
   }
   function apply(photo?: TAwardPhoto) {
     if (!editor) return;
@@ -60,7 +66,7 @@ export default function Awards() {
             onChange={(e) => {
               const selected = e.target.files?.[0];
               e.target.value = '';
-              if (selected) setEditor({ index: pendingIndex.current, file: selected });
+              if (selected) openEditor(selected);
             }}
           />
           <div data-rise data-award-view="awards_poster_view" className="award-sheet">
@@ -87,6 +93,9 @@ export default function Awards() {
             })}
             {editor && (
               <PhotoEditor
+                key={editor.source}
+                source={editor.source}
+                onReplace={() => picker.current?.click()}
                 index={editor.index}
                 name={slots[editor.index]!.name}
                 file={editor.file}

@@ -565,7 +565,7 @@ describe('어워즈 유입과 사용', () => {
     });
     expect(last('awards_chip_click')).not.toHaveProperty('content_id');
     expect(last('awards_chip_click')).not.toHaveProperty('content_type');
-    for (const method of ['kakao', 'instagram', 'twitter', 'more']) {
+    for (const method of ['kakao', 'instagram', 'twitter', 'more', 'sns', 'link']) {
       analytics.trackEvent('awards_share_click', { method });
       expect(last('awards_share_click')).toMatchObject({ method });
     }

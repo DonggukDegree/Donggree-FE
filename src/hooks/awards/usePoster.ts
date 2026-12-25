@@ -7,30 +7,35 @@ import { trackOncePerVisit } from '@/utils/analytics/analytics';
 import { reportAwardError } from '@/utils/awards/output';
 import { drawPoster } from '@/utils/awards/poster';
 
+// 페이지 안에서 모든 사진이 같은 배경과 글꼴을 공유한다.
+async function prepareStage() {
+  const stage = new Image();
+  stage.src = stageUrl;
+  await Promise.all([
+    stage.decode(),
+    document.fonts.load('700 43px "Heir of Light"'),
+    document.fonts.load('400 27px "Heir of Light"'),
+  ]);
+  return stage;
+}
+
 export default function usePoster(slots: TAwardSlot[]) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const assets = useRef<Promise<HTMLImageElement> | null>(null);
   const [result, setResult] = useState<{ slots: TAwardSlot[]; file: File } | null>(null);
   const [failed, setFailed] = useState<TAwardSlot[] | null>(null);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    const target = canvas.current;
-    if (!target) return;
     let active = true;
-    const stage = new Image();
     const fail = () => {
       if (!active) return;
       setFailed(slots);
       reportAwardError('AWARDS_EXPORT');
     };
-    stage.onerror = fail;
-    stage.onload = async () => {
-      if (!active) return;
+    async function render(target: HTMLCanvasElement) {
       try {
-        // 포스터를 처음부터 지정한 굵기로 그리도록 두 글꼴이 준비될 때까지 기다린다.
-        await Promise.all([
-          document.fonts.load('700 43px "Heir of Light"'),
-          document.fonts.load('400 27px "Heir of Light"'),
-        ]);
+        assets.current ??= prepareStage();
+        const stage = await assets.current;
         if (!active) return;
         drawPoster(target, stage, slots);
         if (!slots.every((slot) => slot.name && slot.photo)) return;
@@ -45,10 +50,11 @@ export default function usePoster(slots: TAwardSlot[]) {
           0.96,
         );
       } catch {
+        if (active) assets.current = null;
         fail();
       }
-    };
-    stage.src = stageUrl;
+    }
+    if (canvas.current) void render(canvas.current);
     return () => {
       active = false;
     };
