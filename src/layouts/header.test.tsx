@@ -76,6 +76,29 @@ it('학생 화면으로 돌아가는 버튼은 관리자 화면 헤더에만 보
   expect(homeLinkTexts()).toEqual(['학생 화면 전환']);
 });
 
+it('어워즈 공개 시 FAQ 뒤에만 추가하고 PC와 드로어 선택을 구분함', async () => {
+  mocks.isMenuOpen = true;
+  expect(findLinks(Header(), '/awards')).toHaveLength(0);
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    const header = FlaggedHeader();
+    expect(findLinks(header, '/awards').map(({ children }) => children)).toEqual(['올해의 어워즈', '올해의 어워즈']);
+    collect(header).forEach((props) => {
+      if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
+    });
+    for (const area of ['top', 'drawer']) {
+      expect(selected(area).slice(-4)).toEqual(['faq', 'awards', 'support', 'my_page']);
+    }
+    mocks.pathname = '/admin/faqs';
+    expect(findLinks(FlaggedHeader(), '/awards')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
+
 it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async () => {
   const targets = () => {
     clickAll();

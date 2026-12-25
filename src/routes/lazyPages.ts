@@ -8,6 +8,7 @@
  */
 import { lazy } from 'react';
 
+export const Awards = lazy(() => import('@/pages/awards'));
 export const Mystery = lazy(() => import('@/pages/mystery'));
 export const Games = lazy(() => import('@/pages/games'));
 export const Fence = lazy(() => import('@/pages/fence'));

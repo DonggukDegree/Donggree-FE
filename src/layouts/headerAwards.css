@@ -1,0 +1,47 @@
+/* [공용 > 헤더] 시즌 메뉴와 어워즈 제목에 쓰는 빛의계승자체 */
+@font-face {
+  font-family: 'Heir of Light';
+  src: url('../assets/awards/HeirofLightOTFBold.otf') format('opentype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+header .award-nav {
+  --nav-gold: #90600e;
+  --nav-glint: #bf8c2c;
+  font:
+    700 16px/1.5 'Heir of Light',
+    serif;
+  letter-spacing: -0.035em;
+  color: var(--nav-gold);
+  white-space: nowrap;
+}
+header .award-nav::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.95em;
+  margin-right: 0.32em;
+  vertical-align: -0.08em;
+  background: var(--nav-glint);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+[data-theme='dark'] header .award-nav,
+header:has(~ main.awards) .award-nav {
+  --nav-gold: #ffdf98;
+  --nav-glint: #fff0bd;
+  text-shadow:
+    0 1px #865422,
+    0 0 12px #ffc45a47;
+}
+header .award-nav:is(:hover, [aria-current='page']) {
+  background-color: #d7a5401a;
+  color: var(--nav-gold);
+}
+
+/* 수강 로드맵까지 열려 있는 좁은 PC 화면에서는 로고 옆 여백을 확보한다. */
+@media (1024px <= width < 1280px) {
+  header:has(.award-nav):has(a[href='/roadmap']) > div:first-child {
+    padding-inline: 12px;
+  }
+}

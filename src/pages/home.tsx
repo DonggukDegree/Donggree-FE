@@ -7,6 +7,7 @@ import '@/components/home/home.css';
 import { type CSSProperties, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import AwardsBanner from '@/components/awards/awardsBanner';
 import { BrandLogo } from '@/components/common/brandLogo';
 import Button from '@/components/common/inputs/button';
 import HomeOrbitVisual from '@/components/home/homeOrbitVisual';
@@ -39,6 +40,7 @@ function HomeLanding() {
 
   return (
     <main ref={container} className="home-page text-coolgray-90" style={enterStyle}>
+      {FEATURES.AWARDS && <AwardsBanner />}
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-container home-hero-grid">
           <div className="home-hero-copy">

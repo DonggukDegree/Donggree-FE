@@ -30,6 +30,7 @@ import {
   AdminGraduationRequirements,
   AdminReportPreview,
   AdminReports,
+  Awards,
   ClubEdit,
   ClubRecruitment,
   ClubRegister,
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
         index: true,
         element: tracked(<Home />),
       },
+      ...(FEATURES.AWARDS ? [{ path: 'awards', element: tracked(<Awards />) }] : []),
       // 정각원의 비밀은 비회원도 같은 오늘의 사건을 푼다. 스트릭·통계·포인트는 로그인 회원만 서버에 쌓인다.
       {
         path: 'mystery',

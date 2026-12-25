@@ -1,6 +1,9 @@
 /** [공통 > 분석] 원본 키를 유지하는 한국어 표시 사전 */
+import { FEATURES } from '@/constants/features';
+
 export const PAGE_NAMES: Record<string, string> = {
   '/': '홈',
+  ...(FEATURES.AWARDS ? { '/awards': '2026 올해의 어워즈' } : {}),
   '/login': '로그인',
   '/login/callback': '로그인 처리',
   '/faq': '자주 묻는 질문',
@@ -41,6 +44,41 @@ export const PAGE_NAMES: Record<string, string> = {
   '/admin/clubs/edit': '관리자 동아리 정보 수정',
 };
 export const EVENT_NAMES = {
+  awards_banner_click: '올해의 어워즈 배너 선택',
+  awards_picker_view: '어워즈 수상 부문 도달',
+  awards_poster_view: '어워즈 포스터 도달',
+  awards_actions_view: '어워즈 저장과 공유 버튼 도달',
+  awards_chip_click: '어워즈 칩 누름',
+  awards_category_changed: '어워즈 추가한 부문',
+  awards_category_removed: '어워즈 개별 해제한 부문',
+  awards_limit_reached: '어워즈 여섯 부문 초과 선택 시도',
+  awards_clear_all: '어워즈 부문 전체 해제',
+  awards_save_incomplete: '미완성 어워즈 저장 시도',
+  awards_share_incomplete: '미완성 어워즈 공유 시도',
+  awards_link_click: '어워즈 링크 복사 선택',
+  awards_link_copied: '어워즈 링크 복사 완료',
+  awards_link_failed: '어워즈 링크 자동 복사 실패',
+  awards_chip_used: '어워즈 처음 저장 또는 공유를 요청한 여섯 부문',
+  awards_photo_open: '어워즈 사진 선택창 열기',
+  awards_photo_edit: '어워즈 사진 재편집 시작',
+  awards_photo_apply: '어워즈 사진 적용',
+  awards_photo_cancel: '어워즈 사진 편집 취소',
+  awards_photo_remove: '어워즈 사진 삭제',
+  awards_started: '어워즈 첫 사진 적용',
+  awards_completed: '어워즈 포스터 최초 완성',
+  awards_save_click: '어워즈 이미지 저장 요청',
+  awards_save_started: '어워즈 브라우저에 다운로드 요청 전달',
+  awards_save_failed: '어워즈 다운로드 요청 실패',
+  awards_share_click: '어워즈 이미지 공유 요청',
+  awards_share_handoff: '어워즈 기기 공유 호출 완료',
+  awards_share_cancelled: '어워즈 공유 중단',
+  awards_share_failed: '어워즈 공유 실패',
+  awards_share_unsupported: '어워즈 이미지 공유 미지원',
+  awards_next_page: '어워즈 다음 화면 도착',
+  awards_visible_10s: '어워즈 화면 10초 이상 보기',
+  awards_visible_30s: '어워즈 화면 30초 이상 보기',
+  awards_visible_60s: '어워즈 화면 1분 이상 보기',
+  awards_visible_180s: '어워즈 화면 3분 이상 보기',
   mystery_viewed: '정각원의 비밀 진입',
   mystery_guess_submitted: '추리 제출',
   mystery_clue_revealed: '추리 단서 공개',
@@ -186,6 +224,7 @@ export const NAV_TARGETS = [
   'clubs',
   'games',
   'faq',
+  'awards',
   'support',
   'instagram',
   'my_page',
@@ -247,6 +286,7 @@ export type TPdfInvalidReason = (typeof PDF_INVALID_REASONS)[number];
 export const REPORT_BLOCK_REASONS = ['department_unresolved', 'requirement_missing'] as const;
 export type TReportBlockReason = (typeof REPORT_BLOCK_REASONS)[number];
 export const ERROR_SOURCES = [
+  'awards',
   'login',
   'transcript_upload',
   'graduation',
@@ -273,6 +313,9 @@ export const BACKEND_ERROR_CODE_PATTERN =
   /^(?:AUTH|CLUB|COMMON|COMMUTE|CURRICULUM|EMAIL|FENCE|GRADUATION|IMAGE|MYSTERY|PLACE|ROADMAP|SUPPORT|TRANSCRIPT|USER|VALID)\d{3}_\d{1,2}$/;
 // FE가 직접 붙이는 오류 코드(응답 없음·화면 오류 등).
 export const FRONTEND_ERROR_CODES = [
+  'AWARDS_PHOTO',
+  'AWARDS_EXPORT',
+  'AWARDS_SHARE',
   'NETWORK_ERROR',
   'UNKNOWN_ERROR',
   'INVALID_PDF',
