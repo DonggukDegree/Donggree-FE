@@ -6,6 +6,8 @@
  * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 두고, 오른쪽에 학생 화면으로 돌아가는 버튼을 둔다.
  * 새 디자인의 PC 오른쪽 메뉴는 고객지원, 알림, 마이페이지를 같은 크기의 둥근 버튼으로 둔다. 이름은 읽어 주는 이름과 말풍선으로 남긴다.
  */
+import '@/layouts/headerAwards.css';
+
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -31,6 +33,7 @@ const NAV_ITEMS = [
   { name: '동아리 쇼핑', path: '/clubs', target: 'clubs' },
   { name: '미니 게임', path: '/games', target: 'games' },
   { name: '자주 묻는 질문', path: '/faq', target: 'faq' },
+  ...(FEATURES.AWARDS ? ([{ name: '올해의 어워즈', path: '/awards', target: 'awards' }] as const) : []),
 ] as const;
 
 const trackNav = (target: TNavTarget, area: TNavArea) =>
@@ -62,8 +65,11 @@ export default function Header({ className = '' }: { className?: string } = {}) 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdminPage = pathname.startsWith('/admin');
   // 메뉴가 하나 늘면 1024px 화면에서 넘치지 않도록 간격을 줄인다.
-  const navPadding = FEATURES.ROADMAP ? 'px-2' : 'px-3';
-  const navBaseClass = `whitespace-nowrap rounded-full redesign:rounded-xl ${navPadding} xl:px-5 redesign:xl:px-3.5 py-3 hover:cursor-pointer hover:text-primary-60`;
+  const navPadding =
+    FEATURES.AWARDS && !isAdminPage
+      ? 'px-1 xl:px-3'
+      : `${FEATURES.ROADMAP ? 'px-2' : 'px-3'} xl:px-5 redesign:xl:px-3.5`;
+  const navBaseClass = `whitespace-nowrap rounded-full redesign:rounded-xl ${navPadding} py-3 hover:cursor-pointer hover:text-primary-60`;
 
   const openMenu = () => {
     trackEvent('nav_menu_open');
@@ -137,14 +143,19 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             />
           </Link>
           {/* 가로 메뉴는 PC 전용. 모바일에서는 아래 드로어가 대신한다. */}
-          <div className="hidden lg:flex items-center gap-2 text-button-m">
+          <div className={`hidden lg:flex items-center ${FEATURES.AWARDS ? 'gap-1 xl:gap-2' : 'gap-2'} text-button-m`}>
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.name}
                 to={item.path}
                 onClick={() => trackNav(item.target, 'top')}
+                aria-current={isActiveNav(pathname, item.path) ? 'page' : undefined}
                 className={`${navBaseClass} ${
-                  isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
+                  item.target === 'awards'
+                    ? 'award-nav'
+                    : isActiveNav(pathname, item.path)
+                      ? 'bg-primary-30 text-primary-90'
+                      : 'text-coolgray-90'
                 }`}
               >
                 {item.name}
@@ -198,7 +209,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             onClick={() => setIsMenuOpen(false)}
             className="absolute inset-0 w-full bg-overlay animate-fade-in cursor-default"
           />
-          <nav className="absolute right-0 top-0 h-full w-64 max-w-[80%] bg-white p-4 flex flex-col gap-1 shadow-xl">
+          <nav className="absolute right-0 top-0 h-full w-64 max-w-[80%] overflow-y-auto bg-white p-4 flex flex-col gap-1 shadow-xl">
             <div className="flex justify-end">
               <button
                 type="button"
@@ -225,8 +236,13 @@ export default function Header({ className = '' }: { className?: string } = {}) 
                 key={item.name}
                 to={item.path}
                 onClick={() => selectDrawerItem(item.target)}
+                aria-current={pathname === item.path ? 'page' : undefined}
                 className={`${DRAWER_ITEM_CLASS} ${
-                  pathname === item.path ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
+                  item.target === 'awards'
+                    ? 'award-nav'
+                    : pathname === item.path
+                      ? 'bg-primary-30 text-primary-90'
+                      : 'text-coolgray-90'
                 }`}
               >
                 {item.name}

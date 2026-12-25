@@ -1,0 +1,541 @@
+/* [올해의 어워즈] 본문은 이 화면에서만 사용하고, 굵은 글꼴은 헤더와 공유한다. */
+@font-face {
+  font-family: 'Heir of Light';
+  src: url('../../assets/awards/HeirofLightOTFRegular.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+/* [올해의 어워즈] 어워즈에서만 주변 여백과 공통 내비게이션도 무대와 연결 */
+body:has(main.awards),
+div:has(> main.awards),
+div:has(> div > main.awards),
+header:has(~ main.awards),
+main.awards ~ footer {
+  background-color: #090808;
+}
+header:has(~ main.awards),
+main.awards ~ footer {
+  --color-coolgray-90: #fae6bd;
+  --color-coolgray-60: #d0b68a;
+  --color-coolgray-30: #43382a;
+  --background-color-white: #141111;
+  color: #e7d2ab;
+}
+header:has(~ main.awards) {
+  border-bottom: 1px solid #ddbc7530;
+}
+header:has(~ main.awards) a:hover {
+  color: #d59748;
+}
+header:has(~ main.awards) a[target='_blank'] svg {
+  filter: brightness(0) invert(90%) sepia(32%);
+}
+.awards {
+  font-family: 'Heir of Light', serif;
+  font-weight: 400;
+  --pale: #ffe7b5;
+  --gold: linear-gradient(180deg, #b98a43 0%, #fff4c9 27%, #f5d592 47%, #c29450 56%, #fff0b0 81%, #a77839 100%);
+  flex: 1;
+  color: #ebd2a0;
+  background:
+    radial-gradient(ellipse 80% 510px at 50% 0%, #41281950, transparent 90%),
+    linear-gradient(180deg, #100d0b, #090808 480px);
+  padding: 46px 18px 60px;
+  word-break: keep-all;
+}
+.awards button {
+  cursor: pointer;
+}
+.awards button:disabled {
+  cursor: default;
+}
+.awards :is(button, a, input):focus-visible {
+  outline: 2px solid #fff4ca;
+  outline-offset: 2px;
+}
+.award-layout {
+  max-width: 912px;
+  margin: auto;
+  display: grid;
+  gap: clamp(84px, 12svh, 140px);
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 모바일 첫 화면은 부문 선택까지 보이고, 사진은 스크롤하면 무대에 들어온다. */
+.award-options {
+  min-height: calc(100svh - 120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: clamp(72px, 10svh, 120px);
+}
+.award-result {
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+.award-intro {
+  text-align: center;
+  position: relative;
+  isolation: isolate;
+  padding-top: 8px;
+}
+.award-intro::before {
+  content: '';
+  position: absolute;
+  inset: -42px 0 -22px;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, #c8863324, transparent 68%),
+    radial-gradient(circle at 17% 22%, #ffe2a3 0.8px, transparent 1.6px),
+    radial-gradient(circle at 85% 77%, #d19f5990 1px, transparent 2px),
+    radial-gradient(circle at 12% 72%, #d19f5980 1px, transparent 1.7px),
+    radial-gradient(circle at 77% 13%, #ffe4b894 0.6px, transparent 1.5px);
+}
+.award-kicker {
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #efc782;
+}
+.award-kicker::before,
+.award-kicker::after {
+  content: '';
+  height: 1px;
+  width: min(14%, 76px);
+  background: linear-gradient(90deg, transparent, #d5a562);
+}
+.award-kicker::after {
+  transform: rotate(180deg);
+}
+.awards h1,
+.awards h2 {
+  color: var(--pale);
+  background-image: var(--gold);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0.2px #6d4822) drop-shadow(0 2px 2px #0009);
+}
+.awards h1 {
+  font-size: clamp(38px, 10.6vw, 64px);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 13px 0 7px;
+  letter-spacing: -0.055em;
+  filter: drop-shadow(0 2px 0.2px #8d5720) drop-shadow(0 3px 1px #281506) drop-shadow(0 0 18px #ffbe442e);
+}
+.award-intro p:last-child {
+  color: #e6cca0;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.award-heading {
+  display: grid;
+}
+.award-heading button {
+  justify-self: end;
+  min-height: 42px;
+  padding-inline: 5px;
+  font-size: 14px;
+  color: #e6bc76;
+}
+.award-heading button:enabled:hover {
+  color: #fff1c2;
+}
+.award-heading button:disabled {
+  opacity: 0.55;
+}
+.awards h2 {
+  text-align: center;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 86px;
+}
+.award-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  position: relative;
+}
+.award-row + .award-row {
+  margin-top: clamp(12px, 1.9svh, 22px);
+}
+.award-row h3 {
+  flex: 0 0 60px;
+  color: #ecd3a3;
+  font-weight: 700;
+  font-size: 14px;
+}
+.award-items {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  padding: 6px 3px;
+  flex: 1;
+  mask-image: linear-gradient(90deg, black calc(100% - 16px), transparent);
+  padding-right: 16px;
+}
+.award-items::-webkit-scrollbar {
+  display: none;
+}
+.award-items button {
+  position: relative;
+  touch-action: manipulation;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid #725c3c;
+  background: linear-gradient(#231e19, #171412);
+  box-shadow: inset 0 1px #fff1;
+  color: #f4dcaf;
+  padding: 3px 14px;
+  font-size: 13px;
+  min-height: 30px;
+}
+/* 보이는 칩을 줄여도 위아래 여백까지 눌러 선택할 수 있다. */
+.award-items button::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+/* 터치 후 남아 있는 hover 색이 선택 상태를 덮지 않도록 한다. */
+@media (hover: hover) and (pointer: fine) {
+  .award-items button[aria-pressed='false']:hover {
+    border-color: #ffe7b0;
+    color: #fff4d7;
+    background: #392a18;
+  }
+}
+.award-items [aria-pressed='true'] {
+  background: linear-gradient(#fff1bf, #e9c382 65%, #d8a85c);
+  color: #311e0b;
+  border-color: #ffe5a7;
+  font-weight: 400;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 2px 7px #da9e3414;
+}
+.award-next {
+  width: 28px;
+  flex-shrink: 0;
+  height: 42px;
+  font-size: 26px;
+  color: #e4bc7e;
+}
+.award-next:disabled {
+  visibility: hidden;
+}
+
+.award-sheet {
+  position: relative;
+  background: #290209;
+  box-shadow:
+    0 0 0 1px #d6aa645e,
+    0 8px 32px #0007,
+    0 0 54px #88182b17;
+}
+.award-sheet canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.award-photo,
+.award-crop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+.award-photo:has(span) {
+  border: 1px dashed #c3a577aa;
+  background: #fff2d610;
+}
+.award-photo span {
+  color: #f6d996;
+  font-size: 26px;
+  font-weight: 400;
+}
+.award-photo:enabled:hover {
+  background: #ffdd8822;
+}
+.award-note {
+  color: #b4b4b4;
+  line-height: 1.65;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  margin: 19px 0;
+  text-align: center;
+  font-size: 13px;
+}
+.award-output {
+  text-align: center;
+}
+.award-output p {
+  font-size: 13px;
+  color: #cfb58e;
+  margin-top: 14px;
+  min-height: 22px;
+}
+.award-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 244px;
+  margin: auto;
+  gap: 12px;
+}
+.award-actions button {
+  font-size: 14px;
+  color: #ecd2a5;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  white-space: nowrap;
+}
+.award-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(44px, 13vw, 54px);
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #fff5c6, #dfa854);
+  color: #28190c;
+  box-shadow:
+    0 4px 12px #0007,
+    inset 0 1px 1px #fff4;
+}
+.award-icon svg {
+  width: 48%;
+  height: 48%;
+}
+.award-actions :disabled .award-icon {
+  opacity: 0.68;
+}
+.award-actions :enabled:hover .award-icon {
+  outline: 2px solid #f5cb85;
+  outline-offset: 3px;
+}
+.award-copy {
+  margin: 28px auto 0;
+  padding: 13px 24px;
+  min-height: 48px;
+  border: 1px solid #cda464;
+  color: #f2cf8e;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  width: min(100%, 360px);
+}
+.award-copy svg {
+  width: 20px;
+  height: 20px;
+}
+.award-copy:hover {
+  color: var(--pale);
+  background: #ffc97610;
+}
+.award-copy-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 360px);
+  margin: 18px auto 0;
+  text-align: left;
+  color: #fff1d4;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.award-copy-option button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #f8d18a;
+  color: #261906;
+}
+.award-manual-link {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #d6aa645e;
+  background: #191511;
+  color: #fff1d4;
+  resize: none;
+  width: 100%;
+  text-align: center;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+.award-editor {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0d0708d9;
+}
+.award-crop {
+  z-index: 2;
+  background: #100d0c;
+  outline: 2px solid #ffdc8c;
+  box-shadow: 0 0 16px #f8b94061;
+  overflow: hidden;
+  touch-action: none;
+}
+.award-crop .reactEasyCrop_CropArea {
+  border: 0;
+  box-shadow: none;
+}
+.award-tools {
+  position: absolute;
+  inset-inline: 4%;
+  transform: translateY(-100%);
+  padding-bottom: 14px;
+  text-align: center;
+  font-size: 14px;
+  color: #ffdf9f;
+}
+.award-instruction {
+  color: #fff1d4;
+  line-height: 1.55;
+  font-size: clamp(13px, 3.6vw, 15px);
+}
+.award-instruction span {
+  display: block;
+  color: #e6c99a;
+  font-size: 13px;
+}
+.award-instruction .award-pinch {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .award-instruction .award-pinch {
+    display: block;
+  }
+  .award-instruction .award-wheel {
+    display: none;
+  }
+}
+.award-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 12px);
+  margin-top: 10px;
+}
+.award-controls button {
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  padding: 6px;
+}
+.award-controls button:last-child {
+  background: #f8d18a;
+  color: #261906;
+  font-weight: 400;
+  padding-inline: 15px;
+  border-radius: 9px;
+}
+.award-controls button:disabled {
+  opacity: 0.5;
+}
+.award-sheet:has(.award-editor) {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .award-waiting:not(:focus-within) {
+    opacity: 0;
+  }
+  .awards .award-arrived {
+    animation: award-rise 1.45s cubic-bezier(0.22, 0.6, 0.24, 1) both;
+  }
+  .award-intro.award-arrived,
+  .award-sheet.award-arrived {
+    animation-duration: 1.75s;
+  }
+  .award-row.award-arrived {
+    animation-delay: 0.15s;
+  }
+}
+@keyframes award-rise {
+  from {
+    opacity: 0;
+    translate: 0 38px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 370px) {
+  .awards {
+    padding-inline: 13px;
+  }
+  .award-items button {
+    padding-inline: 12px;
+  }
+  .award-controls {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1024px) {
+  .awards {
+    padding-top: clamp(24px, 4svh, 46px);
+  }
+  .award-layout {
+    max-width: 1150px;
+    grid-template-columns: minmax(0, 1fr) minmax(370px, 420px);
+    align-items: start;
+    gap: min(6vw, 80px);
+  }
+  .award-options {
+    min-height: 0;
+    padding-top: clamp(12px, 4svh, 54px);
+    gap: clamp(48px, 7svh, 86px);
+  }
+  .award-row.award-arrived {
+    animation-delay: 0s;
+  }
+  .award-note {
+    margin: 14px 0;
+  }
+  .award-copy {
+    margin-top: 20px;
+  }
+  .award-items {
+    padding-block: 7px;
+  }
+  .award-items button {
+    font-size: 14px;
+    min-height: 32px;
+    padding-inline: 16px;
+  }
+  .award-row h3 {
+    font-size: 15px;
+    flex-basis: 72px;
+  }
+
+  .award-next {
+    width: 36px;
+  }
+}
+/* 포스터 아래쪽을 편집하는 동안에도 부문 목록이 화면에 들어오면 옆에 유지한다. */
+@media (min-width: 1024px) and (min-height: 840px) {
+  .award-options {
+    position: sticky;
+    top: 80px;
+  }
+}
+@media (forced-colors: active) {
+  .awards * {
+    -webkit-text-fill-color: currentColor !important;
+  }
+}

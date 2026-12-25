@@ -10,7 +10,7 @@ let browser: {
   location: URL;
   history: { pushState: ReturnType<typeof vi.fn>; replaceState: ReturnType<typeof vi.fn> };
   addEventListener: ReturnType<typeof vi.fn>;
-  sessionStorage: Pick<Storage, 'getItem' | 'setItem'>;
+  sessionStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 };
 const events = () => browser.dataLayer.map((args) => Array.from(args)).filter((args) => args[0] === 'event');
 
@@ -28,6 +28,7 @@ beforeEach(async () => {
     addEventListener: vi.fn(),
     sessionStorage: {
       getItem: (key) => storage.get(key) ?? null,
+      removeItem: (key) => void storage.delete(key),
       setItem: (key, value) => {
         storage.set(key, value);
       },
@@ -527,6 +528,106 @@ describe('운영자 기기 제외', () => {
 
   it('저장소를 쓸 수 없으면 일반 방문으로 둠', () => {
     expect(analytics.isOperatorDevice()).toBe(false);
+  });
+});
+
+describe('어워즈 유입과 사용', () => {
+  const visit = (path: string) => {
+    location.pathname = path;
+    analytics.trackPageView(path, path);
+  };
+  const last = (name: string) =>
+    events()
+      .filter((e) => e[1] === name)
+      .at(-1)?.[2];
+  const attempt = { attempt_id: 'awards-test-1234' };
+
+  beforeEach(async () => {
+    vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+    vi.resetModules();
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+    analytics.syncAnalyticsIdentity('allowed', null);
+    visit('/awards');
+  });
+
+  it('선택된 칩의 분류와 공유 버튼만 허용하고 입력값과 파일명은 버린다', () => {
+    analytics.trackEvent('awards_chip_used', { award_chip: '꿀템', method: 'custom', file_name: 'secret.png' });
+    expect(last('awards_chip_used')).toMatchObject({ content_id: '꿀템', content_type: '직장', method: 'custom' });
+    for (const name of ['수업', '성적']) {
+      analytics.trackEvent('awards_chip_click', { award_chip: name });
+      expect(last('awards_chip_click')).toMatchObject({ content_id: name, content_type: '학교' });
+    }
+    analytics.trackEvent('awards_chip_click', {
+      award_chip: 'secret.png',
+      content_id: 'secret.png',
+      content_type: 'secret.png',
+    });
+    expect(last('awards_chip_click')).not.toHaveProperty('content_id');
+    expect(last('awards_chip_click')).not.toHaveProperty('content_type');
+    for (const method of ['kakao', 'instagram', 'twitter', 'more', 'sns', 'link']) {
+      analytics.trackEvent('awards_share_click', { method });
+      expect(last('awards_share_click')).toMatchObject({ method });
+    }
+    analytics.trackEvent('awards_share_click', { method: 'secret.png' });
+    expect(JSON.stringify(events())).not.toContain('secret.png');
+    analytics.trackEvent('login_click', { method: 'instagram' });
+    expect(last('login_click')).not.toHaveProperty('method');
+  });
+
+  it('바로 로그인한 경우에 한해 직접 유입을 표시하고 동일한 시도와 온보딩만 연결한다', async () => {
+    visit('/login');
+    visit('/login');
+    expect(last('page_view')).toMatchObject({ content_group: 'awards_direct' });
+    analytics.trackEvent('login_click', attempt);
+    expect(last('login_click')).toMatchObject({ content_group: 'awards_direct' });
+    vi.resetModules();
+    analytics = await import('@/utils/analytics/analytics');
+    analytics.initGA();
+    analytics.markCallbackSanitized();
+    visit('/login/callback');
+    analytics.syncAnalyticsIdentity('allowed', 12);
+    analytics.trackEvent('login_success', { attempt_id: 'unrelated-test' });
+    expect(last('login_success')).not.toHaveProperty('content_group');
+    analytics.trackEvent('login_success', { ...attempt, login_new_member: true });
+    expect(last('login_success')).toMatchObject({ content_group: 'awards_direct' });
+    visit('/onboarding');
+    analytics.trackEvent('onboarding_complete');
+    expect(last('onboarding_complete')).toMatchObject({ content_group: 'awards_direct' });
+    analytics.trackEvent('onboarding_complete');
+    expect(last('onboarding_complete')).not.toHaveProperty('content_group');
+    expect(events().filter((e) => e[1] === 'awards_next_page')).toHaveLength(1);
+  });
+
+  it('경유한 첫 화면과 로그인 경로를 구분하고 동글맵에서 시작한 로그인 출처를 보존한다', () => {
+    visit('/map');
+    visit('/login');
+    expect(last('awards_next_page')).toMatchObject({ page_path: '/map' });
+    analytics.trackEvent('login_click', attempt);
+    analytics.trackEvent('login_failure', attempt);
+    expect(last('login_failure')).toMatchObject({ content_group: 'awards_via_page' });
+    analytics.trackEvent('login_click', attempt);
+    analytics.trackEvent('login_success', { ...attempt, login_from: 'map' });
+    expect(last('login_success')).toMatchObject({ content_group: 'awards_via_page', login_from: 'map' });
+    analytics.trackEvent('login_click', attempt);
+    expect(last('login_click')).not.toHaveProperty('content_group');
+  });
+
+  it('30분이 지난 세션이나 동의를 철회한 세션을 연결하지 않는다', () => {
+    visit('/');
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1801000);
+    try {
+      visit('/login');
+      expect(last('page_view')).not.toHaveProperty('content_group');
+    } finally {
+      now.mockRestore();
+    }
+    visit('/awards');
+    visit('/login');
+    analytics.setAnalyticsConsent(false);
+    analytics.setAnalyticsConsent(true);
+    analytics.trackEvent('login_click', attempt);
+    expect(last('login_click')).not.toHaveProperty('content_group');
   });
 });
 

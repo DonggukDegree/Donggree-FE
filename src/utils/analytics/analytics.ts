@@ -18,6 +18,7 @@ import {
   ROADMAP_ADD_METHODS,
   type TAnalyticsEvent,
 } from '@/constants/analytics';
+import { AWARD_GROUPS } from '@/constants/awards';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
 import { NOTIFICATION_TOPICS } from '@/constants/notification';
 import {
@@ -28,6 +29,7 @@ import {
   REVIEW_REPORT_REASONS,
 } from '@/constants/place';
 import { COURSE_TYPES, type TCourseType } from '@/types/course';
+import { awardJourney, clearAwardJourney } from '@/utils/analytics/awardJourney';
 
 const GA_ID = import.meta.env.VITE_GA_ID;
 // member_type: 비로그인(guest)·학생 인증 전 회원(member)·학생 인증 회원(student)·승인 교직원(staff)·
@@ -60,6 +62,7 @@ let callbackSanitized = false;
 let pending: TPendingEvent[] = [];
 let visitKey = '';
 let visitId = '';
+let previousWasAwards = false;
 let identityGeneration = 0;
 let once = new Set<string>();
 
@@ -226,6 +229,8 @@ export const resetAnalyticsIdentity = (dropPending = true) => {
   properties = emptyProperties();
   userId = null;
   if (dropPending) {
+    previousWasAwards = false;
+    if (PAGE_NAMES['/awards']) clearAwardJourney();
     pending = [];
     once = new Set();
   }
@@ -291,12 +296,18 @@ export const syncAnalyticsIdentity = (
       values.admission_year && /^(19|20)\d{2}$/.test(values.admission_year) ? values.admission_year : null,
     member_type: values.member_type && ANALYTICS_MEMBER_TYPES.includes(values.member_type) ? values.member_type : null,
   };
-  if (state === 'excluded') pending = [];
+  if (state === 'excluded') {
+    pending = [];
+    previousWasAwards = false;
+    if (PAGE_NAMES['/awards']) clearAwardJourney();
+  }
   activate();
 };
 export const setAnalyticsConsent = (allowed: boolean) => {
   consent = allowed;
   if (!allowed) {
+    previousWasAwards = false;
+    if (PAGE_NAMES['/awards']) clearAwardJourney();
     pending = [];
     disable(true);
   } else activate();
@@ -304,9 +315,25 @@ export const setAnalyticsConsent = (allowed: boolean) => {
 export const markCallbackSanitized = () => {
   callbackSanitized = true;
 };
-const sanitizeParams = (params: Record<string, unknown>) => {
+const sanitizeParams = (name: TAnalyticsEvent, params: Record<string, unknown>) => {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(params)) {
+    // 칩과 분류는 화면의 고정 목록에서만 가져온다. 사진, 파일명, 임의 문구는 허용하지 않는다.
+    if (key === 'award_chip' && name.startsWith('awards_') && typeof value === 'string') {
+      const group = AWARD_GROUPS.find(({ items }) => items.includes(value));
+      if (group) {
+        result.content_id = value;
+        result.content_type = group.label;
+      }
+    }
+    if (
+      key === 'method' &&
+      name.startsWith('awards_share_') &&
+      (value === 'sns' || value === 'link' || value === 'instagram' || value === 'twitter' || value === 'more')
+    )
+      result.method = value;
+    if (key === 'method' && name === 'awards_chip_used' && (value === 'default' || value === 'custom'))
+      result.method = value;
     if (key === 'mystery_round' && typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 10)
       result[key] = value;
     if (key === 'mystery_won' && typeof value === 'boolean') result[key] = value;
@@ -477,8 +504,10 @@ const sanitizeParams = (params: Record<string, unknown>) => {
 };
 export const trackEvent = (name: TAnalyticsEvent, params: Record<string, unknown> = {}) => {
   if (!enabledEnvironment() || !consent || identity === 'excluded' || !safeLocation() || !EVENT_NAMES[name]) return;
+  const safeParams = sanitizeParams(name, params);
   const payload = {
-    ...sanitizeParams(params),
+    ...safeParams,
+    ...(PAGE_NAMES['/awards'] && awardJourney(name, safeParams, previousWasAwards)),
     ...pageParams(),
     page_referrer: safeReferrer(),
     event_label_ko: EVENT_NAMES[name],
@@ -507,5 +536,8 @@ export const trackPageView = (path: string, key: string) => {
   visitId = createAttemptId();
   once = new Set();
   trackEvent('page_view');
+  // 도착한 화면에서 기록해 기본 페이지 경로와 제목으로 다음 행선지를 집계한다.
+  if (previousWasAwards && pathname !== '/awards') trackEvent('awards_next_page');
+  previousWasAwards = pathname === '/awards' && consent && identity !== 'excluded' && enabledEnvironment();
 };
 export const getAnalyticsIdentityGeneration = () => identityGeneration;
