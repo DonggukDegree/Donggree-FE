@@ -1,7 +1,7 @@
 /** [만다라트] 2027년 공개 작성 화면과 마이페이지 보관함 */
 import './mandalart.css';
 
-import { type CSSProperties, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import Loading from '@/components/common/feedback/loading';
@@ -17,8 +17,8 @@ import useMandalart from '@/hooks/mandalart/useMandalart';
 import ServerError from '@/pages/exception/serverError';
 import { useAuthStore } from '@/stores/authStore';
 import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
-import { loadPaper, themes } from '@/utils/mandalart/draw';
-import { reportPlanError } from '@/utils/mandalart/tracking';
+import { themes } from '@/utils/mandalart/draw';
+import { exampleCards } from '@/utils/mandalart/examples';
 
 const titles = [
   <>
@@ -47,6 +47,9 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
     step,
     front,
     setFront,
+    preparing,
+    paperError,
+    setCoverLoaded,
     change,
     selected,
     select,
@@ -63,6 +66,8 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
     previous,
     finish,
   } = editor;
+  if (paperError) return <ServerError source="mandalart" error={paperError} />;
+  if (preparing && step !== 0 && step !== 3) return <Loading />;
   const viewing = step === 5 && !editing;
   const boardStep = editing ? (zoomed ? 2 : 1) : step;
   const theme = themes[step === 0 ? front : plan.t]!;
@@ -72,7 +77,9 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
         <div id="show">
           <div id="paper">
             {step === 0 ? (
-              <Orbit onFront={setFront} />
+              <Orbit onFront={setFront} onCover={() => setCoverLoaded(true)} />
+            ) : preparing ? (
+              <img data-example="" alt="만다라트 예시" src={exampleCards[plan.t]} />
             ) : (
               <Board
                 step={boardStep}
@@ -95,7 +102,7 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
                   : captions[step]}
             </p>
           </div>
-          {step === 3 && <StylePicker {...{ plan, change, busy }} compact={false} />}
+          {step === 3 && <StylePicker {...{ plan, change, busy, preparing }} compact={false} />}
           {(step === 1 || step === 2 || step === 5) && <Recommendations editor={editor} />}
           {step === 4 && <Share plan={plan} />}
           <div id="nav" className={step === 4 ? 'end' : viewing ? 'saved' : ''}>
@@ -126,8 +133,8 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
                 {editing ? (busy ? '저장 중…' : '수정 완료') : '수정하기'}
               </button>
             ) : (
-              <button className="navbtn primary" onClick={next} disabled={busy}>
-                {mine && step === 2 ? (busy ? '저장 중…' : '저장하기') : '다음 단계'}
+              <button className="navbtn primary" onClick={next} disabled={busy || preparing}>
+                {preparing ? '편집 준비 중…' : mine && step === 2 ? (busy ? '저장 중…' : '저장하기') : '다음 단계'}
                 <Icon name="arrow" />
               </button>
             )}
@@ -143,28 +150,10 @@ export default function Mandalart() {
   const resume = !mine && new URLSearchParams(search).get('resume') === '1';
   const memberId = useAuthStore((s) => getMemberIdFromAccessToken(s.accessToken));
   const { query, save } = useMandalart(memberId);
-  const [paper, setPaper] = useState<'loading' | 'ready' | 'MANDALART_FONT' | 'MANDALART_PAPER'>('loading');
-  useEffect(() => {
-    let live = true;
-    loadPaper().then(
-      ([missingFont]) => {
-        if (live && missingFont) reportPlanError('MANDALART_FONT');
-        if (live) setPaper('ready');
-      },
-      (error) => {
-        if (live) setPaper(error === 'MANDALART_FONT' ? 'MANDALART_FONT' : 'MANDALART_PAPER');
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (paper === 'MANDALART_FONT' || paper === 'MANDALART_PAPER')
-    return <ServerError source="mandalart" error={paper} />;
   if (mine && !memberId) return <ServerError source="mandalart" />;
   if (memberId && query.isError)
     return <ServerError source="mandalart" error={query.error} onRetry={() => void query.refetch()} />;
-  if (paper === 'loading' || (memberId && query.isPending)) return <Loading />;
+  if (memberId && query.isPending) return <Loading />;
   return (
     <Editor
       key={String(memberId) + pathname + search}

@@ -1,28 +1,28 @@
-/* [공용 > 헤더] 그린 카드와 같은 손글씨와 네잎클로버를 사용한다. */
-@font-face {
-  font-family: PlanRoundPreview;
-  src: url('../assets/mandalart/PlanRoundPreview.woff2');
-  font-display: swap;
+/* [공용 > 헤더] 편집용 글꼴과 스티커 전체를 받지 않고 손글씨와 클로버만 표시한다. */
+@media (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    header .mandalart-nav .season-name {
+      --lettering: url('../assets/mandalart/planNav.webp?inline');
+      width: 6.86em;
+      height: 1.21em;
+    }
+  }
 }
-
 header .mandalart-nav {
   display: inline-flex;
   align-items: center;
   gap: 0.2em;
-  font:
-    21px/1.15 PlanRoundPreview,
-    sans-serif;
+  font: 21px/1.15 sans-serif;
   letter-spacing: -0.035em;
   white-space: nowrap;
   color: #436927;
-  -webkit-text-stroke: 0.022em;
 }
 
 header .mandalart-nav::after {
   content: '';
   width: 1.2em;
   height: 1.2em;
-  background: url('../assets/mandalart/stickers.png') 100% 50% / 400% 300% no-repeat;
+  background: url('../assets/mandalart/clover.webp') center / contain no-repeat;
   transform: rotate(8deg);
 }
 header .mandalart-nav:hover {

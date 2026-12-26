@@ -1,21 +1,13 @@
-/** [만다라트 > 랜딩] 여섯 장을 한 번 그리고 회전할 때는 위치와 불투명도만 조정한다. */
+/** [만다라트 > 랜딩] 고정 예시는 미리 그린 작은 카드로 표시하고 편집용 원본과 글꼴은 기다리지 않는다. */
 import { useEffect, useRef } from 'react';
 
-import { draw } from '@/utils/mandalart/draw';
-import { createExample } from '@/utils/mandalart/plan';
+import { exampleCards } from '@/utils/mandalart/examples';
 
-export default function Orbit({ onFront }: { onFront: (theme: number) => void }) {
+export default function Orbit({ onFront, onCover }: { onFront: (theme: number) => void; onCover: () => void }) {
   const deck = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const container = deck.current!;
-    const cards = Array.from({ length: 6 }, (_, j) => {
-      const card = document.createElement('canvas');
-      card.width = 720;
-      card.height = 900;
-      draw(card, createExample((j + 2) % 6), 'full');
-      container.append(card);
-      return card;
-    });
+    const cards = Array.from(container.querySelectorAll('img'));
     const narrow = matchMedia('(max-width:1023px)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let last = 0,
@@ -54,10 +46,24 @@ export default function Orbit({ onFront }: { onFront: (theme: number) => void })
     refresh();
     return () => {
       cancelAnimationFrame(frame);
-      container.replaceChildren();
       narrow.removeEventListener('change', refresh);
       reduced.removeEventListener('change', refresh);
     };
   }, [onFront]);
-  return <div id="deck" ref={deck} aria-hidden="true" />;
+  return (
+    <div id="deck" ref={deck} aria-hidden="true">
+      {[2, 3, 4, 5, 0, 1].map((theme, index) => (
+        <img
+          key={theme}
+          src={exampleCards[theme]}
+          onLoad={index === 0 ? onCover : undefined}
+          onError={index === 0 ? onCover : undefined}
+          alt=""
+          width="480"
+          height="600"
+          fetchPriority={index === 0 ? 'high' : index === 1 || index === 5 ? 'auto' : 'low'}
+        />
+      ))}
+    </div>
+  );
 }

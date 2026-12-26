@@ -30,6 +30,8 @@ const findLinks = (node: ReactNode, to: string): TLinkProps[] =>
     if (!isValidElement<TLinkProps>(child)) return [];
     return [...(child.props.to === to ? [child.props] : []), ...findLinks(child.props.children, to)];
   });
+const linkText = ({ children }: TLinkProps) =>
+  isValidElement<TLinkProps>(children) ? children.props.children : children;
 const clickAll = () =>
   collect(Header()).forEach((props) => {
     if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
@@ -85,7 +87,7 @@ it('어워즈 공개 시 FAQ 뒤에만 추가하고 PC와 드로어 선택을 �
     const { default: FlaggedHeader } = await import('@/layouts/header');
     const header = FlaggedHeader();
     expect(findLinks(header, '/mandalart')).toHaveLength(0);
-    expect(findLinks(header, '/awards').map(({ children }) => children)).toEqual(['올해의 어워즈', '올해의 어워즈']);
+    expect(findLinks(header, '/awards').map(linkText)).toEqual(['올해의 어워즈', '올해의 어워즈']);
     collect(header).forEach((props) => {
       if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
     });
@@ -143,7 +145,7 @@ it('PC와 모바일 메뉴에서 어워즈 바로 뒤에 만다라트를 두고 
   try {
     const { default: FlaggedHeader } = await import('@/layouts/header');
     const header = FlaggedHeader();
-    expect(findLinks(header, '/mandalart').map((link) => link.children)).toEqual(Array(2).fill('2027 만다라트 만들기'));
+    expect(findLinks(header, '/mandalart').map(linkText)).toEqual(Array(2).fill('2027 만다라트 만들기'));
     collect(header).forEach((item) => item.onClick?.());
     for (const area of ['top', 'drawer']) {
       expect(selected(area).slice(-5)).toEqual(['faq', 'awards', 'mandalart', 'support', 'my_page']);

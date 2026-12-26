@@ -163,7 +163,7 @@ export function getPublicPages(flags: ReturnType<typeof seasonalFeatures>): Reco
   if (flags.AWARDS)
     pages['/awards'] = seasonalPage(
       '/awards',
-      '사진 여섯 장으로 2026년 연말 결산을 해보세요. 올해의 음식, 여행, 노래 등 수상 부문을 골라 시상식 포스터를 만들고 공유해요.',
+      '사진 여섯 장으로 2026년 연말 결산을 해보세요. 올해의 음식, 여행, 노래 등 시상 부문을 골라 시상식 포스터를 만들고 공유해요.',
       ['2026 올해의 어워즈', '연말 결산', '사진으로 한 해 돌아보기', '연말 시상식', '인스타 스토리 템플릿'],
       'MultimediaApplication',
     );

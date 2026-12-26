@@ -7,8 +7,15 @@
  * react-refresh/only-export-components 규칙에 걸린다. 이 파일은 컴포넌트만 내보낸다.
  */
 import { lazy } from 'react';
+import { preload } from 'react-dom';
 
-export const Awards = lazy(() => import('@/pages/awards'));
+import lettering from '@/assets/awards/lettering.webp';
+
+export const Awards = lazy(() => {
+  // 어워즈로 들어올 때만 본문 문구 이미지를 페이지 코드와 동시에 받는다.
+  preload(lettering, { as: 'image', fetchPriority: 'high' });
+  return import('@/pages/awards');
+});
 export const Mandalart = lazy(() => import('@/pages/mandalart'));
 export const Mystery = lazy(() => import('@/pages/mystery'));
 export const Games = lazy(() => import('@/pages/games'));
