@@ -1,12 +1,27 @@
 /* [만다라트] 전체 화면 내부에만 시안의 규격을 적용한다. */
 @font-face {
+  font-family: PlanSansPreview;
+  src: url('../../assets/mandalart/PlanSansPreview.woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: PlanSerifPreview;
+  src: url('../../assets/mandalart/PlanSerifPreview.woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: PlanRoundPreview;
+  src: url('../../assets/mandalart/PlanRoundPreview.woff2');
+  font-display: swap;
+}
+@font-face {
   font-family: MandalartTitle;
-  src: url('../../assets/mandalart/InstrumentSerif-Regular.ttf');
+  src: url('../../assets/mandalart/PlanTitle.woff2');
   font-display: swap;
 }
 @font-face {
   font-family: MandalartItalic;
-  src: url('../../assets/mandalart/InstrumentSerif-Italic.ttf');
+  src: url('../../assets/mandalart/PlanItalic.woff2');
   font-display: swap;
 }
 @font-face {
@@ -322,13 +337,13 @@
     gap: 8px;
     color: var(--muted);
   }
-  .theme canvas {
+  .theme img {
     width: 100%;
     aspect-ratio: 1;
     border-radius: 16px;
     max-width: 56px;
   }
-  .theme[aria-pressed='true'] canvas {
+  .theme[aria-pressed='true'] img {
     outline: 2px solid var(--a);
     outline-offset: 2px;
   }
@@ -534,7 +549,7 @@
     #themes {
       gap: 9px;
     }
-    .theme canvas {
+    .theme img {
       border-radius: 12px;
     }
     .theme {
@@ -585,7 +600,7 @@
       #themes {
         gap: 6px;
       }
-      .theme canvas {
+      .theme img {
         border-radius: 10px;
       }
       .theme {
@@ -643,11 +658,11 @@
     pointer-events: none;
     z-index: 3;
   }
-  &[data-step='3'] .theme canvas {
+  &[data-step='3'] .theme img {
     border-radius: 50%;
     outline-offset: 3px;
   }
-  &[data-step='3'] .theme[aria-pressed='true'] canvas {
+  &[data-step='3'] .theme[aria-pressed='true'] img {
     outline: 2px solid var(--a);
   }
   &[data-step='0'] .primary {
@@ -747,7 +762,8 @@
     width: 0;
     height: 0;
   }
-  #deck canvas {
+  #deck img {
+    max-width: none;
     position: absolute;
     top: 0;
     left: 0;
@@ -851,7 +867,7 @@
       0 1px 10px #fff,
       0 0 6px #fff;
   }
-  &[data-step='0'] #deck canvas {
+  &[data-step='0'] #deck img {
     box-shadow:
       0 6px 30px #2b101c28,
       0 1px 7px #35142512;
@@ -910,6 +926,6 @@
 .mandalart #paper canvas {
   max-width: none;
 }
-.mandalart .theme canvas {
+.mandalart .theme img {
   height: auto;
 }

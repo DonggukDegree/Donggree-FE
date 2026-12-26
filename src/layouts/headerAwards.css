@@ -1,17 +1,25 @@
-/* [공용 > 헤더] 시즌 메뉴와 어워즈 제목에 쓰는 빛의계승자체 */
-@font-face {
-  font-family: 'Heir of Light';
-  src: url('../assets/awards/HeirofLightOTFBold.otf') format('opentype');
-  font-weight: 700;
-  font-display: swap;
+/* [공용 > 헤더] 고정 문구의 원래 서체와 테마별 색상 유지. 고대비 모드에서는 실제 링크 글자를 표시한다. */
+@media (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    header .season-name {
+      display: inline-block;
+      vertical-align: middle;
+      overflow: hidden;
+      text-indent: 100%;
+      background: currentColor;
+      mask: var(--lettering) center / contain no-repeat;
+    }
+    header .award-nav .season-name {
+      --lettering: url('../assets/awards/awardNav.webp?inline');
+      width: 6em;
+      height: 1.5em;
+    }
+  }
 }
-
 header .award-nav {
   --nav-gold: #90600e;
   --nav-glint: #bf8c2c;
-  font:
-    700 16px/1.5 'Heir of Light',
-    serif;
+  font: 700 16px/1.5 serif;
   letter-spacing: -0.035em;
   color: var(--nav-gold);
   white-space: nowrap;

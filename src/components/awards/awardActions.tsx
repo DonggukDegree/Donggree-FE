@@ -1,6 +1,7 @@
 /** [올해의 어워즈] 공유 대상은 사용자가 기기 공유창에서 직접 선택한다. */
 import { useRef, useState } from 'react';
 
+import AwardLabel from '@/components/awards/awardLabel';
 import { DEFAULT_AWARDS } from '@/constants/awards';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { awardShareText, copyAwardLink, selectInvitation } from '@/utils/awards/copyLink';
@@ -135,7 +136,7 @@ export default function AwardActions({ file, names }: { file: File | null; names
               <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
             </svg>
           </span>
-          이미지 저장
+          <AwardLabel>이미지 저장</AwardLabel>
         </button>
         <button type="button" disabled={sharing} onClick={() => share('sns')}>
           <span className="award-icon" aria-hidden="true">
@@ -150,7 +151,7 @@ export default function AwardActions({ file, names }: { file: File | null; names
               <path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" />
             </svg>
           </span>
-          SNS로 공유
+          <AwardLabel>SNS로 공유</AwardLabel>
         </button>
       </div>
       {file && notice && <p role="status">{notice}</p>}
@@ -177,7 +178,7 @@ export default function AwardActions({ file, names }: { file: File | null; names
         >
           <path d="m9.5 14.5 5-5M10.5 6.5l2.5-2.5a5 5 0 0 1 7 7l-2.5 2.5M13.5 17.5 11 20a5 5 0 0 1-7-7l2.5-2.5" />
         </svg>
-        링크 공유하고 같이 하기
+        <AwardLabel>링크 공유하고 같이 하기</AwardLabel>
       </button>
       {manualLink && (
         <textarea

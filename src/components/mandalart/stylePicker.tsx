@@ -1,31 +1,23 @@
 /** [만다라트 > 스타일] 처음에는 전체 선택, 이후에는 작은 칩으로 바꾼다. */
-import { useLayoutEffect, useRef } from 'react';
-
 import type { TPlan } from '@/types/mandalart/TMandalart';
 import { trackEvent } from '@/utils/analytics/analytics';
-import { emblem, themes } from '@/utils/mandalart/draw';
+import { themes } from '@/utils/mandalart/draw';
 import { swatches } from '@/utils/mandalart/examples';
 import { fonts, fontSample, previewReady } from '@/utils/mandalart/fonts';
 import { styleParams } from '@/utils/mandalart/tracking';
 
-function Sticker({ index }: { index: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    const c = ref.current!.getContext('2d')!;
-    c.fillStyle = themes[index]!.tint;
-    c.fillRect(0, 0, 150, 150);
-    emblem(c, index, 75, 75, 104);
-  }, [index]);
-  return <canvas ref={ref} width={150} height={150} />;
-}
+const icons = themes.map((_, i) => new URL(`../../assets/mandalart/theme${i}.webp`, import.meta.url).href);
+
 export default function StylePicker({
   plan,
   compact,
+  preparing = false,
   change,
   busy,
 }: {
   plan: TPlan;
   compact: boolean;
+  preparing?: boolean;
   change: (p: TPlan) => void;
   busy: boolean;
 }) {
@@ -47,7 +39,7 @@ export default function StylePicker({
         <span style={{ background: swatches[t] }} />
       ) : (
         <>
-          <Sticker index={t} />
+          <img alt="" width="150" height="150" src={icons[t]} />
           {name}
         </>
       )}
@@ -55,7 +47,7 @@ export default function StylePicker({
   ));
   const faces = fonts.map(({ key, family, preview, scale, stroke }, f) => (
     <button
-      disabled={busy || !previewReady(f)}
+      disabled={busy || preparing || !previewReady(f)}
       key={key}
       aria-pressed={plan.f === f}
       aria-label={`글꼴 ${f + 1}`}
@@ -90,7 +82,9 @@ export default function StylePicker({
       </div>
       <div id="more">
         <h2>글꼴</h2>
-        <div id="fonts">{faces}</div>
+        <div id="fonts" aria-busy={preparing}>
+          {faces}
+        </div>
       </div>
     </>
   );

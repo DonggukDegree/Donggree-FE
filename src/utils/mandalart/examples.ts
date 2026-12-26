@@ -1,4 +1,9 @@
 // [만다라트] 예시와 추천어를 기기 안에서만 사용한다.
+// 기본 예시와 테마별 글꼴로 그린 4:5 미리보기. 입력 내용이나 저장용 이미지에는 사용하지 않는다.
+export const exampleCards = Array.from(
+  { length: 6 },
+  (_, i) => new URL(`../../assets/mandalart/card${i}.webp`, import.meta.url).href,
+);
 export const sample = [
   [
     '건강',

@@ -46,7 +46,7 @@ export const PAGE_NAMES: Record<string, string> = {
 };
 export const EVENT_NAMES = {
   awards_banner_click: '올해의 어워즈 배너 선택',
-  awards_picker_view: '어워즈 수상 부문 도달',
+  awards_picker_view: '어워즈 시상 부문 도달',
   awards_poster_view: '어워즈 포스터 도달',
   awards_actions_view: '어워즈 저장과 공유 버튼 도달',
   awards_chip_click: '어워즈 칩 누름',

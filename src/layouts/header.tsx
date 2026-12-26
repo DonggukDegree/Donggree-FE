@@ -38,6 +38,10 @@ const NAV_ITEMS = [
   ...(FEATURES.MANDALART ? ([{ name: '2027 만다라트 만들기', path: '/mandalart', target: 'mandalart' }] as const) : []),
 ] as const;
 
+function navLabel({ target, name }: (typeof NAV_ITEMS)[number]) {
+  return target === 'awards' || target === 'mandalart' ? <span className="season-name">{name}</span> : name;
+}
+
 function navStyle(target: TNavTarget, active: boolean) {
   if (target === 'awards') return 'award-nav';
   if (target === 'mandalart') return 'mandalart-nav';
@@ -160,7 +164,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
                 aria-current={isActiveNav(pathname, item.path) ? 'page' : undefined}
                 className={`${navBaseClass} ${navStyle(item.target, isActiveNav(pathname, item.path))}`}
               >
-                {item.name}
+                {navLabel(item)}
               </Link>
             ))}
           </div>
@@ -243,7 +247,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
                 aria-current={pathname === item.path ? 'page' : undefined}
                 className={`${DRAWER_ITEM_CLASS} ${navStyle(item.target, pathname === item.path)}`}
               >
-                {item.name}
+                {navLabel(item)}
               </Link>
             ))}
 

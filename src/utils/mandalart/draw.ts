@@ -25,37 +25,50 @@ const grad = (c: TCtx, x: number, y: number, u: number, v: number, ...cols: stri
 const glow = (c: TCtx, x: number, y: number, r: number, ...cols: string[]) =>
   ramp(c.createRadialGradient(x, y, 0, x, y, r), cols);
 
-const loadImage = (url: string) => {
-  const img = new Image();
-  img.src = url;
-  return img;
-};
-const stickers = loadImage(new URL('../../assets/mandalart/stickers.png', import.meta.url).href);
-const sheets = Array.from({ length: 4 }, (_, i) =>
-  loadImage(new URL(`../../assets/mandalart/paper${i}.webp`, import.meta.url).href),
-);
-const fabrics = Array.from({ length: 4 }, (_, i) =>
-  loadImage(new URL(`../../assets/mandalart/fabric${i}.webp`, import.meta.url).href),
-);
-export const loadPaper = async () => {
+// 테마를 바꿀 때 같은 원본 요청은 공유하고, 실패한 파일은 다음 방문에 다시 시도한다.
+const pairs: HTMLImageElement[] = [];
+const sheets: HTMLImageElement[] = [];
+const fabrics: HTMLImageElement[] = [];
+async function loadImage(images: HTMLImageElement[], index: number, url: string) {
+  const image = images[index] ?? new Image();
+  if (!image.src) {
+    images[index] = image;
+    image.src = url;
+  }
+  try {
+    await image.decode();
+  } catch {
+    if (images[index] === image) delete images[index];
+    throw new Error('배경을 불러오지 못했어요.');
+  }
+}
+
+export async function loadPaper(i: number) {
+  const images = [];
+  if (i < 5) images.push(loadImage(pairs, i, new URL(`../../assets/mandalart/pair${i}.webp`, import.meta.url).href));
+  if (i < 4)
+    images.push(
+      loadImage(sheets, i, new URL(`../../assets/mandalart/paper${i}.webp`, import.meta.url).href),
+      loadImage(fabrics, i, new URL(`../../assets/mandalart/fabric${i}.webp`, import.meta.url).href),
+    );
   return Promise.all([
     loadPreviews().catch(() => Promise.reject('MANDALART_FONT')),
-    Promise.all([stickers, ...sheets, ...fabrics].map((asset) => asset.decode())).catch(() =>
-      Promise.reject('MANDALART_PAPER'),
-    ),
+    Promise.all(images).catch(() => Promise.reject('MANDALART_PAPER')),
   ]);
-};
+}
+
 function sticker(c: TCtx, id: number, x: number, y: number, w: number, rotation = 0) {
   c.save();
   c.translate(x, y);
   c.rotate(rotation);
   c.imageSmoothingQuality = 'high';
-  const u = stickers.naturalWidth / 4,
-    v = stickers.naturalHeight / 3;
-  c.drawImage(stickers, u * (id % 4) + 2, Math.floor(id / 4) * v + 2, u - 4, v - 4, -w * 0.5, -w * 0.5, w, w);
+  const stickers = pairs[Math.floor(id / 2)]!;
+  const u = stickers.naturalWidth / 2,
+    v = stickers.naturalHeight;
+  c.drawImage(stickers, u * (id % 2) + 2, 2, u - 4, v - 4, -w * 0.5, -w * 0.5, w, w);
   c.restore();
 }
-export function emblem(c: TCtx, i: number, x: number, y: number, w: number, alt = false) {
+function emblem(c: TCtx, i: number, x: number, y: number, w: number, alt = false) {
   if (i === 5) {
     c.save();
     c.translate(x, y);

@@ -31,7 +31,7 @@ header:has(~ main.awards) a[target='_blank'] svg {
   filter: brightness(0) invert(90%) sepia(32%);
 }
 .awards {
-  font-family: 'Heir of Light', serif;
+  font-family: serif;
   font-weight: 400;
   --pale: #ffe7b5;
   --gold: linear-gradient(180deg, #b98a43 0%, #fff4c9 27%, #f5d592 47%, #c29450 56%, #fff0b0 81%, #a77839 100%);
@@ -42,6 +42,30 @@ header:has(~ main.awards) a[target='_blank'] svg {
     linear-gradient(180deg, #100d0b, #090808 480px);
   padding: 46px 18px 60px;
   word-break: keep-all;
+}
+.award-editor,
+.award-output [role='status'],
+.awards [role='alert'] {
+  font-family: 'Heir of Light', serif;
+}
+/* 글자를 DOM에 유지해 검색, 접근성 이름과 고대비 모드에서도 같은 문구를 쓴다. */
+@media (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    .awards:not(.award-text-fallback) .award-label {
+      display: inline-block;
+      width: var(--label-width);
+      height: 1.5em;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+      text-indent: 100%;
+      background: currentColor;
+      mask-image: url('../../assets/awards/lettering.webp');
+      mask-repeat: no-repeat;
+      mask-size: 32em auto;
+      mask-position: var(--label-x) var(--label-y);
+    }
+  }
 }
 .awards button {
   cursor: pointer;
@@ -124,6 +148,30 @@ header:has(~ main.awards) a[target='_blank'] svg {
   margin: 13px 0 7px;
   letter-spacing: -0.055em;
   filter: drop-shadow(0 2px 0.2px #8d5720) drop-shadow(0 3px 1px #281506) drop-shadow(0 0 18px #ffbe442e);
+}
+/* 금색 제목은 빛의계승자체로 그린 고정 문구다. 배경 그라데이션과 그림자는 기존 CSS를 사용한다. */
+@media (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    .awards h1,
+    .awards h2 {
+      background: none;
+      position: relative;
+    }
+    .awards h1::before,
+    .awards h2::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      mask: var(--lettering) center / auto 100% no-repeat;
+    }
+    .awards h1 {
+      --lettering: url('../../assets/awards/title.webp?inline');
+    }
+    .awards h2 {
+      --lettering: url('../../assets/awards/categories.webp');
+    }
+  }
 }
 .award-intro p:last-child {
   color: #e6cca0;

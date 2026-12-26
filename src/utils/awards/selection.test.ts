@@ -1,8 +1,10 @@
 /** [올해의 어워즈] 기본 부문과 교체 시 사진 위치 보존 */
 import { describe, expect, it } from 'vitest';
 
+import lettering from '@/assets/awards/lettering.json';
 import { AWARD_GROUPS, DEFAULT_AWARDS, photoPosition, POSTER } from '@/constants/awards';
 import type { TAwardPhoto } from '@/types/awards/TAwards';
+import { badgeNames } from '@/utils/awards/poster';
 import { clearAwards, toggleAward } from '@/utils/awards/selection';
 
 describe('사진 여섯 장의 연말 시상식', () => {
@@ -25,6 +27,10 @@ describe('사진 여섯 장의 연말 시상식', () => {
   it('모든 부문을 한 번씩만 제공한다', () => {
     const all = AWARD_GROUPS.flatMap((group) => group.items);
     expect(new Set(all).size).toBe(all.length);
+    expect([...badgeNames].sort()).toEqual([...all].sort());
+    expect(Object.keys(lettering)).toEqual(
+      expect.arrayContaining([...all, ...AWARD_GROUPS.map(({ label }) => label + 'Bold')]),
+    );
     expect(all).toEqual(expect.arrayContaining(DEFAULT_AWARDS));
   });
   it('기본 여섯 부문 뒤의 여행, 장소, 사람은 처음엔 선택되지 않는다', () => {
