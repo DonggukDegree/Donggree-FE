@@ -34,6 +34,7 @@ import useSurveyPrompt from '@/hooks/survey/useSurveyPrompt';
 import type { TClubListParams } from '@/types/club/TClub';
 import type { TMysteryToday } from '@/types/mystery/TMystery';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
+import { trackOncePerVisit } from '@/utils/analytics/analytics';
 import { EMPTY_CLUB_FILTERS, getRecruitmentBadge } from '@/utils/club/club';
 import { getErrorStatus } from '@/utils/error';
 import { getCharacterLines, getCharacterStage } from '@/utils/home/homeCharacter';
@@ -61,6 +62,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   useInstallGuide();
   useEffect(() => {
     finishHomeShell();
+    trackOncePerVisit('member_home_view');
   }, []);
   const time = useDayTime();
   const semester = useSemesterDday();

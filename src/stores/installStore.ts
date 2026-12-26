@@ -58,9 +58,30 @@ const favicons = import.meta.glob<string>('/src/assets/brand/pwa/favicon.svg', {
   query: '?url',
 });
 
+/** 설치 창에서 처음 보이거나 30분 이상 숨겨졌다가 돌아올 때 한 번 기록한다. */
+const observeAppOpen = () => {
+  if (!isStandaloneApp()) return;
+  let hiddenAt: number | undefined;
+  let opened = false;
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      return;
+    }
+    if (!opened || (hiddenAt !== undefined && Date.now() - hiddenAt >= 30 * 60_000)) {
+      trackEvent('pwa_open');
+      opened = true;
+    }
+    hiddenAt = undefined;
+  };
+  onVisibilityChange();
+  document.addEventListener('visibilitychange', onVisibilityChange);
+};
+
 /** 앱 시작 때 한 번. 출시 전에는 매니페스트도 붙이지 않아 지금과 똑같이 동작한다. */
 export const initInstall = () => {
   if (!FEATURES.PWA) return;
+  observeAppOpen();
   const favicon = favicons['/src/assets/brand/pwa/favicon.svg'];
   if (favicon) document.querySelector('link[rel="icon"]')?.setAttribute('href', favicon);
   const link = document.createElement('link');
