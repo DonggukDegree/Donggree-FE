@@ -30,6 +30,7 @@ import {
   AdminGraduationRequirements,
   AdminReportPreview,
   AdminReports,
+  Awards,
   ClubEdit,
   ClubRecruitment,
   ClubRegister,
@@ -41,6 +42,7 @@ import {
   Fence,
   Games,
   Graduation,
+  Mandalart,
   MyPage,
   Mystery,
   Notifications,
@@ -78,6 +80,7 @@ export const router = createBrowserRouter([
         index: true,
         element: tracked(<Home />),
       },
+      ...(FEATURES.AWARDS ? [{ path: 'awards', element: tracked(<Awards />) }] : []),
       // 정각원의 비밀은 비회원도 같은 오늘의 사건을 푼다. 스트릭·통계·포인트는 로그인 회원만 서버에 쌓인다.
       {
         path: 'mystery',
@@ -102,6 +105,7 @@ export const router = createBrowserRouter([
       {
         element: <PublicViewerRoute />,
         children: [
+          ...(FEATURES.MANDALART ? [{ path: 'mandalart', element: tracked(<Mandalart />) }] : []),
           {
             path: 'map',
             element: tracked(<DonggleMap />),
@@ -123,6 +127,7 @@ export const router = createBrowserRouter([
                 index: true,
                 element: tracked(<MyPage />),
               },
+              ...(FEATURES.MANDALART ? [{ path: 'mandalart', element: tracked(<Mandalart />) }] : []),
               {
                 path: 'profile',
                 element: tracked(<Profile />),

@@ -18,7 +18,9 @@ import {
   ROADMAP_ADD_METHODS,
   type TAnalyticsEvent,
 } from '@/constants/analytics';
+import { AWARD_GROUPS } from '@/constants/awards';
 import { CLUB_AFFILIATIONS, CLUB_FIELDS, CLUB_RECRUITMENT_STATUSES, CLUB_SORTS } from '@/constants/club';
+import { fontKeys, themeKeys } from '@/constants/mandalart';
 import { NOTIFICATION_TOPICS } from '@/constants/notification';
 import {
   PLACE_CATEGORIES,
@@ -27,7 +29,10 @@ import {
   PLACE_TAGS,
   REVIEW_REPORT_REASONS,
 } from '@/constants/place';
+import { getSeasonalTitle } from '@/constants/seo';
 import { COURSE_TYPES, type TCourseType } from '@/types/course';
+import { awardJourney, clearAwardJourney } from '@/utils/analytics/awardJourney';
+import { invitationSource } from '@/utils/share/campaign';
 
 const GA_ID = import.meta.env.VITE_GA_ID;
 // member_type: 비로그인(guest)·학생 인증 전 회원(member)·학생 인증 회원(student)·승인 교직원(staff)·
@@ -60,6 +65,14 @@ let callbackSanitized = false;
 let pending: TPendingEvent[] = [];
 let visitKey = '';
 let visitId = '';
+let previousWasAwards = false;
+// 같은 문서 안에서 이동하면 document.referrer는 바뀌지 않는다. 허용된 방문 경로만 메모리에 둔다.
+let currentVisitPath = '';
+let seasonalReferrer = '';
+function clearVisitPaths() {
+  currentVisitPath = '';
+  seasonalReferrer = '';
+}
 let identityGeneration = 0;
 let once = new Set<string>();
 
@@ -71,6 +84,15 @@ const enabledEnvironment = () =>
   !internalTestSession &&
   window.location.protocol === 'https:' &&
   ['donggree.site', 'www.donggree.site'].includes(window.location.hostname);
+function recordVisitPath(path: string) {
+  if (!consent || identity === 'excluded' || !enabledEnvironment() || path !== window.location.pathname) {
+    clearVisitPaths();
+    return;
+  }
+  const seasonal = getSeasonalTitle(path) || getSeasonalTitle(currentVisitPath);
+  seasonalReferrer = seasonal && currentVisitPath ? window.location.origin + currentVisitPath : '';
+  currentVisitPath = path;
+}
 export const isExcludedPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
 // 동적 주소(동글맵 장소·동아리)는 PAGE_NAMES의 대표 키로 바꿔 화면 이름을 찾는다. 등록되지 않은 주소는 null.
 const PLACE_PAGE_PATH = /^\/map\/places\/[1-9]\d{0,17}$/;
@@ -123,10 +145,15 @@ const campaignQuery = () => {
   const query = kept.toString();
   return query ? `?${query}` : '';
 };
+// 페이지 이름은 집계용 짧은 이름을 유지하고 공개된 시즌 화면의 제목은 첫 HTML과 맞춘다.
+const pageTitle = (path: string) => {
+  const name = pageName(path);
+  return name ? (getSeasonalTitle(path) ?? name + ' | 동그리') : '페이지를 찾을 수 없음 | 동그리';
+};
 const pageParams = (path = window.location.pathname) => ({
   page_path: path,
   page_location: `${window.location.origin}${path}${path === window.location.pathname ? campaignQuery() : ''}`,
-  page_title: `${pageName(path) ?? '페이지를 찾을 수 없음'} | 동그리`,
+  page_title: pageTitle(path),
   page_name_ko: pageName(path) ?? '페이지를 찾을 수 없음',
 });
 
@@ -166,6 +193,7 @@ export const initGA = () => {
   window.addEventListener('popstate', () => disable(true), { capture: true });
 };
 function safeReferrer() {
+  if (seasonalReferrer && currentVisitPath === window.location.pathname) return seasonalReferrer;
   try {
     const url = new URL(document.referrer);
     return url.origin === window.location.origin && pageName(url.pathname)
@@ -226,6 +254,9 @@ export const resetAnalyticsIdentity = (dropPending = true) => {
   properties = emptyProperties();
   userId = null;
   if (dropPending) {
+    clearVisitPaths();
+    previousWasAwards = false;
+    if (PAGE_NAMES['/awards']) clearAwardJourney();
     pending = [];
     once = new Set();
   }
@@ -291,12 +322,20 @@ export const syncAnalyticsIdentity = (
       values.admission_year && /^(19|20)\d{2}$/.test(values.admission_year) ? values.admission_year : null,
     member_type: values.member_type && ANALYTICS_MEMBER_TYPES.includes(values.member_type) ? values.member_type : null,
   };
-  if (state === 'excluded') pending = [];
+  if (state === 'excluded') {
+    pending = [];
+    clearVisitPaths();
+    previousWasAwards = false;
+    if (PAGE_NAMES['/awards']) clearAwardJourney();
+  }
   activate();
 };
 export const setAnalyticsConsent = (allowed: boolean) => {
   consent = allowed;
   if (!allowed) {
+    clearVisitPaths();
+    previousWasAwards = false;
+    if (PAGE_NAMES['/awards']) clearAwardJourney();
     pending = [];
     disable(true);
   } else activate();
@@ -304,9 +343,35 @@ export const setAnalyticsConsent = (allowed: boolean) => {
 export const markCallbackSanitized = () => {
   callbackSanitized = true;
 };
-const sanitizeParams = (params: Record<string, unknown>) => {
+const sanitizeParams = (name: TAnalyticsEvent, params: Record<string, unknown>) => {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(params)) {
+    if (name.startsWith('mandalart_') && typeof value === 'string') {
+      if (key === 'theme' && themeKeys.includes(value)) result.content_id = value;
+      if (key === 'font' && fontKeys.includes(value)) result.content_type = value;
+    }
+    if (
+      (name === 'awards_share_visit' || name === 'mandalart_share_visit') &&
+      key === 'method' &&
+      (value === 'sns' || value === 'link')
+    )
+      result.method = value;
+    // 칩과 분류는 화면의 고정 목록에서만 가져온다. 사진, 파일명, 임의 문구는 허용하지 않는다.
+    if (key === 'award_chip' && name.startsWith('awards_') && typeof value === 'string') {
+      const group = AWARD_GROUPS.find(({ items }) => items.includes(value));
+      if (group) {
+        result.content_id = value;
+        result.content_type = group.label;
+      }
+    }
+    if (
+      key === 'method' &&
+      name.startsWith('awards_share_') &&
+      (value === 'sns' || value === 'link' || value === 'instagram' || value === 'twitter' || value === 'more')
+    )
+      result.method = value;
+    if (key === 'method' && name === 'awards_chip_used' && (value === 'default' || value === 'custom'))
+      result.method = value;
     if (key === 'mystery_round' && typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 10)
       result[key] = value;
     if (key === 'mystery_won' && typeof value === 'boolean') result[key] = value;
@@ -354,7 +419,8 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
     if (key === 'method' && value === 'kakao') result[key] = value;
-    if (key === 'login_from' && ['fence', 'mystery', 'map', 'clubs'].includes(String(value))) result[key] = value;
+    if (key === 'login_from' && ['fence', 'mystery', 'map', 'clubs', 'mandalart'].includes(String(value)))
+      result[key] = value;
     // 비회원 로그인 유도: 띄운 계기(장소·동아리 선택, 찜, 체류 시간, 쓰기 시도)와 화면 종류(지도·장소 주소·동아리 쇼핑)만 보낸다.
     if (key === 'trigger' && ['place_click', 'club_click', 'favorite', 'timer', 'write'].includes(String(value)))
       result[key] = value;
@@ -473,12 +539,21 @@ const sanitizeParams = (params: Record<string, unknown>) => {
     )
       result[key] = value;
   }
+  // 맞춤 측정기준을 추가하지 않아도 카드별로 조회할 수 있게 검증된 코드만 복사한다.
+  if (name === 'home_card_click' && result.home_card) result.content_id = result.home_card;
+  // 주간 리포트에는 HTTP 원문 없이 허용한 서비스와 오류 코드만 전달한다.
+  if (name === 'error_shown' && (result.error_source === 'awards' || result.error_source === 'mandalart')) {
+    result.content_type = result.error_source;
+    result.content_id = result.code ?? 'UNKNOWN_ERROR';
+  }
   return result;
 };
 export const trackEvent = (name: TAnalyticsEvent, params: Record<string, unknown> = {}) => {
   if (!enabledEnvironment() || !consent || identity === 'excluded' || !safeLocation() || !EVENT_NAMES[name]) return;
+  const safeParams = sanitizeParams(name, params);
   const payload = {
-    ...sanitizeParams(params),
+    ...safeParams,
+    ...(PAGE_NAMES['/awards'] && awardJourney(name, safeParams, previousWasAwards)),
     ...pageParams(),
     page_referrer: safeReferrer(),
     event_label_ko: EVENT_NAMES[name],
@@ -499,13 +574,23 @@ export const trackOncePerVisit = (name: TAnalyticsEvent, params: Record<string, 
 /** 뒤로가기도 새 방문으로 세고 StrictMode·동일 전환의 반복 알림만 합친다. */
 export const trackPageView = (path: string, key: string) => {
   const pathname = path.split(/[?#]/)[0] || '/';
-  document.title = `${pageName(pathname) ?? '페이지를 찾을 수 없음'} | 동그리`;
+  document.title = pageTitle(pathname);
   activate();
-  if (!safeLocation()) return;
+  if (!safeLocation()) return clearVisitPaths();
   if (visitKey === `${key}:${pathname}`) return;
   visitKey = `${key}:${pathname}`;
+  recordVisitPath(pathname);
   visitId = createAttemptId();
   once = new Set();
   trackEvent('page_view');
+  if (pathname === '/awards' || pathname === '/mandalart' || pathname === '/my-page/mandalart') {
+    const service = pathname === '/awards' ? 'awards' : 'mandalart';
+    trackEvent(service === 'awards' ? 'awards_visit' : 'mandalart_visit');
+    const method = pathname === '/my-page/mandalart' ? null : invitationSource(service, window.location.search);
+    if (method) trackEvent(service === 'awards' ? 'awards_share_visit' : 'mandalart_share_visit', { method });
+  }
+  // 도착한 화면에서 기록해 기본 페이지 경로와 제목으로 다음 행선지를 집계한다.
+  if (previousWasAwards && pathname !== '/awards') trackEvent('awards_next_page');
+  previousWasAwards = pathname === '/awards' && consent && identity !== 'excluded' && enabledEnvironment();
 };
 export const getAnalyticsIdentityGeneration = () => identityGeneration;

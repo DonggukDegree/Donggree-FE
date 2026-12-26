@@ -31,6 +31,8 @@ export default function useOnboarding() {
         login_from: readLoginOrigin(),
         member_type: onboardingMemberTypeParam(body.memberType),
       });
+      // 학생 인증 상태와 가입 때 고른 유형을 구분해 7일 내 요약 도달의 분모를 기록한다.
+      if (body.memberType === 'STUDENT') trackEvent('student_onboarding_complete');
       // 동글맵 로그인 유도에서 가입했으면 보던 화면으로 돌려보낸다.
       const returnPath = readLoginReturnPath();
       clearLoginOrigin();
