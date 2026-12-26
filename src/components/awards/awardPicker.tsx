@@ -1,6 +1,7 @@
 /** [올해의 어워즈] 선택한 순번을 고정하고 분류별로 하나씩 부문 교체 */
 import { useEffect, useRef, useState } from 'react';
 
+import AwardLabel from '@/components/awards/awardLabel';
 import { AWARD_GROUPS } from '@/constants/awards';
 import type { TAwardSlot } from '@/types/awards/TAwards';
 import { trackEvent } from '@/utils/analytics/analytics';
@@ -34,7 +35,9 @@ function AwardRow({ label, children }: { label: string; children: React.ReactNod
   }
   return (
     <div className="award-row" data-rise>
-      <h3>{label}</h3>
+      <h3>
+        <AwardLabel bold>{label}</AwardLabel>
+      </h3>
       <div ref={list} className="award-items" role="group" aria-label={label}>
         {children}
       </div>
@@ -80,9 +83,9 @@ export default function AwardPicker({ slots, onChange }: IProps) {
   return (
     <section aria-labelledby="award-selection" className="award-picker">
       <div className="award-heading" data-rise data-award-view="awards_picker_view">
-        <h2 id="award-selection">수상 부문</h2>
+        <h2 id="award-selection">시상 부문</h2>
         <button type="button" onClick={clear} disabled={!slots.some((slot) => slot.name)}>
-          전체 해제
+          <AwardLabel>전체 해제</AwardLabel>
         </button>
       </div>
       {AWARD_GROUPS.map(({ label, items }) => (
@@ -95,7 +98,7 @@ export default function AwardPicker({ slots, onChange }: IProps) {
               aria-label={name}
               onClick={() => pick(name)}
             >
-              {name}
+              <AwardLabel>{name}</AwardLabel>
             </button>
           ))}
         </AwardRow>

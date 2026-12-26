@@ -7,6 +7,7 @@ import { useModalStore } from '@/stores/modalStore';
 import type { TCell, TPlan, TSavedPlan, TStep } from '@/types/mandalart/TMandalart';
 import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { markLoginOrigin, readLoginReturnPath } from '@/utils/auth/loginOrigin';
+import { loadPaper } from '@/utils/mandalart/draw';
 import { fonts, previewReady } from '@/utils/mandalart/fonts';
 import {
   applyEdits,
@@ -18,7 +19,7 @@ import {
   toggleGoal,
   toRequest,
 } from '@/utils/mandalart/plan';
-import { recordStyle, styleParams } from '@/utils/mandalart/tracking';
+import { recordStyle, reportPlanError, styleParams } from '@/utils/mandalart/tracking';
 
 import type useMandalart from './useMandalart';
 
@@ -47,6 +48,36 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
   const active = useRef(false);
   const returned = useRef(false);
   const busy = save.isPending;
+  const theme = step === 0 ? 2 : (editDraft ?? plan).t;
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  const [ready, setReady] = useState<number[]>([]);
+  const [paperError, setPaperError] = useState<'MANDALART_FONT' | 'MANDALART_PAPER'>();
+  const preparing = !ready.includes(theme);
+  const load = preparing && (step !== 0 || coverLoaded);
+
+  // 첫 카드가 뜨거나 시작을 누르면 편집 준비를 시작한다. 다른 테마를 고르면 이전 응답은 무시한다.
+  useEffect(() => {
+    if (!load) return;
+    let live = true;
+    loadPaper(theme).then(
+      ([missingFont]) => {
+        if (!live) return;
+        if (missingFont) reportPlanError('MANDALART_FONT');
+        setReady((loaded) => [...loaded, theme]);
+      },
+      (error) => {
+        if (live) setPaperError(error === 'MANDALART_FONT' ? 'MANDALART_FONT' : 'MANDALART_PAPER');
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [load, theme]);
+  // 외부 글꼴을 받기 전에 시작한 경우에도 새 예시에만 대체 글꼴을 적용한다.
+  if (step === 3 && !preparing && !previewReady(plan.f)) {
+    const fallback = fonts.findIndex((_, index) => previewReady(index));
+    if (fallback !== -1) setPlan({ ...plan, f: fallback });
+  }
   function go(to: TStep) {
     if (to === 2 && !plan.goals[group]?.[0])
       setGroup(
@@ -66,7 +97,6 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
     if (!active.current) return;
     if (!started) {
       const example = createExample(front);
-      if (!previewReady(example.f)) example.f = fonts.findIndex((_, index) => previewReady(index));
       setPlan(example);
       start(true);
       trackEvent('mandalart_start');
@@ -146,7 +176,7 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
   }, []);
   useEffect(() => {
     // 로그인 후 빈 보관함에만 자동 저장한다. 기존 계획은 교체를 확인한다.
-    if (draft && !returned.current) {
+    if (draft && !preparing && !returned.current) {
       returned.current = true;
       if (!record) persist(draft, 'save');
     }
@@ -177,6 +207,9 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
   }
   return {
     step,
+    preparing,
+    paperError,
+    setCoverLoaded,
     plan: editDraft ?? plan,
     change: editDraft ? setEditDraft : setPlan,
     busy,

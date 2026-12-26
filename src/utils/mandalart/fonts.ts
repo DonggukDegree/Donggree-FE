@@ -2,8 +2,8 @@
 export const fontSample = '동그리';
 export const fonts = [
   { key: 'hand', family: 'PlanHand', scale: 1.15 },
-  { key: 'sans', family: 'PlanSans', scale: 0.95 },
-  { key: 'serif', family: 'PlanSerif', scale: 1 },
+  { key: 'sans', family: 'PlanSans', preview: 'PlanSansPreview', scale: 0.95 },
+  { key: 'serif', family: 'PlanSerif', preview: 'PlanSerifPreview', scale: 1 },
   { key: 'round', family: 'PlanRound', preview: 'PlanRoundPreview', scale: 1.36, stroke: 0.022 },
   { key: 'pen', family: 'PlanPen', preview: 'PlanPenPreview', scale: 1.34, stroke: 0.026 },
 ];

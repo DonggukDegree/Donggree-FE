@@ -1,27 +1,28 @@
 /** [올해의 어워즈] 공유 클릭 전에 파일을 준비하고 편집 도중 끝난 이전 작업은 무시 */
 import { useEffect, useRef, useState } from 'react';
 
+import badgesUrl from '@/assets/awards/badges.webp';
 import stageUrl from '@/assets/awards/stage.webp';
 import type { TAwardSlot } from '@/types/awards/TAwards';
 import { trackOncePerVisit } from '@/utils/analytics/analytics';
 import { reportAwardError } from '@/utils/awards/output';
 import { drawPoster } from '@/utils/awards/poster';
 
-// 페이지 안에서 모든 사진이 같은 배경과 글꼴을 공유한다.
-async function prepareStage() {
-  const stage = new Image();
-  stage.src = stageUrl;
-  await Promise.all([
-    stage.decode(),
-    document.fonts.load('700 43px "Heir of Light"'),
-    document.fonts.load('400 27px "Heir of Light"'),
-  ]);
-  return stage;
+// 원본 크기의 고정 문구와 배경을 한 번만 준비한다.
+async function loadImage(src: string) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+}
+
+function prepareStage() {
+  return Promise.all([loadImage(stageUrl), loadImage(badgesUrl)]);
 }
 
 export default function usePoster(slots: TAwardSlot[]) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const assets = useRef<Promise<HTMLImageElement> | null>(null);
+  const assets = useRef<ReturnType<typeof prepareStage> | null>(null);
   const [result, setResult] = useState<{ slots: TAwardSlot[]; file: File } | null>(null);
   const [failed, setFailed] = useState<TAwardSlot[] | null>(null);
   const [retry, setRetry] = useState(0);
@@ -35,9 +36,9 @@ export default function usePoster(slots: TAwardSlot[]) {
     async function render(target: HTMLCanvasElement) {
       try {
         assets.current ??= prepareStage();
-        const stage = await assets.current;
+        const [stage, badges] = await assets.current;
         if (!active) return;
-        drawPoster(target, stage, slots);
+        drawPoster(target, stage, badges, slots);
         if (!slots.every((slot) => slot.name && slot.photo)) return;
         target.toBlob(
           (blob) => {
