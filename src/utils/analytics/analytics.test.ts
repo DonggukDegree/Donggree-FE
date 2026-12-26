@@ -187,6 +187,14 @@ describe('GA 발송 경계', () => {
     expect(onboarding[1]?.[2]).not.toHaveProperty('member_type');
   });
 
+  it('홈 카드별 집계에는 허용된 카드 코드만 복사', () => {
+    analytics.trackEvent('home_card_click', { home_card: 'weather' });
+    analytics.trackEvent('home_card_click', { home_card: 'invalid', content_id: 'invalid' });
+    const [valid, invalid] = events().filter((event) => event[1] === 'home_card_click');
+    expect(valid?.[2]).toMatchObject({ home_card: 'weather', content_id: 'weather' });
+    expect(invalid?.[2]).not.toHaveProperty('content_id');
+  });
+
   it('화면 모드는 정해진 값만 보냄', () => {
     analytics.trackEvent('theme_change', { theme_mode: 'dark' });
     analytics.trackEvent('theme_change', { theme_mode: 'blue' });

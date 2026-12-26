@@ -539,6 +539,8 @@ const sanitizeParams = (name: TAnalyticsEvent, params: Record<string, unknown>) 
     )
       result[key] = value;
   }
+  // 맞춤 측정기준을 추가하지 않아도 카드별로 조회할 수 있게 검증된 코드만 복사한다.
+  if (name === 'home_card_click' && result.home_card) result.content_id = result.home_card;
   // 주간 리포트에는 HTTP 원문 없이 허용한 서비스와 오류 코드만 전달한다.
   if (name === 'error_shown' && (result.error_source === 'awards' || result.error_source === 'mandalart')) {
     result.content_type = result.error_source;
