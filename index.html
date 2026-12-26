@@ -22,6 +22,25 @@
         window.__earlyAccessToken.catch(function () {});
       })();
     </script>
+    <!-- 빌드 시 첫 화면별 파일명을 채운다. 외부 글꼴 CSS가 이 요청들을 가로막지 않도록 먼저 실행한다. -->
+    <script>
+      (function () {
+        var pages = { /* route-preloads */ };
+        var path = location.pathname.replace(/\/+$/, '');
+        if (/^\/map\/places\/[1-9]\d{0,17}$/.test(path)) path = '/map';
+        if (/^\/clubs\/[1-9]\d{0,17}$/.test(path)) path = '/clubs';
+        if (!pages[path]) return;
+        pages[path].forEach(function (file) {
+          var link = document.createElement('link');
+          link.dataset.pageCode = path;
+          link.href = '/' + file;
+          link.crossOrigin = '';
+          link.rel = file.endsWith('.css') ? 'preload' : 'modulepreload';
+          if (link.rel === 'preload') link.as = 'style';
+          document.head.appendChild(link);
+        });
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/Icon.svg" />
     <!-- 화면에 쓰인 글자 조각만 받는 가변 글꼴. 굵기별 전체 글꼴(개당 약 770KB)로 되돌리지 않는다. 글꼴 이름은 src/index.css의 --font-pretendard와 맞춘다. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />

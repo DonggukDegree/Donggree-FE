@@ -42,4 +42,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
-      - run: pnpm build
+      - run: pnpm build --manifest
+      - name: Check bundle, assets and mobile readiness
+        run: pnpm perf:check
