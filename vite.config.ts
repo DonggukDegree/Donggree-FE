@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
+import { routePreloads } from './scripts/routePreloads.ts';
 import { seasonalFeatures } from './src/constants/seasonalFeatures.ts';
 import { buildSitemap } from './src/constants/seo.ts';
 
@@ -70,7 +71,15 @@ const homeShell = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), svgr({ include: '**/*.svg?react' }), buildInfo(), homeShell(), sitemap()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    svgr({ include: '**/*.svg?react' }),
+    buildInfo(),
+    homeShell(),
+    sitemap(),
+    routePreloads(),
+  ],
   resolve: {
     alias: {
       '@': '/src',

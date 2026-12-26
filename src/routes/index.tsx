@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 /**
  * [라우팅] 라우터 정의
  * 게이트는 3단으로 겹쳐 둔다.
@@ -8,15 +8,19 @@ import type { ReactNode } from 'react';
  *
  * 코드 분할: 첫 화면(홈·로그인·콜백·404)만 즉시 로드하고 나머지는 lazy로 나눈다.
  * 특히 관리자 3종은 일반 사용자가 평생 열지 않는 화면이라 초기 번들에 들어갈 이유가 없다.
- * 청크 대기 중에는 Layout의 Suspense가 공용 로딩을 띄운다.
+ * 공개 화면의 첫 진입은 라우터가, 회원 전용 화면의 코드 대기는 Layout의 Suspense가 공용 로딩을 띄운다.
  */
+import { preload } from 'react-dom';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
+import lettering from '@/assets/awards/lettering.webp';
+import Loading from '@/components/common/feedback/loading';
 import { FEATURES } from '@/constants/features';
 import Layout from '@/layouts';
 import AuthCallback from '@/pages/auth/authCallback';
 import Login from '@/pages/auth/login';
 import NotFound from '@/pages/exception/notFound';
+import ServerError from '@/pages/exception/serverError';
 import Home from '@/pages/home';
 import AdminRoute from '@/routes/adminRoute';
 import ClubWriteGate from '@/routes/clubWriteGate';
@@ -30,21 +34,14 @@ import {
   AdminGraduationRequirements,
   AdminReportPreview,
   AdminReports,
-  Awards,
   ClubEdit,
   ClubRecruitment,
   ClubRegister,
   ClubRequestEdit,
-  Clubs,
   Curriculum,
-  DonggleMap,
-  Faq,
-  Fence,
-  Games,
   Graduation,
   Mandalart,
   MyPage,
-  Mystery,
   Notifications,
   NotificationSettings,
   OnBoarding,
@@ -63,6 +60,16 @@ import { ADMIN_HOME_PATH } from '@/utils/auth/adminAccess';
 
 const tracked = (page: ReactNode) => <TrackedPage>{page}</TrackedPage>;
 
+// 공개 화면은 라우터가 모듈을 준비한다. 실제 렌더링과 조회 기록은 각 게이트 안에서만 시작한다.
+const publicPage = (load: () => Promise<{ default: ComponentType }>) => ({
+  hydrateFallbackElement: <Loading />,
+  errorElement: <ServerError source="render" />,
+  lazy: async () => {
+    const { default: Page } = await load();
+    return { element: tracked(<Page />) };
+  },
+});
+
 export const router = createBrowserRouter([
   // 인증 없이 접근 가능한 라우트 (로그인, OAuth 콜백)
   {
@@ -80,24 +87,35 @@ export const router = createBrowserRouter([
         index: true,
         element: tracked(<Home />),
       },
-      ...(FEATURES.AWARDS ? [{ path: 'awards', element: tracked(<Awards />) }] : []),
+      ...(FEATURES.AWARDS
+        ? [
+            {
+              path: 'awards',
+              ...publicPage(() => {
+                // 첫 HTML부터 이미지를 받으면 공통 JS가 늦어진다. 앱 진입 후 페이지 코드와 함께 준비한다.
+                preload(lettering, { as: 'image', fetchPriority: 'high' });
+                return import('@/pages/awards');
+              }),
+            },
+          ]
+        : []),
       // 정각원의 비밀은 비회원도 같은 오늘의 사건을 푼다. 스트릭·통계·포인트는 로그인 회원만 서버에 쌓인다.
       {
         path: 'mystery',
-        element: tracked(<Mystery />),
+        ...publicPage(() => import('@/pages/mystery')),
       },
       {
         path: 'faq',
-        element: tracked(<Faq />),
+        ...publicPage(() => import('@/pages/faq')),
       },
       // 미니 게임 선택 화면과 울타리치기는 비회원도 플레이한다. 기록·적립은 로그인 회원만 서버에 쌓인다.
       {
         path: 'games',
-        element: tracked(<Games />),
+        ...publicPage(() => import('@/pages/games')),
       },
       {
         path: 'slitherlink',
-        element: tracked(<Fence />),
+        ...publicPage(() => import('@/pages/fence')),
       },
       // 동글맵은 비회원도 열람한다(장소 선택·쓰기 시도·15초 체류 시 로그인 유도). 쓰기 권한은 화면·서버에서 따로 확인한다.
       // 장소 주소(/map/places/{id})는 같은 지도 화면의 하위 경로라 장소를 바꿔도 지도가 다시 만들어지지 않는다.
@@ -105,15 +123,15 @@ export const router = createBrowserRouter([
       {
         element: <PublicViewerRoute />,
         children: [
-          ...(FEATURES.MANDALART ? [{ path: 'mandalart', element: tracked(<Mandalart />) }] : []),
+          ...(FEATURES.MANDALART ? [{ path: 'mandalart', ...publicPage(() => import('@/pages/mandalart')) }] : []),
           {
             path: 'map',
-            element: tracked(<DonggleMap />),
+            ...publicPage(() => import('@/pages/map')),
             children: [{ path: 'places/:placeId' }],
           },
           // 동아리별 주소(/clubs/{id})도 같은 목록 화면의 하위 경로라 상세를 오가도 목록이 다시 만들어지지 않는다.
           // 숫자가 아닌 /clubs/register 등은 정적 경로가 우선해 아래 쓰기 화면으로 간다.
-          { path: 'clubs', element: tracked(<Clubs />), children: [{ path: ':clubId' }] },
+          { path: 'clubs', ...publicPage(() => import('@/pages/clubs/index')), children: [{ path: ':clubId' }] },
         ],
       },
       // 그 외 라우트는 ProtectedRoute(인증 → 온보딩 게이트)를 통과해야 한다.
