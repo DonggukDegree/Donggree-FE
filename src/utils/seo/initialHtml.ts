@@ -2,7 +2,7 @@
  * [공통 > SEO] 첫 HTML에 넣을 공개 화면·장소·동아리 정보
  * Cloudflare Worker(workers/seo-meta)가 index.html을 고쳐 쓸 때 쓰는 값이다. 카카오·네이버 수집기처럼
  * JS를 실행하지 않는 쪽도 화면별 제목·설명·canonical을 읽게 한다. 문구는 화면과 같은 SEO_PAGES·placePageMeta·clubPageMeta로 만든다.
- * 공개 화면(SEO_PAGES)은 head만, 장소·동아리는 본문(#root)까지 채운다.
+ * 시즌 화면과 상세 주소는 본문(#root)까지 채운다.
  * 본문(#root)은 React가 첫 렌더링 때 통째로 갈아 끼운다(createRoot, 하이드레이션 아님).
  * 장소 설명·메뉴 등 회원 입력이 HTML에 그대로 들어가므로 모든 값은 여기서 이스케이프한다.
  */
@@ -39,8 +39,8 @@ export type TInitialHtml = {
 };
 
 /** 첫 HTML에 정보를 넣을 주소인지 판정한다. 장소·동아리는 정보를 받을 API 경로도 돌려준다. */
-export const matchSeoTarget = (pathname: string): TSeoTarget | null => {
-  if (Object.hasOwn(SEO_PAGES, pathname)) return { kind: 'page', path: pathname };
+export const matchSeoTarget = (pathname: string, pages = SEO_PAGES): TSeoTarget | null => {
+  if (Object.hasOwn(pages, pathname)) return { kind: 'page', path: pathname };
   const place = PLACE_PAGE_PATH.exec(pathname);
   if (place?.[1]) return { kind: 'place', id: Number(place[1]), apiPath: `/api/places/${place[1]}` };
   const club = CLUB_PAGE_PATH.exec(pathname);
@@ -58,7 +58,7 @@ export const toScriptJson = (data: TJsonLd) =>
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
 
-// 화면 전환 때 FE가 다시 계산하는 요소(robots·canonical·JSON-LD)에만 관리 표시를 붙인다. og:url은 수집기 전용이라 두어도 된다.
+// 화면 전환 때 다시 만드는 요소에 관리 표시를 붙인다. 공유 주소는 기존 태그에서 갱신한다.
 const managedHead = (canonical: string | null, jsonLd: TJsonLd[], noindex: boolean) =>
   [
     canonical ? `<meta property="og:url" content="${escapeHtml(canonical)}">` : '',
@@ -139,18 +139,32 @@ export const buildClubInitialHtml = (club: TClubDetail): TInitialHtml => {
   };
 };
 
-/** 공개 화면. 화면(resolvePageMeta)과 같은 제목·설명·canonical·JSON-LD를 넣고 본문은 비워 둔다. */
-export const buildStaticPageInitialHtml = (path: string): TInitialHtml | null => {
-  if (!Object.hasOwn(SEO_PAGES, path)) return null;
-  const page = SEO_PAGES[path];
+/** 시즌 페이지의 첫 HTML에도 화면과 같은 제목, 부제와 사용법을 넣는다. */
+export const buildStaticPageInitialHtml = (path: string, pages = SEO_PAGES): TInitialHtml | null => {
+  if (!Object.hasOwn(pages, path)) return null;
+  const page = pages[path];
+  const keywords = page?.keywords
+    ? '<meta name="keywords" content="' + escapeHtml(page.keywords.join(', ')) + '" ' + SEO_MANAGED_ATTRIBUTE + '>'
+    : '';
+  const bodyHtml =
+    page?.name && page.tagline && page.description
+      ? '<main class="' +
+        ARTICLE_CLASS +
+        '"><h1 class="text-2xl font-bold">' +
+        escapeHtml(page.name) +
+        '</h1>' +
+        paragraph(page.tagline) +
+        paragraph(page.description) +
+        '</main>'
+      : null;
   const canonical = getCanonicalUrl(path);
   return {
     title: page?.title ?? null,
     description: page?.description ?? DEFAULT_DESCRIPTION,
     canonical,
     ogImage: null,
-    headHtml: managedHead(canonical, page?.jsonLd ?? [], false),
-    bodyHtml: null,
+    headHtml: keywords + managedHead(canonical, page?.jsonLd ?? [], false),
+    bodyHtml,
   };
 };
 

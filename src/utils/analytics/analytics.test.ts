@@ -531,6 +531,104 @@ describe('운영자 기기 제외', () => {
   });
 });
 
+describe('어워즈와 만다라트 동시 공개', () => {
+  it('공유 캠페인과 선택, 첫 출력, 반복 요청을 구분하고 자유 입력은 버린다', async () => {
+    vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+    vi.stubEnv('VITE_FEATURE_MANDALART', 'true');
+    vi.resetModules();
+    try {
+      const ga = await import('@/utils/analytics/analytics');
+      const { invitationUrl } = await import('@/utils/share/campaign');
+      const { recordStyle, styleParams } = await import('@/utils/mandalart/tracking');
+      const { createExample } = await import('@/utils/mandalart/plan');
+      const { fontKeys } = await import('@/constants/mandalart');
+      const { fonts } = await import('@/utils/mandalart/fonts');
+      expect(fonts.map((f) => f.key)).toEqual(fontKeys);
+      ga.initGA();
+      ga.syncAnalyticsIdentity('allowed', null);
+      const hits = (name: string) =>
+        events()
+          .filter((e) => e[1] === name)
+          .map((e) => e[2]);
+      location.href = invitationUrl(location.origin + '/login?code=hidden#secret', 'awards', 'link');
+      ga.trackPageView('/awards', 'a');
+      expect(hits('awards_share_visit')).toMatchObject([{ method: 'link' }]);
+      location.pathname = '/mandalart';
+      ga.trackPageView('/mandalart', 'wrong');
+      expect(hits('mandalart_share_visit')).toHaveLength(0);
+      location.href = invitationUrl(location.origin, 'mandalart', 'sns');
+      ga.trackPageView('/mandalart', 'b');
+      ga.trackPageView('/mandalart', 'b');
+      expect(hits('mandalart_share_visit')).toMatchObject([{ method: 'sns' }]);
+      const plan = createExample(3);
+      ga.trackEvent('mandalart_theme_click', { theme: 'hidden', font: 'secret' });
+      ga.trackEvent('mandalart_font_click', styleParams(plan));
+      recordStyle(plan, 'view');
+      recordStyle(plan, 'share');
+      recordStyle(plan, 'share');
+      recordStyle(createExample(4), 'download');
+      expect(hits('mandalart_style_used')).toMatchObject([{ content_id: 'green', content_type: 'round' }]);
+      expect(hits('mandalart_theme_view')).toHaveLength(2);
+      expect(hits('mandalart_theme_share')).toHaveLength(1);
+      expect(hits('mandalart_theme_download')).toHaveLength(1);
+      ga.trackEvent('error_shown', { error_source: 'mandalart', code: 'MANDALART_FONT', message: 'secret' });
+      expect(hits('error_shown')).toMatchObject([{ content_type: 'mandalart', content_id: 'MANDALART_FONT' }]);
+      expect(JSON.stringify(events())).not.toMatch(/hidden|secret/);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+  it('화면마다 조회는 한 번, 제목은 탭과 동일하고 사용자 입력은 보내지 않는다', async () => {
+    vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+    vi.stubEnv('VITE_FEATURE_MANDALART', 'true');
+    vi.resetModules();
+    try {
+      const ga = await import('@/utils/analytics/analytics');
+      ga.initGA();
+      ga.syncAnalyticsIdentity('allowed', null);
+      let referrer = '';
+      for (const [path, title, event] of [
+        ['/awards', '2026 올해의 어워즈 - 내가 고른 여섯 장으로 여는 연말 시상식 | 동그리', 'awards_completed'],
+        ['/mandalart', '2027 나의 만다라트 - 여덟 가지 목표로 그려보는 나의 새해 | 동그리', 'mandalart_complete'],
+        ['/my-page/mandalart', '나의 2027 만다라트 | 동그리', 'mandalart_check'],
+      ] as const) {
+        location.pathname = path;
+        location.search = '?resume=1&goal=private-input';
+        ga.trackPageView(path, path);
+        ga.trackPageView(path, path);
+        expect(document.title).toBe(title);
+        ga.trackOncePerVisit(event, { goal: 'private-input', file_name: 'photo-private.png' });
+        ga.trackOncePerVisit(event);
+        for (const key of ['page_view', event]) {
+          const hits = events().filter((e) => e[1] === key && e[2]?.page_path === path);
+          expect(hits).toHaveLength(1);
+          expect(hits[0]?.[2]).toMatchObject({
+            page_title: title,
+            page_location: 'https://donggree.site' + path,
+            page_referrer: referrer,
+          });
+        }
+        referrer = 'https://donggree.site' + path;
+      }
+      ga.resetAnalyticsIdentity();
+      ga.syncAnalyticsIdentity('allowed', null);
+      location.pathname = '/awards';
+      ga.trackPageView('/awards', 'new-session');
+      expect(
+        events()
+          .filter((e) => e[1] === 'page_view')
+          .at(-1)?.[2].page_referrer,
+      ).toBe('');
+      expect(JSON.stringify(events())).not.toMatch(/private-input|photo-private/);
+      expect(events().filter((e) => e[1] === 'awards_next_page')).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+});
+
 describe('어워즈 유입과 사용', () => {
   const visit = (path: string) => {
     location.pathname = path;

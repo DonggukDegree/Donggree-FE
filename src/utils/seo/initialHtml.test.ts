@@ -1,7 +1,7 @@
 /** [공통 > SEO 회귀] 첫 HTML(Worker)에 넣는 공개 화면·장소·동아리 메타·본문과 이스케이프, Worker 경로 대조 */
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_DESCRIPTION, SEO_MANAGED_ATTRIBUTE, SEO_PAGES } from '@/constants/seo';
+import { DEFAULT_DESCRIPTION, getPublicPages, SEO_MANAGED_ATTRIBUTE, SEO_PAGES } from '@/constants/seo';
 import type { TClubDetail } from '@/types/club/TClub';
 import type { TPlaceDetail } from '@/types/place/TPlace';
 import {
@@ -102,7 +102,9 @@ describe('첫 HTML 대상 주소', () => {
         const url = `donggree.site${path}`;
         return pattern.endsWith('*') ? url.startsWith(pattern.slice(0, -1)) : url === pattern;
       });
-    [...Object.keys(SEO_PAGES), '/map/places/12', '/clubs/7'].forEach((path) => expect(covered(path), path).toBe(true));
+    [...Object.keys(getPublicPages({ AWARDS: true, MANDALART: true })), '/map/places/12', '/clubs/7'].forEach((path) =>
+      expect(covered(path), path).toBe(true),
+    );
   });
 });
 

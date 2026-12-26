@@ -42,6 +42,7 @@ import {
   Fence,
   Games,
   Graduation,
+  Mandalart,
   MyPage,
   Mystery,
   Notifications,
@@ -104,6 +105,7 @@ export const router = createBrowserRouter([
       {
         element: <PublicViewerRoute />,
         children: [
+          ...(FEATURES.MANDALART ? [{ path: 'mandalart', element: tracked(<Mandalart />) }] : []),
           {
             path: 'map',
             element: tracked(<DonggleMap />),
@@ -125,6 +127,7 @@ export const router = createBrowserRouter([
                 index: true,
                 element: tracked(<MyPage />),
               },
+              ...(FEATURES.MANDALART ? [{ path: 'mandalart', element: tracked(<Mandalart />) }] : []),
               {
                 path: 'profile',
                 element: tracked(<Profile />),

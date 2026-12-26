@@ -8,7 +8,7 @@ workers_dev = false
 # FE 소스의 @/ 경로를 이 폴더 tsconfig의 paths로 푼다(루트 FE 파일에도 같은 설정 적용).
 tsconfig = "./tsconfig.json"
 
-# 공개 화면(src/constants/seo.ts의 SEO_PAGES)과 장소·동아리 주소에만 건다. API·정적 파일은 Worker를 거치지 않는다.
+# 공개 화면(src/constants/seo.ts의 getPublicPages)과 장소·동아리 주소에만 건다. API·정적 파일은 Worker를 거치지 않는다.
 # 끝의 *는 하위 주소와 ?쿼리 붙은 주소까지 잡는다. 대상이 아닌 주소(/clubs/register 등)는 그대로 통과한다.
 # SEO_PAGES에 화면을 추가하면 여기도 추가한다(initialHtml.test.ts가 대조).
 routes = [
@@ -18,5 +18,7 @@ routes = [
   { pattern = "donggree.site/games*", zone_name = "donggree.site" },
   { pattern = "donggree.site/slitherlink*", zone_name = "donggree.site" },
   { pattern = "donggree.site/mystery*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/awards*", zone_name = "donggree.site" },
+  { pattern = "donggree.site/mandalart*", zone_name = "donggree.site" },
   { pattern = "donggree.site/faq*", zone_name = "donggree.site" },
 ]

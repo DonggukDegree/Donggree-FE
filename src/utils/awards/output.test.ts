@@ -53,7 +53,7 @@ describe('어워즈 시작 링크 공유', () => {
 
   it('초대 문구와 시작 주소만 포함한다', () => {
     expect(text).toBe(
-      '🏆 2026 올해의 어워즈\n올해를 딱 6장의 사진으로 남긴다면?\n🔗 같이 만들기 https://donggree.site/awards',
+      '🏆 2026 올해의 어워즈\n올해를 딱 6장의 사진으로 남긴다면?\n🔗 같이 만들기 https://donggree.site/awards?utm_source=donggree&utm_medium=share&utm_campaign=awards_2026&utm_content=link',
     );
   });
   it('파일 공유를 지원하지 않아도 초대 문구를 공유할 수 있다', async () => {

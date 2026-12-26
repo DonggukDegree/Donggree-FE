@@ -116,3 +116,25 @@ it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async 
   expect(selected('top').slice(0, 4)).toEqual(['home', 'graduation', 'roadmap', 'map']);
   vi.unstubAllEnvs();
 });
+
+it('PC와 모바일 메뉴에서 어워즈 바로 뒤에 만다라트를 두고 클릭 위치를 기록함', async () => {
+  mocks.isMenuOpen = true;
+  expect(findLinks(Header(), '/mandalart')).toHaveLength(0);
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_MANDALART', 'true');
+  vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    const header = FlaggedHeader();
+    expect(findLinks(header, '/mandalart').map((link) => link.children)).toEqual(Array(2).fill('2027 만다라트 만들기'));
+    collect(header).forEach((item) => item.onClick?.());
+    for (const area of ['top', 'drawer']) {
+      expect(selected(area).slice(-5)).toEqual(['faq', 'awards', 'mandalart', 'support', 'my_page']);
+    }
+    mocks.pathname = '/admin';
+    expect(findLinks(FlaggedHeader(), '/mandalart')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
