@@ -1,9 +1,11 @@
 /**
  * [공통 > SEO] 검색에 내보낼 공개 화면 목록과 화면별 제목·설명·구조화 데이터(JSON-LD)
  * 여기 없는 화면(로그인·404·회원 전용)은 검색 제외(noindex)로 둔다. 동글맵 장소·동아리 주소는 각 상세 정보로 따로 만든다.
- * public/sitemap.xml의 주소 목록, index.html의 기본 설명과 같게 유지한다(seo.test.ts로 대조).
+ * 기본 목록은 public/sitemap.xml과 대조한다. 시즌 서비스는 공개 빌드에서만 추가한다. index.html의 기본 설명과 같게 유지한다(seo.test.ts로 대조).
  * 미니 게임은 공식 게임으로 오해받지 않도록 "동그리가 만든"을 밝힌다.
  */
+import type { seasonalFeatures } from './seasonalFeatures';
+
 export const SITE_URL = 'https://donggree.site';
 export const SITE_NAME = '동그리';
 // 홈 검색 제목. index.html의 <title>·og:title과 같게 유지한다(네이버·카카오는 원본 HTML만 읽음).
@@ -32,6 +34,10 @@ export type TPageMetaOverride = {
 };
 
 export type TSeoPage = {
+  name?: string;
+  tagline?: string;
+  keywords?: string[];
+
   title?: string; // 없으면 PAGE_NAMES 기반 기본 제목(`화면명 | 동그리`)
   description?: string; // 없으면 DEFAULT_DESCRIPTION
   jsonLd?: TJsonLd[];
@@ -108,6 +114,80 @@ export const SEO_PAGES: Record<string, TSeoPage> = {
     description: CLUBS_DESCRIPTION,
   },
 };
+
+// 검색 결과와 공유 미리보기에는 사용자가 입력한 목표나 사진을 넣지 않는다.
+const seasonalLabels = {
+  '/awards': { name: '2026 올해의 어워즈', tagline: '내가 고른 여섯 장으로 여는 연말 시상식' },
+  '/mandalart': { name: '2027 나의 만다라트', tagline: '여덟 가지 목표로 그려보는 나의 새해' },
+};
+export function getSeasonalTitle(path: string) {
+  if (path !== '/awards' && path !== '/mandalart') return;
+  const { name, tagline } = seasonalLabels[path];
+  return name + ' - ' + tagline + ' | ' + SITE_NAME;
+}
+
+function seasonalPage(
+  path: keyof typeof seasonalLabels,
+  description: string,
+  keywords: string[],
+  category: string,
+): TSeoPage {
+  const title = getSeasonalTitle(path);
+  const { name, tagline } = seasonalLabels[path];
+  return {
+    title,
+    name,
+    tagline,
+    description,
+    keywords,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name,
+        description,
+        keywords,
+        'url': SITE_URL + path,
+        'applicationCategory': category,
+        'operatingSystem': 'Web',
+        'inLanguage': 'ko',
+        'isAccessibleForFree': true,
+        'publisher': PUBLISHER,
+      },
+    ],
+  };
+}
+
+export function getPublicPages(flags: ReturnType<typeof seasonalFeatures>): Record<string, TSeoPage> {
+  const pages = { ...SEO_PAGES };
+  if (flags.AWARDS)
+    pages['/awards'] = seasonalPage(
+      '/awards',
+      '사진 여섯 장으로 2026년 연말 결산을 해보세요. 올해의 음식, 여행, 노래 등 수상 부문을 골라 시상식 포스터를 만들고 공유해요.',
+      ['2026 올해의 어워즈', '연말 결산', '사진으로 한 해 돌아보기', '연말 시상식', '인스타 스토리 템플릿'],
+      'MultimediaApplication',
+    );
+  if (flags.MANDALART)
+    pages['/mandalart'] = seasonalPage(
+      '/mandalart',
+      '2027년 새해 목표 8개와 실천 64개를 9×9 만다라트 계획표에 담아 보세요. 이미지로 저장하고 마이페이지에서 달성률을 확인해요.',
+      ['2027 만다라트', '만다라트 계획표 만들기', '새해 목표', '신년 계획', '만다라트 양식', '목표 달성률'],
+      'ProductivityApplication',
+    );
+  return pages;
+}
+
+// 미출시 화면과 회원 전용 주소는 사이트맵에서 제외한다.
+export function buildSitemap(flags: ReturnType<typeof seasonalFeatures>) {
+  const links = Object.keys(getPublicPages(flags)).map((path) => '  <url><loc>' + SITE_URL + path + '</loc></url>');
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...links,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
 
 // 화면 전환 때 지우고 다시 넣는 head 요소 표시. 첫 HTML(workers/seo-meta)이 넣은 canonical·robots·JSON-LD에도 붙여 중복을 막는다.
 export const SEO_MANAGED_ATTRIBUTE = 'data-seo-managed';

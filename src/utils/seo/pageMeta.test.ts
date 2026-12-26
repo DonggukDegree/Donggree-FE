@@ -1,8 +1,9 @@
 /** [SEO 회귀] 공개 화면 목록·sitemap·robots·기본 설명 일치와 주소별 검색 정보 */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PAGE_NAMES } from '@/constants/analytics';
-import { DEFAULT_DESCRIPTION, HOME_TITLE, SEO_PAGES, SITE_URL } from '@/constants/seo';
+import { buildSitemap, DEFAULT_DESCRIPTION, getPublicPages, HOME_TITLE, SEO_PAGES, SITE_URL } from '@/constants/seo';
+import { buildStaticPageInitialHtml, matchSeoTarget } from '@/utils/seo/initialHtml';
 import { resolvePageMeta, setPageMetaOverride } from '@/utils/seo/pageMeta';
 
 import indexHtml from '../../../index.html?raw';
@@ -42,6 +43,58 @@ describe('공개 화면 목록', () => {
     expect(indexHtml).toContain(`<title>${HOME_TITLE}</title>`);
     expect(indexHtml).toContain(`<meta property="og:title" content="${HOME_TITLE}" />`);
     expect(SEO_PAGES['/']?.title).toBe(HOME_TITLE);
+  });
+});
+
+describe('시즌 서비스 공개 설정', () => {
+  it.each([
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ])('어워즈 %s 만다라트 %s의 첫 HTML, 화면과 사이트맵이 일치한다', async (awards, mandalart) => {
+    vi.stubEnv('VITE_FEATURE_AWARDS', String(awards));
+    vi.stubEnv('VITE_FEATURE_MANDALART', String(mandalart));
+    vi.resetModules();
+    try {
+      const { resolvePageMeta: resolve } = await import('@/utils/seo/pageMeta');
+      const flags = { AWARDS: awards, MANDALART: mandalart };
+      const pages = getPublicPages(flags);
+      const xml = buildSitemap(flags);
+      if (!awards && !mandalart) expect(xml.trim()).toBe(sitemapXml.trim());
+      for (const [path, enabled, title] of [
+        ['/awards', awards, '2026 올해의 어워즈 - 내가 고른 여섯 장으로 여는 연말 시상식 | 동그리'],
+        ['/mandalart', mandalart, '2027 나의 만다라트 - 여덟 가지 목표로 그려보는 나의 새해 | 동그리'],
+      ] as const) {
+        const initial = buildStaticPageInitialHtml(path, pages);
+        expect(xml.includes('<loc>' + SITE_URL + path + '</loc>')).toBe(enabled);
+        expect(resolve(path).indexable).toBe(enabled);
+        expect(Boolean(matchSeoTarget(path, pages))).toBe(enabled);
+        if (!enabled) {
+          expect(initial).toBeNull();
+          continue;
+        }
+        expect(initial?.title).toBe(title);
+        expect(initial?.description.length).toBeLessThanOrEqual(80);
+        expect(initial?.bodyHtml).toContain('<h1');
+        expect(initial?.bodyHtml).toContain(initial?.description);
+        expect(initial?.headHtml).toContain('name="keywords"');
+        expect(initial?.headHtml).toContain('WebApplication');
+        expect(initial?.headHtml).not.toContain('noindex');
+        expect(resolve(path)).toMatchObject({
+          title,
+          description: initial?.description,
+          canonical: SITE_URL + path,
+          indexable: true,
+        });
+      }
+      expect(xml).not.toContain('/my-page');
+      expect(resolve('/my-page/mandalart').indexable).toBe(false);
+      expect(matchSeoTarget('/my-page/mandalart', pages)).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 

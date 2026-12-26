@@ -6,6 +6,29 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
+import { seasonalFeatures } from './src/constants/seasonalFeatures.ts';
+import { buildSitemap } from './src/constants/seo.ts';
+
+// 공개 라우트와 같은 플래그로 개발 서버와 배포물의 사이트맵을 만든다.
+const sitemap = (): Plugin => {
+  let xml: string;
+  return {
+    name: 'donggree-sitemap',
+    configResolved({ env }) {
+      xml = buildSitemap(seasonalFeatures(env.VITE_FEATURE_AWARDS, env.VITE_FEATURE_MANDALART));
+    },
+    configureServer(server) {
+      server.middlewares.use('/sitemap.xml', (_req, res) => {
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.end(xml);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: xml });
+    },
+  };
+};
+
 // 실제로 빌드한 작업 트리의 커밋. 배포 서버는 컨테이너 안에 git이 없으므로 워크플로가 VITE_BUILD_SHA로 넘긴다.
 // 로컬 빌드는 git에서 직접 읽고, 둘 다 없으면 unknown으로 남긴다. 커밋 형식이 아닌 값은 쓰지 않는다.
 const COMMIT_SHA = /^[0-9a-f]{40}$/;
@@ -47,7 +70,7 @@ const homeShell = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), svgr({ include: '**/*.svg?react' }), buildInfo(), homeShell()],
+  plugins: [react(), tailwindcss(), svgr({ include: '**/*.svg?react' }), buildInfo(), homeShell(), sitemap()],
   resolve: {
     alias: {
       '@': '/src',

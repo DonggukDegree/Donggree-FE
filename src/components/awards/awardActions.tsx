@@ -37,7 +37,7 @@ export default function AwardActions({ file, names }: { file: File | null; names
   const [copyOption, setCopyOption] = useState<TShareMethod | null>(null);
 
   async function copyLink(method: TShareMethod) {
-    const text = awardShareText(window.location.origin);
+    const text = awardShareText(window.location.origin, method);
     const copied = await copyAwardLink(text);
     if (method === 'link') trackEvent(copied ? 'awards_link_copied' : 'awards_link_failed');
     else trackEvent(copied ? 'awards_share_link_copied' : 'awards_share_copy_failed', { method });
@@ -71,12 +71,14 @@ export default function AwardActions({ file, names }: { file: File | null; names
       const result = downloadPoster(file);
       if (result === 'blocked') {
         trackEvent('awards_save_failed');
+        reportAwardError('AWARDS_SAVE');
         setNotice('새 탭을 열 수 없어요. 팝업을 허용하거나 SNS로 공유에서 이미지를 저장해주세요.');
         return;
       }
       trackEvent(result === 'preview' ? 'awards_save_preview' : 'awards_save_started');
     } catch {
       trackEvent('awards_save_failed');
+      reportAwardError('AWARDS_SAVE');
       setNotice('저장을 시작하지 못했어요. 다시 시도해주세요.');
     }
   }
@@ -100,7 +102,7 @@ export default function AwardActions({ file, names }: { file: File | null; names
         await copyLink(method);
         return;
       }
-      const text = awardShareText(window.location.origin);
+      const text = awardShareText(window.location.origin, method);
       if (method === 'sns' && file) {
         const result = await sharePoster(file, text);
         trackEvent(shareEvents[result], { method });
@@ -109,6 +111,7 @@ export default function AwardActions({ file, names }: { file: File | null; names
       }
       const invitation = await shareAwardInvitation(text);
       trackEvent(invitationEvents[invitation], { method });
+      if (invitation === 'failed') reportAwardError('AWARDS_SHARE');
       if (invitation === 'cancelled') return;
       if (invitation !== 'shared') setCopyOption(method);
       else if (method !== 'link') setNotice('사진은 포함되지 않아요. 완성한 포스터는 저장해서 보내주세요.');

@@ -5,6 +5,8 @@
  * 정보 API가 실패·지연되면 원본 HTML을 그대로 보낸다. FE 문구를 바꾸면 이 Worker도 다시 배포해야 첫 HTML에 반영된다.
  * 정보 API는 쿠키 없이 비회원으로 부른다(운영진 정보 등 로그인 전용 값이 HTML에 섞이지 않게).
  */
+import { seasonalFeatures } from '@/constants/seasonalFeatures';
+import { getPublicPages } from '@/constants/seo';
 import type { TClubDetail } from '@/types/club/TClub';
 import type { TPlaceDetail } from '@/types/place/TPlace';
 import {
@@ -20,6 +22,8 @@ import {
 type TEnv = {
   // 로컬 확인용 원본 주소(예: https://donggree.site). 운영에서는 비워 두고 요청 주소의 원본을 쓴다.
   ORIGIN_URL?: string;
+  VITE_FEATURE_AWARDS?: string;
+  VITE_FEATURE_MANDALART?: string;
 };
 
 const API_TIMEOUT_MS = 1_500;
@@ -103,7 +107,7 @@ const rewrite = (response: Response, html: TInitialHtml) => {
       .on('meta[property="og:image:alt"]', removeElement);
   }
   if (bodyHtml) {
-    rewriter.on('div#root', {
+    rewriter.on('template#home-shell', removeElement).on('div#root', {
       element: (element) => {
         element.setInnerContent(bodyHtml, { html: true });
       },
@@ -124,7 +128,8 @@ export default {
     const url = new URL(request.url);
     // 정규식 없이 URL로 원본 주소(프로토콜·호스트)만 뽑는다.
     const origin = env.ORIGIN_URL ? new URL(env.ORIGIN_URL).origin : url.origin;
-    const target = request.method === 'GET' ? matchSeoTarget(url.pathname) : null;
+    const pages = getPublicPages(seasonalFeatures(env.VITE_FEATURE_AWARDS, env.VITE_FEATURE_MANDALART));
+    const target = request.method === 'GET' ? matchSeoTarget(url.pathname, pages) : null;
     const htmlRequest = new Request(`${origin}${url.pathname}${url.search}`, request);
     if (!target) return fetch(htmlRequest);
 
@@ -132,7 +137,9 @@ export default {
     CONDITIONAL_HEADERS.forEach((name) => htmlRequest.headers.delete(name));
     const [response, html] = await Promise.all([
       fetch(htmlRequest),
-      target.kind === 'page' ? buildStaticPageInitialHtml(target.path) : loadDetailInitialHtml(target, origin, ctx),
+      target.kind === 'page'
+        ? buildStaticPageInitialHtml(target.path, pages)
+        : loadDetailInitialHtml(target, origin, ctx),
     ]);
     const isHtml = response.headers.get('Content-Type')?.includes('text/html') ?? false;
     if (!html || response.status !== 200 || !isHtml) return response;

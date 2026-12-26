@@ -49,7 +49,9 @@ export default function Awards() {
         <div className="award-options">
           <div className="award-intro" data-rise>
             <p className="award-kicker">2026 MY AWARDS</p>
-            <h1>올해의 어워즈</h1>
+            <h1>
+              <span className="sr-only">2026 </span>올해의 어워즈
+            </h1>
             <p>내가 고른 여섯 장으로 여는 연말 시상식</p>
           </div>
           <div inert={!!editor}>

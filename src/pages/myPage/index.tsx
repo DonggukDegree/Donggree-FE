@@ -13,6 +13,7 @@ import Setting from '@/assets/icons/setting.svg?react';
 import User from '@/assets/icons/user.svg?react';
 import Button from '@/components/common/inputs/button';
 import PageIcon from '@/components/common/pageIcon';
+import MandalartCard from '@/components/myPage/mandalartCard';
 import MyPageHome from '@/components/myPage/myPageHome';
 import MyPageMenu from '@/components/myPage/myPageMenu';
 import { FEATURES } from '@/constants/features';
@@ -50,6 +51,9 @@ export default function MyPage() {
           마이페이지
         </p>
       </div>
+      {FEATURES.MANDALART && (
+        <MandalartCard className="w-full max-w-100 rounded-2xl border border-coolgray-20 px-6 py-4" />
+      )}
       {/* 포인트는 불러오는 중이거나 실패하면 숫자 대신 "-"로 두고, 눌러서 내역에서 다시 확인하게 한다. */}
       <Link
         to="/my-page/points"
