@@ -56,12 +56,12 @@ it('햄버거 버튼을 누르면 메뉴를 열고 한 번만 기록함', () => 
 it('메뉴 선택은 위치별로 모든 메뉴를 기록함', () => {
   mocks.isMenuOpen = true;
   clickAll();
-  const items = ['graduation', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'];
+  const items = ['graduation', 'map', 'clubs', 'games', 'faq', 'awards', 'mandalart', 'support', 'my_page'];
   expect(selected('top')).toEqual(['home', ...items]);
   expect(selected('drawer')).toEqual(items);
-  // 닫기 두 곳(배경·X)과 메뉴 7개 모두 드로어를 닫고, 닫기만 누른 것은 메뉴 선택으로 세지 않는다.
-  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: 9 }, () => [false]));
-  expect(mocks.trackEvent).toHaveBeenCalledTimes(15);
+  // 배경과 닫기 버튼은 메뉴 선택으로 세지 않는다.
+  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: items.length + 2 }, () => [false]));
+  expect(mocks.trackEvent).toHaveBeenCalledTimes(items.length * 2 + 1);
 });
 
 it('관리자 화면 헤더는 메뉴 선택을 기록하지 않음', () => {
@@ -78,12 +78,13 @@ it('학생 화면으로 돌아가는 버튼은 관리자 화면 헤더에만 보
 
 it('어워즈 공개 시 FAQ 뒤에만 추가하고 PC와 드로어 선택을 구분함', async () => {
   mocks.isMenuOpen = true;
-  expect(findLinks(Header(), '/awards')).toHaveLength(0);
+  vi.stubEnv('VITE_FEATURE_MANDALART', 'false');
   vi.resetModules();
   vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
   try {
     const { default: FlaggedHeader } = await import('@/layouts/header');
     const header = FlaggedHeader();
+    expect(findLinks(header, '/mandalart')).toHaveLength(0);
     expect(findLinks(header, '/awards').map(({ children }) => children)).toEqual(['올해의 어워즈', '올해의 어워즈']);
     collect(header).forEach((props) => {
       if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
@@ -93,6 +94,22 @@ it('어워즈 공개 시 FAQ 뒤에만 추가하고 PC와 드로어 선택을 �
     }
     mocks.pathname = '/admin/faqs';
     expect(findLinks(FlaggedHeader(), '/awards')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
+
+it('시즌 서비스 둘 다 끄면 메뉴에서 숨긴다', async () => {
+  mocks.isMenuOpen = true;
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_AWARDS', 'false');
+  vi.stubEnv('VITE_FEATURE_MANDALART', 'false');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    const header = FlaggedHeader();
+    expect(findLinks(header, '/awards')).toHaveLength(0);
+    expect(findLinks(header, '/mandalart')).toHaveLength(0);
   } finally {
     vi.unstubAllEnvs();
     vi.resetModules();
@@ -119,7 +136,7 @@ it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async 
 
 it('PC와 모바일 메뉴에서 어워즈 바로 뒤에 만다라트를 두고 클릭 위치를 기록함', async () => {
   mocks.isMenuOpen = true;
-  expect(findLinks(Header(), '/mandalart')).toHaveLength(0);
+  expect(findLinks(Header(), '/mandalart')).toHaveLength(2);
   vi.resetModules();
   vi.stubEnv('VITE_FEATURE_MANDALART', 'true');
   vi.stubEnv('VITE_FEATURE_AWARDS', 'true');

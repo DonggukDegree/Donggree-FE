@@ -7,6 +7,6 @@ export const readFlag = (value: string | undefined, defaultValue: boolean): bool
 };
 
 export const seasonalFeatures = (awards?: string, mandalart?: string) => ({
-  AWARDS: readFlag(awards, false),
-  MANDALART: readFlag(mandalart, false),
+  AWARDS: readFlag(awards, true),
+  MANDALART: readFlag(mandalart, true),
 });

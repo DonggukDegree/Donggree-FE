@@ -9,7 +9,7 @@ describe('어워즈 페이지 제목과 조회 등록', () => {
     vi.resetModules();
     try {
       const { PAGE_NAMES } = await import('@/constants/analytics');
-      expect(PAGE_NAMES['/awards']).toBe(flag === 'true' ? '2026 올해의 어워즈' : undefined);
+      expect(PAGE_NAMES['/awards']).toBe(flag !== 'false' ? '2026 올해의 어워즈' : undefined);
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();
