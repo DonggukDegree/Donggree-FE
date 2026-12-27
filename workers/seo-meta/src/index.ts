@@ -98,7 +98,7 @@ const rewrite = (response: Response, html: TInitialHtml) => {
       })
       .on('meta[property="og:title"]', setContent(title));
   }
-  // 동아리 대표 사진은 홈 캡처와 크기가 달라 크기·설명 태그를 뺀다.
+  // 동아리 대표 사진을 쓰면 기본 이미지의 크기와 설명 태그를 뺀다.
   if (ogImage) {
     rewriter
       .on('meta[property="og:image"]', setContent(ogImage))
