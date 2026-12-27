@@ -157,7 +157,7 @@ export default function FencePage() {
         </div>
       </div>
 
-      <div className={`fence-stage size-${game?.puzzle.size ?? fence.size}`}>
+      <div className="fence-stage">
         {game && analysis && (
           <FenceBoard
             size={game.puzzle.size}
