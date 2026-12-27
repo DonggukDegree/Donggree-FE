@@ -40,7 +40,7 @@ export default function FenceResultModal() {
     <dialog
       ref={dialog}
       aria-labelledby="fence-result-title"
-      className="fence-dialog fence-result font-pretendard text-body-s backdrop:bg-overlay"
+      className="fence-dialog font-pretendard text-body-s backdrop:bg-overlay"
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -49,14 +49,17 @@ export default function FenceResultModal() {
         if (event.target === event.currentTarget) close();
       }}
     >
-      <div className="fence-dialog-content">
-        <button type="button" className="fence-dialog-close fence-result-close" aria-label="닫기" onClick={close}>
+      <div className="relative flex flex-col items-center gap-4 px-6 pt-7 pb-6 text-center">
+        <button type="button" className="fence-dialog-close absolute top-4 right-4" aria-label="닫기" onClick={close}>
           ×
         </button>
         {result ? (
-          <div className="fence-result-hero">
-            <span className="fence-result-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+          <div className="flex w-full flex-col items-center gap-2">
+            <span
+              className="fence-result-check grid h-14 w-14 place-items-center rounded-full bg-(--fence-green-soft) text-(--fence-green)"
+              aria-hidden="true"
+            >
+              <svg className="h-7.5 w-7.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
                 <path d="m6 12.5 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
               </svg>
             </span>
@@ -93,14 +96,14 @@ export default function FenceResultModal() {
             )}
           </div>
         ) : (
-          <h2 id="fence-result-title" className="fence-result-title text-heading-5">
+          <h2 id="fence-result-title" className="self-center text-heading-5">
             내 기록
           </h2>
         )}
 
         {isMember ? (
           // 판 크기·풀이 시간보다 덜 눈에 띄도록 작은 글씨의 한 목록으로 묶는다.
-          <section className="fence-stats" aria-label="울타리치기 통계">
+          <section className="w-full" aria-label="울타리치기 통계">
             <ul className="fence-stats-list">
               <li>
                 <span>
@@ -134,7 +137,7 @@ export default function FenceResultModal() {
             </ul>
           </section>
         ) : (
-          <section className="fence-login" aria-label="로그인 안내">
+          <section className="flex w-full flex-col gap-3 rounded-sm bg-(--fence-panel) p-4" aria-label="로그인 안내">
             <p className="text-body-s text-coolgray-60">
               로그인하면 스트릭과 크기별 최고 기록이 쌓이고,
               <br />

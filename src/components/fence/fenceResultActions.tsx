@@ -48,7 +48,7 @@ export default function FenceResultActions({ result, streak, onNewGame }: TProps
   };
 
   return (
-    <div className="fence-result-actions">
+    <div className="grid w-full grid-cols-[3fr_1fr_1fr] gap-2">
       <button type="button" className="fence-button fence-button--primary" onClick={onNewGame}>
         새 판 시작
       </button>

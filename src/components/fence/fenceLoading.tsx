@@ -21,13 +21,13 @@ export default function FenceLoading() {
   if (!visible) return <div className="fence-loading" aria-hidden="true" />;
   return (
     <div className="fence-loading" role="status" aria-live="polite">
-      <svg className="fence-loading-art" viewBox="-60 -60 320 320" aria-hidden="true">
+      <svg className="h-24 w-24" viewBox="-60 -60 320 320" aria-hidden="true">
         <g className="fence-loading-sprout">
           <path d="M100 155V105" />
           <path d="M100 118C80 118 68 104 68 88C88 88 100 100 100 118Z" />
           <path d="M100 110C122 110 136 94 136 76C112 76 100 90 100 110Z" />
         </g>
-        <line className="fence-loading-line fence-loading-line--1" x1="0" y1="0" x2="200" y2="0" pathLength={1} />
+        <line className="fence-loading-line" x1="0" y1="0" x2="200" y2="0" pathLength={1} />
         <line className="fence-loading-line fence-loading-line--2" x1="200" y1="0" x2="200" y2="200" pathLength={1} />
         <line className="fence-loading-line fence-loading-line--3" x1="200" y1="200" x2="0" y2="200" pathLength={1} />
         <line className="fence-loading-line fence-loading-line--4" x1="0" y1="200" x2="0" y2="0" pathLength={1} />
