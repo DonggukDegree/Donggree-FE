@@ -21,88 +21,6 @@
   --fence-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.fence-page {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.fence-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.fence-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.fence-title-mark {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-}
-
-@media (min-width: 1024px) {
-  .fence-title-mark {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-.fence-subtitle {
-  margin-top: 4px;
-  word-break: keep-all;
-  text-wrap: balance;
-  color: var(--fence-muted);
-}
-
-.fence-heading-actions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.fence-icon-button {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--fence-ink);
-  transition: background-color 0.15s;
-}
-
-.fence-icon-button:hover {
-  background: var(--fence-surface);
-}
-
-.fence-icon-button.is-muted {
-  color: var(--fence-muted);
-}
-
-.fence-icon-button svg {
-  width: 22px;
-  height: 22px;
-}
-
-/* 애플 세그먼트 컨트롤처럼 흰 손잡이가 미끄러진다. */
-.fence-sizes {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--fence-surface);
-}
-
 .fence-sizes-thumb {
   position: absolute;
   top: 3px;
@@ -117,94 +35,15 @@
   transition: transform 0.32s var(--fence-ease);
 }
 
-.fence-sizes button {
-  position: relative;
-  z-index: 1;
-  height: 36px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--fence-muted);
-  transition: color 0.2s;
-  font-variant-numeric: tabular-nums;
-}
-
-.fence-sizes button.is-selected {
-  color: var(--fence-ink);
-}
-
-.fence-sizes button:disabled {
-  cursor: default;
-}
-
-.fence-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.fence-stopwatch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--fence-ink);
-}
-
-.fence-stopwatch svg {
-  width: 18px;
-  height: 18px;
-  color: var(--fence-muted);
-}
-
-.fence-toolbar-actions {
-  display: flex;
-  gap: 6px;
-}
-
 .fence-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--fence-surface);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fence-ink);
   transition:
     transform 0.12s,
     opacity 0.15s,
     background-color 0.15s;
 }
 
-.fence-tool svg {
-  width: 17px;
-  height: 17px;
-}
-
 .fence-tool:active:not(:disabled) {
   transform: scale(0.95);
-}
-
-.fence-tool:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.fence-tool-count {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--fence-green);
-  color: #fff;
-  font-size: 12px;
-  line-height: 18px;
-  text-align: center;
 }
 
 @media (max-width: 380px) {
@@ -212,12 +51,6 @@
     padding: 0 10px;
     font-size: 13px;
   }
-}
-
-.fence-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
 }
 
 .fence-board {
@@ -316,13 +149,6 @@
   stroke: var(--fence-dot);
 }
 
-.fence-message {
-  min-height: 20px;
-  text-align: center;
-  color: var(--fence-green-deep);
-  font-weight: 600;
-}
-
 /* 판을 만드는 동안 네 점이 차례로 이어지고 새싹이 자란다. */
 .fence-loading {
   position: absolute;
@@ -333,11 +159,6 @@
   justify-content: center;
   gap: 16px;
   background: rgb(255 255 255 / 0.92);
-}
-
-.fence-loading-art {
-  width: 96px;
-  height: 96px;
 }
 
 .fence-loading-line {
@@ -402,23 +223,6 @@
   animation: fence-pop 0.28s var(--fence-ease);
 }
 
-.fence-dialog-content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 28px 24px 24px;
-  text-align: center;
-}
-
-.fence-dialog-heading {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .fence-dialog-close {
   width: 32px;
   height: 32px;
@@ -427,17 +231,6 @@
   line-height: 1;
   color: var(--fence-muted);
   background: var(--fence-surface);
-}
-
-.fence-result-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-}
-
-.fence-help-example {
-  width: 132px;
-  height: 132px;
 }
 
 /* 게임 방법 예시: 0.8초 뒤 시작해 약 2.4초 동안 울타리를 긋고, 닫히면 안쪽을 채운 뒤 잠시 머물렀다 반복한다. */
@@ -503,52 +296,13 @@
   }
 }
 
-.fence-help-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-align: left;
-  list-style: disc;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.fence-result-hero {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
 .fence-result-check {
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--fence-green-soft);
-  color: var(--fence-green);
   animation: fence-pop 0.35s var(--fence-ease);
-}
-
-.fence-result-check svg {
-  width: 30px;
-  height: 30px;
 }
 
 .fence-result-check path {
   stroke-dasharray: 1;
   animation: fence-draw 0.45s var(--fence-ease) 0.15s both;
-}
-
-.fence-result-title {
-  align-self: center;
-}
-
-.fence-stats {
-  width: 100%;
 }
 
 /* 연속 일수·완성한 판·크기별 최고 기록을 같은 모양의 작은 줄로 이어 하나의 통계처럼 보이게 한다. */
@@ -636,13 +390,6 @@
   color: var(--fence-green-deep);
 }
 
-.fence-result-actions {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 3fr 1fr 1fr;
-  gap: 8px;
-}
-
 .fence-square-button {
   height: 48px;
   display: grid;
@@ -665,16 +412,6 @@
 .fence-square-button svg {
   width: 22px;
   height: 22px;
-}
-
-.fence-login {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--fence-panel);
 }
 
 .fence-button {
