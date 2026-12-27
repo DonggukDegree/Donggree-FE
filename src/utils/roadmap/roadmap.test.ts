@@ -250,6 +250,16 @@ describe('남은 학점', () => {
 });
 
 describe('목표 학점', () => {
+  it.each(['2027-하', '2027-동'])('%s 계절학기는 목표와 자동 배분 모두 8학점까지 허용한다', (id) => {
+    const semesters = [{ id, goal: 3, goalOrder: null, added: true }];
+    const source = { ...EMPTY, semesters: pinGoal(semesters, id, 8, UPCOMING) };
+    expect(source.semesters[0]?.goal).toBe(8);
+    expect(pinGoal(semesters, id, 9, UPCOMING)[0]?.goal).toBe(8);
+
+    const result = autofillPlan(roadmap(), source, UPCOMING);
+    expect(semesterCredits(result.plan, id)).toBe(8);
+  });
+
   it('남은 학점을 학기에 고르게 나눈다', () => {
     expect(distributeGoals(plan(), 42, UPCOMING)).toEqual({
       goals: { '2027-1': 14, '2027-2': 14, '2028-1': 14 },
