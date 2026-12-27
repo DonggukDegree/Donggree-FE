@@ -33,7 +33,7 @@ export type TInitialHtml = {
   title: string | null; // null이면 원본 제목 유지
   description: string;
   canonical: string | null; // null이면 canonical·og:url을 넣지 않음(검색 제외 주소)
-  ogImage: string | null; // null이면 원본 공유 이미지(홈 캡처) 유지
+  ogImage: string | null; // null이면 기본 공유 이미지 유지
   headHtml: string; // head 끝에 붙일 og:url·canonical·robots·JSON-LD
   bodyHtml: string | null; // #root 안에 넣을 본문. null이면 비워 둠
 };
