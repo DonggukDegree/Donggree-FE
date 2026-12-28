@@ -47,6 +47,16 @@ beforeEach(async () => {
   analytics.syncAnalyticsIdentity('allowed', null);
 });
 
+it.each(['/privacy.html', '/terms.html'])('%s 약관 페이지 조회 및 목차 이벤트의 경로 유지', (path) => {
+  location.pathname = path;
+  analytics.trackPageView(path, 'legal');
+  analytics.trackEvent('legal_section_click');
+  analytics.trackEvent('legal_history_click');
+  for (const name of ['page_view', 'legal_section_click', 'legal_history_click']) {
+    expect(events().some((event) => event[1] === name && event[2].page_path === path)).toBe(true);
+  }
+});
+
 describe('GA 발송 경계', () => {
   it('운영 점검 탭은 학생으로 로그인해도 새로고침과 콜백에서 GA 이벤트를 보내지 않음', async () => {
     const initialEvents = events().length;
