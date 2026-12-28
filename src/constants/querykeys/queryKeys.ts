@@ -10,6 +10,8 @@ export const QUERY_KEYS = {
   FENCE_STATISTICS: (memberId: number | null) => ['fence', 'statistics', memberId] as const,
   MANDALART_ROOT: ['mandalart'] as const,
   MANDALART: (memberId: number | null) => ['mandalart', 2027, memberId] as const,
+  SOCIAL_ACCOUNTS: ['users', 'me', 'social-accounts'] as const,
+  SOCIAL_FLOW: ['auth', 'social-flow'] as const,
   GET_USER_INFO: ['users', 'me'] as const,
   SCHOOL_EMAIL_VERIFICATION: ['users', 'me', 'school-email-verification'] as const,
   GET_USER_REPORTS: ['users', 'me', 'reports'] as const,

@@ -22,6 +22,7 @@ import TextField from '@/components/common/inputs/textField';
 import MemberAvatar from '@/components/common/memberAvatar';
 import PageIcon from '@/components/common/pageIcon';
 import ProfileVerification from '@/components/myPage/profileVerification';
+import SocialAccounts from '@/components/myPage/socialAccounts';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
 import StaffDepartmentField from '@/components/onboarding/staffDepartmentField';
 import { FEATURES } from '@/constants/features';
@@ -123,6 +124,11 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
   // 담당 학과는 외부인이 교직원으로 바꾸는 순간에만 받는다. 그 밖에는 null로 두어 검증과 전송을 건너뛴다.
   const changedType = memberTypeChangeable && selectedType !== user.memberType ? selectedType : null;
   const [staffDepartment, setStaffDepartment] = useState('');
+  const hasUnsavedChanges =
+    changedType !== null ||
+    name !== (user.name ?? '') ||
+    nickname !== (user.nickname ?? '') ||
+    studentId !== (user.studentId ?? '');
 
   const [nameError, setNameError] = useState('');
   const [nicknameError, setNicknameError] = useState('');
@@ -296,6 +302,8 @@ function ProfileUserForm({ user, onDeleteAccount }: IProfileUserFormProps) {
               error={nicknameError}
             />
           </div>
+
+          {FEATURES.SOCIAL_LOGIN && <SocialAccounts hasUnsavedChanges={hasUnsavedChanges} />}
         </div>
       </div>
 

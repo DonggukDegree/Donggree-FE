@@ -6,8 +6,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Profile from '@/pages/myPage/profile';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
 
-const state = vi.hoisted(() => ({ user: null as unknown }));
+const state = vi.hoisted(() => ({ user: null as unknown, socialLogin: false }));
 
+vi.mock('@/constants/features', () => ({
+  FEATURES: {
+    get SOCIAL_LOGIN() {
+      return state.socialLogin;
+    },
+    REDESIGN: false,
+  },
+}));
+vi.mock('@/components/myPage/socialAccounts', () => ({ default: () => <section>간편 로그인 관리</section> }));
 vi.mock('@/hooks/user/useUserInfo', () => ({
   default: () => ({ data: state.user, isPending: false, isError: false }),
 }));
@@ -40,6 +49,13 @@ const studentIdInput = (html: string) => /<input[^>]*inputMode="numeric"[^>]*>/.
 describe('프로필 회원 유형', () => {
   beforeEach(() => {
     state.user = user({});
+    state.socialLogin = false;
+  });
+
+  it('소셜 로그인을 켜면 닉네임 입력칸과 수정 버튼 사이에 간편 로그인 관리를 표시한다', () => {
+    expect(render()).not.toContain('간편 로그인 관리');
+    state.socialLogin = true;
+    expect(render()).toMatch(/닉네임을 입력해주세요.*간편 로그인 관리.*수정하기/);
   });
 
   it('외부인은 유형을 고를 수 있고 학번 칸은 비활성, 학생 인증 상태는 숨김', () => {

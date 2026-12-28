@@ -418,7 +418,15 @@ const sanitizeParams = (name: TAnalyticsEvent, params: Record<string, unknown>) 
     if (key === 'placement' && ['hero', 'bottom'].includes(String(value))) result[key] = value;
     if (key === 'notice_reason' && ['credit_gap', 'grade_review', 'both'].includes(String(value))) result[key] = value;
     if (['credit_gap_ok', 'graduated'].includes(key) && typeof value === 'boolean') result[key] = value;
-    if (key === 'method' && value === 'kakao') result[key] = value;
+    if (
+      key === 'method' &&
+      (value === 'kakao' || value === 'google' || value === 'naver') &&
+      (name.startsWith('login_') || name.startsWith('social_'))
+    ) {
+      result.method = value;
+      result.content_type = value;
+    }
+    if (key === 'method' && value === 'kakao') result.method = value;
     if (key === 'login_from' && ['fence', 'mystery', 'map', 'clubs', 'mandalart'].includes(String(value)))
       result[key] = value;
     // 비회원 로그인 유도: 띄운 계기(장소·동아리 선택, 찜, 체류 시간, 쓰기 시도)와 화면 종류(지도·장소 주소·동아리 쇼핑)만 보낸다.
