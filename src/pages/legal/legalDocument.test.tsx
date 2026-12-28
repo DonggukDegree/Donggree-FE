@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 
 import { PAGE_NAMES } from '@/constants/analytics';
-import { LEGAL_PAGES, legalPageFor } from '@/constants/legal';
+import { LEGAL_PAGES, LEGAL_REVISION, legalPageFor } from '@/constants/legal';
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
 import { resolvePageMeta } from '@/utils/seo/pageMeta';
 
@@ -24,6 +24,8 @@ it.each([
   expect(resolvePageMeta('/' + kind).canonical).toBe(url);
   const html = renderToStaticMarkup(<LegalDocument kind={kind} source={source} />);
   expect(html.match(/<section /g)).toHaveLength(13);
+  expect(html).toContain('1.0.2 변경 안내');
+  expect(html).toContain(LEGAL_REVISION.effectiveLabel);
   expect(html).toContain(LEGAL_PAGES[kind].update);
   expect(html).not.toContain('2026년 12월 7일');
   expect(html).toContain('이전 버전 보기');
@@ -38,9 +40,6 @@ it.each([
 
 it('개인정보처리방침은 로그인 수단별 정보와 연동 해제 및 탈퇴 시 처리 기준을 안내', () => {
   const html = renderToStaticMarkup(<LegalDocument kind="privacy" source={privacy} />);
-  expect(html).toContain('1.0.3 변경 안내');
-  expect(html).toContain('시행일 Google과 네이버 로그인 제공 시작일');
-  expect(html).not.toContain('2026년 12월 28일');
   expect(html).toContain('카카오 회원번호와 카카오 계정 이메일 주소');
   expect(html).toContain('Google 계정 식별자만 회원 정보에 저장');
   expect(html).toContain('네이버에서 제공하는 회원 고유 식별자');
@@ -49,12 +48,8 @@ it('개인정보처리방침은 로그인 수단별 정보와 연동 해제 및 
   expect(html).toContain('이용 정지 여부를 확인하는 용도로만 탈퇴 후 1년간 보관');
 });
 
-it('서비스 이용약관은 기존 시행일과 부칙 및 버전을 유지', () => {
-  const html = renderToStaticMarkup(<LegalDocument kind="terms" source={terms} />);
-  expect(html).toContain('<time dateTime="2026-12-28">2026년 12월 28일</time>');
-  expect(html).toContain('이 약관은 2026년 12월 28일부터 시행합니다.');
-  expect(html).toContain('1.0.2 변경 안내');
-  expect(html).not.toContain('1.0.3 변경 안내');
+it('서비스 이용약관 부칙의 시행일은 두 문서에 표시하는 시행일과 일치', () => {
+  expect(terms).toContain('이 약관은 ' + LEGAL_REVISION.effectiveLabel + '부터 시행합니다.');
 });
 
 it('원문에 들어간 태그와 실행 가능한 링크는 텍스트로만 표시', () => {

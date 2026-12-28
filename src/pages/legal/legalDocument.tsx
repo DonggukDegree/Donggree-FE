@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-import { LEGAL_PAGES, type TLegalPage } from '../../constants/legal.ts';
+import { LEGAL_PAGES, LEGAL_REVISION, type TLegalPage } from '../../constants/legal.ts';
 
 interface IProps {
   kind: TLegalPage;
@@ -36,6 +36,7 @@ function paragraph(block: string) {
 
 export default function LegalDocument({ kind, source, onAction }: IProps) {
   const info = LEGAL_PAGES[kind];
+  const { effectiveDate, effectiveLabel, version } = LEGAL_REVISION;
   const [intro, ...parts] = source.trim().replaceAll('\r\n', '\n').split(/^## /m);
   const sections = parts.map((part, i) => {
     const [title, ...blocks] = part.trim().split(/\n\n+/);
@@ -79,8 +80,7 @@ export default function LegalDocument({ kind, source, onAction }: IProps) {
       <div className="my-8 lg:my-12">
         <h1 className="text-heading-4 lg:text-heading-2">{info.title}</h1>
         <p className="mt-3 text-sm text-coolgray-60">
-          시행일{' '}
-          {info.effectiveDate ? <time dateTime={info.effectiveDate}>{info.effectiveLabel}</time> : info.effectiveLabel}
+          시행일 {effectiveDate ? <time dateTime={effectiveDate}>{effectiveLabel}</time> : effectiveLabel}
         </p>
       </div>
       <div className="grid gap-8 lg:grid-cols-[270px_1fr] lg:gap-16">
@@ -111,7 +111,7 @@ export default function LegalDocument({ kind, source, onAction }: IProps) {
             </section>
           ))}
           <aside className="mt-12 border-t border-coolgray-20 pt-6 text-sm leading-6 text-coolgray-60">
-            <p className="mb-1 font-semibold">{info.version} 변경 안내</p>
+            <p className="mb-1 font-semibold">{version} 변경 안내</p>
             <p>{info.update}</p>
             <a
               href={info.history}
