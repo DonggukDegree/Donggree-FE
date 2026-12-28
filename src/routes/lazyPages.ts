@@ -30,6 +30,8 @@ export const ClubRequestEdit = lazy(() => import('@/pages/clubs/requestEdit'));
 export const ClubRecruitment = lazy(() => import('@/pages/clubs/recruitment'));
 export const OnBoarding = lazy(() => import('@/pages/auth/onBoarding'));
 
+export const LegalPage = lazy(() => import('@/pages/legal/legalPage'));
+
 export const MyPage = lazy(() => import('@/pages/myPage/index'));
 export const Profile = lazy(() => import('@/pages/myPage/profile'));
 export const SchoolEmailVerification = lazy(() => import('@/pages/myPage/schoolEmailVerification'));

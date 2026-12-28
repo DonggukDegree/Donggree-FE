@@ -1,5 +1,6 @@
 /** [공통 > SEO] 주소별 검색 정보 계산과 head 반영 */
 import { FEATURES } from '@/constants/features';
+import { LEGAL_PAGES, legalPageFor } from '@/constants/legal';
 import {
   CLUB_PAGE_PATH,
   CLUBS_DESCRIPTION,
@@ -45,6 +46,17 @@ const NOT_INDEXED = (description: string): TResolvedPageMeta => ({
 
 // 대표 주소는 접속한 주소(www·http)가 아니라 항상 SITE_URL 기준이다.
 export const resolvePageMeta = (pathname: string): TResolvedPageMeta => {
+  const legal = legalPageFor(pathname);
+  if (legal) {
+    const { title, description } = LEGAL_PAGES[legal];
+    return {
+      title: title + ' | 동그리',
+      description,
+      indexable: true,
+      canonical: getCanonicalUrl('/' + legal + '.html'),
+      jsonLd: [],
+    };
+  }
   const page = Object.hasOwn(SEO_PAGES, pathname)
     ? SEO_PAGES[pathname]
     : PLACE_PAGE_PATH.test(pathname)

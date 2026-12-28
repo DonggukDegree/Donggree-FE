@@ -8,6 +8,7 @@ import svgr from 'vite-plugin-svgr';
 
 import { seasonalFeatures } from './src/constants/seasonalFeatures.ts';
 import { buildSitemap } from './src/constants/seo.ts';
+import { writeLegalHtml } from './vite/legalHtml.ts';
 
 // 공개 라우트와 같은 플래그로 개발 서버와 배포물의 사이트맵을 만든다.
 const sitemap = (): Plugin => {
@@ -63,6 +64,9 @@ const buildInfo = (): Plugin => {
 // 홈 첫 화면 조각을 첫 HTML에 넣는다. 실제 화면과 같은지는 homeShell.test.tsx가 확인한다.
 const homeShell = (): Plugin => ({
   name: 'donggree-home-shell',
+  writeBundle({ dir }) {
+    if (dir) writeLegalHtml(dir);
+  },
   transformIndexHtml: (html) => {
     const shell = readFileSync(new URL('./src/components/home/homeShell.html', import.meta.url), 'utf8').trim();
     return html.replace('<!--home-shell-->', () => shell);
