@@ -42,6 +42,7 @@ import {
   Fence,
   Games,
   Graduation,
+  LegalPage,
   Mandalart,
   MyPage,
   Mystery,
@@ -75,6 +76,10 @@ export const router = createBrowserRouter([
     path: '/',
     element: <Layout />,
     children: [
+      ...['privacy.html', 'terms.html', 'privacy', 'terms'].map((path) => ({
+        path,
+        element: tracked(<LegalPage />),
+      })),
       // 홈, 자주 묻는 질문은 인증 없이 접근 가능한 public 라우트.
       {
         index: true,
