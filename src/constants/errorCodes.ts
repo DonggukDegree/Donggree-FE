@@ -1,5 +1,6 @@
 // 서버 응답 봉투의 에러 코드 중, 프론트에서 분기에 사용하는 것만 의미 있는 이름으로 모은다.
 export const ERROR_CODE = {
+  SIGNUP_MATCH: 'AUTH409_3', // 학번과 이름이 모두 일치해 가입 방법을 선택해야 함
   ALREADY_ONBOARDED: 'USER409_1', // 이미 온보딩이 완료된 회원
   IDENTITY_LOCKED: 'USER409_3', // 본인 인증 후 학번/이름 변경 불가
   SCHOOL_EMAIL_CODE_MISMATCH: 'EMAIL400_4', // 학교 이메일 인증 코드 불일치

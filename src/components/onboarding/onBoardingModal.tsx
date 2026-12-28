@@ -11,10 +11,13 @@ import Button from '@/components/common/inputs/button';
 import TextField from '@/components/common/inputs/textField';
 import MemberTypeRadioGroup from '@/components/onboarding/memberTypeRadioGroup';
 import StaffDepartmentField from '@/components/onboarding/staffDepartmentField';
+import { ERROR_CODE } from '@/constants/errorCodes';
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
 import useOnboarding from '@/hooks/auth/useOnboarding';
 import { useModalStore } from '@/stores/modalStore';
+import type { TSocialFlow } from '@/types/auth/TSocialAccount';
 import type { TSelectableMemberType } from '@/types/user/TGetUserInfo';
+import { getErrorCode } from '@/utils/error';
 import {
   requiresStudentId,
   staffDepartmentFor,
@@ -30,9 +33,9 @@ const studentIdPlaceholder = (memberType: TSelectableMemberType | null) => {
   return requiresStudentId(memberType) ? '2023123456' : '동국대 학생만 입력해요';
 };
 
-export default function OnBoardingModal() {
-  const { type, closeModal } = useModalStore();
-  const { mutate: submitOnboarding, isPending } = useOnboarding();
+export default function OnBoardingModal({ pending, busy = false }: { pending?: TSocialFlow; busy?: boolean }) {
+  const { type, closeModal, openSocialLink, openSignupMatch } = useModalStore();
+  const { mutate: submitOnboarding, isPending } = useOnboarding(pending);
   const [name, setName] = useState('');
   // 기본 선택 없음. 고르기 전에는 제출할 수 없다.
   const [memberType, setMemberType] = useState<TSelectableMemberType | null>(null);
@@ -47,7 +50,7 @@ export default function OnBoardingModal() {
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [agreedAge, setAgreedAge] = useState(false);
 
-  if (type !== 'onboarding') return null;
+  if (!pending && type !== 'onboarding') return null;
 
   const studentIdRequired = requiresStudentId(memberType);
   const isStaff = memberType === 'STAFF';
@@ -97,6 +100,7 @@ export default function OnBoardingModal() {
 
   // 회원 유형·이름(학생이면 학번, 교직원이면 담당 학과까지)과 필수 동의 3개가 모두 채워지기 전에는 제출 버튼을 비활성(회색)으로 둔다.
   const isSubmitDisabled =
+    busy ||
     !memberType ||
     !name ||
     (studentIdRequired && !studentId) ||
@@ -122,29 +126,54 @@ export default function OnBoardingModal() {
     setTouched({ name: true, studentId: studentIdRequired, staffDepartment: isStaff });
     if (nextNameError || nextStudentIdError || nextStaffDepartmentError) return;
 
-    submitOnboarding(
-      {
-        memberType,
-        studentId: studentIdFor(memberType, studentId),
-        name: trimmedName,
-        staffDepartment: staffDepartmentFor(memberType, staffDepartment),
+    const body = {
+      memberType,
+      studentId: studentIdFor(memberType, studentId),
+      name: trimmedName,
+      staffDepartment: staffDepartmentFor(memberType, staffDepartment),
+    };
+    submitOnboarding(body, {
+      onSuccess: () => closeModal(),
+      onError: (error) => {
+        if (!pending || getErrorCode(error) !== ERROR_CODE.SIGNUP_MATCH) return;
+        // 별도 가입은 안내가 뜬 제출 건에만 적용한다. 닫고 수정한 뒤 제출하면 다시 비교한다.
+        openSignupMatch(() => {
+          closeModal();
+          submitOnboarding({ ...body, createSeparate: true });
+        });
       },
-      { onSuccess: () => closeModal() },
-    );
+    });
   };
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-overlay p-4 lg:p-0">
-      {/*
-        PC는 px-60(좌우 240px)으로 폭을 만들지만 모바일에서는 그 여백이 화면보다 넓다.
-        모바일에서는 셸과 같은 640px 상한을 두고, 동의 항목까지 길어지므로 모달 안에서 세로 스크롤한다.
-      */}
-      <div className="w-full max-w-160 max-h-[90dvh] overflow-y-auto lg:w-auto lg:max-w-none rounded-2xl bg-white py-8 lg:py-10 px-6 lg:px-60 flex flex-col items-center gap-5 text-coolgray-90">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <h2 className="text-heading-4 lg:text-heading-2">동그리가 처음이신가요?</h2>
-          <p className="text-body-s lg:text-body-l">서비스 이용에 필요한 기본 정보를 입력해주세요.</p>
+      {/* 작은 화면에서는 여백부터 줄인다. 키보드가 열리거나 글자를 확대한 경우에도 제출까지 접근할 수 있다. */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-title"
+        inert={isPending || busy}
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-160 flex-col items-center gap-4 overflow-y-auto rounded-2xl bg-white px-5 py-6 text-coolgray-90 lg:w-auto lg:max-w-none lg:px-60 lg:py-8 [@media(max-height:700px)]:gap-3 [@media(max-height:700px)]:py-4 max-[360px]:px-3"
+      >
+        <div className="flex flex-col items-center gap-1 text-center">
+          <h2 id="onboarding-title" className="text-heading-4 lg:text-heading-2">
+            동그리가 처음이신가요?
+          </h2>
+          {pending ? (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              className="py-1 text-body-s text-primary-60 underline underline-offset-4 enabled:cursor-pointer disabled:cursor-not-allowed lg:text-body-m"
+              onClick={openSocialLink}
+              disabled={busy || isPending}
+            >
+              이미 회원이신가요?
+            </button>
+          ) : (
+            <p className="text-body-s lg:text-body-l">서비스 이용에 필요한 기본 정보를 입력해주세요.</p>
+          )}
         </div>
-        <div className="w-full lg:w-auto flex flex-col gap-3">
+        <div className="flex w-full flex-col gap-3 lg:w-80 [@media(max-height:700px)]:gap-2">
           <label className="flex flex-col gap-1">
             <span className="text-body-m">이름</span>
             <TextField
@@ -180,7 +209,7 @@ export default function OnBoardingModal() {
           )}
         </div>
 
-        <div className="flex flex-col gap-1 w-full px-3">
+        <div className="flex w-full flex-col gap-1 sm:px-3 lg:w-80 max-[380px]:[&_span]:text-body-s">
           <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -237,7 +266,7 @@ export default function OnBoardingModal() {
         </div>
         <Button
           variant={isSubmitDisabled ? 'disabled' : 'primary'}
-          className="w-full text-body-l py-3"
+          className="w-full shrink-0 text-body-l py-3 lg:w-80"
           onClick={handleSubmit}
           disabled={isSubmitDisabled}
         >

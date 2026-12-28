@@ -4,7 +4,7 @@
  * 화면들은 모달 컴포넌트를 직접 그리지 않고 store에 열어 달라고만 요청한다.
  * 알림·로그인 유도·학생 인증 안내는 오류나 권한 안내라 바로 떠야 해서 함께 받고, 나머지는 열릴 때 받아 첫 화면 용량을 줄인다.
  */
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect } from 'react';
 
 import LoginPromptModal from '@/components/common/overlays/loginPromptModal';
 import Modal from '@/components/common/overlays/modal';
@@ -22,10 +22,13 @@ const MapOnboardingModal = lazy(() => import('@/components/map/mapOnboardingModa
 const MysteryHelpModal = lazy(() => import('@/components/mystery/mysteryHelpModal'));
 const MysteryResultModal = lazy(() => import('@/components/mystery/mysteryResultModal'));
 const OnBoardingModal = lazy(() => import('@/components/onboarding/onBoardingModal'));
+const SignupMatchModal = lazy(() => import('@/components/onboarding/signupMatchModal'));
+const SocialUnlinkModal = lazy(() => import('@/components/myPage/socialUnlinkModal'));
 const SurveyModal = lazy(() => import('@/components/survey/surveyModal'));
 
-export default function ModalProvider() {
-  const { type, alertContent } = useModalStore();
+// 로그인 콜백은 공통 레이아웃 밖에서 연결 모달을 띄운다. 인증 상태는 콜백 화면에만 둔다.
+export default function ModalProvider({ socialLink }: { socialLink?: ReactNode }) {
+  const { type, alertContent, socialUnlink, createSeparate } = useModalStore();
   useEffect(() => {
     if (type === 'alert' && alertContent?.analyticsError) {
       const error = alertContent.analyticsError;
@@ -36,11 +39,14 @@ export default function ModalProvider() {
     }
   }, [type, alertContent]);
 
+  if (type === 'socialLink') return socialLink ?? null;
   if (type === 'alert') return <Modal />;
   if (type === 'studentVerification') return <StudentVerificationModal />;
   if (type === 'loginPrompt') return <LoginPromptModal />;
   return (
     <Suspense fallback={null}>
+      {type === 'signupMatch' && createSeparate && <SignupMatchModal onCreate={createSeparate} />}
+      {type === 'socialUnlink' && socialUnlink && <SocialUnlinkModal {...socialUnlink} />}
       {type === 'onboarding' && <OnBoardingModal />}
       {type === 'confirm' && <AdminConfirmModal />}
       {type === 'survey' && <SurveyModal />}
