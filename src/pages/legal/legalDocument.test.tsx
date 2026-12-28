@@ -24,8 +24,7 @@ it.each([
   expect(resolvePageMeta('/' + kind).canonical).toBe(url);
   const html = renderToStaticMarkup(<LegalDocument kind={kind} source={source} />);
   expect(html.match(/<section /g)).toHaveLength(13);
-  expect(html).toContain('<time dateTime="2026-12-28">2026년 12월 28일</time>');
-  expect(html).toContain('1.0.2 변경 안내');
+  expect(html).toContain(LEGAL_PAGES[kind].update);
   expect(html).not.toContain('2026년 12월 7일');
   expect(html).toContain('이전 버전 보기');
   expect(html.indexOf('이전 버전 보기')).toBeGreaterThan(html.indexOf('id="article-13"'));
@@ -35,6 +34,27 @@ it.each([
     expect(html).toContain('href="#article-' + n + '"');
     expect(html).toContain('id="article-' + n + '"');
   }
+});
+
+it('개인정보처리방침은 로그인 수단별 정보와 연동 해제 및 탈퇴 시 처리 기준을 안내', () => {
+  const html = renderToStaticMarkup(<LegalDocument kind="privacy" source={privacy} />);
+  expect(html).toContain('1.0.3 변경 안내');
+  expect(html).toContain('시행일 Google과 네이버 로그인 제공 시작일');
+  expect(html).not.toContain('2026년 12월 28일');
+  expect(html).toContain('카카오 회원번호와 카카오 계정 이메일 주소');
+  expect(html).toContain('Google 계정 식별자만 회원 정보에 저장');
+  expect(html).toContain('네이버에서 제공하는 회원 고유 식별자');
+  expect(html).toContain('연동을 해제하면 해당 로그인 수단의 계정 식별자를 삭제');
+  expect(html).toContain('탈퇴 당시 연결된 모든 로그인 수단');
+  expect(html).toContain('이용 정지 여부를 확인하는 용도로만 탈퇴 후 1년간 보관');
+});
+
+it('서비스 이용약관은 기존 시행일과 부칙 및 버전을 유지', () => {
+  const html = renderToStaticMarkup(<LegalDocument kind="terms" source={terms} />);
+  expect(html).toContain('<time dateTime="2026-12-28">2026년 12월 28일</time>');
+  expect(html).toContain('이 약관은 2026년 12월 28일부터 시행합니다.');
+  expect(html).toContain('1.0.2 변경 안내');
+  expect(html).not.toContain('1.0.3 변경 안내');
 });
 
 it('원문에 들어간 태그와 실행 가능한 링크는 텍스트로만 표시', () => {

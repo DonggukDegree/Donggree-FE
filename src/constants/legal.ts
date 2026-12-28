@@ -4,13 +4,21 @@ export const LEGAL_PAGES = {
     title: '개인정보처리방침',
     description: '동그리가 처리하는 개인정보의 항목과 보유 기간, 파기 절차 및 이용자 권리 행사 방법을 안내합니다.',
     history: 'https://mybluespring.notion.site/38ea6ce30c6e80aeadeadbb076d7ac96?v=38ea6ce30c6e80af8232000c1f96b20f',
-    update: '어워즈 사진 처리, 만다라트 저장과 삭제, 로그인 중 초안 보관 방법을 보충했습니다.',
+    version: '1.0.3',
+    effectiveDate: null,
+    effectiveLabel: 'Google과 네이버 로그인 제공 시작일',
+    update:
+      '기존 카카오 로그인에 Google과 네이버 로그인을 추가했습니다. 각 로그인 수단에서 받는 정보와 연동 해제 시 삭제하는 항목, 탈퇴 후 1년간 이용 정지 확인을 위해 보관하는 항목을 안내합니다.',
   },
   terms: {
     title: '서비스 이용약관',
     description: '동그리의 가입 조건, 서비스 이용 방법, 게시물 관리 및 회원 탈퇴에 관한 약관입니다.',
     history: 'https://mybluespring.notion.site/38ea6ce30c6e807a9732e9dd88ec09c9?v=38ea6ce30c6e801796d4000c49b520f1',
-    update: '서비스 예시에 올해의 어워즈와 만다라트를 추가하고 문장을 다듬었습니다.',
+    version: '1.0.2',
+    effectiveDate: '2026-12-28',
+    effectiveLabel: '2026년 12월 28일',
+    update:
+      '기존 문서를 동그리 홈페이지로 옮겼습니다. 서비스 예시에 올해의 어워즈와 만다라트를 추가하고 문장을 다듬었습니다.',
   },
 } as const;
 
