@@ -24,6 +24,11 @@ it.each([
   expect(resolvePageMeta('/' + kind).canonical).toBe(url);
   const html = renderToStaticMarkup(<LegalDocument kind={kind} source={source} />);
   expect(html.match(/<section /g)).toHaveLength(13);
+  expect(html).toContain('<time dateTime="2026-12-28">2026년 12월 28일</time>');
+  expect(html).toContain('1.0.2 변경 안내');
+  expect(html).not.toContain('2026년 12월 7일');
+  expect(html).toContain('이전 버전 보기');
+  expect(html.indexOf('이전 버전 보기')).toBeGreaterThan(html.indexOf('id="article-13"'));
   expect(html).toContain('href="mailto:');
   expect(html).not.toContain('__EMAIL__');
   for (let n = 1; n <= 13; n++) {

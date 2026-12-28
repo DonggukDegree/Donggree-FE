@@ -78,20 +78,9 @@ export default function LegalDocument({ kind, source, onAction }: IProps) {
       </nav>
       <div className="my-8 lg:my-12">
         <h1 className="text-heading-4 lg:text-heading-2">{info.title}</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-coolgray-60">
-          <span>
-            시행일 <time dateTime="2026-12-07">2026년 12월 7일</time>
-          </span>
-          <a
-            href={info.history}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => onAction?.('history')}
-            className="underline underline-offset-4 hover:text-coolgray-90"
-          >
-            이전 버전 보기<span aria-hidden="true"> ↗</span>
-          </a>
-        </div>
+        <p className="mt-3 text-sm text-coolgray-60">
+          시행일 <time dateTime="2026-12-28">2026년 12월 28일</time>
+        </p>
       </div>
       <div className="grid gap-8 lg:grid-cols-[270px_1fr] lg:gap-16">
         <nav
@@ -121,8 +110,17 @@ export default function LegalDocument({ kind, source, onAction }: IProps) {
             </section>
           ))}
           <aside className="mt-12 border-t border-coolgray-20 pt-6 text-sm leading-6 text-coolgray-60">
-            <p className="mb-1 font-semibold">2026년 12월 28일 게시 안내</p>
+            <p className="mb-1 font-semibold">1.0.2 변경 안내</p>
             <p>기존 문서를 동그리 홈페이지로 옮겼습니다. {info.update}</p>
+            <a
+              href={info.history}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => onAction?.('history')}
+              className="mt-3 inline-block text-sm text-coolgray-60 underline underline-offset-4 hover:text-coolgray-90"
+            >
+              이전 버전 보기<span aria-hidden="true"> ↗</span>
+            </a>
           </aside>
         </article>
       </div>
