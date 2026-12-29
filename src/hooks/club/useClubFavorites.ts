@@ -42,6 +42,8 @@ export function useToggleClubFavorite() {
       },
       onSettled: (_data, _error, { clubId }) => {
         void queryClient.invalidateQueries({ queryKey: key });
+        // 찜 수로 정렬한 목록은 페이지 경계도 바뀔 수 있어 처음부터 다시 조회한다.
+        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CLUBS_BY_FAVORITES });
         // 상세의 찜 수 안내도 서버 값으로 다시 맞춘다.
         void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GET_CLUB_DETAIL(clubId) });
       },

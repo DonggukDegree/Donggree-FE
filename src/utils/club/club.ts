@@ -1,14 +1,8 @@
 /**
- * [동아리] 모집 상태 계산·목록 필터·정렬·입력 검증·쓰기 권한 순수 함수
+ * [동아리] 모집 상태 계산·목록 필터와 입력 검증·쓰기 권한 순수 함수
  * 필터·정렬은 서버(BE ClubCatalog)가 적용하고, 여기 함수는 같은 기준으로 화면 표시(모집 배지·상태 문구)에 쓴다.
  */
-import type {
-  TClubFilters,
-  TClubRecruitment,
-  TClubRecruitmentStatus,
-  TClubSort,
-  TClubSummary,
-} from '@/types/club/TClub';
+import type { TClubFilters, TClubRecruitment, TClubRecruitmentStatus, TClubSummary } from '@/types/club/TClub';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
 import { isStudentMember } from '@/utils/user/memberType';
 
@@ -70,41 +64,6 @@ export const filterClubs = (clubs: TClubSummary[], filters: TClubFilters, now: D
       return false;
     return true;
   });
-
-const byName = (a: TClubSummary, b: TClubSummary) => a.name.localeCompare(b.name, 'ko');
-
-// 마감 임박순: 기간 모집 중(마감 빠른 순) → 상시모집 → 나머지(이름순).
-const deadlineRank = (club: TClubSummary, now: Date): [number, number] => {
-  if (getRecruitmentStatus(club.recruitment, now) !== 'OPEN') return [2, 0];
-  if (club.recruitment?.alwaysOpen || !club.recruitment?.endsAt) return [1, 0];
-  return [0, new Date(club.recruitment.endsAt).getTime()];
-};
-
-// 값이 없는 동아리(인원 미입력·창립일 모름)는 정렬 방향과 관계없이 맨 뒤, 같은 값끼리는 이름순.
-const compareNullableLast = (a: number | null, b: number | null) => {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return a - b;
-};
-const foundedTime = (club: TClubSummary) => (club.foundedDate ? new Date(club.foundedDate).getTime() : null);
-const negativeMembers = (club: TClubSummary) => (club.totalMemberCount === null ? null : -club.totalMemberCount);
-
-export const sortClubs = (clubs: TClubSummary[], sort: TClubSort, now: Date): TClubSummary[] => {
-  const sorted = [...clubs];
-  if (sort === 'NAME') return sorted.sort(byName);
-  if (sort === 'MEMBERS')
-    return sorted.sort((a, b) => compareNullableLast(negativeMembers(a), negativeMembers(b)) || byName(a, b));
-  if (sort === 'OLDEST')
-    return sorted.sort((a, b) => compareNullableLast(foundedTime(a), foundedTime(b)) || byName(a, b));
-  return sorted.sort((a, b) => {
-    const [rankA, timeA] = deadlineRank(a, now);
-    const [rankB, timeB] = deadlineRank(b, now);
-    if (rankA !== rankB) return rankA - rankB;
-    if (timeA !== timeB) return timeA - timeB;
-    return byName(a, b);
-  });
-};
 
 export const countActiveFilters = (filters: TClubFilters) =>
   filters.affiliations.length + filters.fields.length + filters.recruitmentStatuses.length;
