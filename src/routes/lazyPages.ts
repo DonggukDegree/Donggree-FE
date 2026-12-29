@@ -1,29 +1,14 @@
 /**
- * [라우팅] 지연 로드 화면 모음
- * 라우트 단위 코드 분할 대상. 첫 화면(홈·로그인·콜백·404)은 즉시 로드해야 하므로 여기 두지 않는다.
+ * [라우팅] 회원 전용 지연 로드 화면 모음. 공개 화면의 코드 분할은 routes/index.tsx의 publicPage에서 처리한다.
  *
  * 라우터 정의(routes/index.tsx)와 파일을 나눈 이유:
  * 한 파일이 컴포넌트와 컴포넌트가 아닌 값(router)을 함께 내보내면 Fast Refresh가 동작하지 않아
  * react-refresh/only-export-components 규칙에 걸린다. 이 파일은 컴포넌트만 내보낸다.
  */
 import { lazy } from 'react';
-import { preload } from 'react-dom';
 
-import lettering from '@/assets/awards/lettering.webp';
-
-export const Awards = lazy(() => {
-  // 어워즈로 들어올 때만 본문 문구 이미지를 페이지 코드와 동시에 받는다.
-  preload(lettering, { as: 'image', fetchPriority: 'high' });
-  return import('@/pages/awards');
-});
 export const Mandalart = lazy(() => import('@/pages/mandalart'));
-export const Mystery = lazy(() => import('@/pages/mystery'));
-export const Games = lazy(() => import('@/pages/games'));
-export const Fence = lazy(() => import('@/pages/fence'));
-export const Faq = lazy(() => import('@/pages/faq'));
 export const Curriculum = lazy(() => import('@/pages/curriculum'));
-export const DonggleMap = lazy(() => import('@/pages/map'));
-export const Clubs = lazy(() => import('@/pages/clubs/index'));
 export const ClubRegister = lazy(() => import('@/pages/clubs/register'));
 export const ClubEdit = lazy(() => import('@/pages/clubs/edit'));
 export const ClubRequestEdit = lazy(() => import('@/pages/clubs/requestEdit'));

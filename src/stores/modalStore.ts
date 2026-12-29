@@ -14,6 +14,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { create } from 'zustand';
 
 import type { TAnalyticsErrorParams, TTranscriptNoticeParams } from '@/constants/analytics';
+import type { TProvider } from '@/types/auth/TSocialAccount';
 import type { TEscalatorId } from '@/types/commute/TEscalator';
 import type { TFenceSize } from '@/types/fence/TFence';
 import { createAttemptId } from '@/utils/analytics/analytics';
@@ -25,6 +26,9 @@ export type TVerificationContext = 'place' | 'club' | 'escalator';
 type TModalType =
   | 'alert'
   | 'onboarding'
+  | 'socialLink'
+  | 'signupMatch'
+  | 'socialUnlink'
   | 'confirm'
   | 'survey'
   | 'studentVerification'
@@ -87,6 +91,8 @@ export interface ILoginPromptContent {
 interface IModalState {
   type: TModalType | null;
   loginPrompt: ILoginPromptContent | null;
+  createSeparate: (() => void) | null;
+  socialUnlink: { target: TProvider; hasUnsavedChanges: boolean } | null;
   mysteryDate: string | null;
   verificationContext: TVerificationContext;
   mapOnboardingReplay: boolean; // 지도 ? 버튼으로 다시 연 튜토리얼이면 true(언제든 닫을 수 있다)
@@ -101,6 +107,9 @@ interface IModalState {
 interface IModalActions {
   openAlert: (content: IAlertContent) => void;
   openOnboarding: () => void;
+  openSocialLink: () => void;
+  openSignupMatch: (createSeparate: () => void) => void;
+  openSocialUnlink: (target: TProvider, hasUnsavedChanges: boolean) => void;
   openConfirm: (content: IConfirmContent) => void;
   openSurvey: () => void;
   openStudentVerification: (context?: TVerificationContext) => void;
@@ -123,6 +132,8 @@ interface IModalActions {
 const initialState: IModalState = {
   type: null,
   loginPrompt: null,
+  socialUnlink: null,
+  createSeparate: null,
   mysteryDate: null,
   verificationContext: 'place',
   mapOnboardingReplay: false,
@@ -138,6 +149,10 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
   ...initialState,
   openAlert: (content) =>
     set({ type: 'alert', alertContent: { ...content, analyticsDisplayId: createAttemptId() }, confirmContent: null }),
+  openSocialUnlink: (target, hasUnsavedChanges) =>
+    set({ ...initialState, type: 'socialUnlink', socialUnlink: { target, hasUnsavedChanges } }),
+  openSignupMatch: (createSeparate) => set({ ...initialState, type: 'signupMatch', createSeparate }),
+  openSocialLink: () => set({ ...initialState, type: 'socialLink' }),
   openOnboarding: () => set({ type: 'onboarding', alertContent: null, confirmContent: null }),
   openConfirm: (content) => set({ type: 'confirm', alertContent: null, confirmContent: content }),
   // 자동 설문은 이미 열린 필수 안내·확인 모달을 덮어쓰지 않는다.

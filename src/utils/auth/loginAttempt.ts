@@ -12,10 +12,10 @@ export const startLoginAttempt = () => {
   }
   return id;
 };
-export const consumeLoginAttempt = () => {
+const readAttempt = (consume: boolean) => {
   try {
     const saved = sessionStorage.getItem(KEY);
-    sessionStorage.removeItem(KEY);
+    if (consume) sessionStorage.removeItem(KEY);
     if (!saved) return undefined;
     const value = JSON.parse(saved);
     return typeof value.id === 'string' &&
@@ -28,3 +28,5 @@ export const consumeLoginAttempt = () => {
     return undefined;
   }
 };
+export const consumeLoginAttempt = () => readAttempt(true);
+export const currentLoginAttempt = () => readAttempt(false);

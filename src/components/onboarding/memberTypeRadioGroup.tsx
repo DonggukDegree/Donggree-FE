@@ -26,7 +26,7 @@ export default function MemberTypeRadioGroup({
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-body-m">회원 유형</legend>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 max-[360px]:gap-x-2">
         {MEMBER_TYPE_OPTIONS.map((option) => {
           const optionDisabled = disabled || Boolean(isOptionDisabled?.(option.value));
           return (

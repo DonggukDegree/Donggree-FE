@@ -62,6 +62,7 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
     busy,
     expanded,
     activate,
+    confirmClearChecks,
     next,
     previous,
     finish,
@@ -93,7 +94,17 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
           {!viewing && step !== 0 && step !== 3 && <StylePicker {...{ plan, change, busy }} compact />}
           <div id="intro">
             <h1>{editing ? (zoomed ? '세부 목표 수정' : '큰 목표 수정') : titles[step]}</h1>
-            {viewing && <Progress plan={plan} group={zoomed ? group : undefined} />}
+            {viewing && (
+              <Progress plan={plan} group={zoomed ? group : undefined}>
+                <button
+                  className="min-h-8 shrink-0 text-xs! text-[var(--a)]! underline underline-offset-4"
+                  disabled={busy || !plan.done.some(Boolean)}
+                  onClick={confirmClearChecks}
+                >
+                  체크 전체 해제
+                </button>
+              </Progress>
+            )}
             <p>
               {editing
                 ? '칸에 바로 입력하고 수정 완료를 눌러 저장하세요.'

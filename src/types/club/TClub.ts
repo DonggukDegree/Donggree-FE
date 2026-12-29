@@ -25,7 +25,8 @@ export type TClubField =
   | 'ENVIRONMENT_ENERGY'
   | 'CONTENT_MEDIA'
   | 'EDUCATION'
-  | 'STUDENT_COUNCIL';
+  | 'STUDENT_COUNCIL'
+  | 'STUDENT_GROUP_SUPPORTERS';
 
 // 화면에 보여주는 모집 상태. 상시모집은 OPEN에 alwaysOpen 표시를 더한다.
 export type TClubRecruitmentStatus = 'BEFORE' | 'OPEN' | 'CLOSED';
@@ -33,8 +34,8 @@ export type TClubRecruitmentStatus = 'BEFORE' | 'OPEN' | 'CLOSED';
 // 관리자 임시 등록(PROVISIONAL)과 회원 요청 승인을 거친 정식 등록(OFFICIAL).
 export type TClubRegistration = 'PROVISIONAL' | 'OFFICIAL';
 
-// 이름순(기본)·마감 임박순·인원 많은 순(전체 활동 인원)·오래된 순(창립일, 모르면 맨 뒤).
-export type TClubSort = 'NAME' | 'DEADLINE' | 'MEMBERS' | 'OLDEST';
+// 마감 임박순이 기본이며 최근 업데이트에는 모집 정보 변경도 포함한다. 동점은 이름순이다.
+export type TClubSort = 'DEADLINE' | 'UPDATED' | 'FAVORITES' | 'OLDEST';
 
 // 관련 링크. 화면에 보일 이름(1~10자, 예: 인스타그램·공식 홈페이지)을 직접 입력하고 주소는 https만 받는다.
 export type TClubLink = {
@@ -75,7 +76,7 @@ export type TClubSummary = {
   registration: TClubRegistration;
   activityConfirmed: boolean;
   imageUrls: string[];
-  // OB를 포함한 전체 활동 인원. 인원 많은 순 정렬에 쓴다.
+  // OB를 포함한 전체 활동 인원.
   totalMemberCount: number | null;
   // 창립일(YYYY-MM-DD). 모르면 null이고 오래된 순에서 맨 뒤로 간다.
   foundedDate: string | null;

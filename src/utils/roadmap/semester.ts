@@ -6,7 +6,7 @@ const TERM_LABEL: Record<string, string> = { 하: '여름', 동: '겨울' };
 const GRADUATION_SEMESTERS = 8;
 
 export const REGULAR_MAX_CREDITS = 24;
-export const SEASONAL_MAX_CREDITS = 6;
+export const SEASONAL_MAX_CREDITS = 8;
 export const MAX_SEMESTERS = 20;
 
 const split = (id: string) => {

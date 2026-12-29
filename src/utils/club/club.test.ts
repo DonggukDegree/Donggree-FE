@@ -1,4 +1,4 @@
-/** [동아리] 모집 상태·필터·정렬·입력 검증 검사 */
+/** [동아리] 모집 상태·필터와 입력 검증 검사 */
 import { describe, expect, it } from 'vitest';
 
 import type { TClubRecruitment, TClubSummary } from '@/types/club/TClub';
@@ -13,7 +13,6 @@ import {
   isValidContact,
   isValidHttpsUrl,
   showsClubWriteActions,
-  sortClubs,
 } from '@/utils/club/club';
 
 const NOW = new Date('2026-03-10T12:00:00+09:00');
@@ -115,45 +114,6 @@ describe('getRecruitmentTone', () => {
     expect(getRecruitmentTone(recruitment(), NOW)).toBe('OPEN');
     expect(getRecruitmentTone(null, NOW)).toBe('BEFORE');
     expect(getRecruitmentTone(recruitment({ closedEarly: true }), NOW)).toBe('CLOSED');
-  });
-});
-
-describe('sortClubs', () => {
-  const clubs = [
-    club({ id: 1, name: '하늘', recruitment: recruitment({ endsAt: '2026-03-20T00:00:00+09:00' }) }),
-    club({ id: 2, name: '가람' }),
-    club({ id: 3, name: '나무', recruitment: recruitment({ alwaysOpen: true, startsAt: null, endsAt: null }) }),
-    club({ id: 4, name: '다솜', recruitment: recruitment({ endsAt: '2026-03-12T00:00:00+09:00' }) }),
-    club({ id: 5, name: '마루', recruitment: recruitment({ closedEarly: true }) }),
-  ];
-  const ids = (list: TClubSummary[]) => list.map(({ id }) => id);
-
-  it('이름순은 가나다순', () => {
-    expect(ids(sortClubs(clubs, 'NAME', NOW))).toEqual([2, 3, 4, 5, 1]);
-  });
-
-  it('마감 임박순은 기간 모집 중(마감 빠른 순) → 상시모집 → 나머지 이름순', () => {
-    expect(ids(sortClubs(clubs, 'DEADLINE', NOW))).toEqual([4, 1, 3, 2, 5]);
-  });
-
-  it('인원 많은 순은 전체 활동 인원 내림차순, 인원 미입력은 맨 뒤', () => {
-    const list = [
-      club({ id: 1, name: '가람', totalMemberCount: null }),
-      club({ id: 2, name: '나무', totalMemberCount: 40 }),
-      club({ id: 3, name: '다솜', totalMemberCount: 120 }),
-      club({ id: 4, name: '라온', totalMemberCount: 40 }),
-    ];
-    expect(ids(sortClubs(list, 'MEMBERS', NOW))).toEqual([3, 2, 4, 1]);
-  });
-
-  it('오래된 순은 창립일 오름차순, 창립일을 모르면 맨 뒤', () => {
-    const list = [
-      club({ id: 1, name: '가람', foundedDate: null }),
-      club({ id: 2, name: '나무', foundedDate: '2015-03-01' }),
-      club({ id: 3, name: '다솜', foundedDate: '1998-09-01' }),
-      club({ id: 4, name: '라온', foundedDate: null }),
-    ];
-    expect(ids(sortClubs(list, 'OLDEST', NOW))).toEqual([3, 2, 1, 4]);
   });
 });
 
