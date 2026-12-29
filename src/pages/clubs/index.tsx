@@ -76,7 +76,7 @@ export default function Clubs() {
   const [filters, setFilters] = useState<TClubFilters>(
     isClosingView ? { ...EMPTY_CLUB_FILTERS, recruitmentStatuses: ['OPEN'] } : EMPTY_CLUB_FILTERS,
   );
-  const [sort, setSort] = useState<TClubSort>(isClosingView ? 'DEADLINE' : 'NAME');
+  const [sort, setSort] = useState<TClubSort>('DEADLINE');
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
   // 모집 상태·D-day 계산 기준 시각. 화면에 들어온 시점으로 고정한다.
   const [now] = useState(() => new Date());

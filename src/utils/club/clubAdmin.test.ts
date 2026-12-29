@@ -36,6 +36,19 @@ const body: TClubSaveValue = {
 };
 
 describe('describeRequestChanges', () => {
+  it('학생자치기구에서 학생단체/서포터즈로 바꾼 요청을 구분한다', () => {
+    const rows = describeRequestChanges({
+      type: 'EDIT',
+      before: { ...body, fields: ['STUDENT_COUNCIL'] },
+      after: { ...body, fields: ['STUDENT_GROUP_SUPPORTERS'] },
+    });
+    expect(rows.find((row) => row.label === '활동 분야')).toMatchObject({
+      before: '학생자치기구',
+      after: '학생단체/서포터즈',
+      changed: true,
+    });
+  });
+
   it('수정 요청은 바뀐 항목만 changed', () => {
     const rows = describeRequestChanges({
       type: 'EDIT',

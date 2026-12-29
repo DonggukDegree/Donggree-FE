@@ -35,6 +35,7 @@ export const QUERY_KEYS = {
   GET_PLACE_BOOKMARKS: ['places', 'bookmarks'] as const,
   // 동아리. 등록·수정·모집 저장 후 이 접두사로 목록·상세·내 요청을 함께 무효화한다.
   CLUBS_ROOT: ['clubs'] as const,
+  CLUBS_BY_FAVORITES: ['clubs', 'list', { sort: 'FAVORITES' }] as const,
   GET_CLUBS: (params: TClubListParams) => ['clubs', 'list', params] as const,
   GET_CLUB_DETAIL: (clubId: number) => ['clubs', 'detail', clubId] as const,
   GET_MY_CLUB_REQUESTS: ['clubs', 'my-requests'] as const,

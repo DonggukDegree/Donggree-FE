@@ -1,6 +1,6 @@
 /**
  * [동아리] 분류·상태·입력 제한 상수
- * 소속 분류 4개·활동 분야 18개는 기획 확정 목록이다. 순서가 곧 화면 표시 순서다.
+ * 소속 분류와 활동 분야는 이 목록의 순서대로 표시한다.
  */
 import type {
   TClubAffiliation,
@@ -41,6 +41,7 @@ export const CLUB_FIELDS: { value: TClubField; label: string }[] = [
   { value: 'CONTENT_MEDIA', label: '콘텐츠/언론/미디어' },
   { value: 'EDUCATION', label: '교육' },
   { value: 'STUDENT_COUNCIL', label: '학생자치기구' },
+  { value: 'STUDENT_GROUP_SUPPORTERS', label: '학생단체/서포터즈' },
 ];
 
 export const CLUB_RECRUITMENT_STATUSES: { value: TClubRecruitmentStatus; label: string }[] = [
@@ -50,9 +51,9 @@ export const CLUB_RECRUITMENT_STATUSES: { value: TClubRecruitmentStatus; label: 
 ];
 
 export const CLUB_SORTS: { value: TClubSort; label: string }[] = [
-  { value: 'NAME', label: '이름순' },
   { value: 'DEADLINE', label: '마감 임박순' },
-  { value: 'MEMBERS', label: '인원 많은 순' },
+  { value: 'UPDATED', label: '최근 업데이트순' },
+  { value: 'FAVORITES', label: '찜 많은 순' },
   { value: 'OLDEST', label: '오래된 순' },
 ];
 
@@ -121,6 +122,7 @@ export const CLUB_FIELD_CHIP_COLORS: Record<TClubField, string> = {
   CONTENT_MEDIA: OUTLINE_COLORS.purple,
   EDUCATION: OUTLINE_COLORS.blue,
   STUDENT_COUNCIL: OUTLINE_COLORS.gray,
+  STUDENT_GROUP_SUPPORTERS: OUTLINE_COLORS.orange,
 };
 
 // 목록을 한 번에 받는 개수(PC 4열 기준 3줄). 목록 끝에 가까워지면 다음 12개를 자동으로 이어 받는다.
