@@ -1,4 +1,5 @@
 /** [만다라트 > 스타일] 처음에는 전체 선택, 이후에는 작은 칩으로 바꾼다. */
+import { akoTheme } from '@/constants/mandalart';
 import type { TPlan } from '@/types/mandalart/TMandalart';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { themes } from '@/utils/mandalart/draw';
@@ -36,7 +37,9 @@ export default function StylePicker({
       }}
     >
       {compact ? (
-        <span style={{ background: swatches[t] }} />
+        <span style={{ background: swatches[t] }}>
+          {t === akoTheme && <img alt="" src={icons[t]} className="size-full rounded-full" />}
+        </span>
       ) : (
         <>
           <img alt="" width="150" height="150" src={icons[t]} />

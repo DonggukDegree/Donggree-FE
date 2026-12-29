@@ -4,6 +4,7 @@ import { geometry } from './geometry';
 import {
   applyEdits,
   changeGoal,
+  clearChecks,
   createExample,
   forgetDraft,
   fromResponse,
@@ -49,11 +50,27 @@ describe('2027 만다라트', () => {
       percent: 100,
     });
   });
-  it('여섯 테마와 다섯 글꼴 저장 키를 유지한다', () => {
+  it('체크를 전체 해제해도 원본과 모든 목표, 글꼴, 아코 프레임을 유지한다', () => {
+    const original = toggleGoal(toggleGoal({ ...createExample(6), f: 3 }, 0, 1), 7, 8);
+    const cleared = clearChecks(original);
+    expect(progress(original).completed).toBe(2);
+    expect(progress(cleared)).toEqual({ completed: 0, total: 64, percent: 0 });
+    expect(toRequest(cleared, 4)).toEqual({
+      theme: 'ako',
+      font: 'round',
+      version: 4,
+      goals: original.goals,
+      done: Array(64).fill(false),
+    });
+    expect(clearChecks(cleared)).toBe(cleared);
+  });
+  it('기존 테마와 아코 프레임, 다섯 글꼴의 저장 키를 유지한다', () => {
+    const themes = ['white', 'blue', 'red', 'green', 'pink', 'mono', 'ako'];
     const keys = ['hand', 'sans', 'serif', 'round', 'pen'];
-    for (let t = 0; t < 6; t++)
+    for (let t = 0; t < themes.length; t++)
       for (let f = 0; f < keys.length; f++) {
         const plan = { ...createExample(t), f };
+        expect(toRequest(plan, null).theme).toBe(themes[t]);
         expect(toRequest(plan, null).font).toBe(keys[f]);
         expect(fromResponse({ ...toRequest(plan, null), version: 0 })).toEqual(plan);
       }
@@ -88,7 +105,7 @@ describe('만다라트 복귀와 칸 좌표', () => {
       setItem: (k: string, v: string) => values.set(k, v),
       removeItem: (k: string) => values.delete(k),
     });
-    const plan = { ...createExample(4), f: 4 };
+    const plan = { ...createExample(6), f: 4 };
     expect(keepDraft(plan)).toBe(true);
     expect(readDraft()).toEqual(plan);
     forgetDraft();
