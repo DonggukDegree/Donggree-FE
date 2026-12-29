@@ -188,8 +188,8 @@ export default function ClubForm({
           </div>
           {form.hasGeneration && (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[120px_1fr_1fr]">
-              <label className="flex flex-col gap-1 text-body-xs text-coolgray-60">
-                현재 기수
+              <label className="flex flex-col gap-1">
+                <span className="text-body-xs text-coolgray-60">현재 기수</span>
                 <input
                   inputMode="numeric"
                   data-error-key="generation"
@@ -322,8 +322,8 @@ export default function ClubForm({
 
         <FormSection title="인원" description="등록일 기준 인원을 입력해 주세요." error={errors.memberCount}>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-body-xs text-coolgray-60">
-              한 기수 선발 인원
+            <label className="flex flex-col gap-1">
+              <span className="text-body-xs text-coolgray-60">한 기수 선발 인원</span>
               <input
                 inputMode="numeric"
                 data-error-key="memberCount"
@@ -333,8 +333,8 @@ export default function ClubForm({
                 className={inputClass(errors.memberCount)}
               />
             </label>
-            <label className="flex flex-col gap-1 text-body-xs text-coolgray-60">
-              전체 활동 중 인원 (OB 포함)
+            <label className="flex flex-col gap-1">
+              <span className="text-body-xs text-coolgray-60">전체 활동 중 인원 (OB 포함)</span>
               <input
                 inputMode="numeric"
                 data-error-key="memberCount"
