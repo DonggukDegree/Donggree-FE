@@ -62,6 +62,33 @@ async function checkHints(browser, origin) {
   await page.close();
 }
 
+// 카드를 고정하고 첫 배경 요청만 실패시킨다. 소개 화면이 유지되고 시작할 때 실패한 파일만 다시 받아야 한다.
+async function checkMandalartPrefetch(browser, origin) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    page.setDefaultTimeout(8000);
+    const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
+    const asset = (name) => origin + '/' + manifest['src/assets/mandalart/' + name].file;
+    const paper = asset('paper2.webp');
+    const pair = asset('pair2.webp');
+    const font = asset('PlanSansPreview.woff2');
+    const requests = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.route('https://**', (route) => route.abort());
+    await page.route(paper, (route) => route.abort(), { times: 1 });
+    await page.goto(origin + '/mandalart', { waitUntil: 'networkidle' });
+    if (![paper, pair, font].every((url) => requests.includes(url)))
+      throw new Error('만다라트 시작 전 편집 배경 또는 글꼴 요청 누락');
+    await page.getByRole('button', { name: '시작하기' }).click();
+    await page.locator('#art').waitFor();
+    const count = (url) => requests.filter((request) => request === url).length;
+    if (count(paper) !== 2 || count(pair) !== 1 || count(font) !== 1)
+      throw new Error('만다라트 배경 재시도 누락 또는 프리페칭 파일 중복 요청');
+  } finally {
+    await page.close();
+  }
+}
+
 function transferred() {
   const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')];
   return Math.ceil(
@@ -142,6 +169,7 @@ try {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     await checkHints(browser, origin);
+    if (routes.includes('/mandalart')) await checkMandalartPrefetch(browser, origin);
     for (const [path, budget] of Object.entries(pages)) {
       if (!routes.includes(path)) continue;
       const samples = [];

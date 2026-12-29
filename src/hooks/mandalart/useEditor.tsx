@@ -8,7 +8,7 @@ import type { TCell, TPlan, TSavedPlan, TStep } from '@/types/mandalart/TMandala
 import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { markLoginOrigin, readLoginReturnPath } from '@/utils/auth/loginOrigin';
 import { loadPaper } from '@/utils/mandalart/draw';
-import { fonts, previewReady } from '@/utils/mandalart/fonts';
+import { fonts, loadPreviews, previewReady } from '@/utils/mandalart/fonts';
 import {
   applyEdits,
   clearChecks,
@@ -40,6 +40,7 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
   const [version, setVersion] = useState(record?.version ?? null);
   const [step, setStep] = useState<TStep>(() => (mine && record ? 5 : draft ? 4 : 0));
   const [front, setFront] = useState(2);
+  const [cardsReady, setCardsReady] = useState(false);
   const [group, setGroup] = useState(0);
   const [zoomed, zoom] = useState(false);
   const [selected, select] = useState(0);
@@ -49,31 +50,55 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
   const active = useRef(false);
   const returned = useRef(false);
   const busy = save.isPending;
-  const theme = step === 0 ? 2 : (editDraft ?? plan).t;
-  const [coverLoaded, setCoverLoaded] = useState(false);
+  // 시작 시 앞쪽 예시를 복사한다. 작성 중 돌아온 경우에는 사용자가 고른 테마를 유지한다.
+  const previewing = step === 0;
+  const theme = previewing && !started ? front : (editDraft ?? plan).t;
+  const font = (editDraft ?? plan).f;
   const [ready, setReady] = useState<number[]>([]);
+  const [readyFonts, setReadyFonts] = useState<number[]>([]);
+  const [fontsSettled, setFontsSettled] = useState(false);
   const [paperError, setPaperError] = useState<'MANDALART_FONT' | 'MANDALART_PAPER'>();
-  const preparing = !ready.includes(theme);
-  const load = preparing && (step !== 0 || coverLoaded);
+  // 바로 시작하거나 초안과 보관함을 열 때는 카드 준비를 기다리지 않는다.
+  const load = !previewing || cardsReady;
+  const needsPaper = load && !ready.includes(theme);
+  const preparing = needsPaper || (!fontsSettled && !readyFonts.includes(font));
 
-  // 첫 카드가 뜨거나 시작을 누르면 편집 준비를 시작한다. 다른 테마를 고르면 이전 응답은 무시한다.
   useEffect(() => {
-    if (!load) return;
+    if (!load || fontsSettled) return;
     let live = true;
-    loadPaper(theme).then(
-      ([missingFont]) => {
-        if (!live) return;
+    void loadPreviews((index) => {
+      if (live) setReadyFonts((ids) => (ids.includes(index) ? ids : [...ids, index]));
+    }).then(
+      (missingFont) => {
+        if (!live || (previewing && missingFont)) return;
         if (missingFont) reportPlanError('MANDALART_FONT');
-        setReady((loaded) => [...loaded, theme]);
+        setFontsSettled(true);
       },
-      (error) => {
-        if (live) setPaperError(error === 'MANDALART_FONT' ? 'MANDALART_FONT' : 'MANDALART_PAPER');
+      () => {
+        if (live && !previewing) setPaperError('MANDALART_FONT');
       },
     );
     return () => {
       live = false;
     };
-  }, [load, theme]);
+  }, [load, fontsSettled, previewing]);
+
+  // 테마를 바꿔도 진행 중인 글꼴 요청은 유지하고, 이전 배경 응답만 무시한다.
+  useEffect(() => {
+    if (!needsPaper) return;
+    let live = true;
+    void loadPaper(theme).then(
+      () => {
+        if (live) setReady((loaded) => [...loaded, theme]);
+      },
+      () => {
+        if (live && !previewing) setPaperError('MANDALART_PAPER');
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [needsPaper, theme, previewing]);
   // 외부 글꼴을 받기 전에 시작한 경우에도 새 예시에만 대체 글꼴을 적용한다.
   if (step === 3 && !preparing && !previewReady(plan.f)) {
     const fallback = fonts.findIndex((_, index) => previewReady(index));
@@ -221,13 +246,14 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
   return {
     step,
     preparing,
+    waitingForFonts: readyFonts.length === 0,
     paperError,
-    setCoverLoaded,
     plan: editDraft ?? plan,
     change: editDraft ? setEditDraft : setPlan,
     busy,
     front,
     setFront,
+    setCardsReady,
     next,
     previous,
     finish,
