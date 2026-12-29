@@ -32,7 +32,7 @@ export const CLUB_FIELDS: { value: TClubField; label: string }[] = [
   { value: 'SPORTS_LEISURE', label: '스포츠/레저' },
   { value: 'STARTUP_GROWTH', label: '창업/자기계발' },
   { value: 'SCIENCE_IT', label: '과학/공학/IT' },
-  { value: 'BUSINESS_MARKETING', label: '경영/마케팅' },
+  { value: 'BUSINESS_MARKETING', label: '경영/마케팅/금융' },
   { value: 'POLITICS_LAW', label: '정치/법률' },
   { value: 'MEDICAL_HEALTH', label: '의료/보건' },
   { value: 'BEAUTY', label: '뷰티/미용' },
