@@ -12,9 +12,9 @@ export { readFlag };
 
 /** 현재 개발 중인 서비스 플래그 목록. 출시된 서비스는 두지 않는다. */
 export const FEATURES = {
-  SOCIAL_LOGIN: readFlag(import.meta.env.VITE_FEATURE_SOCIAL_LOGIN, true),
-  GOOGLE_LOGIN: readFlag(import.meta.env.VITE_FEATURE_GOOGLE_LOGIN, true),
-  NAVER_LOGIN: readFlag(import.meta.env.VITE_FEATURE_NAVER_LOGIN, true),
+  SOCIAL_LOGIN: readFlag(import.meta.env.VITE_FEATURE_SOCIAL_LOGIN, false),
+  GOOGLE_LOGIN: readFlag(import.meta.env.VITE_FEATURE_GOOGLE_LOGIN, false),
+  NAVER_LOGIN: readFlag(import.meta.env.VITE_FEATURE_NAVER_LOGIN, false),
   // 어워즈와 만다라트 기본값은 검색 Worker도 쓰는 seasonalFeatures.ts에서 전환한다.
   ...seasonalFeatures(import.meta.env.VITE_FEATURE_AWARDS, import.meta.env.VITE_FEATURE_MANDALART),
   // 수강 로드맵: 메뉴와 /roadmap 화면, 학업 정보 관리의 졸업 요건 기준 학과 변경
