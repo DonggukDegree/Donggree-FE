@@ -1,7 +1,7 @@
 // [만다라트] 편집과 PNG 저장에 같은 1000 × 1250 좌표계를 쓴다.
 import { akoTheme } from '@/constants/mandalart';
 import type { TPlan } from '@/types/mandalart/TMandalart';
-import { fonts, loadPreviews } from '@/utils/mandalart/fonts';
+import { fonts } from '@/utils/mandalart/fonts';
 
 import { geometry, type TView } from './geometry';
 import { progress } from './progress';
@@ -59,10 +59,7 @@ export async function loadPaper(i: number) {
     images.push(loadImage(sheets, i, new URL(`../../assets/mandalart/paper${i}.webp`, import.meta.url).href));
   if (i < 4)
     images.push(loadImage(fabrics, i, new URL(`../../assets/mandalart/fabric${i}.webp`, import.meta.url).href));
-  return Promise.all([
-    loadPreviews().catch(() => Promise.reject('MANDALART_FONT')),
-    Promise.all(images).catch(() => Promise.reject('MANDALART_PAPER')),
-  ]);
+  await Promise.all(images);
 }
 
 function sticker(c: TCtx, id: number, x: number, y: number, w: number, rotation = 0) {

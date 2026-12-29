@@ -6,10 +6,10 @@
  *  - 응답 인터셉터: 401이면 refresh를 '한 번만' 수행하고, 나머지 요청은 그 결과를 기다렸다가 재시도한다
  *  - 정지 회원(403 AUTH403_2)은 요청·토큰 재발급 모두 막히므로 로그인 상태를 지우고 정지 안내 토스트 후 홈으로 보낸다
  */
-import axios from 'axios';
+import axios, { CanceledError } from 'axios';
 import { toast } from 'sonner';
 
-import { requestAccessToken } from '@/apis/auth/refreshAccessToken';
+import { hasEarlySession, requestAccessToken } from '@/apis/auth/refreshAccessToken';
 import { hasSessionHint, useAuthStore } from '@/stores/authStore';
 import {
   formatSuspensionMessage,
@@ -23,7 +23,37 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-axiosInstance.interceptors.request.use((config) => {
+// 첫 내 정보 조회만 복구를 기다린다. 공개 API와 화면 표시를 막지 않는다.
+let restoring: Promise<void> | null = null;
+const restoreSession = async (passiveAuth = false) => {
+  const initial = useAuthStore.getState();
+  try {
+    const token = await requestAccessToken();
+    if (useAuthStore.getState().accessToken === token) return;
+    if (useAuthStore.getState() !== initial || !hasSessionHint()) throw new CanceledError();
+    initial.setAccessToken(token);
+  } catch (error) {
+    if (useAuthStore.getState() !== initial) throw new CanceledError();
+    // 정지 안내는 응답 인터셉터에서 한 번만 처리한다.
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (!passiveAuth || status === 400 || status === 401) initial.clearAuth();
+    throw error;
+  }
+};
+
+axiosInstance.interceptors.request.use(async (config) => {
+  if (config.method === 'get' && config.url === '/api/users/me' && !useAuthStore.getState().accessToken) {
+    if (hasEarlySession() && hasSessionHint()) {
+      restoring = restoreSession(config.passiveAuth).finally(() => {
+        restoring = null;
+      });
+    }
+    if (restoring) {
+      await restoring;
+      // 이미 갱신한 토큰으로 보낸 첫 요청의 401은 다시 갱신하지 않는다.
+      config._retry = true;
+    }
+  }
   const token = useAuthStore.getState().accessToken;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -63,14 +93,17 @@ axiosInstance.interceptors.response.use(
     // 같은 요청이 다시 401을 받으면 두 번째 갱신을 시도하지 않는다.
     originalRequest._retry = true;
 
+    const initial = useAuthStore.getState();
     return requestAccessToken().then(
       (token) => {
         const auth = useAuthStore.getState();
+        if (auth !== initial && auth.accessToken !== token) throw new CanceledError();
         if (auth.accessToken !== token) auth.setAccessToken(token);
         originalRequest.headers.Authorization = `Bearer ${token}`;
         return axiosInstance(originalRequest);
       },
       (refreshError) => {
+        if (useAuthStore.getState() !== initial) return Promise.reject(error);
         const refreshSuspension = axios.isAxiosError(refreshError)
           ? getSuspensionFromError(refreshError.response?.data)
           : null;

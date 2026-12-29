@@ -23,18 +23,21 @@ export function previewReady(index: number) {
   return document.fonts.check('20px ' + (preview ?? family), fontSample);
 }
 
-export async function loadPreviews() {
+export async function loadPreviews(onReady: (index: number) => void) {
   if (!Array.from(document.fonts).some((face) => face.family === 'PlanHand')) {
     document.fonts.add(new FontFace('PlanHand', 'url("' + handUrl + '")'));
   }
-  // 외부 글꼴 하나에 장애가 생겨도 다른 글꼴로 작성할 수 있게 한다.
-  const [, , results] = await Promise.all([
+  // 공통 제목과 각 글꼴을 병렬로 받는다. 외부 손글씨가 늦어도 먼저 도착한 글꼴로 작성할 수 있다.
+  const titles = Promise.all([
     document.fonts.load('20px MandalartTitle', 'Mandalart'),
     document.fonts.load('20px MandalartItalic', 'My 2027'),
-    Promise.allSettled(
-      fonts.map(({ preview, family }) => document.fonts.load('20px ' + (preview ?? family), fontSample)),
-    ),
   ]);
-  if (!fonts.some((_, index) => previewReady(index))) throw new Error('글꼴을 불러오지 못했어요.');
+  const choices = fonts.map(async ({ preview, family }, index) => {
+    await Promise.all([titles, document.fonts.load('20px ' + (preview ?? family), fontSample)]);
+    if (!previewReady(index)) throw new Error('글꼴을 불러오지 못했어요.');
+    onReady(index);
+  });
+  const [, results] = await Promise.all([titles, Promise.allSettled(choices)]);
+  if (results.every((result) => result.status === 'rejected')) throw new Error('글꼴을 불러오지 못했어요.');
   return results.some((result) => result.status === 'rejected');
 }

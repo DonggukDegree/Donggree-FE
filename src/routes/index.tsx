@@ -13,7 +13,10 @@ import type { ComponentType, ReactNode } from 'react';
 import { preload } from 'react-dom';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
+import badges from '@/assets/awards/badges.webp';
 import lettering from '@/assets/awards/lettering.webp';
+import stage from '@/assets/awards/stage.webp';
+import firstCard from '@/assets/mandalart/card2.webp';
 import Loading from '@/components/common/feedback/loading';
 import { FEATURES } from '@/constants/features';
 import Layout from '@/layouts';
@@ -24,6 +27,7 @@ import ServerError from '@/pages/exception/serverError';
 import Home from '@/pages/home';
 import AdminRoute from '@/routes/adminRoute';
 import ClubWriteGate from '@/routes/clubWriteGate';
+import GraduationRoute from '@/routes/graduationRoute';
 import {
   AcademicRecords,
   AdminClubEdit,
@@ -39,7 +43,6 @@ import {
   ClubRegister,
   ClubRequestEdit,
   Curriculum,
-  Graduation,
   LegalPage,
   Mandalart,
   MyPage,
@@ -98,7 +101,10 @@ export const router = createBrowserRouter([
               path: 'awards',
               ...publicPage(() => {
                 // 첫 HTML부터 이미지를 받으면 공통 JS가 늦어진다. 앱 진입 후 페이지 코드와 함께 준비한다.
-                preload(lettering, { as: 'image', fetchPriority: 'high' });
+                // CSS 마스크와 같은 CORS 모드로 글자 이미지를 한 번만 받는다.
+                preload(lettering, { as: 'image', crossOrigin: 'anonymous', fetchPriority: 'high' });
+                preload(stage, { as: 'image' });
+                preload(badges, { as: 'image' });
                 return import('@/pages/awards');
               }),
             },
@@ -128,7 +134,17 @@ export const router = createBrowserRouter([
       {
         element: <PublicViewerRoute />,
         children: [
-          ...(FEATURES.MANDALART ? [{ path: 'mandalart', ...publicPage(() => import('@/pages/mandalart')) }] : []),
+          ...(FEATURES.MANDALART
+            ? [
+                {
+                  path: 'mandalart',
+                  ...publicPage(() => {
+                    preload(firstCard, { as: 'image', fetchPriority: 'high' });
+                    return import('@/pages/mandalart');
+                  }),
+                },
+              ]
+            : []),
           {
             path: 'map',
             ...publicPage(() => import('@/pages/map')),
@@ -207,7 +223,7 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: 'graduation',
-                    element: tracked(<Graduation />),
+                    element: <GraduationRoute />,
                   },
                 ],
               },

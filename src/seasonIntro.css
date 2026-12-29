@@ -1,0 +1,66 @@
+/* [공개 화면] 검색 Worker가 보낸 첫 본문에만 적용한다. React가 #root를 교체하면 자동으로 끝난다.
+   첫 문구는 시스템 글꼴로 표시해 웹폰트 조각이 앱 코드와 동시에 내려오지 않게 한다. */
+html:has(link[data-page-code='/awards'], link[data-page-code='/mandalart']) #root > main {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(96px, 18svh, 220px) 20px 48px;
+  align-items: center;
+  text-align: center;
+  word-break: keep-all;
+  font-family: system-ui, sans-serif;
+  gap: 10px;
+
+  h1 {
+    font-size: clamp(24px, 7vw, 40px);
+    line-height: 1.4;
+    letter-spacing: -0.04em;
+  }
+  p:last-child {
+    max-width: 30rem;
+    margin-top: 28px;
+    font-size: 14px;
+    line-height: 1.8;
+    text-wrap: pretty;
+  }
+}
+html:has(link[data-page-code='/awards']) #root > main {
+  background: radial-gradient(ellipse 80% 510px at 50% 0%, #291c13, #090808);
+  color: #e6cca0;
+  font-family: ui-serif, serif;
+  &::before {
+    content: '';
+    width: min(220px, 60%);
+    height: 1px;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, transparent, #efc782, transparent);
+  }
+  h1 {
+    color: #ffe7b5;
+    text-shadow: 0 2px #6d4822;
+  }
+  p:last-child {
+    color: #d0b68a;
+  }
+}
+html:has(link[data-page-code='/mandalart']) #root > main {
+  background: #fff;
+  color: #292526;
+  &::before {
+    content: '';
+    width: 72px;
+    height: 72px;
+    margin-bottom: 16px;
+    background:
+      linear-gradient(#921a2e, #921a2e) center / 24px 24px no-repeat,
+      repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 24px),
+      repeating-linear-gradient(#fff 0 2px, #fff1ed 2px 24px);
+  }
+  h1 {
+    color: #921a2e;
+  }
+  p:last-child {
+    color: #766e70;
+  }
+}

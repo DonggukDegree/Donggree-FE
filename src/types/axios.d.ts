@@ -6,5 +6,7 @@ declare module 'axios' {
   interface AxiosRequestConfig {
     /** 분석용 배경 인증 확인 실패는 화면 이동을 유발하지 않는다. */
     passiveAuth?: boolean;
+    /** 쿠키 갱신을 이미 한 요청은 다시 갱신하지 않는다. */
+    _retry?: boolean;
   }
 }

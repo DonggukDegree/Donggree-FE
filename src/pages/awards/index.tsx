@@ -50,7 +50,7 @@ export default function Awards() {
   }
   return (
     <main ref={root} className={textFallback ? 'awards award-text-fallback' : 'awards'}>
-      <img hidden src={lettering} alt="" onError={() => setTextFallback(true)} />
+      <img hidden crossOrigin="anonymous" src={lettering} alt="" onError={() => setTextFallback(true)} />
       <div className="award-layout">
         <div className="award-options">
           <div className="award-intro" data-rise>

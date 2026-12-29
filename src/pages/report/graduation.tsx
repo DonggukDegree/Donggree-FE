@@ -1,8 +1,8 @@
-/** [졸업 판정] 저장된 내 성적표 조회와 진입 오류 처리 */
+/** [졸업 판정] 지연 로드한 화면에서 진입 오류와 리포트 표시 처리 */
 import Loading from '@/components/common/feedback/loading';
 import GraduationReport from '@/components/report/graduationReport';
 import { ERROR_CODE } from '@/constants/errorCodes';
-import useReportSummary from '@/hooks/report/useReportSummary';
+import type useReportSummary from '@/hooks/report/useReportSummary';
 import useReportUnavailableNotice from '@/hooks/report/useReportUnavailableNotice';
 import useUserReports from '@/hooks/report/useUserReports';
 import NotFound from '@/pages/exception/notFound';
@@ -10,8 +10,8 @@ import Redirect from '@/routes/redirect';
 import { departmentLabel } from '@/utils/department';
 import { getErrorCode } from '@/utils/error';
 
-export default function Graduation() {
-  const { data, isPending, isError, error } = useReportSummary();
+export default function Graduation({ summary }: { summary: ReturnType<typeof useReportSummary> }) {
+  const { data, isPending, isError, error } = summary;
   const { data: reports } = useUserReports();
   const errorCode = isError ? getErrorCode(error) : undefined;
   // 리포트를 판정할 수 없으면(404 GRADUATION404_2) 세부 사유별 안내 후 홈으로 보낸다.
