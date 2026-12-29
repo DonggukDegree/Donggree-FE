@@ -47,9 +47,10 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
     step,
     front,
     setFront,
+    setCardsReady,
     preparing,
+    waitingForFonts,
     paperError,
-    setCoverLoaded,
     change,
     selected,
     select,
@@ -78,7 +79,7 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
         <div id="show">
           <div id="paper">
             {step === 0 ? (
-              <Orbit onFront={setFront} onCover={() => setCoverLoaded(true)} />
+              <Orbit onFront={setFront} onCardsReady={setCardsReady} />
             ) : preparing ? (
               <img data-example="" alt="만다라트 예시" src={exampleCards[plan.t]} />
             ) : (
@@ -113,7 +114,7 @@ function Editor(props: Parameters<typeof useEditor>[0]) {
                   : captions[step]}
             </p>
           </div>
-          {step === 3 && <StylePicker {...{ plan, change, busy, preparing }} compact={false} />}
+          {step === 3 && <StylePicker {...{ plan, change, busy }} preparing={waitingForFonts} compact={false} />}
           {(step === 1 || step === 2 || step === 5) && <Recommendations editor={editor} />}
           {step === 4 && <Share plan={plan} />}
           <div id="nav" className={step === 4 ? 'end' : viewing ? 'saved' : ''}>

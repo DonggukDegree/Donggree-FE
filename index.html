@@ -2,13 +2,24 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <!-- 로그인 직후에는 자바스크립트를 받는 동안 액세스 토큰 요청을 먼저 시작한다. 결과는 apis/auth/refreshAccessToken.ts가 한 번만 쓰고 지운다.
+    <!-- 로그인 성공과 기존 세션 복구는 자바스크립트 다운로드와 동시에 시작한다. 결과는 apis/auth/refreshAccessToken.ts가 한 번만 쓰고 지운다.
          스타일시트 뒤에 두면 그 다운로드를 기다리므로 맨 앞에 둔다. -->
     <script>
       (function () {
         var api = '%VITE_API_URL%';
-        // 카카오 로그인 성공 콜백에서만 시작한다. 주소가 채워지지 않은 빌드는 기존 경로로 요청한다.
-        if (api.charAt(0) === '%' || location.pathname !== '/login/callback') return;
+        if (api.charAt(0) === '%') return;
+        // 로그인 화면과 실패 콜백은 기존 흐름을 유지한다. 저장소가 막힌 경우도 기존 401 처리에 맡긴다.
+        if (location.pathname !== '/login/callback') {
+          if (/^\/login(?:\/|$)/i.test(location.pathname)) return;
+          try {
+            if (localStorage.getItem('hasSession') !== '1') return;
+          } catch {
+            return;
+          }
+          window.__earlySession = fetch(api + '/auth/refresh', { method: 'POST', credentials: 'include' });
+          window.__earlySession.catch(function () {});
+          return;
+        }
         if (new URLSearchParams(location.search).get('login') !== 'success') return;
         window.__earlyAccessToken = fetch(api + '/auth/refresh', { method: 'POST', credentials: 'include' })
           .then(function (response) {
