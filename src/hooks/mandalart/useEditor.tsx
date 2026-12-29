@@ -11,6 +11,7 @@ import { loadPaper } from '@/utils/mandalart/draw';
 import { fonts, previewReady } from '@/utils/mandalart/fonts';
 import {
   applyEdits,
+  clearChecks,
   createExample,
   forgetDraft,
   fromResponse,
@@ -194,6 +195,18 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
     if (updated === plan) return cancelEditing();
     persist(updated, 'edit');
   }
+  function confirmClearChecks() {
+    const count = plan.done.filter(Boolean).length;
+    if (busy || editDraft || !count || step !== 5) return;
+    openConfirm({
+      title: '달성 체크 전체 해제',
+      action: `전체 목표에서 체크 ${count}개를 해제할까요?`,
+      description: '목표와 글꼴, 프레임은 유지돼요.',
+      confirmText: '전체 해제',
+      confirmVariant: 'alert',
+      onConfirm: () => persist(clearChecks(plan), 'check'),
+    });
+  }
   function activate({ g, idx }: TCell) {
     if (busy || editDraft) return;
     if (!idx) return pick(g);
@@ -231,5 +244,6 @@ export default function useEditor({ memberId, mine, resume, record, save }: IEdi
     expanded,
     expand,
     activate,
+    confirmClearChecks,
   };
 }

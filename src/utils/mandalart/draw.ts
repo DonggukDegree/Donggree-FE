@@ -1,4 +1,5 @@
 // [만다라트] 편집과 PNG 저장에 같은 1000 × 1250 좌표계를 쓴다.
+import { akoTheme } from '@/constants/mandalart';
 import type { TPlan } from '@/types/mandalart/TMandalart';
 import { fonts, loadPreviews } from '@/utils/mandalart/fonts';
 
@@ -15,6 +16,14 @@ export const themes = [
   { name: '그린', accent: '#47612f', highlight: '#bbd485', year: '#ffffff', tint: '#edf5d9', spark: '#8eb45a' },
   { name: '핑크', accent: '#934f69', highlight: '#f3bfd1', year: '#ffffff', tint: '#fde6ee', spark: '#da89ac' },
   { name: '모노', accent: '#302e2b', highlight: '#d7d6d1', year: '#fbfbf9', tint: '#eeedea', spark: '#242321' },
+  {
+    name: '아코 스페셜',
+    accent: '#823525',
+    highlight: '#ffc5a0',
+    year: '#ffffff',
+    tint: '#fffbef',
+    spark: '#ff893d',
+  },
 ];
 const ramp = (g: CanvasGradient, cols: string[]) => {
   cols.forEach((v, i) => g.addColorStop(i / (cols.length - 1), v));
@@ -46,11 +55,10 @@ async function loadImage(images: HTMLImageElement[], index: number, url: string)
 export async function loadPaper(i: number) {
   const images = [];
   if (i < 5) images.push(loadImage(pairs, i, new URL(`../../assets/mandalart/pair${i}.webp`, import.meta.url).href));
+  if (i < 4 || i === akoTheme)
+    images.push(loadImage(sheets, i, new URL(`../../assets/mandalart/paper${i}.webp`, import.meta.url).href));
   if (i < 4)
-    images.push(
-      loadImage(sheets, i, new URL(`../../assets/mandalart/paper${i}.webp`, import.meta.url).href),
-      loadImage(fabrics, i, new URL(`../../assets/mandalart/fabric${i}.webp`, import.meta.url).href),
-    );
+    images.push(loadImage(fabrics, i, new URL(`../../assets/mandalart/fabric${i}.webp`, import.meta.url).href));
   return Promise.all([
     loadPreviews().catch(() => Promise.reject('MANDALART_FONT')),
     Promise.all(images).catch(() => Promise.reject('MANDALART_PAPER')),
@@ -214,9 +222,6 @@ function drawSheet(c: TCtx, i: number) {
     c.fillRect(0, 0, 1000, 1250);
   } else c.drawImage(sheets[i]!, 0, 0, 1000, 1250);
 }
-function fabric(i: number) {
-  return fabrics[i]!;
-}
 function heading(c: TCtx, i: number, head: number, detail: boolean, data: TPlan, group: number) {
   if (i === 4) head += 11;
   const a = themes[i]!.accent,
@@ -244,6 +249,8 @@ function heading(c: TCtx, i: number, head: number, detail: boolean, data: TPlan,
     text(c, 'My', x, head, sz, 'MandalartItalic', a, 'left');
     text(c, 'Mandalart', x + w + 18, head, sz, 'MandalartTitle', a, 'left');
   }
+  // 아코와 명진관은 배경에 포함돼 있다.
+  if (i === akoTheme) return;
   const y = head;
   c.shadowBlur = 0;
   emblem(c, i, i === 0 ? 132 : 126, y, i === 0 ? 145 : i === 4 ? 156 : 144, true);
@@ -459,6 +466,7 @@ export function draw(canvas: HTMLCanvasElement, data: TPlan, which: TView, group
     const radius = full ? 7 : 21;
     const plain = !fixed && !middle && !isDone && !all && (!full || !midGrid);
     if (plain && i === 5) box(c, x, y, u, u, radius, l + 'b8');
+    else if (plain && i === akoTheme) box(c, x, y, u, u, radius, '#ffffffcc');
     else if (plain && i === 4) box(c, x, y, u, u, radius, '#fff9fbee');
     else if (plain) {
       c.save();
@@ -469,7 +477,7 @@ export function draw(canvas: HTMLCanvasElement, data: TPlan, which: TView, group
       c.fillRect(x, y, u, u);
       c.globalAlpha = 0.56;
       c.drawImage(
-        fabric(i),
+        fabrics[i]!,
         ((x - left) * 960) / width,
         ((y - top) * 960) / width,
         (u * 960) / width,

@@ -1,19 +1,30 @@
 // [만다라트] 선택한 큰 목표가 없으면 전체 실천을 집계한다.
+import type { ReactNode } from 'react';
+
 import type { TPlan } from '@/types/mandalart/TMandalart';
 import { progress } from '@/utils/mandalart/progress';
 
-export default function Progress({ plan, group }: { plan: Pick<TPlan, 'goals' | 'done'>; group?: number }) {
+export default function Progress({
+  plan,
+  group,
+  children,
+}: {
+  children?: ReactNode;
+  plan: Pick<TPlan, 'goals' | 'done'>;
+  group?: number;
+}) {
   const { completed, total, percent } = progress(plan, group);
   const label = group === undefined ? '전체' : plan.goals[group]?.[0] || '큰 목표 ' + (group + 1);
   return (
     <div className="mt-3 grid w-full gap-1.5 text-sm font-medium tabular-nums">
-      <div className="flex items-center justify-between gap-2">
-        <span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="break-all">
           {label} 달성률 <strong className="text-[var(--a,#436927)]">{percent}%</strong>
         </span>
-        <span className="shrink-0 text-xs font-normal opacity-75">
+        <span className="ml-auto shrink-0 text-xs font-normal opacity-75">
           {total ? completed + ' / ' + total + '개' : '세부 목표를 적어 보세요'}
         </span>
+        {children}
       </div>
       <div
         role="progressbar"

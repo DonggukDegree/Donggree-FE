@@ -43,6 +43,10 @@ export function applyEdits(original: TPlan, draft: TPlan) {
   if (draft.f === original.f && draft.t === original.t) return result;
   return { ...result, f: draft.f, t: draft.t };
 }
+export function clearChecks(plan: TPlan): TPlan {
+  if (!plan.done.some(Boolean)) return plan;
+  return { ...plan, done: plan.done.map(() => false) };
+}
 export function toggleGoal(plan: TPlan, g: number, idx: number) {
   if (!idx || !plan.goals[g]?.[idx]) return plan;
   return { ...plan, done: plan.done.map((v, i) => (i === 8 * g + idx - 1 ? !v : v)) };
