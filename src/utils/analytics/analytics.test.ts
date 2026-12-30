@@ -57,6 +57,122 @@ it.each(['/privacy.html', '/terms.html'])('%s 약관 페이지 조회 및 목차
   }
 });
 
+describe('출시 지표', () => {
+  const count = (name: string) => events().filter((event) => event[1] === name).length;
+  const respond = (id: unknown) => {
+    const request = browser.dataLayer
+      .map((args) => Array.from(args))
+      .filter((args) => args[0] === 'get')
+      .at(-1);
+    expect(request?.[2]).toBe('session_id');
+    request?.[3](id);
+  };
+
+  it('다른 탭에서 같은 계정의 첫 진입과 서비스 이용을 이어받되 운영자 기록은 제외', async () => {
+    Object.assign(browser, { localStorage: browser.sessionStorage });
+    const { trackRoadmapEntry, trackRoadmapSaved } = await import('@/utils/analytics/roadmapJourney');
+    analytics.syncAnalyticsIdentity('excluded', null);
+    trackRoadmapEntry(7, true);
+    trackRoadmapSaved(7, true, Date.now());
+    expect(browser.sessionStorage.getItem('analytics.roadmap.v1.7')).toBeNull();
+    analytics.syncAnalyticsIdentity('allowed', 7);
+    browser.sessionStorage.setItem(
+      'analytics.roadmap.v1.7',
+      JSON.stringify({ entered: true, hasPlan: true, firstSave: Date.now() - 86400000 }),
+    );
+    browser.sessionStorage.setItem('analytics.serviceSession', '902:games');
+    trackRoadmapEntry(7, false);
+    trackRoadmapSaved(7, true, Date.now());
+    respond(902);
+    expect(count('roadmap_entry_current')).toBe(0);
+    expect(count('roadmap_first_plan')).toBe(0);
+    expect(count('roadmap_first_save')).toBe(0);
+    expect(count('roadmap_reedit')).toBe(1);
+    expect(count('multi_service_use')).toBe(1);
+  });
+
+  it('메뉴와 자동 발급은 제외하고 같은 GA 세션에서 다른 서비스를 이용하면 한 번 기록', () => {
+    analytics.trackEvent('nav_click');
+    analytics.trackEvent('fence_started');
+    expect(browser.dataLayer.some((args) => args[0] === 'get')).toBe(false);
+    analytics.trackEvent('fence_first_input');
+    respond(101);
+    analytics.trackEvent('mystery_guess_submitted');
+    respond('101');
+    analytics.trackEvent('place_select');
+    respond(undefined);
+    analytics.trackEvent('place_select');
+    respond(102);
+    expect(count('multi_service_use')).toBe(0);
+    analytics.trackEvent('club_select');
+    respond(102);
+    analytics.trackEvent('graduation_check');
+    respond(102);
+    expect(count('multi_service_use')).toBe(1);
+    expect(events().find((row) => row[1] === 'multi_service_use')?.[2]).not.toHaveProperty('session_id');
+  });
+
+  it('리포트와 로드맵은 한 서비스이며 계정 전환 전 콜백은 버린다', () => {
+    analytics.trackEvent('graduation_check');
+    respond(300);
+    analytics.trackEvent('roadmap_save_success');
+    respond(300);
+    analytics.trackEvent('club_select');
+    analytics.resetAnalyticsIdentity();
+    analytics.syncAnalyticsIdentity('allowed', 8);
+    respond(300);
+    expect(count('multi_service_use')).toBe(0);
+  });
+
+  it('계정 확인 전 기록 보류, 신입생과 재학생의 첫 진입 및 첫 과목 저장 구분', async () => {
+    const { trackRoadmapEntry, trackRoadmapSaved } = await import('@/utils/analytics/roadmapJourney');
+    analytics.resetAnalyticsIdentity();
+    trackRoadmapEntry(7, true);
+    expect(count('roadmap_entry_freshman')).toBe(0);
+    analytics.syncAnalyticsIdentity('allowed', 7);
+    trackRoadmapEntry(7, false);
+    trackRoadmapSaved(7, false, Date.now());
+    expect(count('roadmap_first_save')).toBe(1);
+    expect(count('roadmap_first_plan')).toBe(0);
+    trackRoadmapSaved(7, true, Date.now());
+    trackRoadmapSaved(7, true, Date.now());
+    expect(count('roadmap_save_success')).toBe(3);
+    expect(count('roadmap_first_save')).toBe(1);
+    expect(count('roadmap_first_plan')).toBe(1);
+    expect(count('roadmap_entry_freshman')).toBe(1);
+    expect(count('roadmap_entry_current')).toBe(0);
+    analytics.syncAnalyticsIdentity('allowed', 8);
+    trackRoadmapEntry(8, false);
+    trackRoadmapSaved(7, true, Date.now());
+    expect(count('roadmap_entry_current')).toBe(1);
+    expect(count('roadmap_save_success')).toBe(3);
+    expect(events().at(-1)?.[2]).not.toHaveProperty('owner');
+  });
+
+  it('한국 자정 이후 새로 편집한 저장만 7일 내 한 번 집계하고 자동 재시도와 늦은 수정 제외', async () => {
+    const { trackRoadmapSaved } = await import('@/utils/analytics/roadmapJourney');
+    const first = Date.parse('2027-01-07T23:59:59+09:00');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(first);
+    try {
+      analytics.syncAnalyticsIdentity('allowed', 7);
+      trackRoadmapSaved(7, false, first);
+      trackRoadmapSaved(7, false, first);
+      clock.mockReturnValue(first + 2000);
+      trackRoadmapSaved(7, true, first + 500);
+      expect(count('roadmap_reedit')).toBe(0);
+      trackRoadmapSaved(7, true, first + 1000);
+      trackRoadmapSaved(7, true, first + 1800);
+      analytics.syncAnalyticsIdentity('allowed', 8);
+      trackRoadmapSaved(8, true, first + 1500);
+      clock.mockReturnValue(first + 8 * 86400000);
+      trackRoadmapSaved(8, true, Date.now());
+      expect(count('roadmap_reedit')).toBe(1);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
+
 describe('GA 발송 경계', () => {
   it('운영 점검 탭은 학생으로 로그인해도 새로고침과 콜백에서 GA 이벤트를 보내지 않음', async () => {
     const initialEvents = events().length;
