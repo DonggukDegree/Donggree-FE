@@ -32,6 +32,7 @@ import {
 import { getSeasonalTitle } from '@/constants/seo';
 import { COURSE_TYPES, type TCourseType } from '@/types/course';
 import { awardJourney, clearAwardJourney } from '@/utils/analytics/awardJourney';
+import { recordServiceUse } from '@/utils/analytics/serviceSession';
 import { invitationSource } from '@/utils/share/campaign';
 
 const GA_ID = import.meta.env.VITE_GA_ID;
@@ -62,7 +63,7 @@ let initialized = false;
 let guarded = false;
 let internalTestSession = false;
 let callbackSanitized = false;
-let pending: TPendingEvent[] = [];
+let pending: (TPendingEvent | (() => void))[] = [];
 let visitKey = '';
 let visitId = '';
 let previousWasAwards = false;
@@ -243,7 +244,7 @@ const activate = () => {
   } else configure();
   const waiting = pending;
   pending = [];
-  waiting.forEach(({ name, params }) => command('event', name, params));
+  waiting.forEach((item) => (typeof item === 'function' ? item() : sendEvent(item)));
   return true;
 };
 /** 계정이 달라지는 순간 호출한다. 이전 계정의 미발송 기록과 속성은 폐기한다. */
@@ -556,7 +557,31 @@ const sanitizeParams = (name: TAnalyticsEvent, params: Record<string, unknown>) 
   }
   return result;
 };
-export const trackEvent = (name: TAnalyticsEvent, params: Record<string, unknown> = {}) => {
+function sendEvent({ name, params }: TPendingEvent) {
+  command('event', name, params);
+  const generation = identityGeneration;
+  recordServiceUse(
+    name,
+    (receive) =>
+      command('get', GA_ID, 'session_id', (id: unknown) => {
+        if (generation === identityGeneration && canSend()) receive(id);
+      }),
+    () => trackEvent('multi_service_use'),
+  );
+}
+
+// 저장 응답이 늦게 와도 다른 계정의 성과로 남기지 않는다. 권한 확인 전에는 브라우저 기록도 보류한다.
+export const withAnalyticsMember = (owner: number | null, record: () => void) => {
+  if (owner === null || !enabledEnvironment() || !consent || identity === 'excluded' || !safeLocation()) return;
+  const run = () => {
+    if (canSend() && userId === owner) record();
+  };
+  if (identity === 'pending') {
+    if (pending.length < 100) pending.push(run);
+  } else run();
+};
+
+export function trackEvent(name: TAnalyticsEvent, params: Record<string, unknown> = {}) {
   if (!enabledEnvironment() || !consent || identity === 'excluded' || !safeLocation() || !EVENT_NAMES[name]) return;
   const safeParams = sanitizeParams(name, params);
   const payload = {
@@ -571,8 +596,8 @@ export const trackEvent = (name: TAnalyticsEvent, params: Record<string, unknown
     if (pending.length < 100) pending.push({ name, params: payload });
     return;
   }
-  if (activate()) command('event', name, payload);
-};
+  if (activate()) sendEvent({ name, params: payload });
+}
 export const trackOncePerVisit = (name: TAnalyticsEvent, params: Record<string, unknown> = {}, discriminator = '') => {
   const key = `${name}:${discriminator}`;
   if (once.has(key)) return;
