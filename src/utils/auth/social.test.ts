@@ -9,7 +9,7 @@ afterEach(() => {
   flags.SOCIAL_LOGIN = false;
   vi.unstubAllGlobals();
 });
-it('기본 상태에서는 카카오만 보이며 켜진 수단만 추가한다', () => {
+it('추가 로그인 비활성화 시 카카오만 보이며 켜진 수단만 추가한다', () => {
   expect(activeProviders()).toEqual(['KAKAO']);
   flags.SOCIAL_LOGIN = true;
   expect(activeProviders()).toEqual(['KAKAO', 'GOOGLE', 'NAVER']);
