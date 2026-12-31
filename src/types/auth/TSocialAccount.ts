@@ -7,5 +7,6 @@ export type TSocialFlow = {
   management: boolean;
   removal: boolean;
   signup: boolean;
+  awaitingNaverLink?: boolean;
 };
 export type TSocialChange = { target: TProvider; verifyWith: TProvider; removal: boolean };

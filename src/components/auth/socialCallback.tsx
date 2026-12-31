@@ -1,4 +1,4 @@
-/** [로그인 복귀] 서버가 승인한 가입 대기 또는 연결 확인만 처리한다. */
+/** [로그인 복귀] 서버 상태에 따라 가입, 네이버 인증 계속, 연결 확인을 처리한다. */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -26,7 +26,9 @@ export default function SocialCallback() {
   const [params] = useSearchParams();
   const [failed] = useState(() => params.has('error'));
   const [confirmReturn] = useState(() => params.get('social') === 'confirm');
+  const [continueReturn] = useState(() => params.get('social') === 'continue');
   const tracked = useRef(false);
+  const continued = useRef(false);
   const { data: flow, isError } = useCoreQuery(QUERY_KEYS.SOCIAL_FLOW, fetchSocialFlow, {
     enabled: !failed,
     retry: false,
@@ -36,12 +38,17 @@ export default function SocialCallback() {
   useEffect(() => {
     window.history.replaceState(window.history.state, '', '/login/callback');
     markCallbackSanitized();
-    trackPageView('/login/callback', window.history.state?.key ?? 'default');
+    if (!continueReturn) trackPageView('/login/callback', window.history.state?.key ?? 'default');
     if (failed && !tracked.current) {
       tracked.current = true;
       trackEvent('social_link_failure');
     }
-  }, [failed]);
+  }, [continueReturn, failed]);
+  useEffect(() => {
+    if (failed || isError || !continueReturn || !flow?.awaitingNaverLink || continued.current) return;
+    continued.current = true;
+    window.location.replace(authUrl('NAVER', true));
+  }, [continueReturn, failed, flow, isError]);
   useEffect(() => {
     if (!flow || !flow.signup || tracked.current) return;
     tracked.current = true;
@@ -52,6 +59,8 @@ export default function SocialCallback() {
   }, [flow]);
 
   if (failed || isError) return <SocialFailure />;
+  if (continueReturn) return !flow || flow.awaitingNaverLink ? <Loading /> : <SocialFailure management />;
+  if (flow?.awaitingNaverLink) return <SocialFailure management />;
   if (
     flow?.removal &&
     (!confirmReturn || !flow.management || flow.signup || !flow.verifyWith || flow.target === flow.verifyWith)
