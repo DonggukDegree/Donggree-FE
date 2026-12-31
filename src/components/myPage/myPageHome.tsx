@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import MemberAvatar from '@/components/common/memberAvatar';
 import PageIcon from '@/components/common/pageIcon';
+import MandalartCard from '@/components/myPage/mandalartCard';
 import MyPageMenu from '@/components/myPage/myPageMenu';
 import ThemeSetting from '@/components/myPage/themeSetting';
 import { FEATURES } from '@/constants/features';
@@ -68,6 +69,7 @@ export default function MyPageHome({ onLogout, isLoggingOut, onAdmin }: IMyPageH
             </span>
             <Arrow />
           </Link>
+          {FEATURES.MANDALART && <MandalartCard className="surface p-5" />}
           {/* 포인트는 불러오는 중이거나 실패하면 숫자 대신 "-"로 둔다. */}
           <Link to="/my-page/points" className="surface flex items-center justify-between gap-4 p-5">
             <span className="text-body-m font-medium text-coolgray-90">내 포인트</span>

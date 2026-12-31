@@ -19,8 +19,11 @@ import useCarouselHeight from '@/hooks/roadmap/useCarouselHeight';
 import useIsWideScreen from '@/hooks/roadmap/useIsWideScreen';
 import useRoadmapEditor from '@/hooks/roadmap/useRoadmapEditor';
 import useRoadmapRecommendations from '@/hooks/roadmap/useRoadmapRecommendations';
+import { useAuthStore } from '@/stores/authStore';
 import type { TDepartmentChoice } from '@/types/department';
 import type { TRoadmap } from '@/types/roadmap/TRoadmap';
+import { trackRoadmapEntry } from '@/utils/analytics/roadmapJourney';
+import { getMemberIdFromAccessToken } from '@/utils/auth/authRole';
 import { semesterCredits, type TItemProgress, type TRoadmapProgress } from '@/utils/roadmap/requirement';
 import { nextRegularSemester, seasonalOptions, semesterLabel } from '@/utils/roadmap/semester';
 
@@ -39,6 +42,13 @@ interface IRoadmapBoardProps {
 }
 
 export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBoardProps) {
+  // 학과 선택 직후에는 조회 없이 저장 응답으로 화면이 열리므로 본문에서 첫 진입을 기록한다.
+  const owner = useAuthStore((state) => getMemberIdFromAccessToken(state.accessToken));
+  const isFreshman = !!roadmap.freshman;
+  useEffect(() => {
+    if (isFreshman) trackRoadmapEntry(owner, true);
+  }, [owner, isFreshman]);
+
   const editor = useRoadmapEditor(roadmap);
   const { plan, progress, goals, shortage, upcoming, evaluated } = editor;
   const { data: recommendations } = useRoadmapRecommendations();
@@ -48,11 +58,12 @@ export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBo
   const [isTrayOver, setIsTrayOver] = useState(false);
   const dragged = useRef<TDragged | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const meterRef = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<number | undefined>(undefined);
 
   const open = plan.semesters.filter((semester) => !editor.isPast(semester.id));
   const activeSemester = plan.semesters.some((semester) => semester.id === active) ? active : (open[0]?.id ?? upcoming);
-  useCarouselHeight(carouselRef, activeSemester, isWide);
+  useCarouselHeight(carouselRef, meterRef, activeSemester, isWide);
   const nextRegular = nextRegularSemester(plan.semesters, upcoming);
   const opened = sheet?.type === 'course' ? plan.courses.find((course) => course.id === sheet.courseId) : undefined;
 
@@ -131,7 +142,7 @@ export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBo
 
   return (
     <div className="mx-auto w-full max-w-336 px-4 pt-6 pb-16 break-keep max-lg:[overflow-anchor:none] text-coolgray-90 lg:px-8 lg:pt-14 lg:pb-24">
-      <div className="page-heading page-heading-below mb-7 flex flex-col items-center gap-4 lg:mb-12 lg:gap-6">
+      <div className="page-heading page-heading-below mb-7 flex flex-col items-center gap-4 motion-safe:animate-fade-in-up lg:mb-12 lg:gap-6">
         <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
         <h2 className="text-heading-4 lg:text-heading-2">
           <PageIcon name="roadmap" />
@@ -149,7 +160,7 @@ export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBo
         />
       )}
 
-      <div className="lg:mb-7 lg:flex lg:items-end lg:justify-between lg:gap-8">
+      <div className="motion-safe:animate-fade-in-up lg:mb-7 lg:flex lg:items-end lg:justify-between lg:gap-8">
         <p
           aria-live="polite"
           className="text-[22px] leading-7.5 font-medium tabular-nums max-lg:text-center redesign:max-lg:mt-3 redesign:text-left lg:text-[26px] lg:leading-9"
@@ -189,7 +200,10 @@ export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBo
       )}
 
       {/* 모바일은 아래 요건을 담는 동안에도 남은 학점이 보이도록 헤더 밑에 고정한다. */}
-      <div className="sticky top-(--mobile-header,3.5rem) z-10 -mx-4 mb-4 border-b border-coolgray-20 bg-page px-4 pt-3.5 pb-3 lg:static lg:mx-0 lg:mb-7 lg:border-0 lg:p-0">
+      <div
+        ref={meterRef}
+        className="sticky top-(--mobile-header,3.5rem) z-10 -mx-4 mb-4 border-b border-coolgray-20 bg-page px-4 pt-3.5 pb-3 motion-safe:animate-fade-in-up lg:static lg:mx-0 lg:mb-7 lg:border-0 lg:p-0"
+      >
         {meter}
       </div>
 
@@ -199,7 +213,7 @@ export default function RoadmapBoard({ roadmap, onChangeDepartment }: IRoadmapBo
         </p>
       )}
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-5 xl:grid-cols-[344px_minmax(0,1fr)] xl:gap-7">
+      <div className="flex flex-col gap-4 motion-safe:animate-fade-in-up lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-5 xl:grid-cols-[344px_minmax(0,1fr)] xl:gap-7">
         <aside
           aria-label="남은 요건"
           onDragOver={(event) => {

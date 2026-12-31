@@ -23,6 +23,11 @@ afterEach(() => {
 });
 
 describe('로그인 출처', () => {
+  it('만다라트 작성 후 로그인하면 초안 복귀 주소만 남긴다', () => {
+    markLoginOrigin('mandalart', '/mandalart?resume=1');
+    expect(readLoginOrigin()).toBe('mandalart');
+    expect(readLoginReturnPath()).toBe('/mandalart?resume=1');
+  });
   it('동글맵 유도는 출처와 보던 장소 주소를 남기고 지우면 사라짐', () => {
     markLoginOrigin('map', '/map/places/12');
     expect(readLoginOrigin()).toBe('map');

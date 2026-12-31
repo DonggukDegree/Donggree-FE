@@ -1,0 +1,64 @@
+/* [학업] 탭 전환. 화면 내용만 옆으로 밀고 탭, 바텀바, 알림 버튼은 제자리에 둔다. */
+@media (width < 1024px) {
+  [data-study-page] {
+    view-transition-name: study-page;
+  }
+  /* 밀리는 화면이 바텀바와 알림 버튼을 덮지 않도록 따로 그린다. */
+  :root:has([data-study-page]) .bottom-bar {
+    view-transition-name: bottom-bar;
+  }
+  :root:has([data-study-page]) .top-alarm {
+    view-transition-name: top-alarm;
+  }
+}
+::view-transition-old(root),
+::view-transition-old(bottom-bar),
+::view-transition-old(top-alarm) {
+  display: none;
+}
+::view-transition-new(root),
+::view-transition-new(bottom-bar),
+::view-transition-new(top-alarm) {
+  animation: none;
+}
+::view-transition-group(study-page) {
+  animation-duration: 0.4s;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(study-page),
+::view-transition-new(study-page) {
+  height: auto;
+  mix-blend-mode: normal;
+  animation: 0.4s ease-out both study-slide-in;
+}
+::view-transition-old(study-page) {
+  animation-name: study-slide-out;
+}
+:root[data-study-slide='next'] {
+  --study-from: 100%;
+  --study-to: -100%;
+}
+:root[data-study-slide='prev'] {
+  --study-from: -100%;
+  --study-to: 100%;
+}
+@keyframes study-slide-in {
+  from {
+    transform: translateX(var(--study-from, 100%));
+  }
+}
+@keyframes study-slide-out {
+  to {
+    transform: translateX(var(--study-to, -100%));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(study-page),
+  ::view-transition-old(study-page),
+  ::view-transition-new(study-page) {
+    animation: none;
+  }
+  ::view-transition-old(study-page) {
+    display: none;
+  }
+}

@@ -1,0 +1,52 @@
+/* [공용 > 헤더] 편집용 글꼴과 스티커 전체를 받지 않고 손글씨와 클로버만 표시한다. */
+@media (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    header .mandalart-nav .season-name {
+      --lettering: url('../assets/mandalart/planNav.webp?inline');
+      width: 6.86em;
+      height: 1.21em;
+    }
+  }
+}
+header .mandalart-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  font: 21px/1.15 sans-serif;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: #436927;
+}
+
+header .mandalart-nav::after {
+  content: '';
+  width: 1.2em;
+  height: 1.2em;
+  background: url('../assets/mandalart/clover.webp') center / contain no-repeat;
+  transform: rotate(8deg);
+}
+header .mandalart-nav:hover {
+  background-color: #a5c67124;
+  color: #34561c;
+}
+[data-theme='dark'] header .mandalart-nav,
+header:has(~ main.awards) .mandalart-nav {
+  color: #c2ec91;
+}
+@media (1024px <= width < 1440px) {
+  header:has(.mandalart-nav) > div:first-child {
+    padding-inline: clamp(12px, 20vw - 240px, 40px);
+  }
+}
+@media (1024px <= width < 1120px) {
+  header:has(.mandalart-nav) a[href='/'] > :first-child {
+    width: 108px;
+    height: auto;
+  }
+  header .text-button-m:has(> .mandalart-nav) {
+    font-size: 13px;
+  }
+  header .mandalart-nav {
+    font-size: 19px;
+  }
+}

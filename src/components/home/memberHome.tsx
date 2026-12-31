@@ -6,6 +6,7 @@ import '@/components/home/memberHome.css';
 
 import { type ReactNode, useEffect, useState } from 'react';
 
+import AwardsBanner from '@/components/awards/awardsBanner';
 import { AcademicEventCard, ReadingRoomCards, WeatherCard } from '@/components/home/campusCards';
 import HomeCharacter from '@/components/home/homeCharacter';
 import IssueCard from '@/components/home/issueCard';
@@ -18,6 +19,7 @@ import {
   SemesterCard,
   type TCardSize,
 } from '@/components/home/memberHomeCards';
+import { FEATURES } from '@/constants/features';
 import useCampusToday from '@/hooks/campus/useCampusToday';
 import { useClubs } from '@/hooks/club/useClubQueries';
 import { useEscalators } from '@/hooks/commute/useEscalators';
@@ -32,6 +34,7 @@ import useSurveyPrompt from '@/hooks/survey/useSurveyPrompt';
 import type { TClubListParams } from '@/types/club/TClub';
 import type { TMysteryToday } from '@/types/mystery/TMystery';
 import type { TUserInfo } from '@/types/user/TGetUserInfo';
+import { trackOncePerVisit } from '@/utils/analytics/analytics';
 import { EMPTY_CLUB_FILTERS, getRecruitmentBadge } from '@/utils/club/club';
 import { getErrorStatus } from '@/utils/error';
 import { getCharacterLines, getCharacterStage } from '@/utils/home/homeCharacter';
@@ -59,6 +62,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
   useInstallGuide();
   useEffect(() => {
     finishHomeShell();
+    trackOncePerVisit('member_home_view');
   }, []);
   const time = useDayTime();
   const semester = useSemesterDday();
@@ -132,6 +136,7 @@ export default function MemberHome({ user }: { user: TUserInfo }) {
         </div>
         {/* 줄과 묶음은 넓은 화면에서만 쓴다. 좁은 화면에서는 카드가 한 판에 이어진다. */}
         <div className="member-cards">
+          {FEATURES.AWARDS && <AwardsBanner />}
           <div className="member-row">
             {campus?.weather && (
               <WeatherCard weather={campus.weather} fineDust={campus.fineDust} now={now} isWide={!hasIssue} />

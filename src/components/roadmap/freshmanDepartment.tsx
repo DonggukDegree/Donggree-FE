@@ -3,6 +3,7 @@
  * 성적표가 없는 신입생은 학과를 직접 골라야 졸업 요건을 불러올 수 있다.
  * 처음 고를 때는 바로 시작하고, 이미 고른 학과를 바꿀 때는 담은 과목이 모두 빠진다고 먼저 알린다.
  */
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import RoadmapIcon from '@/assets/icons/roadmap.svg?react';
@@ -15,6 +16,7 @@ import ServerError from '@/pages/exception/serverError';
 import { useModalStore } from '@/stores/modalStore';
 import type { TDepartmentChoice } from '@/types/department';
 import type { TFreshman } from '@/types/roadmap/TRoadmap';
+import { trackEvent } from '@/utils/analytics/analytics';
 import { departmentLabel } from '@/utils/department';
 import { getErrorStatus } from '@/utils/error';
 
@@ -26,6 +28,14 @@ interface IFreshmanDepartmentStartProps {
 export function FreshmanDepartmentStart({ onSelect }: IFreshmanDepartmentStartProps) {
   const navigate = useNavigate();
   const { data, isPending, isError, error, refetch, isFetching } = useRoadmapDepartments();
+  const pendingTracked = useRef(false);
+  const showPending = !isError && data?.departments.length === 0;
+
+  useEffect(() => {
+    if (!showPending || pendingTracked.current) return;
+    pendingTracked.current = true;
+    trackEvent('roadmap_freshman_pending_view');
+  }, [showPending]);
 
   if (isPending || (isError && isFetching)) return <Loading />;
   if (isError) {
@@ -36,7 +46,7 @@ export function FreshmanDepartmentStart({ onSelect }: IFreshmanDepartmentStartPr
 
   const isReady = data.departments.length > 0;
   return (
-    <div className="mx-auto flex w-full max-w-160 flex-col items-center gap-8 px-4 py-10 break-keep text-coolgray-90 lg:py-20">
+    <div className="mx-auto flex w-full max-w-160 flex-col items-center gap-8 px-4 py-10 break-keep text-coolgray-90 motion-safe:animate-fade-in-up lg:py-20">
       <RoadmapIcon aria-hidden className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
       <div className="flex flex-col gap-3 text-center">
         <h2 className="text-heading-4 lg:text-heading-2">

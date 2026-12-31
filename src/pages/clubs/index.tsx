@@ -76,7 +76,7 @@ export default function Clubs() {
   const [filters, setFilters] = useState<TClubFilters>(
     isClosingView ? { ...EMPTY_CLUB_FILTERS, recruitmentStatuses: ['OPEN'] } : EMPTY_CLUB_FILTERS,
   );
-  const [sort, setSort] = useState<TClubSort>(isClosingView ? 'DEADLINE' : 'NAME');
+  const [sort, setSort] = useState<TClubSort>('DEADLINE');
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
   // 모집 상태·D-day 계산 기준 시각. 화면에 들어온 시점으로 고정한다.
   const [now] = useState(() => new Date());
@@ -233,13 +233,14 @@ export default function Clubs() {
         className={`page-heading flex flex-col items-center gap-4 text-center lg:gap-6 ${headerInView ? 'animate-fade-in-up' : 'opacity-0'}`}
       >
         <Users className="h-10 w-10 shrink-0 lg:h-20 lg:w-20" />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-center gap-2 redesign:items-start">
           <h1 className="text-heading-4 lg:text-heading-2 text-coolgray-90">
             <PageIcon name="clubs" />
             동아리 쇼핑
           </h1>
           <p className="break-keep text-body-s lg:text-body-m text-coolgray-60 redesign:hidden">
-            동국대생이 참여하는 동아리를 둘러보고, 모집 중인 곳에 바로 지원해보세요.
+            동국대생이 참여하는 동아리를 둘러보고,{' '}
+            <span className="max-lg:block">모집 중인 곳에 바로 지원해보세요.</span>
           </p>
         </div>
       </div>

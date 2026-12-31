@@ -84,7 +84,7 @@ export function GraduationCard({
     return (
       <HomeCard to={state === 'needsTranscript' ? '/upload' : '/graduation'} card="graduation" size={size}>
         <h2>졸업까지</h2>
-        <span className="member-card-main my-auto">{text}</span>
+        <span className="member-card-main my-auto text-center">{text}</span>
       </HomeCard>
     );
   }

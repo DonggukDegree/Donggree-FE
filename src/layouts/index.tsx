@@ -17,9 +17,11 @@ import { Suspense } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 
 import Loading from '@/components/common/feedback/loading';
+import StudyPager from '@/components/common/navigation/studyPager';
 import ModalProvider from '@/components/common/overlays/modalProvider';
 import MysteryBackdrop from '@/components/mystery/mysteryBackdrop';
 import { FEATURES } from '@/constants/features';
+import { isStudyPage } from '@/constants/studyTabs';
 import useTheme from '@/hooks/useTheme';
 import BottomBar from '@/layouts/bottomBar';
 import Footer from '@/layouts/footer';
@@ -36,6 +38,12 @@ export default function Layout() {
   const isBarMode = FEATURES.BOTTOM_BAR && hasBottomBar(pathname);
   const isFooterHiddenOnMobile = isBarMode && pathname !== '/';
 
+  const page = (
+    <Suspense fallback={<Loading />}>
+      <Outlet />
+    </Suspense>
+  );
+
   return (
     <div
       className={`relative w-full flex flex-col bg-page ${isBarMode ? 'max-lg:[--mobile-header:0px]' : ''} ${isMysteryPage ? 'mystery-layout' : ''} ${isMapPage ? 'h-dvh overflow-hidden' : 'min-h-dvh'}`}
@@ -43,14 +51,12 @@ export default function Layout() {
       {isMysteryPage && <MysteryBackdrop />}
       {/* 셸. flex-1 + flex-col을 이어받아야 화면이 짧은 페이지(404 등)의 flex-1이 그대로 동작한다. */}
       <div
-        className={`mx-auto w-full flex-1 flex flex-col [&:has(>[data-page-loading])>footer]:invisible ${
+        className={`mx-auto w-full flex-1 flex flex-col [&:has(>[data-page-loading],>[data-study-page]>[data-page-loading])>footer]:invisible ${
           isAdminPage || isMapPage ? 'max-w-none' : 'max-w-160 lg:max-w-none'
         } ${isMapPage ? 'min-h-0' : ''} ${isMysteryPage ? 'mystery-layout-content' : ''} ${isBarMode && !isMapPage ? 'max-lg:pb-26' : ''}`}
       >
         <Header className={isBarMode ? 'max-lg:hidden' : ''} />
-        <Suspense fallback={<Loading />}>
-          <Outlet />
-        </Suspense>
+        {isStudyPage(pathname) ? <StudyPager pathname={pathname}>{page}</StudyPager> : page}
         {!isMapPage && <Footer className={isFooterHiddenOnMobile ? 'max-lg:hidden' : ''} />}
       </div>
       {isBarMode && <BottomBar pathname={pathname} />}

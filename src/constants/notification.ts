@@ -43,7 +43,7 @@ export const NOTIFICATION_ICONS: Record<TNotificationTopic, TPageIcon> = {
   schedule: 'academic-records',
   report: 'graduation',
   club: 'clubs',
-  map: 'master',
+  map: 'dongglemap-directions',
   game: 'mini-games',
   point: 'points',
   notice: 'notifications',

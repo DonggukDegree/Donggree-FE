@@ -5,9 +5,9 @@
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import Logo from '@/assets/brand/logo.svg?react';
 import Github from '@/assets/github.svg?react';
 import Instagram from '@/assets/instagram.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
 import { FEATURES } from '@/constants/features';
 import {
   INSTAGRAM_URL,
@@ -17,6 +17,7 @@ import {
   SATISFACTION_SURVEY_URL,
   TERMS_OF_SERVICE_URL,
 } from '@/constants/links';
+import { trackEvent } from '@/utils/analytics/analytics';
 
 // 항목별 동작 구분: 실제 페이지(link), 외부 링크(external), 미개발 안내(toast).
 const NAV_ITEMS = [
@@ -44,7 +45,11 @@ export default function Footer({ className = '' }: { className?: string }) {
     >
       <div className="w-full flex items-center justify-between">
         <Link to="/">
-          <Logo className="hover:cursor-pointer w-32 lg:w-40 redesign:w-28 h-auto" />
+          <BrandLogo
+            className={
+              FEATURES.PWA ? 'hover:cursor-pointer h-7 w-auto lg:w-auto' : 'hover:cursor-pointer w-32 lg:w-40 h-auto'
+            }
+          />
         </Link>
         <div className="flex items-center gap-3">
           <a href="https://github.com/DonggukDegree" target="_blank" rel="noreferrer" aria-label="GitHub">
@@ -65,7 +70,16 @@ export default function Footer({ className = '' }: { className?: string }) {
           // 실제 페이지로 연결.
           if (item.type === 'link') {
             return (
-              <Link key={item.name} to={item.path} className={ITEM_CLASS}>
+              <Link
+                key={item.name}
+                to={item.path}
+                className={ITEM_CLASS}
+                onClick={
+                  item.path === '/roadmap'
+                    ? () => trackEvent('nav_click', { nav_target: 'roadmap', nav_area: 'footer' })
+                    : undefined
+                }
+              >
                 {item.name}
               </Link>
             );

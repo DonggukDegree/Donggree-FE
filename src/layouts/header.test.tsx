@@ -30,6 +30,8 @@ const findLinks = (node: ReactNode, to: string): TLinkProps[] =>
     if (!isValidElement<TLinkProps>(child)) return [];
     return [...(child.props.to === to ? [child.props] : []), ...findLinks(child.props.children, to)];
   });
+const linkText = ({ children }: TLinkProps) =>
+  isValidElement<TLinkProps>(children) ? children.props.children : children;
 const clickAll = () =>
   collect(Header()).forEach((props) => {
     if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
@@ -56,12 +58,12 @@ it('햄버거 버튼을 누르면 메뉴를 열고 한 번만 기록함', () => 
 it('메뉴 선택은 위치별로 모든 메뉴를 기록함', () => {
   mocks.isMenuOpen = true;
   clickAll();
-  const items = ['graduation', 'roadmap', 'map', 'clubs', 'games', 'faq', 'support', 'my_page'];
+  const items = ['graduation', 'roadmap', 'map', 'clubs', 'games', 'faq', 'awards', 'mandalart', 'support', 'my_page'];
   expect(selected('top')).toEqual(['home', ...items]);
   expect(selected('drawer')).toEqual(items);
-  // 닫기 두 곳(배경·X)과 메뉴 8개 모두 드로어를 닫고, 닫기만 누른 것은 메뉴 선택으로 세지 않는다.
-  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: 10 }, () => [false]));
-  expect(mocks.trackEvent).toHaveBeenCalledTimes(17);
+  // 배경과 닫기 버튼은 메뉴 선택으로 세지 않는다.
+  expect(mocks.setIsMenuOpen.mock.calls).toEqual(Array.from({ length: items.length + 2 }, () => [false]));
+  expect(mocks.trackEvent).toHaveBeenCalledTimes(items.length * 2 + 1);
 });
 
 it('관리자 화면 헤더는 메뉴 선택을 기록하지 않음', () => {
@@ -76,20 +78,77 @@ it('학생 화면으로 돌아가는 버튼은 관리자 화면 헤더에만 보
   expect(homeLinkTexts()).toEqual(['학생 화면 전환']);
 });
 
-it('수강 로드맵 메뉴는 기본으로 보이고 기능 플래그로 끌 수 있음', async () => {
-  const targets = () => {
-    clickAll();
-    return selected('top');
-  };
-  expect(targets().slice(0, 4)).toEqual(['home', 'graduation', 'roadmap', 'map']);
+it('어워즈 공개 시 FAQ 뒤에만 추가하고 PC와 드로어 선택을 구분함', async () => {
+  mocks.isMenuOpen = true;
+  vi.stubEnv('VITE_FEATURE_MANDALART', 'false');
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    const header = FlaggedHeader();
+    expect(findLinks(header, '/mandalart')).toHaveLength(0);
+    expect(findLinks(header, '/awards').map(linkText)).toEqual(['올해의 어워즈', '올해의 어워즈']);
+    collect(header).forEach((props) => {
+      if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
+    });
+    for (const area of ['top', 'drawer']) {
+      expect(selected(area).slice(-4)).toEqual(['faq', 'awards', 'support', 'my_page']);
+    }
+    mocks.pathname = '/admin/faqs';
+    expect(findLinks(FlaggedHeader(), '/awards')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
 
+it('시즌 서비스 둘 다 끄면 메뉴에서 숨긴다', async () => {
+  mocks.isMenuOpen = true;
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_AWARDS', 'false');
+  vi.stubEnv('VITE_FEATURE_MANDALART', 'false');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    const header = FlaggedHeader();
+    expect(findLinks(header, '/awards')).toHaveLength(0);
+    expect(findLinks(header, '/mandalart')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
+
+it('로드맵을 끄면 상단과 햄버거 메뉴 모두에서 숨긴다', async () => {
+  mocks.isMenuOpen = true;
   vi.resetModules();
   vi.stubEnv('VITE_FEATURE_ROADMAP', 'false');
-  const { default: FlaggedHeader } = await import('@/layouts/header');
-  vi.clearAllMocks();
-  collect(FlaggedHeader()).forEach((props) => {
-    if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
-  });
-  expect(selected('top')).not.toContain('roadmap');
-  vi.unstubAllEnvs();
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    expect(findLinks(FlaggedHeader(), '/roadmap')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});
+
+it('PC와 모바일 메뉴에서 어워즈 바로 뒤에 만다라트를 두고 클릭 위치를 기록함', async () => {
+  mocks.isMenuOpen = true;
+  expect(findLinks(Header(), '/mandalart')).toHaveLength(2);
+  vi.resetModules();
+  vi.stubEnv('VITE_FEATURE_MANDALART', 'true');
+  vi.stubEnv('VITE_FEATURE_AWARDS', 'true');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    const header = FlaggedHeader();
+    expect(findLinks(header, '/mandalart').map(linkText)).toEqual(Array(2).fill('2027 만다라트 만들기'));
+    collect(header).forEach((item) => item.onClick?.());
+    for (const area of ['top', 'drawer']) {
+      expect(selected(area).slice(-5)).toEqual(['faq', 'awards', 'mandalart', 'support', 'my_page']);
+    }
+    mocks.pathname = '/admin';
+    expect(findLinks(FlaggedHeader(), '/mandalart')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });

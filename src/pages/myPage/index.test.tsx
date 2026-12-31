@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
@@ -29,9 +30,11 @@ vi.mock('@/hooks/useInView', () => ({ default: () => [vi.fn(), true] }));
 
 const render = () =>
   renderToStaticMarkup(
-    <MemoryRouter>
-      <MyPage />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <MyPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 // 화면을 띄우지 않고 마이페이지가 돌려준 요소에서 관리자 화면 전환 버튼의 클릭 처리만 꺼내 실행한다.
@@ -54,6 +57,10 @@ beforeEach(() => {
 });
 
 describe('마이페이지', () => {
+  it('만다라트 보관함으로 이동하는 카드를 표시', () => {
+    expect(render()).toContain('href="/my-page/mandalart"');
+  });
+
   it('내 포인트 카드가 총 포인트를 보여주고 적립 내역으로 이동', () => {
     expect(render()).toMatch(/<a [^>]*href="\/my-page\/points"[^>]*>.*내 포인트.*12,500P/);
   });

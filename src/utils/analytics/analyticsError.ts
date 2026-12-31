@@ -4,6 +4,8 @@ import { trackEvent, trackOncePerVisit } from '@/utils/analytics/analytics';
 import { getErrorCode, getErrorStatus } from '@/utils/error';
 
 export const analyticsError = (source: TErrorSource, error?: unknown) => {
+  if (source === 'mandalart' && (error === 'MANDALART_FONT' || error === 'MANDALART_PAPER'))
+    return { error_source: source, code: error, status: 0 };
   const status = getErrorStatus(error) ?? 0;
   const rawCode = getErrorCode(error);
   const code =

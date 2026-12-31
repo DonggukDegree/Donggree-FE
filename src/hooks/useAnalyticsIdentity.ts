@@ -29,6 +29,8 @@ export const observeAnalyticsIdentity = (queryClient: QueryClient) =>
       queryClient.removeQueries({ queryKey: QUERY_KEYS.REPORTS_ROOT });
       void queryClient.cancelQueries({ queryKey: QUERY_KEYS.MYSTERY_ROOT });
       queryClient.removeQueries({ queryKey: QUERY_KEYS.MYSTERY_ROOT });
+      void queryClient.cancelQueries({ queryKey: QUERY_KEYS.MANDALART_ROOT });
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.MANDALART_ROOT });
     }
   });
 

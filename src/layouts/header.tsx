@@ -6,14 +6,18 @@
  * 나머지 항목은 우측 드로어로 옮긴다. 관리자 헤더는 PC 전용이라 그대로 두고, 오른쪽에 학생 화면으로 돌아가는 버튼을 둔다.
  * 새 디자인의 PC 오른쪽 메뉴는 고객지원, 알림, 마이페이지를 같은 크기의 둥근 버튼으로 둔다. 이름은 읽어 주는 이름과 말풍선으로 남긴다.
  */
+import '@/layouts/headerAwards.css';
+import '@/layouts/headerMandalart.css';
+
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import Logo from '@/assets/brand/logo.svg?react';
 import Headset from '@/assets/headset.svg?react';
 import UserThumb from '@/assets/profile/userThumb.svg?react';
+import { BrandLogo } from '@/components/common/brandLogo';
 import MemberAvatar from '@/components/common/memberAvatar';
 import NotificationLink from '@/components/common/navigation/notificationLink';
+import PageIcon from '@/components/common/pageIcon';
 import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
@@ -31,7 +35,19 @@ const NAV_ITEMS = [
   { name: '동아리 쇼핑', path: '/clubs', target: 'clubs' },
   { name: '미니 게임', path: '/games', target: 'games' },
   { name: '자주 묻는 질문', path: '/faq', target: 'faq' },
+  ...(FEATURES.AWARDS ? ([{ name: '올해의 어워즈', path: '/awards', target: 'awards' }] as const) : []),
+  ...(FEATURES.MANDALART ? ([{ name: '2027 만다라트 만들기', path: '/mandalart', target: 'mandalart' }] as const) : []),
 ] as const;
+
+function navLabel({ target, name }: (typeof NAV_ITEMS)[number]) {
+  return target === 'awards' || target === 'mandalart' ? <span className="season-name">{name}</span> : name;
+}
+
+function navStyle(target: TNavTarget, active: boolean) {
+  if (target === 'awards') return 'award-nav';
+  if (target === 'mandalart') return 'mandalart-nav';
+  return active ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90';
+}
 
 const trackNav = (target: TNavTarget, area: TNavArea) =>
   trackEvent('nav_click', { nav_target: target, nav_area: area });
@@ -61,9 +77,12 @@ export default function Header({ className = '' }: { className?: string } = {}) 
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdminPage = pathname.startsWith('/admin');
-  // 메뉴가 하나 늘면 1024px 화면에서 넘치지 않도록 간격을 줄인다.
-  const navPadding = FEATURES.ROADMAP ? 'px-2' : 'px-3';
-  const navBaseClass = `whitespace-nowrap rounded-full redesign:rounded-xl ${navPadding} xl:px-5 redesign:xl:px-3.5 py-3 hover:cursor-pointer hover:text-primary-60`;
+  // 시즌 메뉴가 있을 때는 좁은 PC 화면에서도 한 줄에 들어가도록 조정한다.
+  const seasonal = FEATURES.AWARDS || FEATURES.MANDALART;
+  const seasonalPadding = FEATURES.MANDALART ? 'px-0.5 min-[1120px]:px-1 xl:px-1.5 min-[1440px]:px-3' : 'px-1 xl:px-3';
+  const navPadding =
+    seasonal && !isAdminPage ? seasonalPadding : `${FEATURES.ROADMAP ? 'px-2' : 'px-3'} xl:px-5 redesign:xl:px-3.5`;
+  const navBaseClass = `whitespace-nowrap rounded-full redesign:rounded-xl ${navPadding} py-3 hover:cursor-pointer hover:text-primary-60`;
 
   const openMenu = () => {
     trackEvent('nav_menu_open');
@@ -99,7 +118,13 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             {/* 일반 헤더와 동일하게 로고 클릭 시 관리자 메인(/admin)으로 이동하도록 Link로 감싼다. */}
             <Link to="/admin" className="shrink-0">
               {/* 좁은 화면에서는 메뉴가 가려지지 않도록 로고를 줄인다. */}
-              <Logo className="hover:cursor-pointer w-24 lg:w-40 h-auto" />
+              <BrandLogo
+                className={
+                  FEATURES.PWA
+                    ? 'hover:cursor-pointer h-5.5 w-auto lg:h-9 lg:w-auto'
+                    : 'hover:cursor-pointer w-24 lg:w-40 h-auto'
+                }
+              />
             </Link>
             <AdminNav pathname={pathname} navBaseClass={navBaseClass} />
           </div>
@@ -120,28 +145,35 @@ export default function Header({ className = '' }: { className?: string } = {}) 
       className={`sticky top-0 z-50 w-full bg-page redesign:lg:bg-page/75 redesign:lg:backdrop-blur-xl text-coolgray-90 ${className}`}
     >
       <div className="flex items-center justify-between py-2 px-5 lg:px-8 xl:px-16 redesign:lg:mx-auto redesign:lg:h-16 redesign:lg:max-w-336 redesign:xl:px-8">
-        <div className="flex items-center gap-4 xl:gap-12">
+        <div className={`flex items-center gap-4 ${FEATURES.MANDALART ? 'xl:gap-6 min-[1440px]:gap-12' : 'xl:gap-12'}`}>
           <Link to="/" onClick={() => trackNav('home', 'top')} className="shrink-0">
-            <Logo className="hover:cursor-pointer w-32 lg:w-40 redesign:lg:w-32 h-auto" />
+            <BrandLogo
+              className={
+                FEATURES.PWA
+                  ? 'hover:cursor-pointer h-7.25 w-auto lg:h-8 lg:w-auto'
+                  : 'hover:cursor-pointer w-32 lg:w-40 h-auto'
+              }
+            />
           </Link>
           {/* 가로 메뉴는 PC 전용. 모바일에서는 아래 드로어가 대신한다. */}
-          <div className="hidden lg:flex items-center gap-2 text-button-m">
+          <div className={`hidden lg:flex items-center ${seasonal ? 'gap-1 xl:gap-2' : 'gap-2'} text-button-m`}>
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.name}
                 to={item.path}
                 onClick={() => trackNav(item.target, 'top')}
-                className={`${navBaseClass} ${
-                  isActiveNav(pathname, item.path) ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
-                }`}
+                aria-current={isActiveNav(pathname, item.path) ? 'page' : undefined}
+                className={`${navBaseClass} ${navStyle(item.target, isActiveNav(pathname, item.path))}`}
               >
-                {item.name}
+                {navLabel(item)}
               </Link>
             ))}
           </div>
         </div>
         {FEATURES.REDESIGN && <HeaderActions />}
-        <div className="hidden lg:flex redesign:hidden shrink-0 items-center gap-4 xl:gap-8 text-body-m">
+        <div
+          className={`hidden lg:flex redesign:hidden shrink-0 items-center gap-4 xl:gap-8 text-body-m${FEATURES.MANDALART ? ' lg:max-xl:[&_span]:sr-only' : ''}`}
+        >
           {/* 고객지원: 카카오 채널 채팅으로 연결 */}
           <a
             href={KAKAO_CHAT_URL}
@@ -158,7 +190,11 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             onClick={() => trackNav('my_page', 'top')}
             className="flex items-center gap-2 whitespace-nowrap hover:cursor-pointer"
           >
-            <UserThumb className="w-8 h-8" />
+            <PageIcon
+              name="my-page"
+              className="size-8 shrink-0 object-contain"
+              fallback={<UserThumb className="size-8" />}
+            />
             <span>마이페이지</span>
           </Link>
         </div>
@@ -186,7 +222,7 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             onClick={() => setIsMenuOpen(false)}
             className="absolute inset-0 w-full bg-overlay animate-fade-in cursor-default"
           />
-          <nav className="absolute right-0 top-0 h-full w-64 max-w-[80%] bg-white p-4 flex flex-col gap-1 shadow-xl">
+          <nav className="absolute right-0 top-0 h-full w-64 max-w-[80%] overflow-y-auto bg-white p-4 flex flex-col gap-1 shadow-xl">
             <div className="flex justify-end">
               <button
                 type="button"
@@ -213,11 +249,10 @@ export default function Header({ className = '' }: { className?: string } = {}) 
                 key={item.name}
                 to={item.path}
                 onClick={() => selectDrawerItem(item.target)}
-                className={`${DRAWER_ITEM_CLASS} ${
-                  pathname === item.path ? 'bg-primary-30 text-primary-90' : 'text-coolgray-90'
-                }`}
+                aria-current={pathname === item.path ? 'page' : undefined}
+                className={`${DRAWER_ITEM_CLASS} ${navStyle(item.target, pathname === item.path)}`}
               >
-                {item.name}
+                {navLabel(item)}
               </Link>
             ))}
 
@@ -236,7 +271,11 @@ export default function Header({ className = '' }: { className?: string } = {}) 
               onClick={() => selectDrawerItem('my_page')}
               className={`${DRAWER_ITEM_CLASS} flex items-center gap-2 text-coolgray-90`}
             >
-              <UserThumb className="w-5 h-5" />
+              <PageIcon
+                name="my-page"
+                className="size-5 shrink-0 object-contain"
+                fallback={<UserThumb className="size-5" />}
+              />
               <span>마이페이지</span>
             </Link>
           </nav>

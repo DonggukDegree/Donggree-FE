@@ -2,13 +2,24 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <!-- 로그인 직후에는 자바스크립트를 받는 동안 액세스 토큰 요청을 먼저 시작한다. 결과는 apis/auth/refreshAccessToken.ts가 한 번만 쓰고 지운다.
+    <!-- 로그인 성공과 기존 세션 복구는 자바스크립트 다운로드와 동시에 시작한다. 결과는 apis/auth/refreshAccessToken.ts가 한 번만 쓰고 지운다.
          스타일시트 뒤에 두면 그 다운로드를 기다리므로 맨 앞에 둔다. -->
     <script>
       (function () {
         var api = '%VITE_API_URL%';
-        // 카카오 로그인 성공 콜백에서만 시작한다. 주소가 채워지지 않은 빌드는 기존 경로로 요청한다.
-        if (api.charAt(0) === '%' || location.pathname !== '/login/callback') return;
+        if (api.charAt(0) === '%') return;
+        // 로그인 화면과 실패 콜백은 기존 흐름을 유지한다. 저장소가 막힌 경우도 기존 401 처리에 맡긴다.
+        if (location.pathname !== '/login/callback') {
+          if (/^\/login(?:\/|$)/i.test(location.pathname)) return;
+          try {
+            if (localStorage.getItem('hasSession') !== '1') return;
+          } catch {
+            return;
+          }
+          window.__earlySession = fetch(api + '/auth/refresh', { method: 'POST', credentials: 'include' });
+          window.__earlySession.catch(function () {});
+          return;
+        }
         if (new URLSearchParams(location.search).get('login') !== 'success') return;
         window.__earlyAccessToken = fetch(api + '/auth/refresh', { method: 'POST', credentials: 'include' })
           .then(function (response) {
@@ -20,6 +31,25 @@
           });
         // 화면이 결과를 쓰기 전에 실패해도 처리되지 않은 오류로 남기지 않는다.
         window.__earlyAccessToken.catch(function () {});
+      })();
+    </script>
+    <!-- 빌드 시 첫 화면별 파일명을 채운다. 외부 글꼴 CSS가 이 요청들을 가로막지 않도록 먼저 실행한다. -->
+    <script>
+      (function () {
+        var pages = { /* route-preloads */ };
+        var path = location.pathname.replace(/\/+$/, '');
+        if (/^\/map\/places\/[1-9]\d{0,17}$/.test(path)) path = '/map';
+        if (/^\/clubs\/[1-9]\d{0,17}$/.test(path)) path = '/clubs';
+        if (!pages[path]) return;
+        pages[path].forEach(function (file) {
+          var link = document.createElement('link');
+          link.dataset.pageCode = path;
+          link.href = '/' + file;
+          link.crossOrigin = '';
+          link.rel = file.endsWith('.css') ? 'preload' : 'modulepreload';
+          if (link.rel === 'preload') link.as = 'style';
+          document.head.appendChild(link);
+        });
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/Icon.svg" />
@@ -44,10 +74,10 @@
       property="og:description"
       content="동국대 졸업 판정 서비스 동그리. nDRIMS(엔드림스) 취득교과목 영역별 분류표 PDF 한 장으로 부족한 학점과 졸업 요건을 바로 확인하세요."
     />
-    <meta property="og:image" content="https://donggree.site/og-image.png" />
+    <meta property="og:image" content="https://donggree.site/og-image.png?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="동그리 홈 화면" />
+    <meta property="og:image:alt" content="동그리 로고" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <!-- 검색 등록 소유 확인(Google Search Console·네이버 서치어드바이저). 등록 유지 동안 삭제 금지. -->
@@ -55,13 +85,21 @@
     <meta name="naver-site-verification" content="f0f05ea72df0764639d899c5fbfc1df36f8d86b5" />
   </head>
   <body class="font-pretendard">
-    <div id="root"></div>
+    <div id="root">
+      <nav aria-label="약관 및 정책" class="flex flex-wrap justify-center gap-5 p-5 text-sm text-coolgray-90">
+        <a href="https://donggree.site/privacy.html">개인정보처리방침</a>
+        <a href="https://donggree.site/terms.html">서비스 이용약관</a>
+      </nav>
+    </div>
     <!-- 홈을 열면 자바스크립트를 받는 동안 흰 화면 대신 홈 첫 화면을 보여준다. 내용은 빌드 때 src/components/home/homeShell.html로 채운다.
          다른 화면의 검색 결과에 홈 문구가 섞이지 않도록 template에 두고 홈 주소에서만 꺼낸다. -->
     <template id="home-shell"><!--home-shell--></template>
     <script>
       (function () {
-        if (location.pathname !== '/') return;
+        if (location.pathname !== '/') {
+          document.querySelector('#root > nav')?.remove();
+          return;
+        }
         // 새 디자인을 켜면 로그인한 회원의 홈은 소개 화면이 아니라서 넣지 않는다.
         try {
           if ('%VITE_FEATURE_REDESIGN%' === 'true' && localStorage.getItem('hasSession')) return;
@@ -86,7 +124,7 @@
         }
         if (!fontCached)
           root.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif";
-        root.appendChild(document.getElementById('home-shell').content.cloneNode(true));
+        root.prepend(document.getElementById('home-shell').content.cloneNode(true));
         // 실제 화면이 뜨기 전에 누른 시작 버튼은 기억했다가 화면이 이어받아 처리한다.
         root.addEventListener('click', function (event) {
           if (event.target.closest('.home-start-button')) shell.startClicked = true;

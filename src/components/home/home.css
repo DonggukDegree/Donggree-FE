@@ -685,3 +685,16 @@
     padding-inline: 10px;
   }
 }
+
+/* 새 로고는 영문 부제가 없어 같은 높이로 보이도록 소개 화면의 폭을 줄인다. */
+.home-hero-logo[data-pwa-logo] {
+  width: 150px;
+}
+.home-closing-logo[data-pwa-logo] {
+  width: 130px;
+}
+@media (width < 1024px) {
+  .home-hero-logo[data-pwa-logo] {
+    width: 126px;
+  }
+}

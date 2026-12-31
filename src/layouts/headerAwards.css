@@ -1,0 +1,55 @@
+/* [공용 > 헤더] 고정 문구의 원래 서체와 테마별 색상 유지. 고대비 모드에서는 실제 링크 글자를 표시한다. */
+@media (forced-colors: none) {
+  @supports (mask-image: none) or (-webkit-mask-image: none) {
+    header .season-name {
+      display: inline-block;
+      vertical-align: middle;
+      overflow: hidden;
+      text-indent: 100%;
+      background: currentColor;
+      mask: var(--lettering) center / contain no-repeat;
+    }
+    header .award-nav .season-name {
+      --lettering: url('../assets/awards/awardNav.webp?inline');
+      width: 6em;
+      height: 1.5em;
+    }
+  }
+}
+header .award-nav {
+  --nav-gold: #90600e;
+  --nav-glint: #bf8c2c;
+  font: 700 16px/1.5 serif;
+  letter-spacing: -0.035em;
+  color: var(--nav-gold);
+  white-space: nowrap;
+}
+header .award-nav::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.95em;
+  margin-right: 0.32em;
+  vertical-align: -0.08em;
+  background: var(--nav-glint);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+[data-theme='dark'] header .award-nav,
+header:has(~ main.awards) .award-nav {
+  --nav-gold: #ffdf98;
+  --nav-glint: #fff0bd;
+  text-shadow:
+    0 1px #865422,
+    0 0 12px #ffc45a47;
+}
+header .award-nav:is(:hover, [aria-current='page']) {
+  background-color: #d7a5401a;
+  color: var(--nav-gold);
+}
+
+/* 수강 로드맵까지 열려 있는 좁은 PC 화면에서는 로고 옆 여백을 확보한다. */
+@media (1024px <= width < 1280px) {
+  header:has(.award-nav):has(a[href='/roadmap']) > div:first-child {
+    padding-inline: 12px;
+  }
+}

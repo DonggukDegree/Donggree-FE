@@ -32,4 +32,6 @@ interface Window {
   gtag: (...args: unknown[]) => void;
   // 로그인 콜백에서 index.html이 먼저 시작한 액세스 토큰 요청. refreshAccessToken.ts에서만 접근한다.
   __earlyAccessToken?: Promise<string>;
+  // 재방문 시 먼저 시작한 요청. 만료와 정지 응답도 재요청 없이 구분한다.
+  __earlySession?: Promise<Response>;
 }

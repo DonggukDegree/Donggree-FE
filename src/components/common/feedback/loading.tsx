@@ -3,12 +3,12 @@
  * - variant 'page'(기본): 화면 전체를 채우는 로딩. 라우트 게이트·페이지 진입 대기에 쓴다.
  * - variant 'inline'    : 화면 일부(탭 패널·카드 안)만 갱신될 때 쓰는 작은 로딩.
  * 'page'는 data-page-loading 표시를 달아, 공통 레이아웃이 로딩 중 푸터를 숨길 때 쓴다.
- * 새 디자인에서는 글자와 원 대신 걷는 캐릭터와 점을 겹쳐 보인다(그림 주소가 없으면 기존 스피너).
- * 'page'의 캐릭터는 헤더, 푸터, 바텀바 자리에 밀리지 않도록 화면에 고정해 정중앙에 둔다.
+ * PWA에서는 글자와 원 대신 걷는 캐릭터와 점을 겹쳐 보인다(그림 주소가 없으면 기존 스피너).
+ * 화면 로딩은 부모 높이와 안내 글자에 밀리지 않도록 그림의 중심을 뷰포트 중앙에 고정한다.
  */
 import { useLayoutEffect, useRef } from 'react';
 
-import { HAS_PAGE_ICON, PAGE_ICON_URL } from '@/constants/pageIcon';
+import { HAS_PWA_CHARACTER, PAGE_ICON_URL } from '@/constants/pageIcon';
 
 interface ILoadingProps {
   variant?: 'page' | 'inline';
@@ -43,45 +43,47 @@ export default function Loading({ variant = 'page' }: ILoadingProps) {
 
   return (
     <div
-      className={`w-full flex flex-col items-center justify-center ${isPage ? 'flex-1 gap-20' : 'gap-4 py-10'}`}
+      className={isPage ? 'w-full flex-1' : 'w-full py-10'}
       role="status"
       aria-label="불러오는 중"
       data-page-loading={isPage || undefined}
     >
-      {HAS_PAGE_ICON ? (
-        <div className={isPage ? 'pointer-events-none fixed inset-0 flex items-center justify-center' : ''}>
+      <div
+        className={`flex flex-col items-center justify-center ${isPage ? 'pointer-events-none fixed inset-0' : 'gap-4'}`}
+      >
+        {HAS_PWA_CHARACTER ? (
           <WalkingCharacter className={isPage ? 'h-28 w-28 lg:h-36 lg:w-36' : 'h-18 w-18'} />
-        </div>
-      ) : (
-        <>
-          <svg
-            ref={spinnerRef}
-            className={`animate-spin ${isPage ? 'h-10 w-10 lg:h-20 lg:w-20' : 'h-6 w-6 lg:h-10 lg:w-10'}`}
-            viewBox="0 0 80 80"
-            fill="none"
-          >
-            <circle cx="40" cy="40" r="36" className="stroke-primary-30" strokeWidth="8" />
-            <circle
-              cx="40"
-              cy="40"
-              r="36"
-              className="stroke-primary-60"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray="80 226"
-            />
-          </svg>
-          <p
-            className={
-              isPage
-                ? 'text-heading-5 lg:text-heading-2 text-primary-60'
-                : 'text-body-s lg:text-body-m text-coolgray-60'
-            }
-          >
-            {isPage ? 'Loading...' : '불러오는 중'}
-          </p>
-        </>
-      )}
+        ) : (
+          <>
+            <svg
+              ref={spinnerRef}
+              className={`animate-spin ${isPage ? 'h-10 w-10 lg:h-20 lg:w-20' : 'h-6 w-6 lg:h-10 lg:w-10'}`}
+              viewBox="0 0 80 80"
+              fill="none"
+            >
+              <circle cx="40" cy="40" r="36" className="stroke-primary-30" strokeWidth="8" />
+              <circle
+                cx="40"
+                cy="40"
+                r="36"
+                className="stroke-primary-60"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray="80 226"
+              />
+            </svg>
+            <p
+              className={
+                isPage
+                  ? 'absolute top-1/2 mt-11 text-heading-5 lg:mt-20 lg:text-heading-2 text-primary-60'
+                  : 'text-body-s lg:text-body-m text-coolgray-60'
+              }
+            >
+              {isPage ? 'Loading...' : '불러오는 중'}
+            </p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

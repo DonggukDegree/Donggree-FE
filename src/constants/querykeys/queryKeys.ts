@@ -8,6 +8,10 @@ export const QUERY_KEYS = {
   // 울타리치기 통계는 로그인 회원만 있고, 계정 전환 때 섞이지 않도록 회원 ID를 키에 넣는다.
   FENCE_ROOT: ['fence'] as const,
   FENCE_STATISTICS: (memberId: number | null) => ['fence', 'statistics', memberId] as const,
+  MANDALART_ROOT: ['mandalart'] as const,
+  MANDALART: (memberId: number | null) => ['mandalart', 2027, memberId] as const,
+  SOCIAL_ACCOUNTS: ['users', 'me', 'social-accounts'] as const,
+  SOCIAL_FLOW: ['auth', 'social-flow'] as const,
   GET_USER_INFO: ['users', 'me'] as const,
   SCHOOL_EMAIL_VERIFICATION: ['users', 'me', 'school-email-verification'] as const,
   GET_USER_REPORTS: ['users', 'me', 'reports'] as const,
@@ -31,6 +35,7 @@ export const QUERY_KEYS = {
   GET_PLACE_BOOKMARKS: ['places', 'bookmarks'] as const,
   // 동아리. 등록·수정·모집 저장 후 이 접두사로 목록·상세·내 요청을 함께 무효화한다.
   CLUBS_ROOT: ['clubs'] as const,
+  CLUBS_BY_FAVORITES: ['clubs', 'list', { sort: 'FAVORITES' }] as const,
   GET_CLUBS: (params: TClubListParams) => ['clubs', 'list', params] as const,
   GET_CLUB_DETAIL: (clubId: number) => ['clubs', 'detail', clubId] as const,
   GET_MY_CLUB_REQUESTS: ['clubs', 'my-requests'] as const,
