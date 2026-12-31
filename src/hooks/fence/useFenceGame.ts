@@ -233,6 +233,7 @@ export default function useFenceGame() {
       changed = true;
     }
     if (!changed) return false;
+    trackOncePerVisit('fence_first_input');
     const history = pushHistory ? [...game.history, game.state].slice(-HISTORY_LIMIT) : game.history;
     const next = { ...game, state, history };
     commit(next);
