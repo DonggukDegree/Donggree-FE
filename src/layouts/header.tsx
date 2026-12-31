@@ -17,6 +17,7 @@ import UserThumb from '@/assets/profile/userThumb.svg?react';
 import { BrandLogo } from '@/components/common/brandLogo';
 import MemberAvatar from '@/components/common/memberAvatar';
 import NotificationLink from '@/components/common/navigation/notificationLink';
+import PageIcon from '@/components/common/pageIcon';
 import type { TNavArea, TNavTarget } from '@/constants/analytics';
 import { FEATURES } from '@/constants/features';
 import { KAKAO_CHAT_URL } from '@/constants/links';
@@ -189,7 +190,11 @@ export default function Header({ className = '' }: { className?: string } = {}) 
             onClick={() => trackNav('my_page', 'top')}
             className="flex items-center gap-2 whitespace-nowrap hover:cursor-pointer"
           >
-            <UserThumb className="w-8 h-8" />
+            <PageIcon
+              name="my-page"
+              className="size-8 shrink-0 object-contain"
+              fallback={<UserThumb className="size-8" />}
+            />
             <span>마이페이지</span>
           </Link>
         </div>
@@ -266,7 +271,11 @@ export default function Header({ className = '' }: { className?: string } = {}) 
               onClick={() => selectDrawerItem('my_page')}
               className={`${DRAWER_ITEM_CLASS} flex items-center gap-2 text-coolgray-90`}
             >
-              <UserThumb className="w-5 h-5" />
+              <PageIcon
+                name="my-page"
+                className="size-5 shrink-0 object-contain"
+                fallback={<UserThumb className="size-5" />}
+              />
               <span>마이페이지</span>
             </Link>
           </nav>

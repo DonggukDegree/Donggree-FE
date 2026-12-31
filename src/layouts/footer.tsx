@@ -17,6 +17,7 @@ import {
   SATISFACTION_SURVEY_URL,
   TERMS_OF_SERVICE_URL,
 } from '@/constants/links';
+import { trackEvent } from '@/utils/analytics/analytics';
 
 // 항목별 동작 구분: 실제 페이지(link), 외부 링크(external), 미개발 안내(toast).
 const NAV_ITEMS = [
@@ -69,7 +70,16 @@ export default function Footer({ className = '' }: { className?: string }) {
           // 실제 페이지로 연결.
           if (item.type === 'link') {
             return (
-              <Link key={item.name} to={item.path} className={ITEM_CLASS}>
+              <Link
+                key={item.name}
+                to={item.path}
+                className={ITEM_CLASS}
+                onClick={
+                  item.path === '/roadmap'
+                    ? () => trackEvent('nav_click', { nav_target: 'roadmap', nav_area: 'footer' })
+                    : undefined
+                }
+              >
                 {item.name}
               </Link>
             );

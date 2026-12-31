@@ -17,8 +17,8 @@ export const FEATURES = {
   NAVER_LOGIN: readFlag(import.meta.env.VITE_FEATURE_NAVER_LOGIN, true),
   // 어워즈와 만다라트 기본값은 검색 Worker도 쓰는 seasonalFeatures.ts에서 전환한다.
   ...seasonalFeatures(import.meta.env.VITE_FEATURE_AWARDS, import.meta.env.VITE_FEATURE_MANDALART),
-  // 수강 로드맵: 메뉴와 /roadmap 화면, 학업 정보 관리의 졸업 요건 기준 학과 변경
-  ROADMAP: readFlag(import.meta.env.VITE_FEATURE_ROADMAP, false),
+  // 수강 로드맵: 페이지 아이콘과 메뉴, /roadmap 화면, 학업 정보 관리의 졸업 요건 기준 학과 변경
+  ROADMAP: readFlag(import.meta.env.VITE_FEATURE_ROADMAP, true),
   // 새 디자인: 둥근 카드, 다크 모드, 로그인 회원 홈
   REDESIGN: readFlag(import.meta.env.VITE_FEATURE_REDESIGN, false),
   // 모바일 바텀바: 상단 로고와 햄버거 메뉴 대신 아래 탭 5개와 알림 버튼

@@ -68,9 +68,13 @@ const homeShell = (): Plugin => ({
   writeBundle({ dir }) {
     if (dir) writeLegalHtml(dir);
   },
-  transformIndexHtml: (html) => {
-    const shell = readFileSync(new URL('./src/components/home/homeShell.html', import.meta.url), 'utf8').trim();
-    return html.replace('<!--home-shell-->', () => shell);
+  transformIndexHtml: {
+    // 헤더의 페이지 아이콘도 Vite가 실제 배포 파일 경로로 바꾸도록 먼저 삽입한다.
+    order: 'pre',
+    handler(html) {
+      const shell = readFileSync(new URL('./src/components/home/homeShell.html', import.meta.url), 'utf8').trim();
+      return html.replace('<!--home-shell-->', () => shell);
+    },
   },
 });
 

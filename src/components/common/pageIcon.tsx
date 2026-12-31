@@ -41,6 +41,6 @@ interface IPageIconProps {
 export default function PageIcon({ name, className = 'page-icon', fallback = null }: IPageIconProps) {
   const [failed, setFailed] = useState<string>();
   const src = PAGE_ICON_URL ? `${PAGE_ICON_URL}/${name}.webp` : icons[`/src/assets/page-icons/${name}.webp`];
-  if (!FEATURES.BOTTOM_BAR || !src || failed === src) return fallback;
+  if (!FEATURES.ROADMAP || !src || failed === src) return fallback;
   return <img src={src} alt="" draggable={false} className={className} onError={() => setFailed(src)} />;
 }

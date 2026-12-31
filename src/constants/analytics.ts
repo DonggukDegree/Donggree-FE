@@ -197,7 +197,8 @@ export const EVENT_NAMES = {
   mandalart_save: '만다라트 보관 완료',
   mandalart_check: '만다라트 실천 체크 변경',
   mandalart_edit: '만다라트 목표 수정',
-  roadmap_entry_freshman: '수강 로드맵 신입생 첫 진입',
+  roadmap_freshman_pending_view: '신입생 졸업 요건 준비 중 안내 조회',
+  roadmap_entry_freshman: '신입생 수강 계획 화면 첫 진입',
   roadmap_entry_current: '수강 로드맵 재학생 첫 진입',
   roadmap_save_success: '수강 로드맵 자동 저장 성공',
   roadmap_save_failure: '수강 로드맵 자동 저장 실패',
@@ -311,7 +312,7 @@ export const PLACE_SHEET_METHODS = [
 export type TPlaceSheetMethod = (typeof PLACE_SHEET_METHODS)[number];
 // 동글맵 시트 높이(열기와 펼치기는 바뀐 뒤, 접기와 닫기는 바뀌기 전). panel은 PC 왼쪽 패널이다.
 export const PLACE_SHEET_STAGES = ['half', 'full', 'panel'] as const;
-export const NAV_AREAS = ['top', 'drawer', 'bottom_bar', 'study_tabs', 'study_shortcuts', 'my_page'] as const;
+export const NAV_AREAS = ['top', 'drawer', 'footer', 'bottom_bar', 'study_tabs', 'study_shortcuts', 'my_page'] as const;
 export type TNavArea = (typeof NAV_AREAS)[number];
 
 // home_card_click의 home_card. 새 홈에서 누른 카드 이름만 보낸다.

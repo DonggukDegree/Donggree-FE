@@ -52,7 +52,7 @@ export default function RequirementTray({
 
   return (
     <>
-      <div className="sticky top-[calc(var(--mobile-header,3.5rem)+5.75rem)] z-2 rounded-t-lg redesign:rounded-t-3xl border-b border-coolgray-20 bg-white px-2 py-1.5 lg:top-0 lg:px-4 lg:pt-4 lg:pb-3">
+      <div className="sticky top-[calc(var(--mobile-header,3.5rem)+var(--meter-height,0px))] z-2 rounded-t-lg redesign:rounded-t-3xl border-b border-coolgray-20 bg-white px-2 py-1.5 lg:top-0 lg:px-4 lg:pt-4 lg:pb-3">
         <div className="hidden lg:block">
           <h3 className="text-lg leading-6.5 font-bold">남은 요건</h3>
           <p className="text-body-s text-coolgray-60 redesign:hidden">학기로 끌어다 놓으세요.</p>
@@ -77,6 +77,7 @@ export default function RequirementTray({
         </div>
       </div>
 
+      <h3 className="px-4 pt-5 text-heading-5 font-bold lg:hidden">남은 요건</h3>
       {progress.groups.map((group) => (
         <section key={group.group.courseType} className="border-b border-coolgray-10 px-4 pt-4 pb-1.5">
           <div className="mb-1 flex items-center justify-between gap-2">

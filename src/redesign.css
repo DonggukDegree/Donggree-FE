@@ -100,7 +100,7 @@
     line-height: 48px;
   }
 }
-/* 바텀바만 먼저 켠 화면은 기존 정렬을 유지하고 제목 그림이 있으면 종전 그림만 숨긴다. */
+/* 기존 정렬을 유지하고 새 제목 그림이 있으면 종전 그림만 숨긴다. */
 .page-heading:has(.page-icon) > svg {
   display: none;
 }
