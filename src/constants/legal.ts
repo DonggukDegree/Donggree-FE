@@ -1,9 +1,8 @@
 // 자체 HTML을 발행하는 공개 문서. 검색 Worker의 SPA 화면 목록과 별개로 관리한다.
-// 소셜 로그인 배포 전에 두 문서에 동일한 실제 시행일을 지정한다.
 export const LEGAL_REVISION = {
   version: '1.0.2',
-  effectiveDate: null,
-  effectiveLabel: 'Google과 네이버 로그인 제공 시작일',
+  effectiveDate: '2026-12-31',
+  effectiveLabel: '2026년 12월 31일',
 } as const;
 
 export const LEGAL_PAGES = {

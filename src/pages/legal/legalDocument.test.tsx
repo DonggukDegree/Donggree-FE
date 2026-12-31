@@ -25,7 +25,7 @@ it.each([
   const html = renderToStaticMarkup(<LegalDocument kind={kind} source={source} />);
   expect(html.match(/<section /g)).toHaveLength(13);
   expect(html).toContain('1.0.2 변경 안내');
-  expect(html).toContain(LEGAL_REVISION.effectiveLabel);
+  expect(html).toContain('<time dateTime="2026-12-31">2026년 12월 31일</time>');
   expect(html).toContain(LEGAL_PAGES[kind].update);
   expect(html).not.toContain('2026년 12월 7일');
   expect(html).toContain('이전 버전 보기');

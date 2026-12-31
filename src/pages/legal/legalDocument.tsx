@@ -80,7 +80,7 @@ export default function LegalDocument({ kind, source, onAction }: IProps) {
       <div className="my-8 lg:my-12">
         <h1 className="text-heading-4 lg:text-heading-2">{info.title}</h1>
         <p className="mt-3 text-sm text-coolgray-60">
-          시행일 {effectiveDate ? <time dateTime={effectiveDate}>{effectiveLabel}</time> : effectiveLabel}
+          시행일 <time dateTime={effectiveDate}>{effectiveLabel}</time>
         </p>
       </div>
       <div className="grid gap-8 lg:grid-cols-[270px_1fr] lg:gap-16">
