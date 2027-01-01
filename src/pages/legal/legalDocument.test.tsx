@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 
 import { PAGE_NAMES } from '@/constants/analytics';
-import { LEGAL_PAGES, LEGAL_REVISION, legalPageFor } from '@/constants/legal';
+import { LEGAL_PAGES, legalPageFor } from '@/constants/legal';
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '@/constants/links';
 import { resolvePageMeta } from '@/utils/seo/pageMeta';
 
@@ -24,8 +24,6 @@ it.each([
   expect(resolvePageMeta('/' + kind).canonical).toBe(url);
   const html = renderToStaticMarkup(<LegalDocument kind={kind} source={source} />);
   expect(html.match(/<section /g)).toHaveLength(13);
-  expect(html).toContain('1.0.2 변경 안내');
-  expect(html).toContain('<time dateTime="2026-12-31">2026년 12월 31일</time>');
   expect(html).toContain(LEGAL_PAGES[kind].update);
   expect(html).not.toContain('2026년 12월 7일');
   expect(html).toContain('이전 버전 보기');
@@ -48,8 +46,20 @@ it('개인정보처리방침은 로그인 수단별 정보와 연동 해제 및 
   expect(html).toContain('이용 정지 여부를 확인하는 용도로만 탈퇴 후 1년간 보관');
 });
 
-it('서비스 이용약관 부칙의 시행일은 두 문서에 표시하는 시행일과 일치', () => {
-  expect(terms).toContain('이 약관은 ' + LEGAL_REVISION.effectiveLabel + '부터 시행합니다.');
+it('개인정보처리방침은 수강 로드맵의 저장과 파기 기준을 1월 2일 시행으로 안내', () => {
+  const html = renderToStaticMarkup(<LegalDocument kind="privacy" source={privacy} />);
+  expect(html).toContain('1.0.3 변경 안내');
+  expect(html).toContain('<time dateTime="2027-01-02">2027년 1월 2일</time>');
+  expect(html).toContain('학생이 선택한 학과와 과정, 학기별 수강 계획');
+  expect(html).toContain('수강 계획, 저장한 만다라트는 탈퇴 시 지체 없이 파기');
+  expect(html).toContain('첫 저장 시각을 브라우저에 기록');
+});
+
+it('서비스 이용약관은 기존 버전과 부칙의 시행일을 유지', () => {
+  const html = renderToStaticMarkup(<LegalDocument kind="terms" source={terms} />);
+  expect(html).toContain('1.0.2 변경 안내');
+  expect(html).toContain('<time dateTime="2026-12-31">2026년 12월 31일</time>');
+  expect(terms).toContain('이 약관은 ' + LEGAL_PAGES.terms.effectiveLabel + '부터 시행합니다.');
 });
 
 it('원문에 들어간 태그와 실행 가능한 링크는 텍스트로만 표시', () => {
