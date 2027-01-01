@@ -17,6 +17,7 @@ const ClubGuideModal = lazy(() => import('@/components/club/clubGuideModal'));
 const EscalatorReportModal = lazy(() => import('@/components/home/escalatorReportModal'));
 const FenceHelpModal = lazy(() => import('@/components/fence/fenceHelpModal'));
 const FenceResultModal = lazy(() => import('@/components/fence/fenceResultModal'));
+const InstagramAnnouncementModal = lazy(() => import('@/components/home/instagramAnnouncementModal'));
 const InstallModal = lazy(() => import('@/components/pwa/installModal'));
 const MapOnboardingModal = lazy(() => import('@/components/map/mapOnboardingModal'));
 const MysteryHelpModal = lazy(() => import('@/components/mystery/mysteryHelpModal'));
@@ -50,6 +51,7 @@ export default function ModalProvider({ socialLink }: { socialLink?: ReactNode }
       {type === 'onboarding' && <OnBoardingModal />}
       {type === 'confirm' && <AdminConfirmModal />}
       {type === 'survey' && <SurveyModal />}
+      {type === 'instagramAnnouncement' && <InstagramAnnouncementModal />}
       {type === 'mysteryResult' && <MysteryResultModal />}
       {type === 'mysteryHelp' && <MysteryHelpModal />}
       {type === 'fenceResult' && <FenceResultModal />}

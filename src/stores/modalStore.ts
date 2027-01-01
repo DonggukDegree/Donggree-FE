@@ -31,6 +31,7 @@ type TModalType =
   | 'socialUnlink'
   | 'confirm'
   | 'survey'
+  | 'instagramAnnouncement'
   | 'studentVerification'
   | 'mapOnboarding'
   | 'clubGuide'
@@ -112,6 +113,7 @@ interface IModalActions {
   openSocialUnlink: (target: TProvider, hasUnsavedChanges: boolean) => void;
   openConfirm: (content: IConfirmContent) => void;
   openSurvey: () => void;
+  openInstagramAnnouncement: () => void;
   openStudentVerification: (context?: TVerificationContext) => void;
   openMapOnboarding: () => void;
   replayMapOnboarding: () => void;
@@ -157,6 +159,8 @@ export const useModalStore = create<IModalState & IModalActions>((set) => ({
   openConfirm: (content) => set({ type: 'confirm', alertContent: null, confirmContent: content }),
   // 자동 설문은 이미 열린 필수 안내·확인 모달을 덮어쓰지 않는다.
   openSurvey: () => set((state) => (state.type === null ? { ...initialState, type: 'survey' } : state)),
+  openInstagramAnnouncement: () =>
+    set((state) => (state.type === null ? { ...initialState, type: 'instagramAnnouncement' } : state)),
   openStudentVerification: (context = 'place') =>
     set({ ...initialState, type: 'studentVerification', verificationContext: context }),
   // 튜토리얼은 이미 열린 다른 모달을 덮어쓰지 않는다.

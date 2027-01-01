@@ -75,7 +75,11 @@ export default function MyPage() {
           className="w-full lg:w-auto flex-1 flex flex-col items-center gap-6 lg:gap-10 px-6 lg:px-20 py-4 cursor-pointer"
           to="/my-page/profile"
         >
-          <User className="w-8 h-8 lg:w-16 lg:h-16 shrink-0" />
+          <PageIcon
+            name="profile"
+            className="size-12 shrink-0 object-contain lg:size-16"
+            fallback={<User className="size-8 shrink-0 lg:size-16" aria-hidden="true" />}
+          />
           <p className="text-heading-6 lg:text-heading-3 text-coolgray-90">프로필 관리</p>
         </Link>
         <div className="w-full border-b lg:w-auto lg:h-50 lg:border-b-0 lg:border-r border-coolgray-20" />
@@ -83,7 +87,11 @@ export default function MyPage() {
           className="w-full lg:w-auto flex-1 flex flex-col items-center gap-6 lg:gap-10 px-6 lg:px-20 py-4 cursor-pointer"
           to="/my-page/academic-records"
         >
-          <Edit className="w-8 h-8 lg:w-16 lg:h-16 shrink-0" />
+          <PageIcon
+            name="academic-records"
+            className="size-12 shrink-0 object-contain lg:size-16"
+            fallback={<Edit className="size-8 shrink-0 lg:size-16" aria-hidden="true" />}
+          />
           <p className="text-heading-6 lg:text-heading-3 text-coolgray-90">내 학업 정보 관리</p>
         </Link>
       </div>
