@@ -16,6 +16,7 @@ import HomeSteps from '@/components/home/homeSteps';
 import { FEATURES } from '@/constants/features';
 import usePublicViewer from '@/hooks/auth/usePublicViewer';
 import useHomeMotion from '@/hooks/home/useHomeMotion';
+import useInstagramAnnouncement from '@/hooks/home/useInstagramAnnouncement';
 import useSurveyPrompt from '@/hooks/survey/useSurveyPrompt';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { finishHomeShell, readHomeShellElapsed } from '@/utils/home/homeShell';
@@ -138,5 +139,6 @@ function HomeByViewer() {
 }
 
 export default function Home() {
+  useInstagramAnnouncement();
   return FEATURES.REDESIGN ? <HomeByViewer /> : <HomeLanding />;
 }
