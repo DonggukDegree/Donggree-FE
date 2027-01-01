@@ -58,7 +58,7 @@ it('햄버거 버튼을 누르면 메뉴를 열고 한 번만 기록함', () => 
 it('메뉴 선택은 위치별로 모든 메뉴를 기록함', () => {
   mocks.isMenuOpen = true;
   clickAll();
-  const items = ['graduation', 'map', 'clubs', 'games', 'faq', 'awards', 'mandalart', 'support', 'my_page'];
+  const items = ['graduation', 'roadmap', 'map', 'clubs', 'games', 'faq', 'awards', 'mandalart', 'support', 'my_page'];
   expect(selected('top')).toEqual(['home', ...items]);
   expect(selected('drawer')).toEqual(items);
   // 배경과 닫기 버튼은 메뉴 선택으로 세지 않는다.
@@ -118,22 +118,17 @@ it('시즌 서비스 둘 다 끄면 메뉴에서 숨긴다', async () => {
   }
 });
 
-it('수강 로드맵 메뉴는 기능 플래그를 켰을 때만 보임', async () => {
-  const targets = () => {
-    clickAll();
-    return selected('top');
-  };
-  expect(targets()).not.toContain('roadmap');
-
+it('로드맵을 끄면 상단과 햄버거 메뉴 모두에서 숨긴다', async () => {
+  mocks.isMenuOpen = true;
   vi.resetModules();
-  vi.stubEnv('VITE_FEATURE_ROADMAP', 'true');
-  const { default: FlaggedHeader } = await import('@/layouts/header');
-  vi.clearAllMocks();
-  collect(FlaggedHeader()).forEach((props) => {
-    if (props['aria-label'] !== '메뉴 열기') props.onClick?.();
-  });
-  expect(selected('top').slice(0, 4)).toEqual(['home', 'graduation', 'roadmap', 'map']);
-  vi.unstubAllEnvs();
+  vi.stubEnv('VITE_FEATURE_ROADMAP', 'false');
+  try {
+    const { default: FlaggedHeader } = await import('@/layouts/header');
+    expect(findLinks(FlaggedHeader(), '/roadmap')).toHaveLength(0);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });
 
 it('PC와 모바일 메뉴에서 어워즈 바로 뒤에 만다라트를 두고 클릭 위치를 기록함', async () => {

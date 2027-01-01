@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-import { LEGAL_PAGES, LEGAL_REVISION, type TLegalPage } from '../../constants/legal.ts';
+import { LEGAL_PAGES, type TLegalPage } from '../../constants/legal.ts';
 
 interface IProps {
   kind: TLegalPage;
@@ -36,7 +36,7 @@ function paragraph(block: string) {
 
 export default function LegalDocument({ kind, source, onAction }: IProps) {
   const info = LEGAL_PAGES[kind];
-  const { effectiveDate, effectiveLabel, version } = LEGAL_REVISION;
+  const { effectiveDate, effectiveLabel, version } = info;
   const [intro, ...parts] = source.trim().replaceAll('\r\n', '\n').split(/^## /m);
   const sections = parts.map((part, i) => {
     const [title, ...blocks] = part.trim().split(/\n\n+/);

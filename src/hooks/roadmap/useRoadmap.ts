@@ -18,11 +18,10 @@ export default function useRoadmap() {
       const owner = getMemberIdFromAccessToken(useAuthStore.getState().accessToken);
       try {
         const roadmap = await getRoadmap();
-        trackRoadmapEntry(owner, !!roadmap.freshman);
+        if (!roadmap.freshman) trackRoadmapEntry(owner, false);
         return roadmap;
       } catch (error) {
         const code = getErrorCode(error);
-        if (code === ERROR_CODE.ROADMAP_DEPARTMENT_REQUIRED) trackRoadmapEntry(owner, true);
         if (code === ERROR_CODE.NO_GRADUATION_REPORT) trackRoadmapEntry(owner, false);
         throw error;
       }

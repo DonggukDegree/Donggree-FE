@@ -124,6 +124,19 @@ describe('출시 지표', () => {
     expect(count('multi_service_use')).toBe(0);
   });
 
+  it('신입생 준비 안내 재방문은 첫 진입을 소진하지 않고 계획 화면은 계정별 한 번만 기록', async () => {
+    const { trackRoadmapEntry } = await import('@/utils/analytics/roadmapJourney');
+    analytics.syncAnalyticsIdentity('allowed', 7);
+    analytics.trackEvent('roadmap_freshman_pending_view');
+    analytics.trackEvent('roadmap_freshman_pending_view');
+    expect(count('roadmap_freshman_pending_view')).toBe(2);
+    expect(count('roadmap_entry_freshman')).toBe(0);
+    trackRoadmapEntry(7, true);
+    trackRoadmapEntry(7, true);
+    expect(count('roadmap_entry_freshman')).toBe(1);
+    expect(count('roadmap_entry_current')).toBe(0);
+  });
+
   it('계정 확인 전 기록 보류, 신입생과 재학생의 첫 진입 및 첫 과목 저장 구분', async () => {
     const { trackRoadmapEntry, trackRoadmapSaved } = await import('@/utils/analytics/roadmapJourney');
     analytics.resetAnalyticsIdentity();
@@ -327,6 +340,11 @@ describe('GA 발송 경계', () => {
     const [selected, rejected] = events().filter((event) => event[1] === 'theme_change');
     expect(selected?.[2]).toMatchObject({ theme_mode: 'dark' });
     expect(rejected?.[2]).not.toHaveProperty('theme_mode');
+  });
+
+  it.each(['top', 'drawer', 'footer', 'study_tabs'])('로드맵 메뉴 선택 위치 %s 유지', (nav_area) => {
+    analytics.trackEvent('nav_click', { nav_target: 'roadmap', nav_area });
+    expect(events().find((event) => event[1] === 'nav_click')?.[2]).toMatchObject({ nav_target: 'roadmap', nav_area });
   });
 
   it('메뉴 선택은 정해진 메뉴 이름과 위치만 보냄', () => {

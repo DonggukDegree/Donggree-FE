@@ -9,11 +9,12 @@
  * effect로 서버 상태를 로컬에 계속 동기화할 필요가 없다.
  * 저장하지 않고 편집을 끄면 초안을 버리므로 수정 내용이 자연스럽게 취소된다.
  */
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { toast } from 'sonner';
 
+import useCourseDraft from '@/hooks/report/useCourseDraft';
 import useUpdateCourses from '@/hooks/report/useUpdateCourses';
-import type { TEditCourse, TEditSemester } from '@/types/report/academicRecordsForm';
+import type { TEditCourse } from '@/types/report/academicRecordsForm';
 import type { TGetUserReportsResult } from '@/types/report/TGetUserReports';
 import { trackEvent } from '@/utils/analytics/analytics';
 import { buildCourseUpdate, toEditSemesters } from '@/utils/report/academicRecordsForm';
@@ -29,53 +30,38 @@ const EMPTY_COURSE: Omit<TEditCourse, 'id'> = {
 };
 
 export default function useAcademicRecordsEditor(data: TGetUserReportsResult) {
-  const [editMode, setEditMode] = useState(false);
-  // 편집 모드에서만 쓰는 초안. 보기 모드에서는 비워 둔다.
-  const [drafts, setDrafts] = useState<TEditSemester[]>([]);
+  const { draft, change, start, reset, removeSemester, removeCourse } = useCourseDraft(data.courses);
+  const editMode = draft !== null;
   // 편집 중 새로 추가한 학기·행에 부여할 일련번호. (기존 행의 위치 기반 id와 절대 겹치지 않는다)
   const newRowIndex = useRef(0);
   const { mutate: updateCourses, isPending: isSaving } = useUpdateCourses();
 
   // 화면에 그릴 목록: 편집 중이면 초안, 아니면 서버 데이터를 변환한 결과.
-  const semesters = editMode ? drafts : toEditSemesters(data.courses);
+  const semesters = draft?.semesters ?? toEditSemesters(data.courses);
   const hasCourses = semesters.some((semester) => semester.courses.length > 0);
 
   // 편집 모드 전환. 켤 때 서버 데이터를 초안으로 복사하고, 끌 때 초안을 버린다.
   const changeEditMode = (nextEditMode: boolean) => {
-    setDrafts(nextEditMode ? toEditSemesters(data.courses) : []);
-    setEditMode(nextEditMode);
+    if (nextEditMode) start();
+    else reset();
   };
 
   const addSemester = () => {
-    setDrafts((prev) => [...prev, { id: `new-semester-${newRowIndex.current++}`, name: '', courses: [] }]);
-  };
-
-  const removeSemester = (semesterId: string) => {
-    setDrafts((prev) => prev.filter((semester) => semester.id !== semesterId));
+    change((prev) => [...prev, { id: `new-semester-${newRowIndex.current++}`, name: '', courses: [] }]);
   };
 
   const changeSemesterName = (semesterId: string, name: string) => {
-    setDrafts((prev) => prev.map((semester) => (semester.id === semesterId ? { ...semester, name } : semester)));
+    change((prev) => prev.map((semester) => (semester.id === semesterId ? { ...semester, name } : semester)));
   };
 
   const addCourse = (semesterId: string) => {
-    setDrafts((prev) =>
+    change((prev) =>
       prev.map((semester) =>
         semester.id === semesterId
           ? {
               ...semester,
               courses: [...semester.courses, { ...EMPTY_COURSE, id: `new-course-${newRowIndex.current++}` }],
             }
-          : semester,
-      ),
-    );
-  };
-
-  const removeCourse = (semesterId: string, courseId: string) => {
-    setDrafts((prev) =>
-      prev.map((semester) =>
-        semester.id === semesterId
-          ? { ...semester, courses: semester.courses.filter((course) => course.id !== courseId) }
           : semester,
       ),
     );
@@ -92,7 +78,7 @@ export default function useAcademicRecordsEditor(data: TGetUserReportsResult) {
               .replace(/[^A-Z0-9]/g, '')
               .slice(0, 8)
           : value;
-    setDrafts((prev) =>
+    change((prev) =>
       prev.map((semester) =>
         semester.id === semesterId
           ? {
@@ -106,9 +92,9 @@ export default function useAcademicRecordsEditor(data: TGetUserReportsResult) {
     );
   };
 
-  // 저장: 전체 수강 이력을 검증한 뒤 통째로 치환(PATCH)한다.
   const submit = () => {
-    const result = buildCourseUpdate(drafts);
+    if (!draft) return;
+    const result = buildCourseUpdate(draft.semesters, draft.deletedRecordIds);
     if (!result.ok) {
       if (result.error) toast.error(result.error);
       trackEvent('error_shown', { error_source: 'academic_records', code: 'VALIDATION_ERROR', status: 0 });

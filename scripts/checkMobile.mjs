@@ -146,6 +146,10 @@ async function measure(browser, origin, path) {
     } else throw new Error(path + '에서 확인할 첫 동작을 지정하세요.');
     const initial = await page.evaluate(transferred);
     if (path === '/') {
+      await page
+        .getByRole('dialog', { name: '✨ 동그리 공식 인스타그램 개설! ✨' })
+        .getByRole('button', { name: '닫기', exact: true })
+        .click();
       await page.getByRole('button', { name: '메뉴 열기' }).click();
       await page.locator('header nav:visible a[href="/games"]').first().waitFor();
     } else if (path === '/mandalart') {
