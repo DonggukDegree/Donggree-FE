@@ -26,7 +26,7 @@ export const getReportDetail = async (courseType: TCourseType) => {
   return data.result;
 };
 
-// 수강 이력 수동 추가. 성적표 없으면 404(TRANSCRIPT404_1), 허용되지 않은 성적 값은 400(TRANSCRIPT400_4).
+// 수강 이력 수정, 추가, 삭제. 성적표 없으면 404(TRANSCRIPT404_1), 허용되지 않은 성적 값은 400(TRANSCRIPT400_4).
 export const patchReportCourses = async (body: TPatchReportRequest) => {
   const { data } = await axiosInstance.patch<TPatchReportResponse>('/api/users/me/reports', body);
   return data.result;

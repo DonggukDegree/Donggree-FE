@@ -13,6 +13,7 @@ export const toEditSemesters = (courses: TSemesterCourses[]): TEditSemester[] =>
     name: semester.semester,
     courses: semester.records.map((record, recordIndex) => ({
       id: `course-${semesterIndex}-${recordIndex}`,
+      recordId: record.id,
       category: record.courseType,
       originalCategory: record.originalCourseType,
       courseCode: record.courseCode,
@@ -38,7 +39,32 @@ export const putCourse = (semester: TEditSemester, course: TCourseInput, newId: 
 export const isSameCourse = (before: TEditCourse, after: TCourseInput) =>
   (Object.keys(before) as (keyof TEditCourse)[]).every((key) => before[key] === after[key]);
 
-export const buildCourseUpdate = (drafts: TEditSemester[]): TValidationResult<TPatchReportRequest> => {
+export type TCourseDraft = { semesters: TEditSemester[]; deletedRecordIds: number[] };
+
+export const createCourseDraft = (courses: TSemesterCourses[]): TCourseDraft => ({
+  semesters: toEditSemesters(courses),
+  deletedRecordIds: [],
+});
+
+/** 삭제 버튼으로 지운 행만 기록한다. 학기를 지우면 남아 있는 기존 과목 번호도 함께 보낸다. */
+export const removeFromDraft = (draft: TCourseDraft, semesterId: string, courseId?: string): TCourseDraft => {
+  const deletedRecordIds = [...draft.deletedRecordIds];
+  const semesters = draft.semesters.flatMap((semester) => {
+    if (semester.id !== semesterId) return [semester];
+    const courses = semester.courses.filter((course) => {
+      if (courseId !== undefined && course.id !== courseId) return true;
+      if (course.recordId !== undefined) deletedRecordIds.push(course.recordId);
+      return false;
+    });
+    return courseId === undefined ? [] : [{ ...semester, courses }];
+  });
+  return { semesters, deletedRecordIds };
+};
+
+export const buildCourseUpdate = (
+  drafts: TEditSemester[],
+  deletedRecordIds: number[] = [],
+): TValidationResult<TPatchReportRequest> => {
   if (drafts.some((semester) => semester.courses.length > 0 && !semester.name.trim())) {
     return { ok: false, error: '학기 이름을 입력해주세요.' };
   }
@@ -71,6 +97,7 @@ export const buildCourseUpdate = (drafts: TEditSemester[]): TValidationResult<TP
     const trimmedArea = course.area.trim();
     return {
       semester,
+      ...(course.recordId !== undefined ? { recordId: course.recordId } : {}),
       courseType: course.category.trim(),
       // 이수 영역은 선택 값이라 비어 있으면 키 자체를 보내지 않는다.
       ...(trimmedArea ? { areaName: trimmedArea } : {}),
@@ -82,5 +109,5 @@ export const buildCourseUpdate = (drafts: TEditSemester[]): TValidationResult<TP
     };
   });
 
-  return { ok: true, value: { courses } };
+  return { ok: true, value: { courses, deletedRecordIds } };
 };

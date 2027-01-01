@@ -44,6 +44,7 @@ describe('수강 이력 변환과 검증', () => {
     expect(buildCourseUpdate(semesters())).toEqual({
       ok: true,
       value: {
+        deletedRecordIds: [],
         courses: [
           {
             semester: '2023-1',
@@ -135,6 +136,8 @@ describe('수강 이력 변환과 검증', () => {
           ],
         },
       ]),
-    ).toMatchObject([{ id: 'semester-0', name: '2023-1', courses: [{ id: 'course-0-0', area: '', retake: 'O' }] }]);
+    ).toMatchObject([
+      { id: 'semester-0', name: '2023-1', courses: [{ id: 'course-0-0', recordId: 1, area: '', retake: 'O' }] },
+    ]);
   });
 });
